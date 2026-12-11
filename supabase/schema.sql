@@ -254,3 +254,15 @@ create policy backups_own on public.backups for all
 grant execute on function public.start_session(text) to authenticated;
 grant execute on function public.ping(bigint, integer) to authenticated;
 grant execute on function public.is_admin() to authenticated;
+
+-- Tablo izinleri: "Grant API access to new tables automatically" kapalı olsa da
+-- giriş yapmış kullanıcılar tablolara ulaşabilsin. Kimin neyi göreceğini yukarıdaki RLS kuralları belirler.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on
+  public.profiles, public.app_sessions, public.activity,
+  public.commands, public.command_receipts, public.backups
+  to authenticated;
+revoke all on
+  public.profiles, public.app_sessions, public.activity,
+  public.commands, public.command_receipts, public.backups
+  from anon;
