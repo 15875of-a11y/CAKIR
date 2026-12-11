@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../util.dart';
 import 'admin_data.dart';
+import 'app_usage.dart';
 
 /// Admin panelinin veri kaynağı: gerçek (Supabase) ya da önizleme (örnek veri).
 abstract class AdminSource {
@@ -16,6 +17,8 @@ abstract class AdminSource {
   Future<void> setDisabled(String userId, bool disabled);
   Future<void> setNote(String userId, String note);
   Future<void> rename(String userId, String name);
+  /// Otomatik takip (Kısayollar) kayıtları.
+  Future<List<AppEvent>> appEvents(String userId, {int days = 14});
 }
 
 class SupabaseAdminSource implements AdminSource {
@@ -65,6 +68,17 @@ class SupabaseAdminSource implements AdminSource {
 
   @override
   Future<void> rename(String userId, String name) => db.from('profiles').update({'name': name}).eq('id', userId);
+
+  @override
+  Future<List<AppEvent>> appEvents(String userId, {int days = 14}) async {
+    try {
+      final since = addDays(today(), -days).toUtc().toIso8601String();
+      final rows = await db.from('app_events').select().eq('user_id', userId).gte('at', since).order('at').limit(5000);
+      return [for (final j in rows) AppEvent.fromJson(j)];
+    } catch (_) {
+      return const []; // tablo henüz kurulmamış olabilir
+    }
+  }
 }
 
 /// Bulut kurulmadan paneli görmek için örnek veri. Değişiklikler sadece bellekte.
@@ -130,6 +144,24 @@ class DemoAdminSource implements AdminSource {
 
   @override
   Future<void> rename(String userId, String name) async => _snap.profile(userId)?.name = name;
+
+  @override
+  Future<List<AppEvent>> appEvents(String userId, {int days = 14}) async {
+    final r = Random(userId.hashCode);
+    final out = <AppEvent>[];
+    final d0 = today();
+    for (var i = days - 1; i >= 0; i--) {
+      final d = addDays(d0, -i);
+      var t = d.add(Duration(hours: 16 + r.nextInt(3), minutes: r.nextInt(50)));
+      for (var k = r.nextInt(4); k > 0; k--) {
+        final end = t.add(Duration(minutes: 20 + r.nextInt(70)));
+        if (end.isAfter(DateTime.now())) break;
+        out..add(AppEvent(app: trackedApp, open: true, at: t))..add(AppEvent(app: trackedApp, open: false, at: end));
+        t = end.add(Duration(minutes: 5 + r.nextInt(40)));
+      }
+    }
+    return out;
+  }
 
   static AdminSnapshot _build() {
     final r = Random(7);

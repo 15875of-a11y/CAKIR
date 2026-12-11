@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'auto_track_screen.dart';
 import 'inbox_card.dart';
 
 import '../main.dart';
@@ -95,6 +96,7 @@ class TodayScreen extends StatelessWidget {
                 ),
               ),
               const SliverToBoxAdapter(child: InboxCard()),
+              const SliverToBoxAdapter(child: AutoTrackCard()),
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(18, 18, 18, 0),
                 sliver: SliverToBoxAdapter(child: CountdownCard(target: s.settings.examDate)),

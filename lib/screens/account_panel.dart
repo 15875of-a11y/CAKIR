@@ -7,6 +7,8 @@ import '../theme.dart';
 import '../util.dart';
 import '../widgets/common.dart';
 import 'admin/admin_screen.dart';
+import 'auto_track_screen.dart';
+import '../cloud/app_usage.dart' show trackedApp;
 
 /// Ayarlar → Hesap ve bulut.
 class AccountPanel extends StatelessWidget {
@@ -68,6 +70,13 @@ class AccountPanel extends StatelessWidget {
                     onTap: () => openAdminPanel(context, cloud.adminSource()),
                   ),
                 ListTile(
+                  leading: Icon(Icons.auto_mode_rounded, color: p.success),
+                  title: const Text('Otomatik çalışma takibi'),
+                  subtitle: Text('$trackedApp açılış-kapanışından süre, giriş-çıkış ve aralar', style: TextStyle(color: p.muted, fontSize: 12.5)),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => openAutoTrack(context),
+                ),
+                ListTile(
                   leading: const Icon(Icons.cloud_upload_rounded),
                   title: const Text('Buluta yedekle'),
                   subtitle: Text(
@@ -98,7 +107,7 @@ class AccountPanel extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                   child: Text(
-                    'Yöneticin giriş saatlerini, uygulamada geçen süreni, bitirdiğin görevleri ve haftalık soru/süre özetini görebilir. '
+                    'Yöneticin giriş saatlerini, uygulamada geçen süreni, bitirdiğin görevleri, haftalık soru/süre özetini ve otomatik takip sürelerini görebilir. '
                     'Yedeğini sadece sen görürsün.',
                     style: TextStyle(color: p.muted, fontSize: 11.5, height: 1.4),
                   ),

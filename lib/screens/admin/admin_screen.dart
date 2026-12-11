@@ -262,6 +262,11 @@ class _Overview extends StatelessWidget {
       Panel(
         padding: const EdgeInsets.symmetric(vertical: 6),
         child: Column(children: [
+          if (top.isEmpty)
+            Padding(
+              padding: const EdgeInsets.all(14),
+              child: Text('Bu hafta henüz soru girilmedi.', style: TextStyle(color: p.muted)),
+            ),
           for (var i = 0; i < top.length && i < 5; i++)
             ListTile(
               dense: true,

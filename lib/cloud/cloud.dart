@@ -11,6 +11,7 @@ import '../state.dart';
 import '../util.dart';
 import 'admin_data.dart';
 import 'admin_source.dart';
+import 'app_usage.dart';
 
 /// Supabase proje bilgileri. Derlerken verilebilir:
 ///   flutter build web --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...
@@ -54,6 +55,11 @@ class Cloud extends ChangeNotifier {
   bool _statsDirty = true, _backupDirty = false;
   int _tick = 0;
   DateTime? lastBackup;
+
+  /// Otomatik takip: son 14 günün kayıtları ve kişisel bağlantı kodu.
+  List<AppEvent> usageEvents = const [];
+  bool usageReady = false; // tablo kurulu ve okundu
+  String? ingestToken;
 
   // -------------------------------------------------------------------------
   // Başlatma
@@ -155,6 +161,7 @@ class Cloud extends ChangeNotifier {
     await _startSession();
     await pullCommands();
     await pushStats();
+    await fetchUsage();
     _timer?.cancel();
     _timer = Timer.periodic(const Duration(seconds: 60), (_) => _onTick());
     notifyListeners();
@@ -165,6 +172,9 @@ class Cloud extends ChangeNotifier {
     _sessionId = null;
     me = null;
     inbox.clear();
+    usageEvents = const [];
+    usageReady = false;
+    ingestToken = null;
     notifyListeners();
   }
 
@@ -216,6 +226,7 @@ class Cloud extends ChangeNotifier {
       await _ping();
     }
     await pullCommands();
+    await fetchUsage();
   }
 
   Future<void> _onTick() async {
@@ -223,6 +234,7 @@ class Cloud extends ChangeNotifier {
     _tick++;
     if (_visible) await _ping();
     if (_tick % 2 == 0) await pullCommands();
+    if (_tick % 3 == 0) await fetchUsage();
     if (_tick % 5 == 0 && _statsDirty) await pushStats();
     if (_tick % 10 == 0 && _backupDirty) await uploadBackup();
     if (_tick % 5 == 0) {
@@ -354,6 +366,37 @@ class Cloud extends ChangeNotifier {
           'reply': reply,
         }));
   }
+
+  // -------------------------------------------------------------------------
+  // Otomatik takip (Kısayollar)
+  // -------------------------------------------------------------------------
+
+  Future<void> fetchUsage() async {
+    if (me == null) return;
+    try {
+      final since = addDays(today(), -14).toUtc().toIso8601String();
+      final rows = await db!.from('app_events').select().eq('user_id', me!.id).gte('at', since).order('at').limit(5000);
+      usageEvents = [for (final j in rows) AppEvent.fromJson(j)];
+      usageReady = true;
+    } catch (e) {
+      debugPrint('ÇAKIR bulut: takip okunamadı: $e');
+      usageReady = false;
+    }
+    notifyListeners();
+  }
+
+  /// Kısayolların kullandığı kişisel kod. [rotate] eskisini geçersiz kılar.
+  Future<String?> loadIngestToken({bool rotate = false}) async {
+    final t = await _safe(() => db!.rpc('my_ingest_token', params: {'p_rotate': rotate}));
+    if (t is String) {
+      ingestToken = t;
+      notifyListeners();
+    }
+    return ingestToken;
+  }
+
+  /// Kısayolların çağıracağı adres.
+  String get ingestUrl => '$url/rest/v1/rpc/log_app_event';
 
   // -------------------------------------------------------------------------
   // Bulut yedeği

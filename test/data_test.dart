@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:cakir/cloud/admin_data.dart';
+import 'package:cakir/cloud/app_usage.dart';
 import 'package:cakir/exam_analysis.dart';
 import 'package:cakir/models.dart';
 import 'package:cakir/oys.dart';
@@ -341,5 +342,34 @@ Felsefe | Performans 1 | 15.01.2027 | -''')) {
     final st = buildStats(_state());
     expect(st['wt'], 500);
     expect(st.containsKey('wq'), isTrue);
+  });
+
+  test('otomatik takip: açılış/kapanış aralıkları', () {
+    final d = DateTime(2026, 12, 11);
+    AppEvent o(int h, int m) => AppEvent(app: 'Notes+', open: true, at: d.add(Duration(hours: h, minutes: m)));
+    AppEvent c(int h, int m) => AppEvent(app: 'Notes+', open: false, at: d.add(Duration(hours: h, minutes: m)));
+    final now = d.add(const Duration(hours: 23));
+    final spans = buildSpans([
+      o(20, 0), c(20, 40), // 40 dk
+      o(20, 41), c(21, 0), // 1 dk kesinti → birleşir
+      c(21, 5), // yetim kapanış → yok sayılır
+      o(21, 30), o(21, 35), c(22, 0), // çift açılış → ilki geçerli
+      o(22, 10), c(22, 10), // 0 sn → atılır
+    ], now);
+    expect(spans.length, 2);
+    expect(spans[0].minutes, 60);
+    expect(spans[1].minutes, 30);
+    final day = usageOn(spans, d);
+    expect(day.minutes, 90);
+    expect(day.breaks, [30]);
+    expect(fmtClockHm(day.first!), '20:00');
+    // Kapanışı gelmeyen açılış 4 saatte kesilir; yakın zamandaysa "şu an" sayılır.
+    final long = buildSpans([o(10, 0)], now);
+    expect(long.single.capped, isTrue);
+    expect(long.single.minutes, 240);
+    final live = buildSpans([o(22, 30)], now);
+    expect(live.single.live, isTrue);
+    expect(live.single.minutes, 30);
+    expect(dailyUsageMinutes(spans, now).last, 90);
   });
 }

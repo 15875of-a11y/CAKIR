@@ -87,7 +87,7 @@ class DayBars extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Toplam ${fmtMinutes(total)} • günde ortalama ${fmtMinutes(total ~/ values.length)}', style: TextStyle(color: p.muted, fontSize: 12.5)),
+        Text('Toplam ${fmtMinutes(total)} • günde ortalama ${total > 0 && total < values.length ? '<1 dk' : fmtMinutes((total / values.length).round())}', style: TextStyle(color: p.muted, fontSize: 12.5)),
         const SizedBox(height: 12),
         SizedBox(
           height: height,

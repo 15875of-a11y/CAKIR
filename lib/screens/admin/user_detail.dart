@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../cloud/admin_data.dart';
 import '../../cloud/admin_source.dart';
+import '../../cloud/app_usage.dart';
 import '../../routine.dart';
 import '../../theme.dart';
 import '../../util.dart';
@@ -22,10 +23,16 @@ class UserDetailScreen extends StatefulWidget {
 
 class _UserDetailScreenState extends State<UserDetailScreen> {
   late AdminSnapshot snap = widget.snap;
+  late Future<List<AppEvent>> _usage = widget.source.appEvents(widget.userId);
 
   Future<void> _reload() async {
     final s = await widget.source.load();
-    if (mounted) setState(() => snap = s);
+    if (mounted) {
+      setState(() {
+        snap = s;
+        _usage = widget.source.appEvents(widget.userId);
+      });
+    }
   }
 
   Future<void> _act(Future<void> Function() fn) async {
@@ -147,6 +154,35 @@ class _UserDetailScreenState extends State<UserDetailScreen> {
                   ),
                 const SectionTitle('Son 7 gün • uygulamada'),
                 Panel(child: DayBars(values: dailyAppMinutes(sessions, now), now: now, color: p.info)),
+                FutureBuilder<List<AppEvent>>(
+                  future: _usage,
+                  builder: (context, f) {
+                    final evs = f.data ?? const <AppEvent>[];
+                    final spans = buildSpans(evs, now);
+                    final d = usageOn(spans, dayOf(now));
+                    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      SectionTitle('$trackedApp • otomatik takip'),
+                      Panel(
+                        child: evs.isEmpty
+                            ? Text(
+                                f.connectionState == ConnectionState.waiting ? 'Yükleniyor…' : 'Kayıt yok. Kullanıcı Kısayollar otomasyonunu kurmamış.',
+                                style: TextStyle(color: p.muted),
+                              )
+                            : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                Text(
+                                  d.sessions == 0
+                                      ? 'Bugün çalışma yok'
+                                      : 'Bugün ${fmtMinutes(d.minutes)} • ${d.sessions} oturum • ${fmtClockHm(d.first!)}–${spans.any((x) => x.live) ? 'şu an' : fmtClockHm(d.last!)}'
+                                          '${d.breaks.isEmpty ? '' : ' • ${d.breaks.length} ara (${fmtMinutes(d.breaks.fold(0, (a, b) => a + b))})'}',
+                                  style: const TextStyle(fontWeight: FontWeight.w800),
+                                ),
+                                const SizedBox(height: 12),
+                                DayBars(values: dailyUsageMinutes(spans, now), now: now, color: p.success),
+                              ]),
+                      ),
+                    ]);
+                  },
+                ),
                 SectionTitle('Admin notu', trailing: TextButton(
                   onPressed: () async {
                     final n = await _prompt('Admin notu (sadece sen görürsün)', u.adminNote, lines: 3);
