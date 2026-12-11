@@ -36,8 +36,8 @@ export const defaultMachine: MachineProfile = {
   id: 'default', name: 'CoreXY Pen Plotter (FluidNC)',
   bedW: 230, bedH: 310, paperX: 0, paperY: 0, origin: 'bottom-left',
   penMode: 'm3', zUp: 5, zDown: 0, zFeed: 3000,
-  m3Up: 'M3 S2000', m3Mid: 'M3 S1000', m3Down: 'M3 S200', customUp: 'G0 Z5', customDown: 'G1 Z0 F3000',
-  penUpDelay: 0.12, penDownDelay: 0.15,
+  m3Up: 'M3 S2500', m3Mid: 'M3 S1500', m3Down: 'M3 S0', customUp: 'G0 Z5', customDown: 'G1 Z0 F3000',
+  penUpDelay: 0.6, penDownDelay: 0.5,
   drawFeed: 3000, travelFeed: 6000, accel: 200, maxRate: 8000, junctionDev: 0.01,
   stepsPerMm: 80, kinematics: 'corexy',
   header: 'G21 ; mm\nG90 ; mutlak koordinat', footer: '',
@@ -203,7 +203,8 @@ export function generate(groups: Group[], m: MachineProfile, pens: Map<string, P
     if (m.penMode === 'z') out.push(`G1 Z${f(z)} F${Math.round(m.zFeed)}`);
     else if (m.penMode === 'm3') out.push(m.m3Down);
     else out.push(...m.customDown.split('\n'));
-    const dl = pen?.downDelay ?? m.penDownDelay;
+    // servoda makinenin bekleme süresinin altına inme (kalem tam inmeden çizim başlamasın)
+    const dl = m.penMode === 'm3' ? Math.max(pen?.downDelay ?? 0, m.penDownDelay) : pen?.downDelay ?? m.penDownDelay;
     if (dl > 0) out.push(`G4 P${f(dl)}`);
     return out;
   };

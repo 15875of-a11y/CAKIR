@@ -4,6 +4,7 @@ import { Card, Btn, Seg, Field, Num, ask } from '../components/ui';
 import { connect, disconnect, cmd, runSmall, frameGcode, pauseJob, resumeJob, stopJob, penUpCmd, penDownCmd, penMidCmd, jogStep, jogCancel } from '../lib/jobs';
 import { PenCalib } from '../components/PenCalib';
 import { TapMap } from '../components/TapMap';
+import { BorderJog } from '../components/BorderJog';
 import { SerialConn } from '../lib/machine';
 import { paperSize } from '../store';
 import { clockDuration, formatDuration } from '../lib/geom';
@@ -132,6 +133,8 @@ export function MachinePage() {
               <Btn size="sm" variant="soft" icon={<CornerDownLeft size={14} />} onClick={() => runSmall(`G90\n${penUpCmd(m)}\nG0 X0 Y0`)} title="Kalem yukarıda köşeye gider (kâğıdı yerleştirmek için)">Makro 1 · Köşe (kalem yukarı)</Btn>
               <Btn size="sm" variant="soft" icon={<PenLine size={14} />} onClick={() => runSmall(`G90\n${penUpCmd(m)}\nG0 X0 Y0\n${penDownCmd(m)}`)} title="Köşeye gider ve kalemi indirir (kalemi takmak için)">Makro 2 · Köşe + kalem indir</Btn>
             </div>
+            <hr className="sep" />
+            <BorderJog />
           </Card>
           <TapMap />
           <PenCalib />

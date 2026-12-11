@@ -148,11 +148,12 @@ export async function initStore() {
       const m0 = servedFromDevice ? { ...defaultMachine, host: location.host } : defaultMachine;
       await db.machines.put(m0); machines = [m0];
     }
-    // Kalem ayarı: yukarı 2000, orta 1000, aşağı 200 (servo). Kayıtlı profillere bir kez uygulanır.
-    if (!(await db.kv.get('penPreset2000'))) {
-      machines = machines.map((x) => ({ ...x, penMode: 'm3' as const, m3Up: 'M3 S2000', m3Mid: 'M3 S1000', m3Down: 'M3 S200' }));
+    // Kalem ayarı (GRBL-Plotter ile aynı): servo yukarı 2500, orta 1500, aşağı 0; bekleme 0.6 / 0.5 sn.
+    // Kayıtlı profillere bir kez uygulanır.
+    if (!(await db.kv.get('penPreset2500'))) {
+      machines = machines.map((x) => ({ ...x, penMode: 'm3' as const, m3Up: 'M3 S2500', m3Mid: 'M3 S1500', m3Down: 'M3 S0', penUpDelay: 0.6, penDownDelay: 0.5 }));
       await db.machines.bulkPut(machines);
-      await db.kv.put({ key: 'penPreset2000', value: true });
+      await db.kv.put({ key: 'penPreset2500', value: true });
     }
     const prefs = (await db.kv.get('prefs'))?.value as State['prefs'] | undefined;
     const mid = ((await db.kv.get('machineId'))?.value as string) ?? machines[0].id;

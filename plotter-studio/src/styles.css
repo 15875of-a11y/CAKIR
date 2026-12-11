@@ -347,3 +347,5 @@ textarea.code { width: 100%; resize: vertical; color: var(--text); }
 .stage-modes input { accent-color: var(--accent); margin: 0; }
 .canvas.jog-mode, .canvas.jog-mode [data-oid] { cursor: crosshair !important; }
 @media (max-width: 700px) { .stage-modes { bottom: 58px; max-width: calc(100% - 20px); overflow-x: auto; } .stage-modes label { padding: 6px 8px; font-size: 12px; } }
+.border-jog { grid-template-columns: repeat(3, 46px); grid-template-rows: repeat(3, 46px); gap: 6px; }
+.jog button:disabled { opacity: .4; cursor: default; }
