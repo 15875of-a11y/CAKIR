@@ -52,6 +52,11 @@ export async function jogStep(dx: number, dy: number, feed: number) {
 }
 
 export function penUpCmd(m: MachineProfile) { return m.penMode === 'z' ? `G0 Z${m.zUp}` : m.penMode === 'm3' ? m.m3Up : m.customUp.split('\n')[0]; }
+const sOf = (c: string, d: number) => { const r = /S\s*(-?[\d.]+)/i.exec(c); return r ? parseFloat(r[1]) : d; };
+export function penMidZ(m: MachineProfile) { return m.zMid ?? Math.round(((m.zUp + m.zDown) / 2) * 100) / 100; }
+export function penMidS(m: MachineProfile) { return m.m3Mid ? sOf(m.m3Mid, 0) : Math.round((sOf(m.m3Up, 0) + sOf(m.m3Down, 1000)) / 2); }
+/** Orta konum: kalem kâğıda değmez ama tam yukarıda da değil (kalem takma, bekleme). */
+export function penMidCmd(m: MachineProfile) { return m.penMode === 'm3' ? `M3 S${penMidS(m)}` : `G0 Z${penMidZ(m)}`; }
 export function penDownCmd(m: MachineProfile) { return m.penMode === 'z' ? `G1 Z${m.zDown} F${m.zFeed}` : m.penMode === 'm3' ? m.m3Down : m.customDown.split('\n')[0]; }
 
 /** Frame tour around the design bounding box (pen up). */

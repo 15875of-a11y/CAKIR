@@ -13,6 +13,7 @@ export interface MachineProfile {
   penMode: PenMode;
   zUp: number; zDown: number; zFeed: number;
   m3Up: string; m3Down: string;          // e.g. "M3 S30" / "M3 S90"
+  zMid?: number; m3Mid?: string;          // orta konum (kalem takma / bekleme)
   customUp: string; customDown: string;
   penUpDelay: number; penDownDelay: number; // seconds
   drawFeed: number; travelFeed: number;   // mm/min

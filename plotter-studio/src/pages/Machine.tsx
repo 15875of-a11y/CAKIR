@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../store';
 import { Card, Btn, Seg, Field, Num, ask } from '../components/ui';
-import { connect, disconnect, cmd, runSmall, frameGcode, pauseJob, resumeJob, stopJob, penUpCmd, penDownCmd, jogStep, jogCancel } from '../lib/jobs';
+import { connect, disconnect, cmd, runSmall, frameGcode, pauseJob, resumeJob, stopJob, penUpCmd, penDownCmd, penMidCmd, jogStep, jogCancel } from '../lib/jobs';
 import { PenCalib } from '../components/PenCalib';
 import { SerialConn } from '../lib/machine';
 import { paperSize } from '../store';
 import { clockDuration, formatDuration } from '../lib/geom';
 import { CameraRecorder } from '../components/Camera';
-import { Wifi, Usb, MonitorPlay, Power, Home, Unlock, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Crosshair, PenLine, Frame, CornerDownLeft, Terminal, Pause, Play, Square, RotateCcw, Gauge, Send, Trash2, MoveDiagonal } from 'lucide-react';
+import { Wifi, Usb, MonitorPlay, Power, Home, Unlock, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Crosshair, PenLine, CircleDot, Frame, CornerDownLeft, Terminal, Pause, Play, Square, RotateCcw, Gauge, Send, Trash2, MoveDiagonal } from 'lucide-react';
 
 export function MachinePage() {
   const conn = useStore((s) => s.conn);
@@ -118,6 +118,7 @@ export function MachinePage() {
                 <Field label="Hız"><Num value={feed} onChange={setFeed} suffix="mm/dk" step={500} min={100} /></Field>
                 <div className="row wrap">
                   <Btn variant="soft" icon={<ArrowUp size={15} />} onClick={() => cmd(penUpCmd(m))}>Kalem yukarı</Btn>
+                  <Btn variant="soft" icon={<CircleDot size={15} />} onClick={() => cmd(penMidCmd(m))}>Orta</Btn>
                   <Btn variant="soft" icon={<ArrowDown size={15} />} onClick={() => cmd(penDownCmd(m))}>Kalem aşağı</Btn>
                 </div>
               </div>
