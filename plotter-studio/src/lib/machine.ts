@@ -157,8 +157,8 @@ export class SerialConn extends Conn {
     setTimeout(() => {
       if (this.connected && !this.heard) this.ev.line(
         'Makineden hâlâ cevap yok. Kontrol et: (1) Doğru COM portunu mu seçtin? Listede birden fazla varsa diğerini dene. ' +
-        '(2) Arduino Serial Monitor, LaserGRBL, UGS, FluidNC Web Installer gibi başka bir program portu açık tutuyor olabilir, kapat. ' +
-        '(3) Ayarlar’daki baud hızı 115200 olmalı (FluidNC ve GRBL varsayılanı). ' +
+        '(2) GRBL-Plotter, LaserGRBL, UGS, Arduino Serial Monitor gibi başka bir program portu tutuyor olabilir: o programı tamamen kapat (sadece COM penceresini değil, ana pencereyi). ' +
+        '(3) Ayarlar’daki baud hızı 115200 olmalı (GRBL 1.1 ve FluidNC varsayılanı). ' +
         '(4) Kablo sadece şarj kablosu olabilir; veri kablosuyla dene. (5) Makinenin güç adaptörü takılı mı?', 'sys');
     }, 9000);
   }
@@ -169,6 +169,11 @@ export class SerialConn extends Conn {
     this.ev.line('Kart yeniden başlatılıyor (RTS)…', 'sys');
     try {
       await this.port.setSignals({ dataTerminalReady: false, requestToSend: true });
+      await new Promise((r) => setTimeout(r, 150));
+      await this.port.setSignals({ dataTerminalReady: false, requestToSend: false });
+      // Arduino (GRBL 1.1, CH340): reset DTR ile olur
+      await new Promise((r) => setTimeout(r, 100));
+      await this.port.setSignals({ dataTerminalReady: true, requestToSend: false });
       await new Promise((r) => setTimeout(r, 150));
       await this.port.setSignals({ dataTerminalReady: false, requestToSend: false });
     } catch { /* */ }
