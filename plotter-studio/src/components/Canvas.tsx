@@ -1,7 +1,8 @@
 import React, { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useStore, paperSize } from '../store';
-import { localGeo, objMatrix, objCorners, pathD, type Obj } from '../lib/objects';
-import { machineToPaper } from '../lib/gcode';
+import { localGeo, objMatrix, objCorners, pathD, worldPaths, type Obj } from '../lib/objects';
+import { machineToPaper, paperToMachine } from '../lib/gcode';
+import { runSmall, penUpCmd } from '../lib/jobs';
 import { Btn } from './ui';
 import { Maximize, ZoomIn, ZoomOut, Grid3x3, Route, PenLine, Undo2, Redo2 } from 'lucide-react';
 
@@ -45,6 +46,10 @@ export function Canvas({ onReady }: { onReady?: (fit: () => void) => void }) {
   const pinch = useRef<{ d: number; z: number; mx: number; my: number; cx: number; cy: number } | null>(null);
   const [guides, setGuides] = useState<{ v?: number; h?: number }>({});
   const [cursor, setCursor] = useState<[number, number] | null>(null);
+  // Düzenle / Şeklin başına git / Dokunulan yere git
+  const [jogMode, setJogMode] = useState<'edit' | 'figure' | 'click'>('edit');
+  const [jogTarget, setJogTarget] = useState<[number, number] | null>(null);
+  const tap = useRef<{ x: number; y: number; mx: number; my: number; oid: string | null } | null>(null);
 
   useLayoutEffect(() => {
     const el = wrap.current!;
@@ -104,6 +109,11 @@ export function Canvas({ onReady }: { onReady?: (fit: () => void) => void }) {
       return;
     }
     const [mx, my] = toMm(e.clientX, e.clientY);
+    if (jogMode !== 'edit' && e.button === 0) {
+      tap.current = { x: e.clientX, y: e.clientY, mx, my, oid: (e.target as Element).closest('[data-oid]')?.getAttribute('data-oid') ?? null };
+      drag.current = { t: 'pan', sx: e.clientX, sy: e.clientY, cx: view.cx, cy: view.cy };
+      return;
+    }
     const t = (e.target as Element).closest('[data-h]') as SVGElement | null;
     const h = t?.dataset.h;
     if (h && sel && !sel.locked) {
@@ -168,7 +178,25 @@ export function Canvas({ onReady }: { onReady?: (fit: () => void) => void }) {
       updateObj(o.id, { rotation: Math.round(r * 10) / 10 }, false);
     }
   };
+  const jogTo = async (x: number, y: number) => {
+    if (!conn) { useStore.getState().toast('Önce Makine sayfasından bağlan', 'err'); return; }
+    let [X, Y] = paperToMachine(machine, pw, ph)(x, y);
+    X = Math.min(machine.bedW, Math.max(0, X)); Y = Math.min(machine.bedH, Math.max(0, Y));
+    setJogTarget(machineToPaper(machine, pw, ph)(X, Y));
+    await runSmall(`G90\n${penUpCmd(machine)}\nG0 X${X.toFixed(2)} Y${Y.toFixed(2)}`);
+  };
   const onUp = (e: React.PointerEvent) => {
+    const tp = tap.current;
+    tap.current = null;
+    if (tp && pointers.current.size <= 1 && Math.hypot(e.clientX - tp.x, e.clientY - tp.y) < 8) {
+      if (jogMode === 'click') jogTo(tp.mx, tp.my);
+      else if (tp.oid) {
+        const o = project.objects.find((x) => x.id === tp.oid);
+        const first = o ? worldPaths(o, penOf(o)?.width ?? 0.5).find((q) => q.length)?.[0] : undefined;
+        if (o) select(o.id);
+        if (first) jogTo(first[0], first[1]);
+      } else useStore.getState().toast('Bir şekle dokun: makine o şeklin başlangıç noktasına gider', 'info');
+    }
     pointers.current.delete(e.pointerId);
     if (pointers.current.size < 2) pinch.current = null;
     if (drag.current && drag.current.t !== 'pan') commit();
@@ -199,7 +227,7 @@ export function Canvas({ onReady }: { onReady?: (fit: () => void) => void }) {
 
   return (
     <div className="stage" ref={wrap}>
-      <svg ref={svgRef} className="canvas" viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onPointerLeave={() => setCursor(null)}>
+      <svg ref={svgRef} className={`canvas${jogMode !== 'edit' ? ' jog-mode' : ''}`} viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onPointerLeave={() => setCursor(null)}>
         <defs>
           <filter id="paperShadow" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy={3 / view.z} stdDeviation={10 / view.z} floodColor="#000" floodOpacity=".45" /></filter>
           <style>{`.g1{stroke:#0f172a;stroke-opacity:.05;stroke-width:${0.6 / view.z}}.g5{stroke:#6e5cff;stroke-opacity:.12;stroke-width:${0.8 / view.z}}`}</style>
@@ -238,6 +266,10 @@ export function Canvas({ onReady }: { onReady?: (fit: () => void) => void }) {
             </g>
           );
         })()}
+        {jogTarget && jogMode !== 'edit' && <g pointerEvents="none">
+          <line x1={jogTarget[0] - 8 / view.z} y1={jogTarget[1]} x2={jogTarget[0] + 8 / view.z} y2={jogTarget[1]} stroke="#8b7bff" strokeWidth={1.4 / view.z} />
+          <line x1={jogTarget[0]} y1={jogTarget[1] - 8 / view.z} x2={jogTarget[0]} y2={jogTarget[1] + 8 / view.z} stroke="#8b7bff" strokeWidth={1.4 / view.z} />
+        </g>}
         {head && <g pointerEvents="none">
           <circle cx={head[0]} cy={head[1]} r={9 / view.z} fill="rgba(61,214,245,.18)" stroke="#3dd6f5" strokeWidth={1.5 / view.z} />
           <circle cx={head[0]} cy={head[1]} r={2.5 / view.z} fill={(status?.mpos[2] ?? 5) < (machine.zUp + machine.zDown) / 2 ? '#f43f5e' : '#3dd6f5'} />
@@ -246,6 +278,13 @@ export function Canvas({ onReady }: { onReady?: (fit: () => void) => void }) {
       <div className="stage-info">
         <span className="chip"><b>{project.paper === 'Özel' ? 'Özel' : project.paper}</b> {pw.toFixed(0)}×{ph.toFixed(0)} mm</span>
         {cursor && <span className="chip desk-only">X <b>{cursor[0].toFixed(1)}</b> Y <b>{cursor[1].toFixed(1)}</b></span>}
+      </div>
+      <div className="stage-modes" role="radiogroup" aria-label="Dokunma modu">
+        {([['edit', 'Şekli düzenle'], ['figure', 'Şeklin başına git'], ['click', 'Dokunulan yere git']] as const).map(([k, l]) => (
+          <label key={k} className={jogMode === k ? 'on' : ''}>
+            <input type="radio" name="jogmode" checked={jogMode === k} onChange={() => setJogMode(k)} />{l}
+          </label>
+        ))}
       </div>
       <div className="stage-toolbar">
         <Btn size="sm" icon={<Undo2 size={16} />} onClick={undo} title="Geri al (Ctrl+Z)" />

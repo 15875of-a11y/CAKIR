@@ -341,3 +341,9 @@ textarea.code { width: 100%; resize: vertical; color: var(--text); }
 .tm-target .dot { fill: var(--accent); }
 .tm-target { animation: tm-pop .35s ease-out; transform-box: fill-box; transform-origin: center; }
 @keyframes tm-pop { from { opacity: 0; transform: scale(2.2); } to { opacity: 1; transform: scale(1); } }
+.stage-modes { position: absolute; left: 50%; bottom: 66px; transform: translateX(-50%); display: flex; gap: 2px; padding: 4px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line2); box-shadow: var(--shadow); backdrop-filter: blur(20px); z-index: 5; white-space: nowrap; }
+.stage-modes label { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 9px; font-size: 12.5px; color: var(--text2); cursor: pointer; }
+.stage-modes label.on { background: var(--accent-soft); color: var(--text); font-weight: 600; }
+.stage-modes input { accent-color: var(--accent); margin: 0; }
+.canvas.jog-mode, .canvas.jog-mode [data-oid] { cursor: crosshair !important; }
+@media (max-width: 700px) { .stage-modes { bottom: 58px; max-width: calc(100% - 20px); overflow-x: auto; } .stage-modes label { padding: 6px 8px; font-size: 12px; } }
