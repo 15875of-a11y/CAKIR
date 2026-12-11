@@ -139,7 +139,12 @@ export class SerialConn extends Conn {
     const nav = navigator as unknown as { serial?: { requestPort(): Promise<SerialPortLike> } };
     if (!nav.serial) throw new Error('Bu tarayıcı USB seri bağlantıyı desteklemiyor. Bilgisayarda Chrome veya Edge kullanın.');
     this.port = await nav.serial.requestPort();
-    await this.port.open({ baudRate: this.baud });
+    try { await this.port.open({ baudRate: this.baud }); }
+    catch (e) {
+      const msg = (e as Error).message || '';
+      if (/already open/i.test(msg)) throw new Error('Bu port zaten bu sayfada açık. Bağlantıyı kes ya da sayfayı yenile.');
+      throw new Error('COM portu açılamadı: başka bir program kullanıyor. GRBL-Plotter’ı Görev Yöneticisi’nden tamamen kapat ya da USB kablosunu çıkarıp tak, sonra tekrar dene. (' + msg + ')');
+    }
     // ESP32 (FluidNC) kartları: tarayıcı portu açınca DTR/RTS açık kalır ve kart reset/boot
     // modunda takılır → hiç cevap gelmez. Sinyalleri bırakıp kartın açılmasına izin ver.
     try { await this.port.setSignals?.({ dataTerminalReady: false, requestToSend: false }); } catch { /* */ }
