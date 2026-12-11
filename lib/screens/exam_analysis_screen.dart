@@ -1,0 +1,437 @@
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../exam_analysis.dart';
+import '../theme.dart';
+import '../util.dart';
+import '../widgets/common.dart';
+import 'exams.dart';
+import 'topics.dart';
+
+void openExamAnalysis(BuildContext context, String examId) {
+  Navigator.of(context).push(MaterialPageRoute(builder: (_) => ExamAnalysisScreen(examId: examId)));
+}
+
+Color levelColor(Palette p, SectionLevel l) => switch (l) {
+      SectionLevel.base => p.danger,
+      SectionLevel.mid => p.accent,
+      SectionLevel.good => p.info,
+      SectionLevel.top => p.success,
+    };
+
+String _h(double h) => h < 1 ? '${(h * 60).round()} dk' : '${h.toStringAsFixed(1).replaceAll('.', ',')} sa';
+
+/// Tek bir denemenin analizi: bölümler, kaynak önerisi, eksik konular, yorum.
+class ExamAnalysisScreen extends StatelessWidget {
+  const ExamAnalysisScreen({super.key, required this.examId});
+  final String examId;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context);
+    final p = Palette.of(context);
+    final exam = s.mockExams.where((m) => m.id == examId).firstOrNull;
+    if (exam == null) {
+      return Scaffold(appBar: AppBar(), body: const Center(child: Text('Deneme bulunamadı')));
+    }
+    final a = analyzeExam(s, exam);
+    final color = exam.kind == 'TYT' ? p.info : const Color(0xFFA78BFA);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(exam.name.isEmpty ? '${exam.kind} Denemesi' : exam.name),
+        actions: [
+          TextButton.icon(
+            onPressed: () => openExamEditor(context, kind: exam.kind, existing: exam),
+            icon: const Icon(Icons.edit_rounded, size: 18),
+            label: const Text('Düzenle'),
+          ),
+        ],
+      ),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 720),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(18, 4, 18, 32),
+            children: [
+              // Özet
+              Panel(
+                gradient: LinearGradient(
+                  colors: [color.withValues(alpha: 0.18), p.card],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('${exam.kind} • ${fmtDate(exam.date)}',
+                              style: TextStyle(color: p.muted, fontWeight: FontWeight.w600, fontSize: 12.5)),
+                          Text(fmtNet(exam.net),
+                              style: const TextStyle(fontSize: 42, fontWeight: FontWeight.w800, letterSpacing: -1.5)),
+                          Text('net / ${a.total} soru', style: TextStyle(color: p.muted, fontSize: 12.5)),
+                        ],
+                      ),
+                    ),
+                    if (a.prevNet != null)
+                      Tag(
+                        '${exam.net - a.prevNet! >= 0 ? '+' : ''}${fmtNet(exam.net - a.prevNet!)} önceki',
+                        color: exam.net >= a.prevNet! ? p.success : p.danger,
+                        icon: exam.net >= a.prevNet! ? Icons.trending_up_rounded : Icons.trending_down_rounded,
+                      ),
+                  ],
+                ),
+              ),
+
+              // Genel yorum
+              const SectionTitle('Genel yorum'),
+              Panel(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final c in a.comments)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 9),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(top: 6),
+                              child: Icon(Icons.circle, size: 6, color: p.accent),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(child: Text(c, style: const TextStyle(height: 1.5, fontSize: 14))),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+
+              // Kapatırsan ne kazanırsın
+              if (a.gaps.isNotEmpty) ...[
+                const SectionTitle('Eksiklerini kapatırsan'),
+                Row(
+                  children: [
+                    Expanded(
+                      child: StatTile(
+                        label: 'Süre',
+                        value: _h(a.totalHours),
+                        icon: Icons.schedule_rounded,
+                        color: p.info,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: StatTile(
+                        label: 'Kapanış',
+                        value: '${a.daysToClose} gün',
+                        icon: Icons.event_available_rounded,
+                        color: p.accent,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: StatTile(
+                        label: 'Net kazancı',
+                        value: '+${fmtNet(a.totalGain)}',
+                        icon: Icons.trending_up_rounded,
+                        color: p.success,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+
+              // Bölümler
+              const SectionTitle('Bölüm bölüm'),
+              for (final r in a.sections) _SectionCard(r: r),
+
+              // Eksik konular
+              SectionTitle(
+                'Eksik konular — yol haritası',
+                trailing: a.gaps.isEmpty
+                    ? null
+                    : TextButton(
+                        onPressed: () {
+                          final n = scheduleGaps(s, [for (final g in a.gaps) g.topic]);
+                          HapticFeedback.mediumImpact();
+                          toast(context, '$n eksik konu ajandaya dağıtıldı');
+                        },
+                        child: const Text('Ajandaya dağıt'),
+                      ),
+              ),
+              if (a.gaps.isEmpty)
+                Panel(
+                  child: EmptyState(
+                    icon: Icons.checklist_rounded,
+                    title: 'Eksik konu işaretlenmedi',
+                    message: 'Düzenle\'ye bas, her dersin altında "Yanlış / boş konuları işaretle" kısmından '
+                        'kaçırdığın konuları seç. Yol haritan ona göre çıkar.',
+                    action: FilledButton.tonal(
+                      onPressed: () => openExamEditor(context, kind: exam.kind, existing: exam),
+                      child: const Text('Konuları işaretle'),
+                    ),
+                  ),
+                )
+              else
+                Panel(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Column(
+                    children: [
+                      for (var i = 0; i < a.gaps.length; i++) _GapRow(index: i + 1, gap: a.gaps[i]),
+                    ],
+                  ),
+                ),
+              const SizedBox(height: 12),
+              Text(
+                'Süre tahmini: bitmemiş konularda hedef süre ve hedef sorudan kalan kısım (soru başına ~1,5 dk); '
+                'bitmiş konularda 1 saatlik tekrar. Günlük sürenin %${(gapShare * 100).round()}\'ı eksiklere ayrılır. '
+                'Net kazancı, kaçan her soru için ~1,1 net varsayar.',
+                style: TextStyle(color: p.faint, fontSize: 11.5, height: 1.5),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SectionCard extends StatelessWidget {
+  const _SectionCard({required this.r});
+  final SectionResult r;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    final c = levelColor(p, r.level);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Panel(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(child: Text(r.section.name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15))),
+                Tag(levelName(r.level), color: c),
+                const SizedBox(width: 8),
+                Text('${fmtNet(r.net)}/${r.total}', style: const TextStyle(fontWeight: FontWeight.w800)),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Bar(value: r.ratio.clamp(0.0, 1.0), color: c, height: 6),
+            const SizedBox(height: 6),
+            Text('D ${r.correct} • Y ${r.wrong} • B ${r.blank}',
+                style: TextStyle(color: p.muted, fontSize: 12, fontWeight: FontWeight.w600)),
+            const SizedBox(height: 8),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.menu_book_rounded, size: 16, color: c),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(resourceFor(r.level), style: TextStyle(fontSize: 12.5, height: 1.45, color: p.text)),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _GapRow extends StatelessWidget {
+  const _GapRow({required this.index, required this.gap});
+  final int index;
+  final GapTopic gap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    final t = gap.topic;
+    return InkWell(
+      onTap: () => showTopicSheet(context, t),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+        child: Row(
+          children: [
+            Container(
+              width: 26,
+              height: 26,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: p.danger.withValues(alpha: 0.13), shape: BoxShape.circle),
+              child: Text('$index', style: TextStyle(color: p.danger, fontWeight: FontWeight.w800, fontSize: 12)),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(t.name, style: const TextStyle(fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 2),
+                  Text(
+                    '${t.subject.fullName} • ${gap.count} soru kaçtı • '
+                    '${gap.done ? 'bitmiş: tekrar et' : 'henüz bitmedi'}',
+                    style: TextStyle(color: p.muted, fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(_h(gap.hours), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+                Text('+${fmtNet(gap.netGain)} net', style: TextStyle(color: p.success, fontSize: 11.5, fontWeight: FontWeight.w700)),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Son denemelerin eksik haritası
+// ---------------------------------------------------------------------------
+
+class GapMapCard extends StatelessWidget {
+  const GapMapCard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context);
+    final p = Palette.of(context);
+    final items = gapMap(s);
+    if (items.isEmpty) return const SizedBox.shrink();
+    final top = items.take(6).toList();
+    final hours = items.fold(0.0, (a, g) => a + g.hours);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionTitle(
+          'Eksik haritası (son 5 deneme)',
+          trailing: TextButton(
+            onPressed: () {
+              final n = scheduleGaps(s, [for (final g in items.take(10)) g.topic]);
+              HapticFeedback.mediumImpact();
+              toast(context, '$n konu ajandaya dağıtıldı');
+            },
+            child: const Text('Ajandaya dağıt'),
+          ),
+        ),
+        Panel(
+          padding: const EdgeInsets.fromLTRB(0, 10, 0, 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+                child: Text(
+                  '${items.length} konuda soru kaçırdın. Hepsini kapatmak yaklaşık ${_h(hours)}.',
+                  style: TextStyle(color: p.muted, fontSize: 13),
+                ),
+              ),
+              for (final g in top)
+                InkWell(
+                  onTap: () => showTopicSheet(context, g.topic),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                    child: Row(
+                      children: [
+                        SubjectBadge(label: g.topic.subject.short, color: g.topic.subject.color, size: 32),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(g.topic.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5)),
+                              Text('${g.exams} denemede, toplam ${g.count} soru',
+                                  style: TextStyle(color: p.faint, fontSize: 11.5, fontWeight: FontWeight.w600)),
+                            ],
+                          ),
+                        ),
+                        Text(_h(g.hours), style: TextStyle(color: p.muted, fontWeight: FontWeight.w700, fontSize: 12.5)),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Metinden içe aktarma
+// ---------------------------------------------------------------------------
+
+const _sample = '''#ÇAKIR-DENEME
+ad: 345 TYT-3
+sinav: TYT
+tarih: 2026-12-06
+Türkçe: 40 soru 28 D 7 Y
+Sosyal Bilimler: 20 soru 11 D 4 Y
+Temel Matematik: 40 soru 18 D 9 Y
+Fen Bilimleri: 20 soru 7 D 5 Y
+eksik: tyt-mat-9-1-1 x2; tyt-tur-t-1-3''';
+
+Future<void> showImportExamDialog(BuildContext context) async {
+  final ctrl = TextEditingController();
+  String? error;
+  await showDialog(
+    context: context,
+    builder: (c) => StatefulBuilder(
+      builder: (c, set) => AlertDialog(
+        title: const Text('Sonuç metnini yapıştır'),
+        content: SizedBox(
+          width: 520,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Deneme sonuç PDF\'ini yapay zekâya gönder, sana bu biçimde bir metin hazırlasın. '
+                'Metni buraya yapıştırınca deneme, soru sayıları ve eksik konular birlikte eklenir.',
+                style: TextStyle(fontSize: 13, height: 1.45),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: ctrl,
+                minLines: 6,
+                maxLines: 12,
+                style: const TextStyle(fontFamily: 'monospace', fontSize: 12.5),
+                decoration: InputDecoration(hintText: _sample, errorText: error, errorMaxLines: 3),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c), child: const Text('Vazgeç')),
+          FilledButton(
+            onPressed: () {
+              final s = AppScope.read(context);
+              try {
+                final exam = parseExamText(s, ctrl.text);
+                s.saveMockExam(exam);
+                Navigator.pop(c);
+                openExamAnalysis(context, exam.id);
+              } on FormatException catch (e) {
+                set(() => error = e.message);
+              }
+            },
+            child: const Text('Ekle ve analiz et'),
+          ),
+        ],
+      ),
+    ),
+  );
+}

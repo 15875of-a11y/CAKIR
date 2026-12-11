@@ -1,0 +1,345 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:cakir/cloud/admin_data.dart';
+import 'package:cakir/exam_analysis.dart';
+import 'package:cakir/models.dart';
+import 'package:cakir/oys.dart';
+import 'package:cakir/pace.dart';
+import 'package:cakir/plotter.dart';
+import 'package:cakir/routine.dart';
+import 'package:cakir/session.dart';
+import 'package:cakir/util.dart';
+import 'package:cakir/school.dart';
+import 'package:cakir/state.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+AppState _state() {
+  final s = AppState();
+  s.curriculum = Curriculum.fromJson(jsonDecode(File('assets/curriculum.json').readAsStringSync()));
+  return s;
+}
+
+void main() {
+  test('eski sürüm yedeği (school / eksik konu alanı yok) yüklenir', () {
+    final s = _state();
+    s.importBackup(jsonEncode({
+      'app': 'cakir',
+      'version': 1,
+      'settings': {'name': 'A', 'field': 'SAY', 'onboarded': true},
+      'progress': {
+        'tyt-mat-9-1-1': {'s': 2}
+      },
+      'logs': [],
+      'tasks': [],
+      'exams': [
+        {
+          'id': 'e1',
+          'd': '2026-12-01T00:00:00.000',
+          'k': 'TYT',
+          'n': 'D1',
+          's': {
+            'tur': [30, 5]
+          }
+        }
+      ],
+    }));
+    expect(s.mockExams, hasLength(1));
+    expect(s.mockExams.first.missed, isEmpty);
+    expect(s.school, isEmpty);
+    expect(s.statusOf('tyt-mat-9-1-1'), TopicStatus.done);
+  });
+
+  test('soru sayısı ve eksik konular kaydedilip geri okunur', () {
+    final m = MockExam(
+      id: 'x',
+      date: DateTime(2026, 12, 6),
+      kind: 'TYT',
+      name: 'D',
+      scores: {'sos': const Score(10, 4, 25), 'tur': const Score(30, 5)},
+      missed: {'tyt-mat-9-1-1': 2},
+    );
+    final back = MockExam.fromJson(jsonDecode(jsonEncode(m.toJson())));
+    expect(back.scores['sos']!.total, 25);
+    expect(back.scores['tur']!.total, isNull);
+    expect(back.countOf(tytSections[1]), 25);
+    expect(back.missed['tyt-mat-9-1-1'], 2);
+  });
+
+  test('sonuç metni içe aktarılır', () {
+    final s = _state();
+    final m = parseExamText(s, '''#ÇAKIR-DENEME
+ad: 345 TYT-3
+sinav: TYT
+tarih: 06.12.2026
+Türkçe: 40 soru 28 D 7 Y
+Sosyal Bilimler: 25 soru 11 D 4 Y
+Temel Matematik: 18 D 9 Y
+Fen Bilimleri: 20 soru 7 D 5 Y
+eksik: tyt-mat-9-1-1 x2; tyt-tur-t-1-3; olmayan-konu''');
+    expect(m.kind, 'TYT');
+    expect(m.name, '345 TYT-3');
+    expect(m.date, DateTime(2026, 12, 6));
+    expect(m.scores['tur']!.correct, 28);
+    expect(m.scores['sos']!.total, 25);
+    expect(m.scores['mat']!.wrong, 9);
+    expect(m.scores['fen']!.total, isNull);
+    expect(m.missed, {'tyt-mat-9-1-1': 2, 'tyt-tur-t-1-3': 1});
+
+    s.saveMockExam(m);
+    final a = analyzeExam(s, m);
+    expect(a.sections, hasLength(4));
+    expect(a.total, 125);
+    expect(a.gaps, hasLength(2));
+    expect(a.totalHours, greaterThan(0));
+  });
+
+  test('okul notları: ortalama, ağırlıklı ortalama, gereken not', () {
+    final s = _state();
+    SchoolExam x(String c, double? score, {String kind = 'Yazılı', int no = 1}) => SchoolExam(
+        id: '$c$kind$no', course: c, term: 1, kind: kind, no: no, date: DateTime(2026, 11, 1), score: score);
+    s.saveSchoolExam(x('Matematik', 60));
+    s.saveSchoolExam(x('Matematik', 80, kind: 'Performans'));
+    s.saveSchoolExam(x('Matematik', null, no: 2));
+    s.saveSchoolExam(x('Tarih', 90));
+    final sums = termSummaries(s, 1);
+    final mat = sums.firstWhere((c) => c.course.name == 'Matematik');
+    expect(mat.average, 70);
+    // 3 sınavda 85 ortalama için: 85*3 - 140 = 115 -> ulaşılamaz
+    expect(mat.needed(85), 115);
+    expect(mat.needed(50), 10);
+    // Matematik 6 saat, Tarih 2 saat: (70*6 + 90*2) / 8 = 75
+    expect(termAverage(s, 1), 75);
+    // eski kayıt (sx alanı yok) yine yüklenir
+    final back = _state()..importBackup(s.exportBackup());
+    expect(back.schoolExams, hasLength(4));
+  });
+
+  test('okul notları metinden aktarılır', () {
+    final s = _state();
+    final list = parseSchoolText(s, '''#ÇAKIR-OKUL
+dönem: 1
+Matematik | Yazılı 1 | 05.11.2026 | 78 | ayt-mat-11-1-1; ayt-mat-11-1-2
+Fizik | Yazılı 1 | 18.12.2026 | - | ayt-fiz-11-1-1
+Edebiyat | Performans 2 | 20.11.2026 | 92,5''');
+    expect(list, hasLength(3));
+    expect(list[0].course, 'Matematik');
+    expect(list[0].score, 78);
+    expect(list[0].topicIds, ['ayt-mat-11-1-1', 'ayt-mat-11-1-2']);
+    expect(list[1].pending, isTrue);
+    expect(list[1].date, DateTime(2026, 12, 18));
+    expect(list[2].course, 'Türk Dili ve Edebiyatı');
+    expect(list[2].kind, 'Performans');
+    expect(list[2].no, 2);
+    expect(list[2].score, 92.5);
+  });
+
+  test('haftalık program: çalışma süresi, ödev payı, akış ve soru sayacı', () {
+    final s = _state();
+    // Pazartesi: kütüphane 16:20–20:00 = 220 dk → molalarla ~183 dk.
+    expect(studyMinutesOn(s, DateTime.monday), 183);
+    // Çarşamba dershane günü: yalnız 90 dk kütüphane.
+    expect(studyMinutesOn(s, DateTime.wednesday), 75);
+    expect(weeklyStudyMinutes(s), greaterThan(20 * 60));
+
+    final t0 = today();
+    final hw = Homework(id: 'h', title: 'Limit testleri', due: addDays(t0, 2), questions: 60);
+    s.homework.add(hw);
+    // 90 dk, 3 güne bölünür.
+    expect(homeworkShare(hw, t0), 30);
+    expect(homeworkShare(hw, addDays(t0, 3)), 0);
+
+    final flow = buildDayFlow(s, t0);
+    final study = flow.items.where((i) => isStudyBlock(i.block.kind));
+    if (study.isNotEmpty) {
+      expect(study.first.tasks.first.homework, hw);
+      expect(study.first.tasks.first.order, 1);
+    }
+
+    s.logQuestions(subjectId: 'tyt-mat', questions: 40, correct: 30, wrong: 6);
+    s.completeHomework(hw, questions: 60);
+    final w = weekQuestions(s);
+    expect(w.total, 100);
+    expect(w.bySubject['tyt-mat'], 40);
+    expect(weekQuestionsText(s, w), contains('100 / 500'));
+
+    // Kaydet / geri yükle: program ve ödev korunur.
+    s.routine.removeWhere((b) => b.weekday == DateTime.saturday);
+    final restored = _state()..importBackup(jsonEncode(s.toJson()));
+    expect(restored.routine.length, s.routine.length);
+    expect(restored.homework.single.done, isTrue);
+    expect(restored.settings.weeklyQuestions, 500);
+  });
+
+  test('OYS raporu (Excel) okunur, e-Okul notu korunur, kazanımlar eklenir', () {
+    final s = _state();
+    final x = parseOysReport(s, File('test/fixtures/oys_ornek_15012027.xlsx').readAsBytesSync(),
+        fileName: 'oys_ornek_15012027.xlsx');
+    expect(x.course, 'Kimya');
+    expect(x.term, 1);
+    expect(x.no, 2);
+    expect(x.score, 62);
+    expect(x.date, DateTime(2027, 1, 15));
+    expect(x.outcomes, hasLength(2));
+    final hiz = x.outcomes.firstWhere((o) => o.name.startsWith('Tepkime Hızı'));
+    expect(hiz.max, 80);
+    expect(hiz.got, 42);
+    expect(hiz.topicId, 'ayt-kim-11-1-2');
+
+    // e-Okul notu (metinden) önce girildiyse OYS puanı onu ezmez.
+    s.mergeSchoolExam(parseSchoolText(s, 'Seçmeli Kimya (4 saat) | Yazılı 2 | 10.01.2027 | 64').single);
+    final m = s.mergeSchoolExam(x, keepScore: true);
+    expect(s.schoolExams, hasLength(1));
+    expect(m.score, 64);
+    expect(m.outcomes, hasLength(2));
+    expect(m.topicIds, contains('ayt-kim-11-1-2'));
+    expect(courseOf(s, 'Kimya').hours, 4);
+    expect(weakOutcomes(s).single.outcome.name, startsWith('Tepkime Hızı'));
+  });
+
+  test('devamsızlık, yıl sonu, kazanım satırları ve diploma tahmini', () {
+    final s = _state();
+    final list = parseSchoolText(s, '''#ÇAKIR-OKUL
+dönem: 1
+devamsızlık: özürlü 8; özürsüz 3,5
+yılsonu: 9=70; 10=80
+Matematik (6 saat) | Yazılı 1 | - | 90
+> Dörtgenlerin Açı ve Alan Özellikleri | 50 | 40
+Yabancı Dil | Yazılı 1 | - | 60''');
+    for (final x in list) {
+      s.mergeSchoolExam(x);
+    }
+    expect(s.absentExcused, 8);
+    expect(s.absentUnexcused, 3.5);
+    expect(s.yearAverages, {9: 70.0, 10: 80.0});
+    expect(s.schoolExams.first.outcomes.single.topicId, 'ayt-mat-11-2-7');
+    // (90·6 + 60·4) / 10 = 78 → 11. sınıf 78, 12 varsayılan 78 → diploma 76,5.
+    expect(termAverage(s, 1), closeTo(78, 1e-9));
+    final d = diplomaEstimate(s)!;
+    expect(d.diploma, closeTo(76.5, 1e-9));
+    expect(d.yksPoints, closeTo(76.5 * 5 * 0.12, 1e-9));
+    final restored = _state()..importBackup(jsonEncode(s.toJson()));
+    expect(restored.absentUnexcused, 3.5);
+    expect(restored.schoolExams.first.outcomes.single.got, 40);
+  });
+
+  test('plotter: performans 100 sayılır, metin Plotter Studio bağlantısına gömülür', () {
+    final s = _state();
+    for (final x in parseSchoolText(s, '''Felsefe | Yazılı 1 | - | 59
+Felsefe | Yazılı 2 | 20.01.2027 | -
+Felsefe | Performans 1 | 15.01.2027 | -''')) {
+      s.mergeSchoolExam(x);
+    }
+    final c = termSummaries(s, 1).single;
+    // 70 ortalama: düz hesapta iki sınavda 75,5; performans 100 olursa yazılıda 51 yeter.
+    expect(c.needed(70), closeTo(75.5, 1e-9));
+    expect(c.needed(70, perf100: true), closeTo(51, 1e-9));
+
+    final uri = plotterUri(name: 'Felsefe Performans 1', text: 'Çevre ve felsefe: ğüşıöç', size: 6);
+    expect(uri.toString(), startsWith(plotterStudioUrl));
+    final payload = uri.fragment.substring('cakir='.length);
+    final job = jsonDecode(utf8.decode(base64Url.decode(base64Url.normalize(payload)))) as Map<String, dynamic>;
+    expect(job['text'], 'Çevre ve felsefe: ğüşıöç');
+    expect(job['name'], 'Felsefe Performans 1');
+    expect(plotterPages('a' * 2300), 3);
+  });
+
+  test('çalışma oturumu: adımlar süreye sığar, mola eklenir, ders tipine göre değişir', () {
+    final s = _state();
+    PlanTask task(String sub, String topic, int m, int q) =>
+        PlanTask(id: 'x', date: today(), kind: TaskKind.study, title: 't', subjectId: sub, topicIds: [topic], minutes: m, questions: q);
+
+    final mat = buildSession(s, task('tyt-mat', 'tyt-mat-t-1-1', 75, 50));
+    final work = mat.steps.where((x) => x.kind != StepKind.rest).fold(0, (a, x) => a + x.minutes);
+    expect(work, 75);
+    expect(mat.steps.any((x) => x.kind == StepKind.examples), isTrue);
+    expect(mat.steps.any((x) => x.kind == StepKind.rest), isTrue);
+    expect(mat.steps.where((x) => x.kind == StepKind.test).single.title, '50 soru test');
+    expect(mat.faq.map((f) => f.q), contains('Video izlerken not alayım mı?'));
+
+    final tur = buildSession(s, task('tyt-tur', 'tyt-tur-t-1-1', 50, 40));
+    expect(tur.steps.any((x) => x.kind == StepKind.examples), isFalse);
+    expect(tur.steps.firstWhere((x) => x.kind == StepKind.learn).title, 'Kısa konu anlatımı');
+    // Türkçede zamanın çoğu soruya gider.
+    final t = tur.steps.firstWhere((x) => x.kind == StepKind.test).minutes;
+    expect(t, greaterThan(tur.steps.firstWhere((x) => x.kind == StepKind.learn).minutes));
+
+    // Okulda işlenen konu: video yerine okul notu.
+    s.setSchoolTopic('ayt-mat', 'ayt-mat-11-1-1');
+    final okul = buildSession(s, task('ayt-mat', 'ayt-mat-11-1-1', 90, 50));
+    expect(okul.steps.firstWhere((x) => x.kind == StepKind.learn).title, startsWith('Okulda işlendi'));
+  });
+
+  test('süre takibi: kronometre kaydedilir, kişisel hız planı gerçekçi yapar', () {
+    final s = _state();
+    expect(paceFactor(s), 1);
+    final d = addDays(today(), -1);
+    for (var i = 0; i < 4; i++) {
+      final t = PlanTask(id: 'p$i', date: d, kind: TaskKind.study, title: 't', minutes: 50, done: true);
+      t.stepSec = [30 * 60, 30 * 60]; // 60 dk sürdü
+      s.tasks.add(t);
+    }
+    expect(paceFactor(s), closeTo(1.2, 0.001));
+
+    final t = PlanTask(id: 'r', date: today(), kind: TaskKind.study, title: 't', minutes: 40);
+    expect(realisticMinutes(t, 1.2), 48);
+    t.stepSec = [120, 0];
+    t.stepIndex = 1;
+    t.solved = 12;
+    t.runStart = DateTime.now().subtract(const Duration(seconds: 60));
+    final back = PlanTask.fromJson(jsonDecode(jsonEncode(t.toJson())) as Map<String, dynamic>);
+    expect(back.stepSec, [120, 0]);
+    expect(back.stepIndex, 1);
+    expect(back.solved, 12);
+    expect(back.running, isTrue);
+    expect(back.spentSec, inInclusiveRange(180, 182));
+    expect(stepRange(40).fast, 30);
+  });
+
+  test('admin: oturum süreleri günlere bölünür, özet ve komut ilerlemesi doğru', () {
+    final d = DateTime(2026, 12, 9); // Çarşamba
+    final now = d.add(const Duration(hours: 20));
+    final s1 = CloudSession(id: 1, userId: 'a', startedAt: d.subtract(const Duration(minutes: 30)), lastPing: d.add(const Duration(minutes: 45)));
+    final s2 = CloudSession(id: 2, userId: 'a', startedAt: d.add(const Duration(hours: 17)), lastPing: d.add(const Duration(hours: 17, seconds: 10)));
+    expect(appSecondsOn([s1], d), 45 * 60);
+    expect(appSecondsOn([s1], addDays(d, -1)), 30 * 60);
+    expect(s2.seconds, 60); // en az 1 dk
+    expect(dailyAppMinutes([s1, s2], now, days: 2), [30, 46]);
+
+    final a = CloudProfile(id: 'a', name: 'Ali', lastSeen: now.subtract(const Duration(seconds: 40)), stats: {'wq': 120, 'wt': 500, 'wm': 300}, statsAt: now);
+    final b = CloudProfile(id: 'b', email: 'zey@x.com', lastSeen: now.subtract(const Duration(days: 3)));
+    final adm = CloudProfile(id: 'z', name: 'Admin', role: 'admin');
+    final snap = AdminSnapshot(
+      now: now,
+      profiles: [a, b, adm],
+      sessions: [s1, s2],
+      activity: [CloudActivity(id: 1, userId: 'b', at: now.subtract(const Duration(hours: 1)), kind: 'questions', questions: 30)],
+      commands: [
+        CloudCommand(id: 1, kind: 'task', title: 'x'),
+        CloudCommand(id: 2, kind: 'message', title: 'y', target: 'a'),
+      ],
+      receipts: [CloudReceipt(commandId: 1, userId: 'a', status: 'done'), CloudReceipt(commandId: 1, userId: 'b')],
+    );
+    final sa = summarize(snap, a);
+    expect(sa.online, isTrue);
+    expect(sa.todayMin, 46);
+    expect(sa.loginsToday, 1); // s1 dün başladı
+    expect(sa.weekQuestions, 120);
+    expect(sa.behindOn(now), isFalse); // Çarşamba: 2 gün geçti, sınır 500×2/7×0,8 ≈ 114
+    final sb = summarize(snap, b);
+    expect(sb.online, isFalse);
+    expect(sb.weekQuestions, 30);
+    expect(sb.inactive(now), isTrue);
+    expect(sb.openCommands, 1);
+    expect(b.displayName, 'zey');
+    expect(snap.progressOf(snap.commands[0]), (targets: 2, seen: 2, done: 1));
+    expect(snap.progressOf(snap.commands[1]).targets, 1);
+    expect(snap.nameOf(null), 'Herkes');
+    expect(snap.commands[0].toInsert()['target'], isNull);
+    expect(CloudCommand(kind: 'homework', due: DateTime(2026, 1, 5)).toInsert()['due'], '2026-01-05');
+
+    final st = buildStats(_state());
+    expect(st['wt'], 500);
+    expect(st.containsKey('wq'), isTrue);
+  });
+}

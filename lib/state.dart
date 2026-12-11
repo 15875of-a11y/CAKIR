@@ -1,0 +1,841 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'models.dart';
+import 'planner.dart';
+import 'util.dart';
+
+/// Tekrar aralıkları (gün): konu bittikten sonra 1, 3, 7, 21 ve 45 gün.
+const reviewIntervals = [1, 3, 7, 21, 45];
+
+class TopicStats {
+  int minutes = 0;
+  int questions = 0;
+  int correct = 0;
+  int wrong = 0;
+}
+
+class AppState extends ChangeNotifier {
+  static const _key = 'cakir_state_v1';
+  static const _curKey = 'cakir_curriculum_v1';
+
+  SharedPreferences? _prefs;
+  late Curriculum curriculum;
+  Curriculum? _builtin;
+  bool customCurriculum = false;
+  bool ready = false;
+
+  Settings settings = Settings();
+  final Map<String, TopicProgress> progress = {};
+  final List<StudyLog> logs = [];
+  final List<PlanTask> tasks = [];
+  final List<MockExam> mockExams = [];
+
+  /// Konu rehberleri (assets/guides.json).
+  final Map<String, TopicGuide> guides = {};
+
+  /// Okul sınavları ve notları.
+  final List<SchoolExam> schoolExams = [];
+
+  /// Ders saati değişiklikleri: ders adı → haftalık saat.
+  final Map<String, int> courseHours = {};
+
+  /// Devamsızlık (gün): özürlü, özürsüz.
+  double absentExcused = 0, absentUnexcused = 0;
+
+  /// Geçmiş yılların yıl sonu ortalamaları: sınıf → ortalama.
+  final Map<int, double> yearAverages = {};
+
+  /// Haftalık program (okul, dershane, kütüphane…).
+  final List<RoutineBlock> routine = defaultRoutine();
+
+  /// Dershane / koç ödevleri.
+  final List<Homework> homework = [];
+
+  /// Okulda bu hafta: ders id → hocanın işlediği konu.
+  final Map<String, SchoolMark> school = {};
+
+  final Map<String, TopicStats> _stats = {};
+  bool _statsDirty = true;
+
+  /// Bulut bağlantısı için olay dinleyicisi (görev bitti, soru girildi...).
+  void Function(String kind, Map<String, dynamic> data)? onEvent;
+
+  void _emit(String kind, Map<String, dynamic> data) {
+    try {
+      onEvent?.call(kind, data);
+    } catch (e) {
+      debugPrint('ÇAKIR: olay gönderilemedi: $e');
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // Yükleme / kaydetme
+  // -------------------------------------------------------------------------
+
+  Future<void> load() async {
+    final raw = await rootBundle.loadString('assets/curriculum.json');
+    _builtin = Curriculum.fromJson(jsonDecode(raw));
+    curriculum = _builtin!;
+    try {
+      final g = jsonDecode(await rootBundle.loadString('assets/guides.json')) as Map<String, dynamic>;
+      guides.addAll({
+        for (final e in (g['topics'] as Map<String, dynamic>).entries)
+          e.key: TopicGuide.fromJson(e.value as Map<String, dynamic>),
+      });
+    } catch (e) {
+      debugPrint('ÇAKIR: rehberler okunamadı: $e');
+    }
+    try {
+      _prefs = await SharedPreferences.getInstance();
+      final custom = _prefs!.getString(_curKey);
+      if (custom != null) {
+        curriculum = Curriculum.fromJson(jsonDecode(custom));
+        customCurriculum = true;
+      }
+      final s = _prefs!.getString(_key);
+      if (s != null) _restore(jsonDecode(s) as Map<String, dynamic>);
+    } catch (e) {
+      debugPrint('ÇAKIR: kayıt okunamadı: $e');
+    }
+    ready = true;
+    notifyListeners();
+  }
+
+  void _restore(Map<String, dynamic> j) {
+    settings = Settings.fromJson((j['settings'] ?? <String, dynamic>{}) as Map<String, dynamic>);
+    progress
+      ..clear()
+      ..addAll({
+        for (final e in ((j['progress'] ?? <String, dynamic>{}) as Map<String, dynamic>).entries)
+          e.key: TopicProgress.fromJson(e.value as Map<String, dynamic>),
+      });
+    logs
+      ..clear()
+      ..addAll([for (final l in (j['logs'] ?? const [])) StudyLog.fromJson(l)]);
+    tasks
+      ..clear()
+      ..addAll([for (final t in (j['tasks'] ?? const [])) PlanTask.fromJson(t)]);
+    mockExams
+      ..clear()
+      ..addAll([for (final m in (j['exams'] ?? const [])) MockExam.fromJson(m)]);
+    schoolExams
+      ..clear()
+      ..addAll([for (final x in (j['sx'] ?? const [])) SchoolExam.fromJson(x)]);
+    courseHours
+      ..clear()
+      ..addAll({
+        for (final e in ((j['ch'] ?? <String, dynamic>{}) as Map<String, dynamic>).entries) e.key: e.value as int,
+      });
+    final dv = (j['dv'] ?? const [0, 0]) as List;
+    absentExcused = (dv[0] as num).toDouble();
+    absentUnexcused = (dv[1] as num).toDouble();
+    yearAverages
+      ..clear()
+      ..addAll({
+        for (final e in ((j['ys'] ?? <String, dynamic>{}) as Map<String, dynamic>).entries)
+          int.parse(e.key): (e.value as num).toDouble(),
+      });
+    if (j['rt'] != null) {
+      routine
+        ..clear()
+        ..addAll([for (final b in j['rt'] as List) RoutineBlock.fromJson(b as Map<String, dynamic>)]);
+    }
+    homework
+      ..clear()
+      ..addAll([for (final h in (j['hw'] ?? const [])) Homework.fromJson(h as Map<String, dynamic>)]);
+    school
+      ..clear()
+      ..addAll({
+        for (final e in ((j['school'] ?? <String, dynamic>{}) as Map<String, dynamic>).entries)
+          e.key: SchoolMark.fromJson(e.value as Map<String, dynamic>),
+      });
+    _statsDirty = true;
+  }
+
+  Map<String, dynamic> toJson() => {
+        'app': 'cakir',
+        'version': 1,
+        'savedAt': DateTime.now().toIso8601String(),
+        'settings': settings.toJson(),
+        'progress': {
+          for (final e in progress.entries)
+            if (!e.value.isEmpty) e.key: e.value.toJson(),
+        },
+        'logs': [for (final l in logs) l.toJson()],
+        'tasks': [for (final t in tasks) t.toJson()],
+        'exams': [for (final m in mockExams) m.toJson()],
+        'school': {for (final e in school.entries) e.key: e.value.toJson()},
+        'sx': [for (final x in schoolExams) x.toJson()],
+        if (courseHours.isNotEmpty) 'ch': courseHours,
+        'rt': [for (final b in routine) b.toJson()],
+        if (absentExcused + absentUnexcused > 0) 'dv': [absentExcused, absentUnexcused],
+        if (yearAverages.isNotEmpty) 'ys': {for (final e in yearAverages.entries) '${e.key}': e.value},
+        if (homework.isNotEmpty) 'hw': [for (final h in homework) h.toJson()],
+      };
+
+  void _changed() {
+    _statsDirty = true;
+    notifyListeners();
+    _save();
+  }
+
+  Future<void> _save() async {
+    try {
+      await _prefs?.setString(_key, jsonEncode(toJson()));
+    } catch (e) {
+      debugPrint('ÇAKIR: kaydedilemedi: $e');
+    }
+  }
+
+  /// Yedek metni (JSON). Müfredat özelse o da eklenir.
+  String exportBackup() {
+    final j = toJson();
+    if (customCurriculum) j['curriculum'] = curriculum.toJson();
+    return const JsonEncoder.withIndent(' ').convert(j);
+  }
+
+  /// Yedekten geri yükler. Hata olursa açıklayıcı bir istisna fırlatır.
+  void importBackup(String text) {
+    final j = jsonDecode(text.trim());
+    if (j is! Map<String, dynamic> || j['app'] != 'cakir') {
+      throw const FormatException('Bu bir ÇAKIR yedeği değil.');
+    }
+    if (j['curriculum'] != null) {
+      setCurriculum(Curriculum.fromJson(j['curriculum']), save: false);
+    }
+    _restore(j);
+    _changed();
+  }
+
+  void resetAll() {
+    settings = Settings(onboarded: true);
+    progress.clear();
+    logs.clear();
+    tasks.clear();
+    mockExams.clear();
+    school.clear();
+    schoolExams.clear();
+    courseHours.clear();
+    routine
+      ..clear()
+      ..addAll(defaultRoutine());
+    homework.clear();
+    absentExcused = 0;
+    absentUnexcused = 0;
+    yearAverages.clear();
+    _changed();
+  }
+
+  // -------------------------------------------------------------------------
+  // Rehber, kontrol listesi, okulda bu hafta
+  // -------------------------------------------------------------------------
+
+  TopicGuide? guideOf(String topicId) => guides[topicId];
+
+  /// Konunun kontrol listesi: rehberde madde varsa o, yoksa genel adımlar.
+  List<String> checklistOf(String topicId) {
+    final g = guides[topicId];
+    return (g != null && g.checklist.isNotEmpty) ? g.checklist : genericChecklist;
+  }
+
+  ({int done, int total}) checklistProgress(String topicId) {
+    final list = checklistOf(topicId);
+    final checks = progress[topicId]?.checks ?? const <int>{};
+    return (done: checks.where((i) => i < list.length).length, total: list.length);
+  }
+
+  void toggleCheck(String topicId, int index) {
+    final p = progressOf(topicId);
+    if (!p.checks.remove(index)) p.checks.add(index);
+    if (p.status == TopicStatus.none && p.checks.isNotEmpty) p.status = TopicStatus.studying;
+    _changed();
+  }
+
+  void setSchoolTopic(String subjectId, String? topicId) {
+    if (topicId == null) {
+      school.remove(subjectId);
+    } else {
+      school[subjectId] = SchoolMark(topicId, DateTime.now());
+    }
+    _changed();
+  }
+
+  void saveSchoolExam(SchoolExam x) {
+    schoolExams.removeWhere((e) => e.id == x.id);
+    schoolExams.add(x);
+    schoolExams.sort((a, b) => a.date.compareTo(b.date));
+    _changed();
+  }
+
+  /// Aynı ders/dönem/sınav varsa günceller, yoksa ekler. [keepScore]: var olan
+  /// not ve tarih korunur, yalnız boş alanlar ve kazanımlar doldurulur (OYS).
+  SchoolExam mergeSchoolExam(SchoolExam x, {bool keepScore = false}) {
+    SchoolExam? old;
+    for (final e in schoolExams) {
+      if (e.course == x.course && e.term == x.term && e.kind == x.kind && e.no == x.no) old = e;
+    }
+    if (old == null) {
+      saveSchoolExam(x);
+      return x;
+    }
+    if (x.score != null && (!keepScore || old.score == null)) old.score = x.score;
+    if (!keepScore) old.date = x.date;
+    if (x.outcomes.isNotEmpty) old.outcomes = x.outcomes;
+    if (x.topicIds.isNotEmpty) old.topicIds = x.topicIds;
+    if (old.topicIds.isEmpty) old.topicIds = {for (final o in old.outcomes) ?o.topicId}.toList();
+    _changed();
+    return old;
+  }
+
+  void removeSchoolExam(String id) {
+    schoolExams.removeWhere((e) => e.id == id);
+    _changed();
+  }
+
+  void setAttendance(double excused, double unexcused) {
+    absentExcused = excused;
+    absentUnexcused = unexcused;
+    _changed();
+  }
+
+  void setYearAverage(int grade, double? avg) {
+    if (avg == null) {
+      yearAverages.remove(grade);
+    } else {
+      yearAverages[grade] = avg;
+    }
+    _changed();
+  }
+
+  void setCourseHours(String course, int hours) {
+    courseHours[course] = hours;
+    _changed();
+  }
+
+  bool isSchoolTopic(String topicId) => school.values.any((m) => m.topicId == topicId);
+
+  /// Konuya en son ne zaman çalışıldı (kayıt ya da tamamlanan görev).
+  DateTime? lastActivity(String topicId) {
+    DateTime? last;
+    for (final l in logs) {
+      if (l.topicId == topicId && (last == null || l.date.isAfter(last))) last = l.date;
+    }
+    for (final t in tasks) {
+      if (t.done && t.topicIds.contains(topicId) && (last == null || t.date.isAfter(last))) last = t.date;
+    }
+    return last;
+  }
+
+  // -------------------------------------------------------------------------
+  // Müfredat
+  // -------------------------------------------------------------------------
+
+  void setCurriculum(Curriculum c, {bool save = true}) {
+    curriculum = c;
+    customCurriculum = true;
+    _prefs?.setString(_curKey, jsonEncode(c.toJson()));
+    if (save) _changed();
+  }
+
+  void restoreBuiltinCurriculum() {
+    if (_builtin == null) return;
+    curriculum = _builtin!;
+    customCurriculum = false;
+    _prefs?.remove(_curKey);
+    _changed();
+  }
+
+  /// CSV / sekmeli metinden konu ekler.
+  /// Sütunlar: sınav, ders, sınıf, ünite, konu, [kod], [dk], [soru]
+  /// Dönen değer: eklenen konu sayısı.
+  int importTopicsCsv(String text) {
+    final data = curriculum.toJson();
+    final exams = (data['exams'] as List).cast<Map<String, dynamic>>();
+    var added = 0;
+    for (final rawLine in const LineSplitter().convert(text)) {
+      final line = rawLine.trim();
+      if (line.isEmpty) continue;
+      final sep = line.contains('\t') ? '\t' : (line.contains(';') ? ';' : ',');
+      final cols = [for (final c in line.split(sep)) c.trim().replaceAll('"', '')];
+      if (cols.length < 5) continue;
+      final examName = cols[0].toUpperCase();
+      if (examName == 'SINAV' || examName == 'SINAV') continue; // başlık satırı
+      final grade = int.tryParse(cols[2]) ?? 0;
+
+      var exam = exams.firstWhere(
+        (e) => (e['name'] as String).toUpperCase() == examName,
+        orElse: () {
+          final e = <String, dynamic>{
+            'id': fold(examName),
+            'name': examName,
+            'stage': '',
+            'subjects': <dynamic>[],
+          };
+          exams.add(e);
+          return e;
+        },
+      );
+      final subjects = (exam['subjects'] as List).cast<Map<String, dynamic>>();
+      var subject = subjects.firstWhere(
+        (s) => fold(s['name'] as String) == fold(cols[1]),
+        orElse: () {
+          final s = <String, dynamic>{
+            'id': '${exam['id']}-${fold(cols[1]).replaceAll(RegExp(r'[^a-z0-9]'), '')}',
+            'name': cols[1],
+            'short': cols[1].length >= 3 ? cols[1].substring(0, 3).toUpperCase() : cols[1],
+            'color': '64748B',
+            'minutes': 50,
+            'questions': 30,
+            'fields': <String>[],
+            'units': <dynamic>[],
+          };
+          subjects.add(s);
+          return s;
+        },
+      );
+      final units = (subject['units'] as List).cast<Map<String, dynamic>>();
+      var unit = units.firstWhere(
+        (u) => u['grade'] == grade && fold(u['name'] as String) == fold(cols[3]),
+        orElse: () {
+          final no = units.where((u) => u['grade'] == grade).length + 1;
+          final u = <String, dynamic>{
+            'grade': grade,
+            'no': no,
+            'name': cols[3],
+            'topics': <dynamic>[],
+          };
+          units.add(u);
+          return u;
+        },
+      );
+      final topics = (unit['topics'] as List).cast<Map<String, dynamic>>();
+      if (topics.any((t) => fold(t['name'] as String) == fold(cols[4]))) continue;
+      final code = cols.length > 5 && cols[5].isNotEmpty
+          ? cols[5]
+          : '${grade == 0 ? (subject['short'] as String).substring(0, 1) : grade}.${unit['no']}.${topics.length + 1}';
+      topics.add({
+        'id': '${subject['id']}-${newId()}',
+        'code': code,
+        'name': cols[4],
+        if (cols.length > 6 && int.tryParse(cols[6]) != null) 'minutes': int.parse(cols[6]),
+        if (cols.length > 7 && int.tryParse(cols[7]) != null) 'questions': int.parse(cols[7]),
+      });
+      added++;
+    }
+    if (added > 0) setCurriculum(Curriculum.fromJson(data));
+    return added;
+  }
+
+  // -------------------------------------------------------------------------
+  // Konu ilerlemesi
+  // -------------------------------------------------------------------------
+
+  TopicProgress progressOf(String topicId) =>
+      progress.putIfAbsent(topicId, () => TopicProgress());
+
+  TopicStatus statusOf(String topicId) =>
+      progress[topicId]?.status ?? TopicStatus.none;
+
+  int targetMinutes(Topic t) =>
+      progress[t.id]?.targetMinutes ?? t.minutes ?? t.subject.minutes;
+  int targetQuestions(Topic t) =>
+      progress[t.id]?.targetQuestions ?? t.questions ?? t.subject.questions;
+
+  void setStatus(String topicId, TopicStatus status) {
+    final p = progressOf(topicId);
+    if (p.status == status) return;
+    p.status = status;
+    if (status == TopicStatus.done) {
+      p.doneAt = DateTime.now();
+      p.reviewStage = 0;
+      p.nextReview = addDays(today(), reviewIntervals.first);
+    } else {
+      p.doneAt = null;
+      p.nextReview = null;
+      p.reviewStage = 0;
+    }
+    _changed();
+  }
+
+  void toggleDone(String topicId) => setStatus(
+        topicId,
+        statusOf(topicId) == TopicStatus.done ? TopicStatus.none : TopicStatus.done,
+      );
+
+  void setTargets(String topicId, {int? minutes, int? questions}) {
+    final p = progressOf(topicId);
+    p.targetMinutes = minutes;
+    p.targetQuestions = questions;
+    _changed();
+  }
+
+  void setNote(String topicId, String note) {
+    progressOf(topicId).note = note;
+    _changed();
+  }
+
+  void _advanceReview(String topicId) {
+    final p = progressOf(topicId);
+    if (p.status != TopicStatus.done) return;
+    p.reviewStage++;
+    p.nextReview = p.reviewStage < reviewIntervals.length
+        ? addDays(today(), reviewIntervals[p.reviewStage])
+        : null;
+  }
+
+  ({int done, int total}) subjectProgress(Subject s) {
+    var done = 0;
+    for (final t in s.topics) {
+      if (statusOf(t.id) == TopicStatus.done) done++;
+    }
+    return (done: done, total: s.topicCount);
+  }
+
+  ({int done, int total}) examProgress(ExamType e) {
+    var done = 0, total = 0;
+    for (final s in visibleSubjects(e)) {
+      final p = subjectProgress(s);
+      done += p.done;
+      total += p.total;
+    }
+    return (done: done, total: total);
+  }
+
+  /// AYT'de seçilen alana göre görünen dersler.
+  List<Subject> visibleSubjects(ExamType e) => [
+        for (final s in e.subjects)
+          if (s.fields.isEmpty || s.fields.contains(settings.field)) s,
+      ];
+
+  List<Topic> dueReviews(DateTime day) {
+    final out = <Topic>[];
+    for (final e in progress.entries) {
+      final nr = e.value.nextReview;
+      if (e.value.status == TopicStatus.done &&
+          nr != null &&
+          !dayOf(nr).isAfter(day)) {
+        final t = curriculum.topicById[e.key];
+        if (t != null) out.add(t);
+      }
+    }
+    out.sort((a, b) => progress[a.id]!.nextReview!.compareTo(progress[b.id]!.nextReview!));
+    return out;
+  }
+
+  // -------------------------------------------------------------------------
+  // Çalışma kayıtları ve istatistik
+  // -------------------------------------------------------------------------
+
+  void addLog(StudyLog log) {
+    logs.add(log);
+    _changed();
+  }
+
+  void removeLog(String id) {
+    logs.removeWhere((l) => l.id == id);
+    _changed();
+  }
+
+  void _rebuildStats() {
+    _stats.clear();
+    for (final l in logs) {
+      if (l.topicId == null) continue;
+      final s = _stats.putIfAbsent(l.topicId!, TopicStats.new);
+      s.minutes += l.minutes;
+      s.questions += l.questions;
+      s.correct += l.correct;
+      s.wrong += l.wrong;
+    }
+    _statsDirty = false;
+  }
+
+  TopicStats statsOf(String topicId) {
+    if (_statsDirty) _rebuildStats();
+    return _stats[topicId] ?? TopicStats();
+  }
+
+  ({int minutes, int questions}) totalsBetween(DateTime from, DateTime to) {
+    var m = 0, q = 0;
+    for (final l in logs) {
+      final d = dayOf(l.date);
+      if (!d.isBefore(from) && !d.isAfter(to)) {
+        m += l.minutes;
+        q += l.questions;
+      }
+    }
+    return (minutes: m, questions: q);
+  }
+
+  /// Arka arkaya çalışma yapılan gün sayısı (bugün veya dünden geriye).
+  int get streak {
+    final days = <DateTime>{
+      for (final l in logs) dayOf(l.date),
+      for (final t in tasks)
+        if (t.done) dayOf(t.date),
+    };
+    var d = today();
+    if (!days.contains(d)) d = addDays(d, -1);
+    var n = 0;
+    while (days.contains(d)) {
+      n++;
+      d = addDays(d, -1);
+    }
+    return n;
+  }
+
+  // -------------------------------------------------------------------------
+  // Plan / ajanda
+  // -------------------------------------------------------------------------
+
+  List<PlanTask> tasksOn(DateTime day) {
+    final list = [for (final t in tasks) if (sameDay(t.date, day)) t];
+    list.sort((a, b) {
+      if (a.done != b.done) return a.done ? 1 : -1;
+      return a.kind.index.compareTo(b.kind.index);
+    });
+    return list;
+  }
+
+  void addTask(PlanTask t) {
+    tasks.add(t);
+    _changed();
+  }
+
+  void removeTask(String id) {
+    tasks.removeWhere((t) => t.id == id);
+    _changed();
+  }
+
+  void updateTask(PlanTask t) => _changed();
+
+  /// Görevi tamamlar; isteğe bağlı olarak çalışma kaydı ekler ve konuyu günceller.
+  void completeTask(
+    PlanTask t, {
+    int minutes = 0,
+    int questions = 0,
+    int correct = 0,
+    int wrong = 0,
+    bool markTopicDone = false,
+  }) {
+    t.done = true;
+    if (minutes > 0 || questions > 0) {
+      final perTopic = t.topicIds.isEmpty ? 1 : t.topicIds.length;
+      if (t.topicIds.isEmpty) {
+        logs.add(StudyLog(
+          id: newId(),
+          date: DateTime.now(),
+          subjectId: t.subjectId,
+          minutes: minutes,
+          questions: questions,
+          correct: correct,
+          wrong: wrong,
+        ));
+      } else {
+        for (final id in t.topicIds) {
+          logs.add(StudyLog(
+            id: newId(),
+            date: DateTime.now(),
+            topicId: id,
+            subjectId: t.subjectId,
+            minutes: minutes ~/ perTopic,
+            questions: questions ~/ perTopic,
+            correct: correct ~/ perTopic,
+            wrong: wrong ~/ perTopic,
+          ));
+        }
+      }
+    }
+    for (final id in t.topicIds) {
+      if (t.kind == TaskKind.review) {
+        _advanceReview(id);
+      } else if (t.kind == TaskKind.study) {
+        final p = progressOf(id);
+        if (markTopicDone) {
+          if (p.status != TopicStatus.done) {
+            p.status = TopicStatus.done;
+            p.doneAt = DateTime.now();
+            p.reviewStage = 0;
+            p.nextReview = addDays(today(), reviewIntervals.first);
+          }
+        } else if (p.status == TopicStatus.none) {
+          p.status = TopicStatus.studying;
+        }
+      }
+    }
+    _emit('task_done', {
+      'id': t.id,
+      'title': t.title,
+      'subject': t.subjectId,
+      'minutes': minutes,
+      'questions': questions,
+      'correct': correct,
+      'wrong': wrong,
+      'planned': t.minutes,
+      'tracked': t.spentSec ~/ 60,
+    });
+    _changed();
+  }
+
+  void uncompleteTask(PlanTask t) {
+    t.done = false;
+    _changed();
+  }
+
+  /// Bugünden itibaren otomatik planı yeniden üretir.
+  int generatePlan() {
+    final from = today();
+    tasks.removeWhere((t) => t.auto && !t.done && !t.date.isBefore(from));
+    final created = Planner(this).build(from, settings.planDays);
+    tasks.addAll(created);
+    _changed();
+    return created.length;
+  }
+
+  /// Geçmiş günlerde yapılmamış otomatik görevleri bugüne taşır.
+  int carryOverMissed() {
+    final t0 = today();
+    var n = 0;
+    for (final t in tasks) {
+      if (!t.done && t.date.isBefore(t0) && t.kind != TaskKind.exam) {
+        t.date = t0;
+        n++;
+      }
+    }
+    if (n > 0) _changed();
+    return n;
+  }
+
+  int get missedCount {
+    final t0 = today();
+    return tasks
+        .where((t) => !t.done && t.date.isBefore(t0) && t.kind != TaskKind.exam)
+        .length;
+  }
+
+  // -------------------------------------------------------------------------
+  // Denemeler
+  // -------------------------------------------------------------------------
+
+  void saveMockExam(MockExam m) {
+    final isNew = !mockExams.any((x) => x.id == m.id);
+    if (isNew) {
+      _emit('exam', {
+        'title': '${m.kind} • ${m.name}',
+        'questions': m.correct + m.wrong,
+        'correct': m.correct,
+        'wrong': m.wrong,
+        'net': m.net,
+        'kind': m.kind,
+      });
+    }
+    mockExams.removeWhere((x) => x.id == m.id);
+    mockExams.add(m);
+    mockExams.sort((a, b) => a.date.compareTo(b.date));
+    _changed();
+  }
+
+  void removeMockExam(String id) {
+    mockExams.removeWhere((m) => m.id == id);
+    _changed();
+  }
+
+  List<MockExam> examsOf(String kind) =>
+      [for (final m in mockExams) if (m.kind == kind) m];
+
+  // -------------------------------------------------------------------------
+  // Haftalık program, ödevler, soru kaydı
+  // -------------------------------------------------------------------------
+
+  List<RoutineBlock> blocksOn(int weekday) =>
+      [for (final b in routine) if (b.weekday == weekday) b]..sort((a, b) => a.start.compareTo(b.start));
+
+  void saveBlock(RoutineBlock b) {
+    if (!routine.contains(b)) routine.add(b);
+    _changed();
+  }
+
+  void removeBlock(RoutineBlock b) {
+    routine.remove(b);
+    _changed();
+  }
+
+  void replaceRoutine(List<RoutineBlock> blocks) {
+    routine
+      ..clear()
+      ..addAll(blocks);
+    _changed();
+  }
+
+  void saveHomework(Homework h) {
+    homework.removeWhere((x) => x.id == h.id);
+    homework.add(h);
+    homework.sort((a, b) => a.due.compareTo(b.due));
+    _changed();
+  }
+
+  void removeHomework(String id) {
+    homework.removeWhere((x) => x.id == id);
+    _changed();
+  }
+
+  /// Ödevi bitirir; çözülen soruları haftalık sayaca yazar.
+  void completeHomework(Homework h, {int questions = 0, int correct = 0, int wrong = 0}) {
+    h.done = true;
+    if (questions > 0) {
+      logs.add(StudyLog(
+        id: newId(),
+        date: DateTime.now(),
+        subjectId: h.subjectId,
+        minutes: h.minutes,
+        questions: questions,
+        correct: correct,
+        wrong: wrong,
+      ));
+    }
+    _emit('homework_done', {
+      'id': h.id,
+      'title': h.title,
+      'subject': h.subjectId,
+      'minutes': h.minutes,
+      'questions': questions,
+      'correct': correct,
+      'wrong': wrong,
+    });
+    _changed();
+  }
+
+  /// Serbest soru kaydı (dershanenin haftalık listesi için).
+  void logQuestions({String? subjectId, required int questions, int correct = 0, int wrong = 0, int minutes = 0, DateTime? date}) {
+    logs.add(StudyLog(
+      id: newId(),
+      date: date ?? DateTime.now(),
+      subjectId: subjectId,
+      questions: questions,
+      correct: correct,
+      wrong: wrong,
+      minutes: minutes,
+    ));
+    _emit('questions', {
+      'title': 'Soru kaydı',
+      'subject': subjectId,
+      'minutes': minutes,
+      'questions': questions,
+      'correct': correct,
+      'wrong': wrong,
+    });
+    _changed();
+  }
+
+  // -------------------------------------------------------------------------
+  // Ayarlar
+  // -------------------------------------------------------------------------
+
+  void updateSettings(void Function(Settings s) fn) {
+    fn(settings);
+    _changed();
+  }
+}

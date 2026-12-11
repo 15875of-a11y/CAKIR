@@ -1,0 +1,844 @@
+import 'dart:ui' show Color;
+
+// ---------------------------------------------------------------------------
+// Müfredat (konu ağacı)
+// ---------------------------------------------------------------------------
+
+class Curriculum {
+  Curriculum(this.title, this.exams) {
+    for (final e in exams) {
+      for (final s in e.subjects) {
+        s.exam = e;
+        subjectById[s.id] = s;
+        for (final u in s.units) {
+          u.subject = s;
+          for (final t in u.topics) {
+            t.unit = u;
+            topicById[t.id] = t;
+          }
+        }
+      }
+    }
+  }
+
+  final String title;
+  final List<ExamType> exams;
+  final Map<String, Subject> subjectById = {};
+  final Map<String, Topic> topicById = {};
+
+  factory Curriculum.fromJson(Map<String, dynamic> j) => Curriculum(
+        (j['title'] ?? 'Konu Listesi') as String,
+        [for (final e in (j['exams'] as List)) ExamType.fromJson(e)],
+      );
+
+  Map<String, dynamic> toJson() => {
+        'version': 1,
+        'title': title,
+        'exams': [for (final e in exams) e.toJson()],
+      };
+
+  ExamType? exam(String id) {
+    for (final e in exams) {
+      if (e.id == id) return e;
+    }
+    return null;
+  }
+}
+
+class ExamType {
+  ExamType(this.id, this.name, this.stage, this.subjects);
+  final String id;
+  final String name;
+  final String stage;
+  final List<Subject> subjects;
+
+  factory ExamType.fromJson(Map<String, dynamic> j) => ExamType(
+        j['id'],
+        j['name'],
+        j['stage'] ?? '',
+        [for (final s in (j['subjects'] as List)) Subject.fromJson(s)],
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'stage': stage,
+        'subjects': [for (final s in subjects) s.toJson()],
+      };
+}
+
+class Subject {
+  Subject({
+    required this.id,
+    required this.name,
+    required this.short,
+    required this.colorHex,
+    required this.minutes,
+    required this.questions,
+    required this.fields,
+    required this.units,
+  });
+
+  final String id;
+  final String name;
+  final String short;
+  final String colorHex;
+  final int minutes;
+  final int questions;
+  final List<String> fields;
+  final List<Unit> units;
+  late ExamType exam;
+
+  Color get color => Color(int.parse('FF$colorHex', radix: 16));
+
+  Iterable<Topic> get topics sync* {
+    for (final u in units) {
+      yield* u.topics;
+    }
+  }
+
+  int get topicCount => units.fold(0, (a, u) => a + u.topics.length);
+
+  String get fullName => '${exam.name} $name';
+
+  factory Subject.fromJson(Map<String, dynamic> j) => Subject(
+        id: j['id'],
+        name: j['name'],
+        short: j['short'] ?? (j['name'] as String).substring(0, 3).toUpperCase(),
+        colorHex: (j['color'] ?? '8B5CF6') as String,
+        minutes: (j['minutes'] ?? 50) as int,
+        questions: (j['questions'] ?? 30) as int,
+        fields: [for (final f in (j['fields'] ?? const [])) f as String],
+        units: [for (final u in (j['units'] as List)) Unit.fromJson(u)],
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'short': short,
+        'color': colorHex,
+        'minutes': minutes,
+        'questions': questions,
+        'fields': fields,
+        'units': [for (final u in units) u.toJson()],
+      };
+}
+
+class Unit {
+  Unit(this.grade, this.no, this.name, this.topics);
+  final int grade;
+  final int no;
+  final String name;
+  final List<Topic> topics;
+  late Subject subject;
+
+  String get gradeLabel => grade == 0 ? 'Genel' : '$grade. Sınıf';
+
+  factory Unit.fromJson(Map<String, dynamic> j) => Unit(
+        (j['grade'] ?? 0) as int,
+        (j['no'] ?? 1) as int,
+        j['name'],
+        [for (final t in (j['topics'] as List)) Topic.fromJson(t)],
+      );
+
+  Map<String, dynamic> toJson() => {
+        'grade': grade,
+        'no': no,
+        'name': name,
+        'topics': [for (final t in topics) t.toJson()],
+      };
+}
+
+class Topic {
+  Topic(this.id, this.code, this.name, {this.minutes, this.questions});
+  final String id;
+  final String code;
+  final String name;
+  final int? minutes;
+  final int? questions;
+  late Unit unit;
+
+  Subject get subject => unit.subject;
+
+  factory Topic.fromJson(Map<String, dynamic> j) => Topic(
+        j['id'],
+        j['code'] ?? '',
+        j['name'],
+        minutes: j['minutes'] as int?,
+        questions: j['questions'] as int?,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'code': code,
+        'name': name,
+        if (minutes != null) 'minutes': minutes,
+        if (questions != null) 'questions': questions,
+      };
+}
+
+// ---------------------------------------------------------------------------
+// Kullanıcı verisi
+// ---------------------------------------------------------------------------
+
+enum TopicStatus { none, studying, done }
+
+class TopicProgress {
+  TopicProgress({
+    this.status = TopicStatus.none,
+    this.targetMinutes,
+    this.targetQuestions,
+    this.note = '',
+    this.doneAt,
+    this.reviewStage = 0,
+    this.nextReview,
+    Set<int>? checks,
+  }) : checks = checks ?? {};
+
+  TopicStatus status;
+  int? targetMinutes;
+  int? targetQuestions;
+  String note;
+  DateTime? doneAt;
+  int reviewStage;
+  DateTime? nextReview;
+
+  /// Kontrol listesinde işaretlenen maddelerin sırası.
+  final Set<int> checks;
+
+  bool get isEmpty =>
+      status == TopicStatus.none &&
+      targetMinutes == null &&
+      targetQuestions == null &&
+      note.isEmpty &&
+      checks.isEmpty;
+
+  factory TopicProgress.fromJson(Map<String, dynamic> j) => TopicProgress(
+        status: TopicStatus.values[(j['s'] ?? 0) as int],
+        targetMinutes: j['tm'] as int?,
+        targetQuestions: j['tq'] as int?,
+        note: (j['n'] ?? '') as String,
+        doneAt: _date(j['da']),
+        reviewStage: (j['rs'] ?? 0) as int,
+        nextReview: _date(j['nr']),
+        checks: {for (final c in (j['ck'] ?? const [])) c as int},
+      );
+
+  Map<String, dynamic> toJson() => {
+        's': status.index,
+        if (targetMinutes != null) 'tm': targetMinutes,
+        if (targetQuestions != null) 'tq': targetQuestions,
+        if (note.isNotEmpty) 'n': note,
+        if (doneAt != null) 'da': doneAt!.toIso8601String(),
+        if (reviewStage != 0) 'rs': reviewStage,
+        if (nextReview != null) 'nr': nextReview!.toIso8601String(),
+        if (checks.isNotEmpty) 'ck': (checks.toList()..sort()),
+      };
+}
+
+/// Bir konunun rehberi: ön bilgi, derste dikkat, hocaya sor, kontrol listesi.
+class TopicGuide {
+  const TopicGuide({
+    this.summary = '',
+    this.prereqs = const [],
+    this.listen = const [],
+    this.ask = const [],
+    this.checklist = const [],
+    this.pitfalls = const [],
+  });
+
+  final String summary;
+  final List<String> prereqs;
+  final List<String> listen;
+  final List<String> ask;
+  final List<String> checklist;
+  final List<String> pitfalls;
+
+  static List<String> _l(dynamic v) => [for (final x in (v ?? const [])) x as String];
+
+  factory TopicGuide.fromJson(Map<String, dynamic> j) => TopicGuide(
+        summary: (j['ozet'] ?? '') as String,
+        prereqs: _l(j['on']),
+        listen: _l(j['dinle']),
+        ask: _l(j['sor']),
+        checklist: _l(j['madde']),
+        pitfalls: _l(j['tuzak']),
+      );
+}
+
+/// Rehberi yazılmamış konular için genel çalışma adımları.
+const genericChecklist = [
+  'Konu anlatımını izledim / okudum',
+  'Konunun özetini kendi cümlelerimle çıkardım',
+  'Başlangıç seviyesi soru çözdüm',
+  'Orta seviye soru çözdüm',
+  'Yanlışlarımı inceleyip not aldım',
+  'Zor seviye ve çıkmış soru çözdüm',
+];
+
+/// "Okulda bu hafta" kaydı: hoca hangi konuda.
+class SchoolMark {
+  SchoolMark(this.topicId, this.since);
+  final String topicId;
+  final DateTime since;
+
+  factory SchoolMark.fromJson(Map<String, dynamic> j) =>
+      SchoolMark(j['t'] as String, DateTime.parse(j['d'] as String));
+
+  Map<String, dynamic> toJson() => {'t': topicId, 'd': since.toIso8601String()};
+}
+
+/// Bir çalışma oturumu kaydı (çözülen soru, süre).
+class StudyLog {
+  StudyLog({
+    required this.id,
+    required this.date,
+    this.topicId,
+    this.subjectId,
+    this.minutes = 0,
+    this.questions = 0,
+    this.correct = 0,
+    this.wrong = 0,
+  });
+
+  final String id;
+  final DateTime date;
+  final String? topicId;
+  final String? subjectId;
+  final int minutes;
+  final int questions;
+  final int correct;
+  final int wrong;
+
+  factory StudyLog.fromJson(Map<String, dynamic> j) => StudyLog(
+        id: j['id'],
+        date: DateTime.parse(j['d']),
+        topicId: j['t'] as String?,
+        subjectId: j['sb'] as String?,
+        minutes: (j['m'] ?? 0) as int,
+        questions: (j['q'] ?? 0) as int,
+        correct: (j['c'] ?? 0) as int,
+        wrong: (j['w'] ?? 0) as int,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'd': date.toIso8601String(),
+        if (topicId != null) 't': topicId,
+        if (subjectId != null) 'sb': subjectId,
+        'm': minutes,
+        'q': questions,
+        'c': correct,
+        'w': wrong,
+      };
+}
+
+enum TaskKind { study, review, mixed, exam, custom }
+
+class PlanTask {
+  PlanTask({
+    required this.id,
+    required this.date,
+    required this.kind,
+    required this.title,
+    this.subtitle = '',
+    this.subjectId,
+    this.topicIds = const [],
+    this.minutes = 0,
+    this.questions = 0,
+    this.done = false,
+    this.auto = true,
+    this.stepSec = const [],
+    this.stepIndex = 0,
+    this.runStart,
+    this.solved = 0,
+  });
+
+  /// Oturum takibi: adım başına harcanan saniye, şu anki adım, çalışan kronometrenin
+  /// başlangıcı (null: durdu) ve oturumda sayılan soru.
+  List<int> stepSec;
+  int stepIndex;
+  DateTime? runStart;
+  int solved;
+
+  /// Görevde geçen toplam süre (saniye), çalışan kronometre dahil.
+  int get spentSec =>
+      stepSec.fold(0, (a, b) => a + b) + (runStart == null ? 0 : DateTime.now().difference(runStart!).inSeconds);
+  bool get running => runStart != null;
+
+  final String id;
+  DateTime date;
+  final TaskKind kind;
+  String title;
+  String subtitle;
+  final String? subjectId;
+  final List<String> topicIds;
+  int minutes;
+  int questions;
+  bool done;
+  final bool auto;
+
+  factory PlanTask.fromJson(Map<String, dynamic> j) => PlanTask(
+        id: j['id'],
+        date: DateTime.parse(j['d']),
+        kind: TaskKind.values[(j['k'] ?? 0) as int],
+        title: j['ti'],
+        subtitle: (j['st'] ?? '') as String,
+        subjectId: j['sb'] as String?,
+        topicIds: [for (final t in (j['tp'] ?? const [])) t as String],
+        minutes: (j['m'] ?? 0) as int,
+        questions: (j['q'] ?? 0) as int,
+        done: (j['dn'] ?? false) as bool,
+        auto: (j['a'] ?? true) as bool,
+        stepSec: [for (final x in (j['ss'] ?? const [])) x as int],
+        stepIndex: (j['si'] ?? 0) as int,
+        runStart: j['rs'] == null ? null : DateTime.parse(j['rs'] as String),
+        solved: (j['sq'] ?? 0) as int,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'd': date.toIso8601String(),
+        'k': kind.index,
+        'ti': title,
+        if (subtitle.isNotEmpty) 'st': subtitle,
+        if (subjectId != null) 'sb': subjectId,
+        if (topicIds.isNotEmpty) 'tp': topicIds,
+        'm': minutes,
+        'q': questions,
+        if (done) 'dn': true,
+        if (!auto) 'a': false,
+        if (stepSec.isNotEmpty) 'ss': stepSec,
+        if (stepIndex > 0) 'si': stepIndex,
+        if (runStart != null) 'rs': runStart!.toIso8601String(),
+        if (solved > 0) 'sq': solved,
+      };
+}
+
+/// Denemedeki bir bölüm (ör. TYT Türkçe 40 soru).
+class ExamSection {
+  const ExamSection(this.key, this.name, this.count);
+  final String key;
+  final String name;
+  final int count;
+}
+
+const tytSections = [
+  ExamSection('tur', 'Türkçe', 40),
+  ExamSection('sos', 'Sosyal Bilimler', 20),
+  ExamSection('mat', 'Temel Matematik', 40),
+  ExamSection('fen', 'Fen Bilimleri', 20),
+];
+
+const aytSections = [
+  ExamSection('mat', 'Matematik', 40),
+  ExamSection('fiz', 'Fizik', 14),
+  ExamSection('kim', 'Kimya', 13),
+  ExamSection('biy', 'Biyoloji', 13),
+  ExamSection('edb', 'Edebiyat', 24),
+  ExamSection('tar1', 'Tarih-1', 10),
+  ExamSection('cog1', 'Coğrafya-1', 6),
+  ExamSection('tar2', 'Tarih-2', 11),
+  ExamSection('cog2', 'Coğrafya-2', 11),
+  ExamSection('fel', 'Felsefe Grubu', 12),
+  ExamSection('din', 'Din Kültürü', 6),
+];
+
+const fieldSections = {
+  'SAY': ['mat', 'fiz', 'kim', 'biy'],
+  'EA': ['mat', 'edb', 'tar1', 'cog1'],
+  'SÖZ': ['edb', 'tar1', 'cog1', 'tar2', 'cog2', 'fel', 'din'],
+  'DİL': <String>[],
+};
+
+List<ExamSection> sectionsFor(String kind, String field) {
+  if (kind == 'TYT') return tytSections;
+  final keys = fieldSections[field] ?? fieldSections['SAY']!;
+  return [for (final s in aytSections) if (keys.contains(s.key)) s];
+}
+
+/// Deneme bölümlerinin ders id'leri: yanlış konu listesini buradan çıkarırız.
+const sectionSubjects = {
+  'TYT': {
+    'tur': ['tyt-tur'],
+    'sos': ['tyt-tar', 'tyt-cog', 'tyt-fel', 'tyt-din'],
+    'mat': ['tyt-mat'],
+    'fen': ['tyt-fiz', 'tyt-kim', 'tyt-biy'],
+  },
+  'AYT': {
+    'mat': ['ayt-mat'],
+    'fiz': ['ayt-fiz'],
+    'kim': ['ayt-kim'],
+    'biy': ['ayt-biy'],
+    'edb': ['ayt-edb'],
+    'tar1': ['ayt-tar'],
+    'cog1': ['ayt-cog'],
+    'tar2': ['ayt-tar'],
+    'cog2': ['ayt-cog'],
+    'fel': ['ayt-fel'],
+    'din': ['tyt-din'],
+  },
+};
+
+class Score {
+  const Score(this.correct, this.wrong, [this.total]);
+  final int correct;
+  final int wrong;
+
+  /// Bu denemede bölümdeki soru sayısı (standarttan farklıysa).
+  final int? total;
+  double get net => correct - wrong / 4;
+  int totalOr(int standard) => total ?? standard;
+  int blank(int standard) => totalOr(standard) - correct - wrong;
+}
+
+class MockExam {
+  MockExam({
+    required this.id,
+    required this.date,
+    required this.kind,
+    required this.name,
+    required this.scores,
+    this.minutes,
+    Map<String, int>? missed,
+  }) : missed = missed ?? {};
+
+  final String id;
+  DateTime date;
+  String kind; // 'TYT' | 'AYT'
+  String name;
+  Map<String, Score> scores;
+  int? minutes;
+
+  /// Yanlış/boş yapılan konular: konu id → soru sayısı.
+  final Map<String, int> missed;
+
+  /// Bölümün bu denemedeki soru sayısı.
+  int countOf(ExamSection sec) => scores[sec.key]?.totalOr(sec.count) ?? sec.count;
+
+  double get net => scores.values.fold(0.0, (a, s) => a + s.net);
+  int get correct => scores.values.fold(0, (a, s) => a + s.correct);
+  int get wrong => scores.values.fold(0, (a, s) => a + s.wrong);
+
+  factory MockExam.fromJson(Map<String, dynamic> j) => MockExam(
+        id: j['id'],
+        date: DateTime.parse(j['d']),
+        kind: j['k'],
+        name: (j['n'] ?? '') as String,
+        minutes: j['m'] as int?,
+        scores: {
+          for (final e in (j['s'] as Map<String, dynamic>).entries)
+            e.key: Score((e.value[0]) as int, (e.value[1]) as int,
+                (e.value as List).length > 2 ? e.value[2] as int : null),
+        },
+        missed: {
+          for (final e in ((j['x'] ?? <String, dynamic>{}) as Map<String, dynamic>).entries) e.key: e.value as int,
+        },
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'd': date.toIso8601String(),
+        'k': kind,
+        'n': name,
+        if (minutes != null) 'm': minutes,
+        's': {
+          for (final e in scores.entries)
+            e.key: [e.value.correct, e.value.wrong, if (e.value.total != null) e.value.total],
+        },
+        if (missed.isNotEmpty) 'x': missed,
+      };
+}
+
+class Settings {
+  Settings({
+    this.name = '',
+    this.field = 'SAY',
+    DateTime? examDate,
+    this.dailyMinutes = 240,
+    this.examWeekday = DateTime.sunday,
+    this.mixEvery = 3,
+    this.planDays = 7,
+    this.themeMode = 0,
+    this.onboarded = false,
+    this.weeklyQuestions = 500,
+    this.hasPlotter = true,
+  }) : examDate = examDate ?? DateTime(2028, 6, 17, 10, 15);
+
+  String name;
+  String field; // SAY | EA | SÖZ | DİL
+  DateTime examDate;
+  int dailyMinutes;
+  int examWeekday;
+  int mixEvery;
+  int planDays;
+  int themeMode; // 0 koyu, 1 açık, 2 sistem
+  bool onboarded;
+
+  /// Dershanenin haftalık soru hedefi.
+  int weeklyQuestions;
+
+  /// Pen plotter (Plotter Studio + GRBL/FluidNC) var: performans/ödev yazıları plotter'la yazılır.
+  bool hasPlotter;
+
+  factory Settings.fromJson(Map<String, dynamic> j) => Settings(
+        name: (j['name'] ?? '') as String,
+        field: (j['field'] ?? 'SAY') as String,
+        examDate: _date(j['examDate']),
+        dailyMinutes: (j['dailyMinutes'] ?? 240) as int,
+        examWeekday: (j['examWeekday'] ?? DateTime.sunday) as int,
+        mixEvery: (j['mixEvery'] ?? 3) as int,
+        planDays: (j['planDays'] ?? 7) as int,
+        themeMode: (j['themeMode'] ?? 0) as int,
+        onboarded: (j['onboarded'] ?? false) as bool,
+        weeklyQuestions: (j['weeklyQuestions'] ?? 500) as int,
+        hasPlotter: (j['hasPlotter'] ?? true) as bool,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'name': name,
+        'field': field,
+        'examDate': examDate.toIso8601String(),
+        'dailyMinutes': dailyMinutes,
+        'examWeekday': examWeekday,
+        'mixEvery': mixEvery,
+        'planDays': planDays,
+        'themeMode': themeMode,
+        'onboarded': onboarded,
+        'weeklyQuestions': weeklyQuestions,
+        'hasPlotter': hasPlotter,
+      };
+}
+
+DateTime? _date(dynamic v) => v == null ? null : DateTime.tryParse(v as String);
+
+// ---------------------------------------------------------------------------
+// Okul sınavları ve notlar
+// ---------------------------------------------------------------------------
+
+class SchoolCourse {
+  const SchoolCourse(this.name, this.hours, [this.subjectId]);
+  final String name;
+
+  /// Haftalık ders saati (ağırlıklı ortalama için).
+  final int hours;
+
+  /// Konu ağacındaki karşılığı (sınav konularını seçmek için).
+  final String? subjectId;
+}
+
+/// 11. sınıf için varsayılan dersler. Saatler okula ve seçmeli derslere göre değişebilir.
+const defaultCourses = [
+  SchoolCourse('Türk Dili ve Edebiyatı', 5, 'ayt-edb'),
+  SchoolCourse('Matematik', 6, 'ayt-mat'),
+  SchoolCourse('Fizik', 4, 'ayt-fiz'),
+  SchoolCourse('Kimya', 4, 'ayt-kim'),
+  SchoolCourse('Biyoloji', 4, 'ayt-biy'),
+  SchoolCourse('Tarih', 2, 'ayt-tar'),
+  SchoolCourse('Coğrafya', 2, 'ayt-cog'),
+  SchoolCourse('Felsefe', 2, 'ayt-fel'),
+  SchoolCourse('Din Kültürü ve Ahlak Bilgisi', 2, 'tyt-din'),
+  SchoolCourse('Yabancı Dil', 4),
+  SchoolCourse('Beden Eğitimi ve Spor', 2),
+  SchoolCourse('Sanat Eğitimi', 1),
+  SchoolCourse('Girişimcilik', 1),
+];
+
+const schoolExamKinds = ['Yazılı', 'Performans', 'Sözlü', 'Uygulama', 'Proje'];
+
+/// Okul sınavında bir öğrenme çıktısının (kazanımın) puanı — OYS raporundan.
+class Outcome {
+  Outcome(this.name, this.max, this.got, [this.topicId]);
+  final String name;
+  final double max;
+  final double got;
+  String? topicId;
+
+  double get ratio => max <= 0 ? 0 : got / max;
+
+  factory Outcome.fromJson(List j) =>
+      Outcome(j[0] as String, (j[1] as num).toDouble(), (j[2] as num).toDouble(), j.length > 3 ? j[3] as String? : null);
+
+  List toJson() => [name, max, got, if (topicId != null) topicId];
+}
+
+class SchoolExam {
+  SchoolExam({
+    required this.id,
+    required this.course,
+    required this.term,
+    required this.kind,
+    required this.no,
+    required this.date,
+    this.score,
+    this.topicIds = const [],
+    this.note = '',
+    this.outcomes = const [],
+  });
+
+  final String id;
+  String course;
+
+  /// Kazanım bazlı puanlar (OYS raporu).
+  List<Outcome> outcomes;
+
+  /// 1. ya da 2. dönem.
+  int term;
+  String kind;
+  int no;
+  DateTime date;
+
+  /// Not (0-100). Sınav henüz olmadıysa null.
+  double? score;
+  List<String> topicIds;
+  String note;
+
+  bool get pending => score == null;
+  String get label => '$kind $no';
+
+  factory SchoolExam.fromJson(Map<String, dynamic> j) => SchoolExam(
+        id: j['id'] as String,
+        course: j['c'] as String,
+        term: (j['t'] ?? 1) as int,
+        kind: (j['k'] ?? 'Yazılı') as String,
+        no: (j['no'] ?? 1) as int,
+        date: DateTime.parse(j['d'] as String),
+        score: (j['s'] as num?)?.toDouble(),
+        topicIds: [for (final t in (j['tp'] ?? const [])) t as String],
+        note: (j['n'] ?? '') as String,
+        outcomes: [for (final o in (j['oc'] ?? const [])) Outcome.fromJson(o as List)],
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'c': course,
+        't': term,
+        'k': kind,
+        'no': no,
+        'd': date.toIso8601String(),
+        if (score != null) 's': score,
+        if (topicIds.isNotEmpty) 'tp': topicIds,
+        if (note.isNotEmpty) 'n': note,
+        if (outcomes.isNotEmpty) 'oc': [for (final o in outcomes) o.toJson()],
+      };
+}
+
+// ---------------------------------------------------------------------------
+// Haftalık program (okul, dershane, kütüphane) ve dershane ödevleri
+// ---------------------------------------------------------------------------
+
+enum BlockKind { school, commute, dershane, library, home, coach, other }
+
+const blockLabels = {
+  BlockKind.school: 'Okul',
+  BlockKind.commute: 'Yol',
+  BlockKind.dershane: 'Dershane dersi',
+  BlockKind.library: 'Kütüphane (çalışma)',
+  BlockKind.home: 'Evde çalışma',
+  BlockKind.coach: 'Koçluk görüşmesi',
+  BlockKind.other: 'Diğer',
+};
+
+/// Bu bloklarda kendi çalışmanı yaparsın; plan bu sürelere göre kurulur.
+bool isStudyBlock(BlockKind k) => k == BlockKind.library || k == BlockKind.home;
+
+class RoutineBlock {
+  RoutineBlock({required this.weekday, required this.start, required this.end, required this.kind, this.title = ''});
+
+  int weekday; // DateTime.monday … DateTime.sunday
+  int start; // gece yarısından beri dakika
+  int end;
+  BlockKind kind;
+  String title;
+
+  int get length => (end - start).clamp(0, 24 * 60);
+  String get name => title.isEmpty ? blockLabels[kind]! : title;
+
+  factory RoutineBlock.fromJson(Map<String, dynamic> j) => RoutineBlock(
+        weekday: j['w'] as int,
+        start: j['s'] as int,
+        end: j['e'] as int,
+        kind: BlockKind.values[(j['k'] ?? 0) as int],
+        title: (j['t'] ?? '') as String,
+      );
+
+  Map<String, dynamic> toJson() => {'w': weekday, 's': start, 'e': end, 'k': kind.index, if (title.isNotEmpty) 't': title};
+
+  RoutineBlock copy() => RoutineBlock(weekday: weekday, start: start, end: end, kind: kind, title: title);
+}
+
+int hm(int h, int m) => h * 60 + m;
+String fmtHm(int v) => '${(v ~/ 60).toString().padLeft(2, '0')}:${(v % 60).toString().padLeft(2, '0')}';
+
+/// Başlangıç programı: okul 08:30–15:45, çarşamba ve hafta sonu dershane,
+/// okul çıkışı ve hafta sonu dershane kütüphanesi.
+List<RoutineBlock> defaultRoutine() {
+  RoutineBlock b(int w, int s, int e, BlockKind k, [String t = '']) =>
+      RoutineBlock(weekday: w, start: s, end: e, kind: k, title: t);
+  return [
+    for (final w in [1, 2, 3, 4, 5]) ...[
+      b(w, hm(8, 0), hm(8, 30), BlockKind.commute, 'Evden çık (babam varsa 08:20)'),
+      b(w, hm(8, 30), hm(15, 45), BlockKind.school),
+    ],
+    for (final w in [1, 2, 4, 5]) ...[
+      b(w, hm(15, 45), hm(16, 20), BlockKind.commute, 'Dershaneye geç, bir şey ye'),
+      b(w, hm(16, 20), hm(20, 0), BlockKind.library, 'Dershane kütüphanesi'),
+      b(w, hm(20, 0), hm(20, 45), BlockKind.commute, 'Eve dönüş'),
+    ],
+    b(3, hm(15, 45), hm(16, 30), BlockKind.commute, 'Dershaneye geç'),
+    b(3, hm(16, 30), hm(19, 30), BlockKind.dershane),
+    b(3, hm(19, 30), hm(21, 0), BlockKind.library, 'Dershane kütüphanesi'),
+    b(6, hm(10, 0), hm(13, 0), BlockKind.home, 'Evde: ödev + soru'),
+    b(6, hm(14, 15), hm(14, 50), BlockKind.commute, 'Dershaneye yol'),
+    b(6, hm(14, 50), hm(18, 50), BlockKind.dershane),
+    b(6, hm(19, 10), hm(21, 30), BlockKind.library, 'Dershane kütüphanesi'),
+    b(7, hm(8, 25), hm(9, 0), BlockKind.commute, 'Dershaneye yol'),
+    b(7, hm(9, 0), hm(13, 5), BlockKind.dershane),
+    b(7, hm(13, 10), hm(14, 10), BlockKind.coach),
+    b(7, hm(14, 15), hm(21, 30), BlockKind.library, 'Dershane kütüphanesi'),
+  ];
+}
+
+/// Dershane / koç ödevi.
+class Homework {
+  Homework({
+    required this.id,
+    required this.title,
+    required this.due,
+    this.subjectId,
+    this.questions = 0,
+    this.done = false,
+    this.note = '',
+  });
+
+  final String id;
+  String title;
+  DateTime due;
+  String? subjectId;
+  int questions;
+  bool done;
+  String note;
+
+  factory Homework.fromJson(Map<String, dynamic> j) => Homework(
+        id: j['id'] as String,
+        title: j['t'] as String,
+        due: DateTime.parse(j['d'] as String),
+        subjectId: j['sb'] as String?,
+        questions: (j['q'] ?? 0) as int,
+        done: (j['dn'] ?? false) as bool,
+        note: (j['n'] ?? '') as String,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        't': title,
+        'd': due.toIso8601String(),
+        if (subjectId != null) 'sb': subjectId,
+        if (questions > 0) 'q': questions,
+        if (done) 'dn': true,
+        if (note.isNotEmpty) 'n': note,
+      };
+
+  /// Tahmini süre: soru başı 1,5 dk, en az 20 dk.
+  int get minutes => questions > 0 ? (questions * 1.5).round().clamp(20, 600) : 30;
+}

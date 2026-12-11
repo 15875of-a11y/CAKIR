@@ -1,0 +1,2512 @@
+{
+ "version": 1,
+ "title": "Maarif Modeli (taslak)",
+ "exams": [
+  {
+   "id": "tyt",
+   "name": "TYT",
+   "stage": "1. Aşama",
+   "subjects": [
+    {
+     "id": "tyt-tur",
+     "name": "Türkçe",
+     "short": "TÜR",
+     "color": "3B82F6",
+     "minutes": 50,
+     "questions": 40,
+     "fields": [],
+     "units": [
+      {
+       "grade": 0,
+       "no": 1,
+       "name": "Anlam Bilgisi",
+       "topics": [
+        {
+         "id": "tyt-tur-t-1-1",
+         "code": "T.1.1",
+         "name": "Sözcükte Anlam"
+        },
+        {
+         "id": "tyt-tur-t-1-2",
+         "code": "T.1.2",
+         "name": "Söz Öbeklerinde Anlam (Deyim, Atasözü, İkileme)"
+        },
+        {
+         "id": "tyt-tur-t-1-3",
+         "code": "T.1.3",
+         "name": "Cümlede Anlam"
+        },
+        {
+         "id": "tyt-tur-t-1-4",
+         "code": "T.1.4",
+         "name": "Cümle Yorumu ve Kavramlar"
+        },
+        {
+         "id": "tyt-tur-t-1-5",
+         "code": "T.1.5",
+         "name": "Paragrafta Anlatım Biçimleri ve Düşünceyi Geliştirme Yolları"
+        },
+        {
+         "id": "tyt-tur-t-1-6",
+         "code": "T.1.6",
+         "name": "Paragrafta Yapı (Giriş, Gelişme, Sonuç; Cümle Ekleme-Çıkarma)"
+        },
+        {
+         "id": "tyt-tur-t-1-7",
+         "code": "T.1.7",
+         "name": "Paragrafta Ana Düşünce ve Konu"
+        },
+        {
+         "id": "tyt-tur-t-1-8",
+         "code": "T.1.8",
+         "name": "Paragrafta Yardımcı Düşünce"
+        },
+        {
+         "id": "tyt-tur-t-1-9",
+         "code": "T.1.9",
+         "name": "Görsel / Tablo / Grafik Okuma (Beceri Temelli)"
+        }
+       ]
+      },
+      {
+       "grade": 0,
+       "no": 2,
+       "name": "Ses ve Yazım",
+       "topics": [
+        {
+         "id": "tyt-tur-t-2-1",
+         "code": "T.2.1",
+         "name": "Ses Bilgisi (Ses Olayları)"
+        },
+        {
+         "id": "tyt-tur-t-2-2",
+         "code": "T.2.2",
+         "name": "Yazım Kuralları"
+        },
+        {
+         "id": "tyt-tur-t-2-3",
+         "code": "T.2.3",
+         "name": "Noktalama İşaretleri"
+        }
+       ]
+      },
+      {
+       "grade": 0,
+       "no": 3,
+       "name": "Dil Bilgisi",
+       "topics": [
+        {
+         "id": "tyt-tur-t-3-1",
+         "code": "T.3.1",
+         "name": "Sözcük Yapısı (Kök, Gövde, Ek)"
+        },
+        {
+         "id": "tyt-tur-t-3-2",
+         "code": "T.3.2",
+         "name": "İsimler ve İsim Tamlamaları"
+        },
+        {
+         "id": "tyt-tur-t-3-3",
+         "code": "T.3.3",
+         "name": "Sıfatlar"
+        },
+        {
+         "id": "tyt-tur-t-3-4",
+         "code": "T.3.4",
+         "name": "Zamirler"
+        },
+        {
+         "id": "tyt-tur-t-3-5",
+         "code": "T.3.5",
+         "name": "Zarflar"
+        },
+        {
+         "id": "tyt-tur-t-3-6",
+         "code": "T.3.6",
+         "name": "Edat, Bağlaç, Ünlem"
+        },
+        {
+         "id": "tyt-tur-t-3-7",
+         "code": "T.3.7",
+         "name": "Fiillerde Kip, Kişi ve Ek Fiil"
+        },
+        {
+         "id": "tyt-tur-t-3-8",
+         "code": "T.3.8",
+         "name": "Fiilimsiler"
+        },
+        {
+         "id": "tyt-tur-t-3-9",
+         "code": "T.3.9",
+         "name": "Fiilde Çatı"
+        },
+        {
+         "id": "tyt-tur-t-3-10",
+         "code": "T.3.10",
+         "name": "Cümlenin Ögeleri"
+        },
+        {
+         "id": "tyt-tur-t-3-11",
+         "code": "T.3.11",
+         "name": "Cümle Türleri"
+        },
+        {
+         "id": "tyt-tur-t-3-12",
+         "code": "T.3.12",
+         "name": "Anlatım Bozuklukları"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "tyt-mat",
+     "name": "Matematik",
+     "short": "MAT",
+     "color": "8B5CF6",
+     "minutes": 75,
+     "questions": 50,
+     "fields": [],
+     "units": [
+      {
+       "grade": 0,
+       "no": 1,
+       "name": "Temel Kavramlar ve Problemler",
+       "topics": [
+        {
+         "id": "tyt-mat-m-1-1",
+         "code": "M.1.1",
+         "name": "Temel Kavramlar ve Sayı Basamakları"
+        },
+        {
+         "id": "tyt-mat-m-1-2",
+         "code": "M.1.2",
+         "name": "Bölme ve Bölünebilme"
+        },
+        {
+         "id": "tyt-mat-m-1-3",
+         "code": "M.1.3",
+         "name": "EBOB – EKOK"
+        },
+        {
+         "id": "tyt-mat-m-1-4",
+         "code": "M.1.4",
+         "name": "Rasyonel Sayılar ve Ondalık Sayılar"
+        },
+        {
+         "id": "tyt-mat-m-1-5",
+         "code": "M.1.5",
+         "name": "Oran – Orantı"
+        },
+        {
+         "id": "tyt-mat-m-1-6",
+         "code": "M.1.6",
+         "name": "Sayı ve Kesir Problemleri"
+        },
+        {
+         "id": "tyt-mat-m-1-7",
+         "code": "M.1.7",
+         "name": "Yaş Problemleri"
+        },
+        {
+         "id": "tyt-mat-m-1-8",
+         "code": "M.1.8",
+         "name": "Yüzde, Kâr – Zarar Problemleri"
+        },
+        {
+         "id": "tyt-mat-m-1-9",
+         "code": "M.1.9",
+         "name": "Karışım Problemleri"
+        },
+        {
+         "id": "tyt-mat-m-1-10",
+         "code": "M.1.10",
+         "name": "Hareket Problemleri"
+        },
+        {
+         "id": "tyt-mat-m-1-11",
+         "code": "M.1.11",
+         "name": "İşçi – Havuz Problemleri"
+        },
+        {
+         "id": "tyt-mat-m-1-12",
+         "code": "M.1.12",
+         "name": "Grafik ve Tablo Problemleri"
+        },
+        {
+         "id": "tyt-mat-m-1-13",
+         "code": "M.1.13",
+         "name": "Mantıksal Muhakeme Problemleri"
+        }
+       ]
+      },
+      {
+       "grade": 9,
+       "no": 1,
+       "name": "Sayılar",
+       "topics": [
+        {
+         "id": "tyt-mat-9-1-1",
+         "code": "9.1.1",
+         "name": "Sayı Kümeleri ve Gerçek Sayılar"
+        },
+        {
+         "id": "tyt-mat-9-1-2",
+         "code": "9.1.2",
+         "name": "Gerçek Sayı Aralıkları"
+        },
+        {
+         "id": "tyt-mat-9-1-3",
+         "code": "9.1.3",
+         "name": "Üslü İfadeler"
+        },
+        {
+         "id": "tyt-mat-9-1-4",
+         "code": "9.1.4",
+         "name": "Köklü İfadeler"
+        },
+        {
+         "id": "tyt-mat-9-1-5",
+         "code": "9.1.5",
+         "name": "Özdeşlikler (İki Kare Farkı, Tam Kare)"
+        },
+        {
+         "id": "tyt-mat-9-1-6",
+         "code": "9.1.6",
+         "name": "Çarpanlara Ayırma"
+        }
+       ]
+      },
+      {
+       "grade": 9,
+       "no": 2,
+       "name": "Nicelikler ve Değişimler",
+       "topics": [
+        {
+         "id": "tyt-mat-9-2-1",
+         "code": "9.2.1",
+         "name": "Fonksiyon Kavramı ve Gösterimleri"
+        },
+        {
+         "id": "tyt-mat-9-2-2",
+         "code": "9.2.2",
+         "name": "Doğrusal Fonksiyonlar ve Grafikleri"
+        },
+        {
+         "id": "tyt-mat-9-2-3",
+         "code": "9.2.3",
+         "name": "Mutlak Değer ve Mutlak Değer Fonksiyonu"
+        },
+        {
+         "id": "tyt-mat-9-2-4",
+         "code": "9.2.4",
+         "name": "Doğrusal Denklemler"
+        },
+        {
+         "id": "tyt-mat-9-2-5",
+         "code": "9.2.5",
+         "name": "Doğrusal Eşitsizlikler"
+        },
+        {
+         "id": "tyt-mat-9-2-6",
+         "code": "9.2.6",
+         "name": "Denklem ve Eşitsizlik Problemleri"
+        }
+       ]
+      },
+      {
+       "grade": 9,
+       "no": 3,
+       "name": "Algoritma ve Bilişim",
+       "topics": [
+        {
+         "id": "tyt-mat-9-3-1",
+         "code": "9.3.1",
+         "name": "Algoritma ve Akış Şeması"
+        },
+        {
+         "id": "tyt-mat-9-3-2",
+         "code": "9.3.2",
+         "name": "Mantık Bağlaçları ve Niceleyiciler"
+        },
+        {
+         "id": "tyt-mat-9-3-3",
+         "code": "9.3.3",
+         "name": "Kümeler ve Küme İşlemleri"
+        }
+       ]
+      },
+      {
+       "grade": 9,
+       "no": 4,
+       "name": "Geometrik Şekiller",
+       "topics": [
+        {
+         "id": "tyt-mat-9-4-1",
+         "code": "9.4.1",
+         "name": "Üçgende Açılar"
+        },
+        {
+         "id": "tyt-mat-9-4-2",
+         "code": "9.4.2",
+         "name": "Üçgende Açı – Kenar Bağıntıları"
+        },
+        {
+         "id": "tyt-mat-9-4-3",
+         "code": "9.4.3",
+         "name": "Üçgen Eşitsizliği"
+        }
+       ]
+      },
+      {
+       "grade": 9,
+       "no": 5,
+       "name": "Eşlik ve Benzerlik",
+       "topics": [
+        {
+         "id": "tyt-mat-9-5-1",
+         "code": "9.5.1",
+         "name": "Üçgenlerde Eşlik"
+        },
+        {
+         "id": "tyt-mat-9-5-2",
+         "code": "9.5.2",
+         "name": "Üçgenlerde Benzerlik"
+        },
+        {
+         "id": "tyt-mat-9-5-3",
+         "code": "9.5.3",
+         "name": "Temel Orantı ve Tales Teoremi"
+        },
+        {
+         "id": "tyt-mat-9-5-4",
+         "code": "9.5.4",
+         "name": "Pisagor ve Öklid Bağıntıları"
+        },
+        {
+         "id": "tyt-mat-9-5-5",
+         "code": "9.5.5",
+         "name": "Üçgende Alan"
+        }
+       ]
+      },
+      {
+       "grade": 9,
+       "no": 6,
+       "name": "İstatistiksel Araştırma Süreci",
+       "topics": [
+        {
+         "id": "tyt-mat-9-6-1",
+         "code": "9.6.1",
+         "name": "İstatistiksel Soru ve Veri Toplama"
+        },
+        {
+         "id": "tyt-mat-9-6-2",
+         "code": "9.6.2",
+         "name": "Merkezî Eğilim ve Yayılım Ölçüleri"
+        },
+        {
+         "id": "tyt-mat-9-6-3",
+         "code": "9.6.3",
+         "name": "Veri Gösterimleri ve Grafikler"
+        }
+       ]
+      },
+      {
+       "grade": 9,
+       "no": 7,
+       "name": "Veriden Olasılığa",
+       "topics": [
+        {
+         "id": "tyt-mat-9-7-1",
+         "code": "9.7.1",
+         "name": "Deneysel ve Teorik Olasılık"
+        },
+        {
+         "id": "tyt-mat-9-7-2",
+         "code": "9.7.2",
+         "name": "Basit Olayların Olasılıkları"
+        }
+       ]
+      },
+      {
+       "grade": 10,
+       "no": 1,
+       "name": "Sayılar",
+       "topics": [
+        {
+         "id": "tyt-mat-10-1-1",
+         "code": "10.1.1",
+         "name": "Sayılarla İşlemler ve Sayı Örüntüleri"
+        }
+       ]
+      },
+      {
+       "grade": 10,
+       "no": 2,
+       "name": "Nicelikler ve Değişimler",
+       "topics": [
+        {
+         "id": "tyt-mat-10-2-1",
+         "code": "10.2.1",
+         "name": "Fonksiyonların Özellikleri (Birebir, Örten)"
+        },
+        {
+         "id": "tyt-mat-10-2-2",
+         "code": "10.2.2",
+         "name": "Ters Fonksiyon"
+        },
+        {
+         "id": "tyt-mat-10-2-3",
+         "code": "10.2.3",
+         "name": "İkinci Dereceden Denklemler"
+        },
+        {
+         "id": "tyt-mat-10-2-4",
+         "code": "10.2.4",
+         "name": "Karesel Fonksiyonlar ve Parabol"
+        },
+        {
+         "id": "tyt-mat-10-2-5",
+         "code": "10.2.5",
+         "name": "Karekök Fonksiyonu"
+        },
+        {
+         "id": "tyt-mat-10-2-6",
+         "code": "10.2.6",
+         "name": "Rasyonel Fonksiyonlar"
+        },
+        {
+         "id": "tyt-mat-10-2-7",
+         "code": "10.2.7",
+         "name": "Fonksiyon Grafiklerinde Dönüşümler"
+        }
+       ]
+      },
+      {
+       "grade": 10,
+       "no": 3,
+       "name": "Sayma, Algoritma ve Bilişim",
+       "topics": [
+        {
+         "id": "tyt-mat-10-3-1",
+         "code": "10.3.1",
+         "name": "Toplama ve Çarpma Yoluyla Sayma"
+        },
+        {
+         "id": "tyt-mat-10-3-2",
+         "code": "10.3.2",
+         "name": "Faktöriyel"
+        },
+        {
+         "id": "tyt-mat-10-3-3",
+         "code": "10.3.3",
+         "name": "Permütasyon"
+        },
+        {
+         "id": "tyt-mat-10-3-4",
+         "code": "10.3.4",
+         "name": "Kombinasyon"
+        },
+        {
+         "id": "tyt-mat-10-3-5",
+         "code": "10.3.5",
+         "name": "Pascal Üçgeni ve Binom Açılımı"
+        }
+       ]
+      },
+      {
+       "grade": 10,
+       "no": 4,
+       "name": "Analitik İnceleme",
+       "topics": [
+        {
+         "id": "tyt-mat-10-4-1",
+         "code": "10.4.1",
+         "name": "Koordinat Sistemi ve İki Nokta Arası Uzaklık"
+        },
+        {
+         "id": "tyt-mat-10-4-2",
+         "code": "10.4.2",
+         "name": "Doğrunun Eğimi ve Denklemi"
+        },
+        {
+         "id": "tyt-mat-10-4-3",
+         "code": "10.4.3",
+         "name": "Doğruların Birbirine Göre Durumları"
+        }
+       ]
+      },
+      {
+       "grade": 10,
+       "no": 5,
+       "name": "Geometrik Şekiller",
+       "topics": [
+        {
+         "id": "tyt-mat-10-5-1",
+         "code": "10.5.1",
+         "name": "Dik Üçgende Trigonometrik Oranlar"
+        },
+        {
+         "id": "tyt-mat-10-5-2",
+         "code": "10.5.2",
+         "name": "Birim Çember"
+        },
+        {
+         "id": "tyt-mat-10-5-3",
+         "code": "10.5.3",
+         "name": "Sinüs ve Kosinüs Teoremleri"
+        }
+       ]
+      },
+      {
+       "grade": 10,
+       "no": 6,
+       "name": "İstatistiksel Araştırma Süreci",
+       "topics": [
+        {
+         "id": "tyt-mat-10-6-1",
+         "code": "10.6.1",
+         "name": "Veri Analizi ve Yorumlama"
+        }
+       ]
+      },
+      {
+       "grade": 10,
+       "no": 7,
+       "name": "Veriden Olasılığa",
+       "topics": [
+        {
+         "id": "tyt-mat-10-7-1",
+         "code": "10.7.1",
+         "name": "Koşullu Olasılık"
+        },
+        {
+         "id": "tyt-mat-10-7-2",
+         "code": "10.7.2",
+         "name": "Bağımlı ve Bağımsız Olaylar"
+        },
+        {
+         "id": "tyt-mat-10-7-3",
+         "code": "10.7.3",
+         "name": "Bayes Teoremi"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "tyt-fiz",
+     "name": "Fizik",
+     "short": "FİZ",
+     "color": "06B6D4",
+     "minutes": 50,
+     "questions": 30,
+     "fields": [],
+     "units": [
+      {
+       "grade": 9,
+       "no": 1,
+       "name": "Fizik Bilimi ve Kariyer Keşfi",
+       "topics": [
+        {
+         "id": "tyt-fiz-9-1-1",
+         "code": "9.1.1",
+         "name": "Fizik Bilimi ve Alt Dalları"
+        },
+        {
+         "id": "tyt-fiz-9-1-2",
+         "code": "9.1.2",
+         "name": "Fiziksel Büyüklükler ve Birimler"
+        }
+       ]
+      },
+      {
+       "grade": 9,
+       "no": 2,
+       "name": "Kuvvet ve Hareket",
+       "topics": [
+        {
+         "id": "tyt-fiz-9-2-1",
+         "code": "9.2.1",
+         "name": "Vektörler"
+        },
+        {
+         "id": "tyt-fiz-9-2-2",
+         "code": "9.2.2",
+         "name": "Konum, Yer Değiştirme, Hız"
+        },
+        {
+         "id": "tyt-fiz-9-2-3",
+         "code": "9.2.3",
+         "name": "Kuvvet ve Newton'un Hareket Yasalarına Giriş"
+        },
+        {
+         "id": "tyt-fiz-9-2-4",
+         "code": "9.2.4",
+         "name": "Sürtünme Kuvveti"
+        }
+       ]
+      },
+      {
+       "grade": 9,
+       "no": 3,
+       "name": "Akışkanlar",
+       "topics": [
+        {
+         "id": "tyt-fiz-9-3-1",
+         "code": "9.3.1",
+         "name": "Katılarda Basınç"
+        },
+        {
+         "id": "tyt-fiz-9-3-2",
+         "code": "9.3.2",
+         "name": "Sıvılarda Basınç"
+        },
+        {
+         "id": "tyt-fiz-9-3-3",
+         "code": "9.3.3",
+         "name": "Açık Hava Basıncı ve Gazlarda Basınç"
+        },
+        {
+         "id": "tyt-fiz-9-3-4",
+         "code": "9.3.4",
+         "name": "Kaldırma Kuvveti"
+        },
+        {
+         "id": "tyt-fiz-9-3-5",
+         "code": "9.3.5",
+         "name": "Akışkanlarda Hız – Basınç İlişkisi"
+        }
+       ]
+      },
+      {
+       "grade": 9,
+       "no": 4,
+       "name": "Enerji",
+       "topics": [
+        {
+         "id": "tyt-fiz-9-4-1",
+         "code": "9.4.1",
+         "name": "İş, Güç ve Enerji"
+        },
+        {
+         "id": "tyt-fiz-9-4-2",
+         "code": "9.4.2",
+         "name": "Mekanik Enerji ve Korunumu"
+        },
+        {
+         "id": "tyt-fiz-9-4-3",
+         "code": "9.4.3",
+         "name": "Isı ve Sıcaklık"
+        },
+        {
+         "id": "tyt-fiz-9-4-4",
+         "code": "9.4.4",
+         "name": "Hâl Değişimi"
+        },
+        {
+         "id": "tyt-fiz-9-4-5",
+         "code": "9.4.5",
+         "name": "Genleşme"
+        },
+        {
+         "id": "tyt-fiz-9-4-6",
+         "code": "9.4.6",
+         "name": "Isı Aktarım Yolları"
+        }
+       ]
+      },
+      {
+       "grade": 10,
+       "no": 1,
+       "name": "Kuvvet ve Hareket",
+       "topics": [
+        {
+         "id": "tyt-fiz-10-1-1",
+         "code": "10.1.1",
+         "name": "Düzgün Doğrusal Hareket"
+        },
+        {
+         "id": "tyt-fiz-10-1-2",
+         "code": "10.1.2",
+         "name": "Düzgün Hızlanan Hareket"
+        },
+        {
+         "id": "tyt-fiz-10-1-3",
+         "code": "10.1.3",
+         "name": "Newton'un Hareket Yasaları"
+        },
+        {
+         "id": "tyt-fiz-10-1-4",
+         "code": "10.1.4",
+         "name": "Serbest Düşme"
+        }
+       ]
+      },
+      {
+       "grade": 10,
+       "no": 2,
+       "name": "Enerji",
+       "topics": [
+        {
+         "id": "tyt-fiz-10-2-1",
+         "code": "10.2.1",
+         "name": "İş – Enerji İlişkisi"
+        },
+        {
+         "id": "tyt-fiz-10-2-2",
+         "code": "10.2.2",
+         "name": "Enerji Dönüşümleri ve Verim"
+        },
+        {
+         "id": "tyt-fiz-10-2-3",
+         "code": "10.2.3",
+         "name": "Enerji Kaynakları"
+        }
+       ]
+      },
+      {
+       "grade": 10,
+       "no": 3,
+       "name": "Elektrik",
+       "topics": [
+        {
+         "id": "tyt-fiz-10-3-1",
+         "code": "10.3.1",
+         "name": "Elektrik Yükü ve Elektriklenme"
+        },
+        {
+         "id": "tyt-fiz-10-3-2",
+         "code": "10.3.2",
+         "name": "Akım, Potansiyel Fark ve Direnç"
+        },
+        {
+         "id": "tyt-fiz-10-3-3",
+         "code": "10.3.3",
+         "name": "Ohm Yasası"
+        },
+        {
+         "id": "tyt-fiz-10-3-4",
+         "code": "10.3.4",
+         "name": "Elektrik Devreleri (Seri – Paralel)"
+        },
+        {
+         "id": "tyt-fiz-10-3-5",
+         "code": "10.3.5",
+         "name": "Elektrik Enerjisi ve Güç"
+        }
+       ]
+      },
+      {
+       "grade": 10,
+       "no": 4,
+       "name": "Dalgalar",
+       "topics": [
+        {
+         "id": "tyt-fiz-10-4-1",
+         "code": "10.4.1",
+         "name": "Dalga Kavramı ve Türleri"
+        },
+        {
+         "id": "tyt-fiz-10-4-2",
+         "code": "10.4.2",
+         "name": "Yay Dalgaları"
+        },
+        {
+         "id": "tyt-fiz-10-4-3",
+         "code": "10.4.3",
+         "name": "Su Dalgaları"
+        },
+        {
+         "id": "tyt-fiz-10-4-4",
+         "code": "10.4.4",
+         "name": "Ses Dalgaları"
+        },
+        {
+         "id": "tyt-fiz-10-4-5",
+         "code": "10.4.5",
+         "name": "Deprem Dalgaları"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "tyt-kim",
+     "name": "Kimya",
+     "short": "KİM",
+     "color": "10B981",
+     "minutes": 50,
+     "questions": 30,
+     "fields": [],
+     "units": [
+      {
+       "grade": 9,
+       "no": 1,
+       "name": "Etkileşim",
+       "topics": [
+        {
+         "id": "tyt-kim-9-1-1",
+         "code": "9.1.1",
+         "name": "Kimya Disiplini ve İş Güvenliği"
+        },
+        {
+         "id": "tyt-kim-9-1-2",
+         "code": "9.1.2",
+         "name": "Atom Teorileri"
+        },
+        {
+         "id": "tyt-kim-9-1-3",
+         "code": "9.1.3",
+         "name": "Atomun Yapısı"
+        },
+        {
+         "id": "tyt-kim-9-1-4",
+         "code": "9.1.4",
+         "name": "Orbitaller ve Elektron Dizilimi"
+        },
+        {
+         "id": "tyt-kim-9-1-5",
+         "code": "9.1.5",
+         "name": "Periyodik Tablo"
+        },
+        {
+         "id": "tyt-kim-9-1-6",
+         "code": "9.1.6",
+         "name": "Periyodik Özellikler"
+        }
+       ]
+      },
+      {
+       "grade": 9,
+       "no": 2,
+       "name": "Çeşitlilik",
+       "topics": [
+        {
+         "id": "tyt-kim-9-2-1",
+         "code": "9.2.1",
+         "name": "İyonik Bağ"
+        },
+        {
+         "id": "tyt-kim-9-2-2",
+         "code": "9.2.2",
+         "name": "Kovalent Bağ ve Lewis Yapıları"
+        },
+        {
+         "id": "tyt-kim-9-2-3",
+         "code": "9.2.3",
+         "name": "Polar ve Apolar Yapılar"
+        },
+        {
+         "id": "tyt-kim-9-2-4",
+         "code": "9.2.4",
+         "name": "Bileşiklerin Adlandırılması"
+        },
+        {
+         "id": "tyt-kim-9-2-5",
+         "code": "9.2.5",
+         "name": "Zayıf Etkileşimler (Hidrojen Bağı, Van der Waals)"
+        }
+       ]
+      },
+      {
+       "grade": 9,
+       "no": 3,
+       "name": "Sürdürülebilirlik",
+       "topics": [
+        {
+         "id": "tyt-kim-9-3-1",
+         "code": "9.3.1",
+         "name": "Nanoparçacıklar"
+        },
+        {
+         "id": "tyt-kim-9-3-2",
+         "code": "9.3.2",
+         "name": "Atık Önleme ve Yenilenebilir Ham Maddeler"
+        }
+       ]
+      },
+      {
+       "grade": 10,
+       "no": 1,
+       "name": "Etkileşim",
+       "topics": [
+        {
+         "id": "tyt-kim-10-1-1",
+         "code": "10.1.1",
+         "name": "Kimyanın Temel Kanunları"
+        },
+        {
+         "id": "tyt-kim-10-1-2",
+         "code": "10.1.2",
+         "name": "Mol Kavramı"
+        },
+        {
+         "id": "tyt-kim-10-1-3",
+         "code": "10.1.3",
+         "name": "Kimyasal Tepkimeler ve Denklemler"
+        },
+        {
+         "id": "tyt-kim-10-1-4",
+         "code": "10.1.4",
+         "name": "Tepkime Türleri"
+        },
+        {
+         "id": "tyt-kim-10-1-5",
+         "code": "10.1.5",
+         "name": "Kimyasal Hesaplamalar"
+        }
+       ]
+      },
+      {
+       "grade": 10,
+       "no": 2,
+       "name": "Çeşitlilik",
+       "topics": [
+        {
+         "id": "tyt-kim-10-2-1",
+         "code": "10.2.1",
+         "name": "Karışımlar ve Ayırma Teknikleri"
+        },
+        {
+         "id": "tyt-kim-10-2-2",
+         "code": "10.2.2",
+         "name": "Çözeltiler ve Derişim"
+        },
+        {
+         "id": "tyt-kim-10-2-3",
+         "code": "10.2.3",
+         "name": "Asitler, Bazlar ve Tuzlar"
+        },
+        {
+         "id": "tyt-kim-10-2-4",
+         "code": "10.2.4",
+         "name": "Gazlar"
+        }
+       ]
+      },
+      {
+       "grade": 10,
+       "no": 3,
+       "name": "Sürdürülebilirlik",
+       "topics": [
+        {
+         "id": "tyt-kim-10-3-1",
+         "code": "10.3.1",
+         "name": "Hava Kirliliği ve Sera Etkisi"
+        },
+        {
+         "id": "tyt-kim-10-3-2",
+         "code": "10.3.2",
+         "name": "Kimya ve Çevre"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "tyt-biy",
+     "name": "Biyoloji",
+     "short": "BİY",
+     "color": "22C55E",
+     "minutes": 45,
+     "questions": 30,
+     "fields": [],
+     "units": [
+      {
+       "grade": 9,
+       "no": 1,
+       "name": "Yaşam",
+       "topics": [
+        {
+         "id": "tyt-biy-9-1-1",
+         "code": "9.1.1",
+         "name": "Biyoloji ve Bilimin Doğası"
+        },
+        {
+         "id": "tyt-biy-9-1-2",
+         "code": "9.1.2",
+         "name": "Canlıların Ortak Özellikleri"
+        },
+        {
+         "id": "tyt-biy-9-1-3",
+         "code": "9.1.3",
+         "name": "Canlıların Sınıflandırılması"
+        },
+        {
+         "id": "tyt-biy-9-1-4",
+         "code": "9.1.4",
+         "name": "Biyoçeşitlilik"
+        }
+       ]
+      },
+      {
+       "grade": 9,
+       "no": 2,
+       "name": "Organizasyon",
+       "topics": [
+        {
+         "id": "tyt-biy-9-2-1",
+         "code": "9.2.1",
+         "name": "İnorganik Moleküller (Su, Mineraller)"
+        },
+        {
+         "id": "tyt-biy-9-2-2",
+         "code": "9.2.2",
+         "name": "Karbonhidratlar"
+        },
+        {
+         "id": "tyt-biy-9-2-3",
+         "code": "9.2.3",
+         "name": "Lipitler"
+        },
+        {
+         "id": "tyt-biy-9-2-4",
+         "code": "9.2.4",
+         "name": "Proteinler ve Enzimler"
+        },
+        {
+         "id": "tyt-biy-9-2-5",
+         "code": "9.2.5",
+         "name": "Nükleik Asitler, ATP ve Vitaminler"
+        },
+        {
+         "id": "tyt-biy-9-2-6",
+         "code": "9.2.6",
+         "name": "Hücrenin Yapısı ve Organeller"
+        },
+        {
+         "id": "tyt-biy-9-2-7",
+         "code": "9.2.7",
+         "name": "Hücre Zarından Madde Geçişi"
+        },
+        {
+         "id": "tyt-biy-9-2-8",
+         "code": "9.2.8",
+         "name": "Doku, Organ, Sistem Organizasyonu"
+        }
+       ]
+      },
+      {
+       "grade": 10,
+       "no": 1,
+       "name": "Enerji",
+       "topics": [
+        {
+         "id": "tyt-biy-10-1-1",
+         "code": "10.1.1",
+         "name": "Fotosentez"
+        },
+        {
+         "id": "tyt-biy-10-1-2",
+         "code": "10.1.2",
+         "name": "Kemosentez"
+        },
+        {
+         "id": "tyt-biy-10-1-3",
+         "code": "10.1.3",
+         "name": "Hücresel Solunum ve Fermantasyon"
+        }
+       ]
+      },
+      {
+       "grade": 10,
+       "no": 2,
+       "name": "Ekoloji",
+       "topics": [
+        {
+         "id": "tyt-biy-10-2-1",
+         "code": "10.2.1",
+         "name": "Ekosistemin Bileşenleri"
+        },
+        {
+         "id": "tyt-biy-10-2-2",
+         "code": "10.2.2",
+         "name": "Besin Zinciri ve Enerji Akışı"
+        },
+        {
+         "id": "tyt-biy-10-2-3",
+         "code": "10.2.3",
+         "name": "Madde Döngüleri"
+        },
+        {
+         "id": "tyt-biy-10-2-4",
+         "code": "10.2.4",
+         "name": "Güncel Çevre Sorunları ve Sürdürülebilirlik"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "tyt-tar",
+     "name": "Tarih",
+     "short": "TAR",
+     "color": "F59E0B",
+     "minutes": 40,
+     "questions": 25,
+     "fields": [],
+     "units": [
+      {
+       "grade": 9,
+       "no": 1,
+       "name": "Geçmişin İnşa Sürecinde Tarih",
+       "topics": [
+        {
+         "id": "tyt-tar-9-1-1",
+         "code": "9.1.1",
+         "name": "Tarih Bilimi ve Yöntemi"
+        },
+        {
+         "id": "tyt-tar-9-1-2",
+         "code": "9.1.2",
+         "name": "Zaman ve Takvim"
+        }
+       ]
+      },
+      {
+       "grade": 9,
+       "no": 2,
+       "name": "Eski Çağ Medeniyetleri",
+       "topics": [
+        {
+         "id": "tyt-tar-9-2-1",
+         "code": "9.2.1",
+         "name": "İlk İnsanlar ve Yerleşik Hayat"
+        },
+        {
+         "id": "tyt-tar-9-2-2",
+         "code": "9.2.2",
+         "name": "Mezopotamya, Mısır ve Anadolu Medeniyetleri"
+        },
+        {
+         "id": "tyt-tar-9-2-3",
+         "code": "9.2.3",
+         "name": "İran, Hint, Çin, Yunan ve Roma"
+        },
+        {
+         "id": "tyt-tar-9-2-4",
+         "code": "9.2.4",
+         "name": "İlk Türk Devletleri"
+        }
+       ]
+      },
+      {
+       "grade": 9,
+       "no": 3,
+       "name": "Orta Çağ Medeniyetleri",
+       "topics": [
+        {
+         "id": "tyt-tar-9-3-1",
+         "code": "9.3.1",
+         "name": "Orta Çağ'da Dünya"
+        },
+        {
+         "id": "tyt-tar-9-3-2",
+         "code": "9.3.2",
+         "name": "İslamiyet'in Doğuşu ve İlk İslam Devletleri"
+        },
+        {
+         "id": "tyt-tar-9-3-3",
+         "code": "9.3.3",
+         "name": "Türk – İslam Devletleri"
+        }
+       ]
+      },
+      {
+       "grade": 10,
+       "no": 1,
+       "name": "Türkistan'dan Türkiye'ye (1040-1299)",
+       "topics": [
+        {
+         "id": "tyt-tar-10-1-1",
+         "code": "10.1.1",
+         "name": "Malazgirt ve Anadolu'nun Yurt Edinilmesi"
+        },
+        {
+         "id": "tyt-tar-10-1-2",
+         "code": "10.1.2",
+         "name": "Türkiye Selçuklu Devleti"
+        },
+        {
+         "id": "tyt-tar-10-1-3",
+         "code": "10.1.3",
+         "name": "Haçlı Seferleri ve Moğol İstilası"
+        }
+       ]
+      },
+      {
+       "grade": 10,
+       "no": 2,
+       "name": "Beylikten Devlete Osmanlı (1299-1453)",
+       "topics": [
+        {
+         "id": "tyt-tar-10-2-1",
+         "code": "10.2.1",
+         "name": "Osmanlı'nın Kuruluşu"
+        },
+        {
+         "id": "tyt-tar-10-2-2",
+         "code": "10.2.2",
+         "name": "Rumeli'de Yayılma ve Fetret Devri"
+        },
+        {
+         "id": "tyt-tar-10-2-3",
+         "code": "10.2.3",
+         "name": "İstanbul'un Fethi"
+        }
+       ]
+      },
+      {
+       "grade": 10,
+       "no": 3,
+       "name": "Cihan Devleti Osmanlı (1453-1683)",
+       "topics": [
+        {
+         "id": "tyt-tar-10-3-1",
+         "code": "10.3.1",
+         "name": "Klasik Dönem Fetihleri"
+        },
+        {
+         "id": "tyt-tar-10-3-2",
+         "code": "10.3.2",
+         "name": "Osmanlı Devlet Teşkilatı"
+        },
+        {
+         "id": "tyt-tar-10-3-3",
+         "code": "10.3.3",
+         "name": "Osmanlı'da Toplum ve Ekonomi"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "tyt-cog",
+     "name": "Coğrafya",
+     "short": "COĞ",
+     "color": "14B8A6",
+     "minutes": 40,
+     "questions": 25,
+     "fields": [],
+     "units": [
+      {
+       "grade": 9,
+       "no": 1,
+       "name": "Coğrafyanın Doğası",
+       "topics": [
+        {
+         "id": "tyt-cog-9-1-1",
+         "code": "9.1.1",
+         "name": "Coğrafya Bilimi ve Bölümleri"
+        }
+       ]
+      },
+      {
+       "grade": 9,
+       "no": 2,
+       "name": "Mekânsal Bilgi Teknolojileri",
+       "topics": [
+        {
+         "id": "tyt-cog-9-2-1",
+         "code": "9.2.1",
+         "name": "Harita Bilgisi ve Ölçek"
+        },
+        {
+         "id": "tyt-cog-9-2-2",
+         "code": "9.2.2",
+         "name": "Koordinat Sistemi ve Konum"
+        },
+        {
+         "id": "tyt-cog-9-2-3",
+         "code": "9.2.3",
+         "name": "Coğrafi Bilgi Sistemleri"
+        }
+       ]
+      },
+      {
+       "grade": 9,
+       "no": 3,
+       "name": "Doğal Sistemler ve Süreçler",
+       "topics": [
+        {
+         "id": "tyt-cog-9-3-1",
+         "code": "9.3.1",
+         "name": "Dünya'nın Hareketleri ve Sonuçları"
+        },
+        {
+         "id": "tyt-cog-9-3-2",
+         "code": "9.3.2",
+         "name": "Atmosfer ve İklim Elemanları"
+        },
+        {
+         "id": "tyt-cog-9-3-3",
+         "code": "9.3.3",
+         "name": "İklim Tipleri"
+        }
+       ]
+      },
+      {
+       "grade": 9,
+       "no": 4,
+       "name": "Beşerî Sistemler ve Süreçler",
+       "topics": [
+        {
+         "id": "tyt-cog-9-4-1",
+         "code": "9.4.1",
+         "name": "Nüfus ve Yerleşme"
+        }
+       ]
+      },
+      {
+       "grade": 9,
+       "no": 5,
+       "name": "Ekonomik Faaliyetler ve Etkileri",
+       "topics": [
+        {
+         "id": "tyt-cog-9-5-1",
+         "code": "9.5.1",
+         "name": "Ekonomik Faaliyet Türleri"
+        }
+       ]
+      },
+      {
+       "grade": 9,
+       "no": 6,
+       "name": "Afetler ve Sürdürülebilir Çevre",
+       "topics": [
+        {
+         "id": "tyt-cog-9-6-1",
+         "code": "9.6.1",
+         "name": "Doğal Afetler"
+        }
+       ]
+      },
+      {
+       "grade": 9,
+       "no": 7,
+       "name": "Bölgeler, Ülkeler ve Küresel Bağlantılar",
+       "topics": [
+        {
+         "id": "tyt-cog-9-7-1",
+         "code": "9.7.1",
+         "name": "Bölge Kavramı"
+        }
+       ]
+      },
+      {
+       "grade": 10,
+       "no": 1,
+       "name": "Doğal Sistemler ve Süreçler",
+       "topics": [
+        {
+         "id": "tyt-cog-10-1-1",
+         "code": "10.1.1",
+         "name": "Yerin Yapısı ve Levha Tektoniği"
+        },
+        {
+         "id": "tyt-cog-10-1-2",
+         "code": "10.1.2",
+         "name": "İç ve Dış Kuvvetler"
+        },
+        {
+         "id": "tyt-cog-10-1-3",
+         "code": "10.1.3",
+         "name": "Kayaçlar ve Yer Şekilleri"
+        },
+        {
+         "id": "tyt-cog-10-1-4",
+         "code": "10.1.4",
+         "name": "Su, Toprak ve Bitki Örtüsü"
+        }
+       ]
+      },
+      {
+       "grade": 10,
+       "no": 2,
+       "name": "Beşerî Sistemler ve Süreçler",
+       "topics": [
+        {
+         "id": "tyt-cog-10-2-1",
+         "code": "10.2.1",
+         "name": "Türkiye'de Nüfus ve Göç"
+        }
+       ]
+      },
+      {
+       "grade": 10,
+       "no": 3,
+       "name": "Ekonomik Faaliyetler ve Etkileri",
+       "topics": [
+        {
+         "id": "tyt-cog-10-3-1",
+         "code": "10.3.1",
+         "name": "Türkiye'de Ekonomik Faaliyetler"
+        }
+       ]
+      },
+      {
+       "grade": 10,
+       "no": 4,
+       "name": "Afetler ve Sürdürülebilir Çevre",
+       "topics": [
+        {
+         "id": "tyt-cog-10-4-1",
+         "code": "10.4.1",
+         "name": "Türkiye'de Afetler ve Korunma"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "tyt-fel",
+     "name": "Felsefe",
+     "short": "FEL",
+     "color": "EC4899",
+     "minutes": 35,
+     "questions": 25,
+     "fields": [],
+     "units": [
+      {
+       "grade": 10,
+       "no": 1,
+       "name": "Felsefenin Doğası",
+       "topics": [
+        {
+         "id": "tyt-fel-10-1-1",
+         "code": "10.1.1",
+         "name": "Felsefenin Anlamı ve Özellikleri"
+        }
+       ]
+      },
+      {
+       "grade": 10,
+       "no": 2,
+       "name": "Felsefe, Mantık ve Argümantasyon",
+       "topics": [
+        {
+         "id": "tyt-fel-10-2-1",
+         "code": "10.2.1",
+         "name": "Akıl Yürütme ve Argüman"
+        }
+       ]
+      },
+      {
+       "grade": 10,
+       "no": 3,
+       "name": "Varlık Felsefesi",
+       "topics": [
+        {
+         "id": "tyt-fel-10-3-1",
+         "code": "10.3.1",
+         "name": "Varlık Felsefesi"
+        }
+       ]
+      },
+      {
+       "grade": 10,
+       "no": 4,
+       "name": "Bilgi Felsefesi",
+       "topics": [
+        {
+         "id": "tyt-fel-10-4-1",
+         "code": "10.4.1",
+         "name": "Bilgi Felsefesi"
+        }
+       ]
+      },
+      {
+       "grade": 10,
+       "no": 5,
+       "name": "Ahlak Felsefesi",
+       "topics": [
+        {
+         "id": "tyt-fel-10-5-1",
+         "code": "10.5.1",
+         "name": "Ahlak Felsefesi"
+        }
+       ]
+      },
+      {
+       "grade": 10,
+       "no": 6,
+       "name": "Estetik ve Sanat Felsefesi",
+       "topics": [
+        {
+         "id": "tyt-fel-10-6-1",
+         "code": "10.6.1",
+         "name": "Estetik ve Sanat Felsefesi"
+        }
+       ]
+      },
+      {
+       "grade": 10,
+       "no": 7,
+       "name": "Siyaset Felsefesi",
+       "topics": [
+        {
+         "id": "tyt-fel-10-7-1",
+         "code": "10.7.1",
+         "name": "Siyaset Felsefesi"
+        }
+       ]
+      },
+      {
+       "grade": 10,
+       "no": 8,
+       "name": "Din Felsefesi",
+       "topics": [
+        {
+         "id": "tyt-fel-10-8-1",
+         "code": "10.8.1",
+         "name": "Din Felsefesi"
+        }
+       ]
+      },
+      {
+       "grade": 10,
+       "no": 9,
+       "name": "Bilim Felsefesi",
+       "topics": [
+        {
+         "id": "tyt-fel-10-9-1",
+         "code": "10.9.1",
+         "name": "Bilim Felsefesi"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "tyt-din",
+     "name": "Din Kültürü",
+     "short": "DİN",
+     "color": "A855F7",
+     "minutes": 30,
+     "questions": 20,
+     "fields": [],
+     "units": [
+      {
+       "grade": 10,
+       "no": 1,
+       "name": "İslam'da Varlık ve Bilgi",
+       "topics": [
+        {
+         "id": "tyt-din-10-1-1",
+         "code": "10.1.1",
+         "name": "İslam'da Varlık ve Bilgi"
+        }
+       ]
+      },
+      {
+       "grade": 10,
+       "no": 2,
+       "name": "Allah'ı Tanımak",
+       "topics": [
+        {
+         "id": "tyt-din-10-2-1",
+         "code": "10.2.1",
+         "name": "Allah'ın Varlığı, İsim ve Sıfatları"
+        }
+       ]
+      },
+      {
+       "grade": 10,
+       "no": 3,
+       "name": "İslam'ın Evrensel Mesajları",
+       "topics": [
+        {
+         "id": "tyt-din-10-3-1",
+         "code": "10.3.1",
+         "name": "İslam'ın Evrensel Mesajları"
+        }
+       ]
+      },
+      {
+       "grade": 10,
+       "no": 4,
+       "name": "Din, Çevre ve Teknoloji",
+       "topics": [
+        {
+         "id": "tyt-din-10-4-1",
+         "code": "10.4.1",
+         "name": "Din, Çevre ve Teknoloji"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ayt",
+   "name": "AYT",
+   "stage": "2. Aşama",
+   "subjects": [
+    {
+     "id": "ayt-mat",
+     "name": "Matematik",
+     "short": "MAT",
+     "color": "8B5CF6",
+     "minutes": 90,
+     "questions": 50,
+     "fields": [
+      "SAY",
+      "EA"
+     ],
+     "units": [
+      {
+       "grade": 11,
+       "no": 1,
+       "name": "Nicelikler ve Değişimler",
+       "topics": [
+        {
+         "id": "ayt-mat-11-1-1",
+         "code": "11.1.1",
+         "name": "Fonksiyonlarda Dört İşlem ve Bileşke"
+        },
+        {
+         "id": "ayt-mat-11-1-2",
+         "code": "11.1.2",
+         "name": "Üstel Fonksiyon ve e Sayısı"
+        },
+        {
+         "id": "ayt-mat-11-1-3",
+         "code": "11.1.3",
+         "name": "Logaritma Fonksiyonu ve Özellikleri"
+        },
+        {
+         "id": "ayt-mat-11-1-4",
+         "code": "11.1.4",
+         "name": "Üstel ve Logaritmik Denklemler"
+        },
+        {
+         "id": "ayt-mat-11-1-5",
+         "code": "11.1.5",
+         "name": "Üstel ve Logaritmik Eşitsizlikler"
+        }
+       ]
+      },
+      {
+       "grade": 11,
+       "no": 2,
+       "name": "Geometrik Şekiller",
+       "topics": [
+        {
+         "id": "ayt-mat-11-2-1",
+         "code": "11.2.1",
+         "name": "Yönlü Açılar ve Radyan"
+        },
+        {
+         "id": "ayt-mat-11-2-2",
+         "code": "11.2.2",
+         "name": "Trigonometrik Fonksiyonlar"
+        },
+        {
+         "id": "ayt-mat-11-2-3",
+         "code": "11.2.3",
+         "name": "Trigonometrik Fonksiyonların Grafikleri"
+        },
+        {
+         "id": "ayt-mat-11-2-4",
+         "code": "11.2.4",
+         "name": "Toplam – Fark ve Yarım Açı Formülleri"
+        },
+        {
+         "id": "ayt-mat-11-2-5",
+         "code": "11.2.5",
+         "name": "Trigonometrik Denklemler"
+        },
+        {
+         "id": "ayt-mat-11-2-6",
+         "code": "11.2.6",
+         "name": "Çokgenler"
+        },
+        {
+         "id": "ayt-mat-11-2-7",
+         "code": "11.2.7",
+         "name": "Dörtgenler ve Özel Dörtgenler"
+        }
+       ]
+      },
+      {
+       "grade": 11,
+       "no": 3,
+       "name": "İstatistiksel Araştırma Süreci",
+       "topics": [
+        {
+         "id": "ayt-mat-11-3-1",
+         "code": "11.3.1",
+         "name": "İki Nicel Değişkenli Veriler"
+        },
+        {
+         "id": "ayt-mat-11-3-2",
+         "code": "11.3.2",
+         "name": "Serpme Diyagramı ve Korelasyon"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ayt-fiz",
+     "name": "Fizik",
+     "short": "FİZ",
+     "color": "06B6D4",
+     "minutes": 60,
+     "questions": 35,
+     "fields": [
+      "SAY"
+     ],
+     "units": [
+      {
+       "grade": 11,
+       "no": 1,
+       "name": "Kuvvet ve Hareket",
+       "topics": [
+        {
+         "id": "ayt-fiz-11-1-1",
+         "code": "11.1.1",
+         "name": "Bağıl Hareket"
+        },
+        {
+         "id": "ayt-fiz-11-1-2",
+         "code": "11.1.2",
+         "name": "Newton'un Hareket Yasaları (İleri)"
+        },
+        {
+         "id": "ayt-fiz-11-1-3",
+         "code": "11.1.3",
+         "name": "Atışlar (Yatay ve Eğik)"
+        },
+        {
+         "id": "ayt-fiz-11-1-4",
+         "code": "11.1.4",
+         "name": "İş, Enerji ve Korunum"
+        },
+        {
+         "id": "ayt-fiz-11-1-5",
+         "code": "11.1.5",
+         "name": "İtme ve Çizgisel Momentum"
+        },
+        {
+         "id": "ayt-fiz-11-1-6",
+         "code": "11.1.6",
+         "name": "Tork ve Denge"
+        },
+        {
+         "id": "ayt-fiz-11-1-7",
+         "code": "11.1.7",
+         "name": "Kütle Merkezi"
+        }
+       ]
+      },
+      {
+       "grade": 11,
+       "no": 2,
+       "name": "Elektrik ve Manyetizma",
+       "topics": [
+        {
+         "id": "ayt-fiz-11-2-1",
+         "code": "11.2.1",
+         "name": "Coulomb Kuvveti"
+        },
+        {
+         "id": "ayt-fiz-11-2-2",
+         "code": "11.2.2",
+         "name": "Elektrik Alan ve Potansiyel"
+        },
+        {
+         "id": "ayt-fiz-11-2-3",
+         "code": "11.2.3",
+         "name": "Kondansatörler"
+        },
+        {
+         "id": "ayt-fiz-11-2-4",
+         "code": "11.2.4",
+         "name": "Manyetik Alan ve Mıknatıslar"
+        },
+        {
+         "id": "ayt-fiz-11-2-5",
+         "code": "11.2.5",
+         "name": "Akım Geçen Telin Manyetik Alanı"
+        },
+        {
+         "id": "ayt-fiz-11-2-6",
+         "code": "11.2.6",
+         "name": "Manyetik Kuvvet"
+        },
+        {
+         "id": "ayt-fiz-11-2-7",
+         "code": "11.2.7",
+         "name": "Manyetik Akı ve İndüksiyon"
+        }
+       ]
+      },
+      {
+       "grade": 11,
+       "no": 3,
+       "name": "Optik",
+       "topics": [
+        {
+         "id": "ayt-fiz-11-3-1",
+         "code": "11.3.1",
+         "name": "Işığın Yansıması ve Düzlem Ayna"
+        },
+        {
+         "id": "ayt-fiz-11-3-2",
+         "code": "11.3.2",
+         "name": "Küresel Aynalar"
+        },
+        {
+         "id": "ayt-fiz-11-3-3",
+         "code": "11.3.3",
+         "name": "Kırılma"
+        },
+        {
+         "id": "ayt-fiz-11-3-4",
+         "code": "11.3.4",
+         "name": "Mercekler"
+        },
+        {
+         "id": "ayt-fiz-11-3-5",
+         "code": "11.3.5",
+         "name": "Renkler ve Aydınlanma"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ayt-kim",
+     "name": "Kimya",
+     "short": "KİM",
+     "color": "10B981",
+     "minutes": 60,
+     "questions": 35,
+     "fields": [
+      "SAY"
+     ],
+     "units": [
+      {
+       "grade": 11,
+       "no": 1,
+       "name": "Etkileşim",
+       "topics": [
+        {
+         "id": "ayt-kim-11-1-1",
+         "code": "11.1.1",
+         "name": "Tepkimelerde Enerji"
+        },
+        {
+         "id": "ayt-kim-11-1-2",
+         "code": "11.1.2",
+         "name": "Tepkime Hızı"
+        }
+       ]
+      },
+      {
+       "grade": 11,
+       "no": 2,
+       "name": "Çeşitlilik",
+       "topics": [
+        {
+         "id": "ayt-kim-11-2-1",
+         "code": "11.2.1",
+         "name": "Kimyasal Denge"
+        },
+        {
+         "id": "ayt-kim-11-2-2",
+         "code": "11.2.2",
+         "name": "Asit – Baz Dengesi (pH, pOH)"
+        },
+        {
+         "id": "ayt-kim-11-2-3",
+         "code": "11.2.3",
+         "name": "Çözünürlük Dengesi"
+        }
+       ]
+      },
+      {
+       "grade": 11,
+       "no": 3,
+       "name": "Sürdürülebilirlik",
+       "topics": [
+        {
+         "id": "ayt-kim-11-3-1",
+         "code": "11.3.1",
+         "name": "Nanoteknoloji ve Yeşil Hidrojen"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ayt-biy",
+     "name": "Biyoloji",
+     "short": "BİY",
+     "color": "22C55E",
+     "minutes": 55,
+     "questions": 35,
+     "fields": [
+      "SAY"
+     ],
+     "units": [
+      {
+       "grade": 11,
+       "no": 1,
+       "name": "Tepki",
+       "topics": [
+        {
+         "id": "ayt-biy-11-1-1",
+         "code": "11.1.1",
+         "name": "Bitkilerde Tepki ve Hareket"
+        },
+        {
+         "id": "ayt-biy-11-1-2",
+         "code": "11.1.2",
+         "name": "Sinir Sistemi"
+        },
+        {
+         "id": "ayt-biy-11-1-3",
+         "code": "11.1.3",
+         "name": "Endokrin Sistem"
+        },
+        {
+         "id": "ayt-biy-11-1-4",
+         "code": "11.1.4",
+         "name": "Duyu Organları"
+        },
+        {
+         "id": "ayt-biy-11-1-5",
+         "code": "11.1.5",
+         "name": "Destek ve Hareket Sistemi"
+        },
+        {
+         "id": "ayt-biy-11-1-6",
+         "code": "11.1.6",
+         "name": "Bağışıklık Sistemi"
+        }
+       ]
+      },
+      {
+       "grade": 11,
+       "no": 2,
+       "name": "Homeostazi",
+       "topics": [
+        {
+         "id": "ayt-biy-11-2-1",
+         "code": "11.2.1",
+         "name": "Sindirim Sistemi"
+        },
+        {
+         "id": "ayt-biy-11-2-2",
+         "code": "11.2.2",
+         "name": "Dolaşım Sistemi"
+        },
+        {
+         "id": "ayt-biy-11-2-3",
+         "code": "11.2.3",
+         "name": "Solunum Sistemi"
+        },
+        {
+         "id": "ayt-biy-11-2-4",
+         "code": "11.2.4",
+         "name": "Boşaltım Sistemi"
+        },
+        {
+         "id": "ayt-biy-11-2-5",
+         "code": "11.2.5",
+         "name": "Geri Bildirim ve İç Denge"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ayt-edb",
+     "name": "Edebiyat",
+     "short": "EDB",
+     "color": "EF4444",
+     "minutes": 50,
+     "questions": 30,
+     "fields": [
+      "EA",
+      "SÖZ"
+     ],
+     "units": [
+      {
+       "grade": 9,
+       "no": 1,
+       "name": "Sözün İnceliği",
+       "topics": [
+        {
+         "id": "ayt-edb-9-1-1",
+         "code": "9.1.1",
+         "name": "Edebiyat, Dil ve İletişim"
+        },
+        {
+         "id": "ayt-edb-9-1-2",
+         "code": "9.1.2",
+         "name": "Söz Sanatları"
+        }
+       ]
+      },
+      {
+       "grade": 9,
+       "no": 2,
+       "name": "Anlam Arayışı",
+       "topics": [
+        {
+         "id": "ayt-edb-9-2-1",
+         "code": "9.2.1",
+         "name": "Şiir Bilgisi (Ahenk, Ölçü, Kafiye)"
+        },
+        {
+         "id": "ayt-edb-9-2-2",
+         "code": "9.2.2",
+         "name": "Şiir Tahlili"
+        }
+       ]
+      },
+      {
+       "grade": 9,
+       "no": 3,
+       "name": "Anlamın Yapı Taşları",
+       "topics": [
+        {
+         "id": "ayt-edb-9-3-1",
+         "code": "9.3.1",
+         "name": "Hikâye ve Roman Unsurları"
+        },
+        {
+         "id": "ayt-edb-9-3-2",
+         "code": "9.3.2",
+         "name": "Masal ve Fabl"
+        }
+       ]
+      },
+      {
+       "grade": 9,
+       "no": 4,
+       "name": "Dilin Zenginliği",
+       "topics": [
+        {
+         "id": "ayt-edb-9-4-1",
+         "code": "9.4.1",
+         "name": "Tiyatro"
+        },
+        {
+         "id": "ayt-edb-9-4-2",
+         "code": "9.4.2",
+         "name": "Gezi Yazısı ve Deneme"
+        }
+       ]
+      },
+      {
+       "grade": 10,
+       "no": 1,
+       "name": "Sözün Ezgisi",
+       "topics": [
+        {
+         "id": "ayt-edb-10-1-1",
+         "code": "10.1.1",
+         "name": "Halk Şiiri (Âşık, Tekke Şiiri)"
+        },
+        {
+         "id": "ayt-edb-10-1-2",
+         "code": "10.1.2",
+         "name": "Divan Şiiri"
+        }
+       ]
+      },
+      {
+       "grade": 10,
+       "no": 2,
+       "name": "Kelimelerin Ritmi",
+       "topics": [
+        {
+         "id": "ayt-edb-10-2-1",
+         "code": "10.2.1",
+         "name": "Nazım Biçimleri ve Türleri"
+        }
+       ]
+      },
+      {
+       "grade": 10,
+       "no": 3,
+       "name": "Dünden Bugüne",
+       "topics": [
+        {
+         "id": "ayt-edb-10-3-1",
+         "code": "10.3.1",
+         "name": "Destan ve Efsane"
+        },
+        {
+         "id": "ayt-edb-10-3-2",
+         "code": "10.3.2",
+         "name": "Dede Korkut ve Halk Hikâyeleri"
+        }
+       ]
+      },
+      {
+       "grade": 10,
+       "no": 4,
+       "name": "Nesillerin Mirası",
+       "topics": [
+        {
+         "id": "ayt-edb-10-4-1",
+         "code": "10.4.1",
+         "name": "İslamiyet Öncesi ve Geçiş Dönemi Türk Edebiyatı"
+        }
+       ]
+      },
+      {
+       "grade": 11,
+       "no": 1,
+       "name": "Bir Diyeceğim Var!",
+       "topics": [
+        {
+         "id": "ayt-edb-11-1-1",
+         "code": "11.1.1",
+         "name": "Makale, Fıkra, Sohbet, Eleştiri"
+        },
+        {
+         "id": "ayt-edb-11-1-2",
+         "code": "11.1.2",
+         "name": "Söylev ve Mülakat"
+        }
+       ]
+      },
+      {
+       "grade": 11,
+       "no": 2,
+       "name": "Kültür Yolculuğu",
+       "topics": [
+        {
+         "id": "ayt-edb-11-2-1",
+         "code": "11.2.1",
+         "name": "Tanzimat Edebiyatı"
+        },
+        {
+         "id": "ayt-edb-11-2-2",
+         "code": "11.2.2",
+         "name": "Servet-i Fünun ve Fecr-i Âti"
+        }
+       ]
+      },
+      {
+       "grade": 11,
+       "no": 3,
+       "name": "Yaşamın İzinde",
+       "topics": [
+        {
+         "id": "ayt-edb-11-3-1",
+         "code": "11.3.1",
+         "name": "Biyografi, Otobiyografi, Anı, Mektup"
+        }
+       ]
+      },
+      {
+       "grade": 11,
+       "no": 4,
+       "name": "Hayatın Aynası",
+       "topics": [
+        {
+         "id": "ayt-edb-11-4-1",
+         "code": "11.4.1",
+         "name": "Millî Edebiyat Dönemi"
+        },
+        {
+         "id": "ayt-edb-11-4-2",
+         "code": "11.4.2",
+         "name": "Cumhuriyet Dönemi Roman ve Hikâye"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ayt-tar",
+     "name": "Tarih",
+     "short": "TAR",
+     "color": "F59E0B",
+     "minutes": 45,
+     "questions": 25,
+     "fields": [
+      "EA",
+      "SÖZ"
+     ],
+     "units": [
+      {
+       "grade": 11,
+       "no": 1,
+       "name": "Değişen Dünyada Osmanlı (1683-1789)",
+       "topics": [
+        {
+         "id": "ayt-tar-11-1-1",
+         "code": "11.1.1",
+         "name": "Avrupa'da Değişim ve Osmanlı"
+        },
+        {
+         "id": "ayt-tar-11-1-2",
+         "code": "11.1.2",
+         "name": "Osmanlı'da Islahat Hareketleri"
+        },
+        {
+         "id": "ayt-tar-11-1-3",
+         "code": "11.1.3",
+         "name": "Toprak Kayıpları ve Antlaşmalar"
+        }
+       ]
+      },
+      {
+       "grade": 11,
+       "no": 2,
+       "name": "Dönüşüm Sürecinde Osmanlı (1789-1908)",
+       "topics": [
+        {
+         "id": "ayt-tar-11-2-1",
+         "code": "11.2.1",
+         "name": "Fransız İhtilali ve Sanayi Devrimi'nin Etkileri"
+        },
+        {
+         "id": "ayt-tar-11-2-2",
+         "code": "11.2.2",
+         "name": "Tanzimat ve Islahat Fermanları"
+        },
+        {
+         "id": "ayt-tar-11-2-3",
+         "code": "11.2.3",
+         "name": "Meşrutiyet Dönemi"
+        }
+       ]
+      },
+      {
+       "grade": 11,
+       "no": 3,
+       "name": "Savaşlar Sarmalında Osmanlı (1908-1918)",
+       "topics": [
+        {
+         "id": "ayt-tar-11-3-1",
+         "code": "11.3.1",
+         "name": "Trablusgarp ve Balkan Savaşları"
+        },
+        {
+         "id": "ayt-tar-11-3-2",
+         "code": "11.3.2",
+         "name": "Birinci Dünya Savaşı"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ayt-cog",
+     "name": "Coğrafya",
+     "short": "COĞ",
+     "color": "14B8A6",
+     "minutes": 45,
+     "questions": 25,
+     "fields": [
+      "EA",
+      "SÖZ"
+     ],
+     "units": [
+      {
+       "grade": 11,
+       "no": 1,
+       "name": "Coğrafyanın Doğası",
+       "topics": [
+        {
+         "id": "ayt-cog-11-1-1",
+         "code": "11.1.1",
+         "name": "Coğrafi Bakış Açısı"
+        }
+       ]
+      },
+      {
+       "grade": 11,
+       "no": 2,
+       "name": "Mekânsal Bilgi Teknolojileri",
+       "topics": [
+        {
+         "id": "ayt-cog-11-2-1",
+         "code": "11.2.1",
+         "name": "Mekânsal Analiz ve Yorumlama"
+        }
+       ]
+      },
+      {
+       "grade": 11,
+       "no": 3,
+       "name": "Doğal Sistemler ve Süreçler",
+       "topics": [
+        {
+         "id": "ayt-cog-11-3-1",
+         "code": "11.3.1",
+         "name": "Ekosistemler ve Biyoçeşitlilik"
+        },
+        {
+         "id": "ayt-cog-11-3-2",
+         "code": "11.3.2",
+         "name": "Madde Döngüleri ve Enerji Akışı"
+        }
+       ]
+      },
+      {
+       "grade": 11,
+       "no": 4,
+       "name": "Beşerî Sistemler ve Süreçler",
+       "topics": [
+        {
+         "id": "ayt-cog-11-4-1",
+         "code": "11.4.1",
+         "name": "Nüfus Politikaları"
+        },
+        {
+         "id": "ayt-cog-11-4-2",
+         "code": "11.4.2",
+         "name": "Şehirler ve Yerleşme Sistemleri"
+        }
+       ]
+      },
+      {
+       "grade": 11,
+       "no": 5,
+       "name": "Ekonomik Faaliyetler ve Etkileri",
+       "topics": [
+        {
+         "id": "ayt-cog-11-5-1",
+         "code": "11.5.1",
+         "name": "Doğal Kaynaklar ve Ekonomi"
+        },
+        {
+         "id": "ayt-cog-11-5-2",
+         "code": "11.5.2",
+         "name": "Türkiye Ekonomisi ve Sektörler"
+        }
+       ]
+      },
+      {
+       "grade": 11,
+       "no": 6,
+       "name": "Bölgeler, Ülkeler ve Küresel Bağlantılar",
+       "topics": [
+        {
+         "id": "ayt-cog-11-6-1",
+         "code": "11.6.1",
+         "name": "Küresel Ticaret ve Ulaşım"
+        },
+        {
+         "id": "ayt-cog-11-6-2",
+         "code": "11.6.2",
+         "name": "Kültür Bölgeleri"
+        }
+       ]
+      },
+      {
+       "grade": 11,
+       "no": 7,
+       "name": "Afetler ve Sürdürülebilir Çevre",
+       "topics": [
+        {
+         "id": "ayt-cog-11-7-1",
+         "code": "11.7.1",
+         "name": "Çevre Sorunları ve Sürdürülebilirlik"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ayt-fel",
+     "name": "Felsefe Grubu",
+     "short": "FEL",
+     "color": "EC4899",
+     "minutes": 35,
+     "questions": 20,
+     "fields": [
+      "SÖZ"
+     ],
+     "units": [
+      {
+       "grade": 11,
+       "no": 1,
+       "name": "Çevre Sorunları ve Felsefe",
+       "topics": [
+        {
+         "id": "ayt-fel-11-1-1",
+         "code": "11.1.1",
+         "name": "Çevre Sorunları ve Felsefe"
+        }
+       ]
+      },
+      {
+       "grade": 11,
+       "no": 2,
+       "name": "Teknoloji ve Hayat",
+       "topics": [
+        {
+         "id": "ayt-fel-11-2-1",
+         "code": "11.2.1",
+         "name": "Teknoloji ve Hayat"
+        }
+       ]
+      },
+      {
+       "grade": 11,
+       "no": 3,
+       "name": "Akıl ve İnanç",
+       "topics": [
+        {
+         "id": "ayt-fel-11-3-1",
+         "code": "11.3.1",
+         "name": "Akıl ve İnanç"
+        }
+       ]
+      },
+      {
+       "grade": 11,
+       "no": 4,
+       "name": "Edebiyat ve Felsefe",
+       "topics": [
+        {
+         "id": "ayt-fel-11-4-1",
+         "code": "11.4.1",
+         "name": "Edebiyat ve Felsefe"
+        }
+       ]
+      },
+      {
+       "grade": 11,
+       "no": 5,
+       "name": "Hayatın Anlamı",
+       "topics": [
+        {
+         "id": "ayt-fel-11-5-1",
+         "code": "11.5.1",
+         "name": "Hayatın Anlamı"
+        }
+       ]
+      },
+      {
+       "grade": 11,
+       "no": 6,
+       "name": "Hukuk ve Felsefe",
+       "topics": [
+        {
+         "id": "ayt-fel-11-6-1",
+         "code": "11.6.1",
+         "name": "Hukuk ve Felsefe"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

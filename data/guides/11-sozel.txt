@@ -1,0 +1,379 @@
+# Konu rehberleri — 11. sınıf Edebiyat, Tarih, Coğrafya, Felsefe (biçim için 11-mat-fiz.txt'ye bak)
+
+= ayt-edb-11-1-1
+ozet: Düşünce yazıları: makale, fıkra (köşe yazısı), sohbet ve eleştiri türlerinin özellikleri.
+on: Metin türleri ve anlatım biçimleri (9–10. sınıf)
+dinle: Her türün dil özelliği (nesnel/öznel, samimi/resmî) ve amacını tablo halinde yaz.
+dinle: Türlerin Türk edebiyatındaki ilk örneklerini ve önemli temsilcilerini not al.
+sor: Fıkra ile sohbet arasındaki farkı tek bir cümleyle nasıl söyleriz?
+sor: Bir metnin makale mi eleştiri mi olduğunu ayırt etmek için nereye bakmalıyız?
+madde: Makale, fıkra, sohbet ve eleştirinin özelliklerini sayabiliyorum
+madde: Verilen metnin türünü belirleyebiliyorum
+madde: Türlerin önemli temsilcilerini ve eserlerini söyleyebiliyorum
+tuzak: Fıkra türünü güldürü amaçlı halk fıkrasıyla karıştırmak.
+
+= ayt-edb-11-1-2
+ozet: Sözlü türler: söylev (nutuk) ve mülakatın yapısı ve özellikleri.
+on: Konuşma türleri ve hitabet temel bilgisi
+dinle: Söylevin bölümlerini (giriş, gelişme, sonuç) ve etkili konuşma tekniklerini not al.
+dinle: Mülakat ile röportaj arasındaki farka dikkat et.
+sor: Mülakat ile röportajı ayıran en belirgin özellik nedir?
+sor: Söylevde dinleyiciyi harekete geçirmek için hangi dil özellikleri kullanılır?
+madde: Söylevin özelliklerini ve bölümlerini sayabiliyorum
+madde: Mülakat ve röportajı karşılaştırabiliyorum
+madde: Türk edebiyatından örnek verebiliyorum
+tuzak: Mülakatı gezi izlenimiyle karıştırmak.
+
+= ayt-edb-11-2-1
+ozet: Tanzimat edebiyatı: Batılılaşma etkisiyle yeni türler, iki kuşak ve sanatçıları.
+on: Divan ve halk edebiyatı genel özellikleri (9–10. sınıf)
+on: Tanzimat Fermanı'nın tarihsel arka planı (tarih)
+dinle: 1. ve 2. kuşak sanatçılarını ve "toplum için sanat / sanat için sanat" farkını tablo yap.
+dinle: İlk roman, ilk tiyatro, ilk gazete gibi "ilkler"i ayrı bir listeye yaz.
+dinle: Romanlarda işlenen temaları (yanlış Batılılaşma, esaret, aşk) not al.
+sor: Tanzimat sanatçıları neden divan edebiyatından tamamen kopamadı?
+sor: Gazetenin bu dönemde edebiyatın gelişmesinde rolü ne oldu?
+madde: Tanzimat edebiyatının genel özelliklerini sayabiliyorum
+madde: 1. ve 2. kuşağı sanatçılarıyla karşılaştırabiliyorum
+madde: Dönemin ilklerini söyleyebiliyorum
+madde: Önemli sanatçıların eserlerini eşleştirebiliyorum
+tuzak: Kuşakların sanat anlayışlarını karıştırmak.
+
+= ayt-edb-11-2-2
+ozet: Servet-i Fünun (Edebiyat-ı Cedide) ve Fecr-i Âti toplulukları, sanat anlayışları ve temsilcileri.
+on: Tanzimat edebiyatı
+dinle: Servet-i Fünun'un "sanat için sanat" anlayışını ve ağır dil özelliğini not al.
+dinle: Fecr-i Âti'nin bildirisi ve topluluğun kısa ömrünün nedenlerine dikkat et.
+dinle: Halit Ziya ve Tevfik Fikret'in eserlerini ve önemini ayrı yaz.
+sor: Servet-i Fünun sanatçılarının bireysel konulara yönelmesinin siyasi nedeni neydi?
+sor: Fecr-i Âti, Servet-i Fünun'dan hangi yönleriyle ayrılıyor?
+madde: Servet-i Fünun'un genel özelliklerini sayabiliyorum
+madde: Temsilcileri ve eserlerini eşleştirebiliyorum
+madde: Fecr-i Âti'nin özelliklerini ve temsilcilerini söyleyebiliyorum
+madde: Bu dönemleri Tanzimat ile karşılaştırabiliyorum
+tuzak: Fecr-i Âti'yi Servet-i Fünun'un devamı gibi aynı anlayışta görmek.
+
+= ayt-edb-11-3-1
+ozet: Öğretici metinler: biyografi, otobiyografi, anı (hatıra) ve mektup.
+on: Metin türleri ve anlatım biçimleri
+dinle: Biyografi–otobiyografi–anı farkını "kim, kimi, neyi anlatıyor" sorusuyla not al.
+dinle: Türlerin Türk edebiyatındaki önemli örneklerini listele.
+sor: Anı ile otobiyografi arasındaki sınır nerede?
+sor: Mektup türü edebiyat tarihi için neden değerli bir kaynak?
+madde: Biyografi, otobiyografi, anı ve mektubun özelliklerini sayabiliyorum
+madde: Verilen metnin türünü belirleyebiliyorum
+madde: Önemli örnekleri yazarlarıyla eşleştirebiliyorum
+tuzak: Anı ile günlüğü (tarih atılır, günü gününe) karıştırmak.
+
+= ayt-edb-11-4-1
+ozet: Millî Edebiyat dönemi: sade dil, hece ölçüsü, Anadolu ve millî konular.
+on: Servet-i Fünun ve Fecr-i Âti
+on: Meşrutiyet ve Balkan savaşları dönemi (tarih)
+dinle: Genç Kalemler dergisi ve "Yeni Lisan" makalesinin önemini not al.
+dinle: Beş Hececiler ve dönemin romancılarını ayrı listeye yaz.
+dinle: Millî Edebiyat dışında kalan sanatçıları (ör. Yahya Kemal) not et.
+sor: Dilde sadeleşme hareketi neden bu dönemde güç kazandı?
+sor: Millî Edebiyat dışında kalan sanatçıları ayırt etmenin kolay yolu nedir?
+madde: Millî Edebiyat'ın özelliklerini sayabiliyorum
+madde: Genç Kalemler ve Yeni Lisan hareketini açıklayabiliyorum
+madde: Beş Hececileri sayabiliyorum
+madde: Dönemin önemli sanatçı ve eserlerini eşleştirebiliyorum
+tuzak: Bütün sanatçıları aynı akımda sanmak.
+
+= ayt-edb-11-4-2
+ozet: Cumhuriyet dönemi roman ve hikâyesi: millî, toplumcu, bireyin iç dünyası ve köy edebiyatı.
+on: Millî Edebiyat dönemi
+dinle: Dönemleri (1923–1940, 1940–1960, 1960 sonrası) ve her dönemin ana eğilimlerini tablo yap.
+dinle: Önemli yazarları ve en bilinen eserlerini not al; eser–yazar eşleştirmesi çok sorulur.
+sor: Köy romanının ortaya çıkışında Köy Enstitülerinin rolü ne?
+sor: Bireyin iç dünyasını anlatan romanlar dönemin hangi şartlarından etkilendi?
+madde: Cumhuriyet dönemi roman/hikâyenin eğilimlerini sayabiliyorum
+madde: Temsilcileri eğilimlerine göre gruplayabiliyorum
+madde: Önemli eser–yazar eşleştirmelerini yapabiliyorum
+tuzak: Benzer adlı eserleri karıştırmak; liste yapıp düzenli tekrar et.
+
+= ayt-tar-11-1-1
+ozet: 17–18. yüzyılda Avrupa'daki bilimsel, ekonomik ve siyasi değişimler ve Osmanlı'ya etkileri.
+on: Rönesans, Reform ve Coğrafi Keşifler (10. sınıf)
+dinle: Avrupa'daki gelişmelerle Osmanlı'daki sonuçları neden–sonuç okuyla eşleştir.
+dinle: Merkantilizm ve sömürgecilik kavramlarının açıklamasını not al.
+sor: Avrupa'daki askeri teknolojik gelişmeler Osmanlı'yı neden geride bıraktı?
+sor: Osmanlı bu dönemde değişimi hangi alanlarda fark etti, hangilerinde geç kaldı?
+madde: Avrupa'daki değişimlerin nedenlerini açıklayabiliyorum
+madde: Bu değişimlerin Osmanlı'ya etkilerini yorumlayabiliyorum
+madde: Merkantilizm ve sömürgecilik kavramlarını açıklayabiliyorum
+tuzak: Olayları kronolojiden bağımsız ezberlemek; zaman çizelgesi yap.
+
+= ayt-tar-11-1-2
+ozet: 18. yüzyılda Osmanlı'da Lale Devri ve sonrası ıslahatlar (askeri, kültürel, eğitim).
+on: Avrupa'da değişim ve Osmanlı
+dinle: Islahatları padişah sırasına ve alanlarına (askeri, eğitim, kültür) göre tablo yap.
+dinle: Matbaanın gelişi ve ilk teknik okulların açılmasını ilkler listesine ekle.
+sor: 18. yüzyıl ıslahatları neden çoğunlukla askeri alanda kaldı?
+sor: Lale Devri neden bir isyanla sona erdi?
+madde: Lale Devri yeniliklerini sayabiliyorum
+madde: 18. yüzyıl ıslahatlarını padişahlarıyla eşleştirebiliyorum
+madde: Islahatların başarı ve başarısızlık nedenlerini yorumlayabiliyorum
+tuzak: 18. yüzyıl ıslahatlarını 19. yüzyıl (II. Mahmut, Tanzimat) ile karıştırmak.
+
+= ayt-tar-11-1-3
+ozet: 1683–1789 arası savaşlar, toprak kayıpları ve önemli antlaşmalar.
+on: Osmanlı'nın yükselme ve duraklama dönemi genel bilgisi
+dinle: Antlaşmaları kronolojik sırayla ve "ilk"leriyle (ilk toprak kaybı, ilk savaş tazminatı) not al.
+dinle: Her antlaşmanın hangi devletle yapıldığını ve sonucunu tablo yap.
+sor: Karlofça Antlaşması neden bir dönüm noktası kabul ediliyor?
+sor: Küçük Kaynarca Antlaşması'nın Rusya'ya verdiği haklar neden önemli?
+madde: Önemli antlaşmaları sırayla sayabiliyorum
+madde: Antlaşmaların maddelerini ve sonuçlarını söyleyebiliyorum
+madde: Antlaşmaların "ilk"lerini eşleştirebiliyorum
+tuzak: Antlaşmaların tarafları ve sırasını karıştırmak.
+
+= ayt-tar-11-2-1
+ozet: Fransız İhtilali (milliyetçilik) ve Sanayi Devrimi'nin dünyaya ve Osmanlı'ya etkileri.
+on: Avrupa'da değişim (17–18. yy)
+dinle: Fransız İhtilali'nin yaydığı fikirleri (milliyetçilik, eşitlik, özgürlük) not al.
+dinle: Sanayi Devrimi'nin hammadde ve pazar arayışı ile sömürgeciliği nasıl artırdığını izle.
+sor: Milliyetçilik fikri çok uluslu Osmanlı'yı neden diğer devletlerden daha çok etkiledi?
+sor: Sanayi Devrimi Osmanlı ekonomisine hangi yollarla zarar verdi?
+madde: Fransız İhtilali'nin nedenlerini ve sonuçlarını açıklayabiliyorum
+madde: Sanayi Devrimi'nin sonuçlarını açıklayabiliyorum
+madde: Bu gelişmelerin Osmanlı'ya etkilerini yorumlayabiliyorum
+tuzak: İhtilalin sonuçlarını sadece Fransa ile sınırlı düşünmek.
+
+= ayt-tar-11-2-2
+ozet: Tanzimat ve Islahat fermanları, II. Mahmut dönemi ve 19. yüzyıl modernleşmesi.
+on: 18. yüzyıl ıslahatları, Fransız İhtilali
+dinle: II. Mahmut, Tanzimat Fermanı ve Islahat Fermanı'nı neden–içerik–sonuç olarak tablo yap.
+dinle: Fermanların kimin baskısıyla ve hangi amaçla ilan edildiğine dikkat et.
+sor: Tanzimat Fermanı ile Islahat Fermanı arasındaki temel fark nedir?
+sor: Bu fermanlar Osmanlı'nın dağılmasını neden engelleyemedi?
+madde: II. Mahmut dönemi yeniliklerini sayabiliyorum
+madde: Tanzimat Fermanı'nın maddelerini ve önemini açıklayabiliyorum
+madde: Islahat Fermanı'nın maddelerini ve önemini açıklayabiliyorum
+madde: Hukuk alanındaki gelişmeleri sıralayabiliyorum
+tuzak: Fermanları birbirine karıştırmak; birini "Müslümanlar ağırlıklı", diğerini "gayrimüslimler ağırlıklı" diye ayır.
+
+= ayt-tar-11-2-3
+ozet: I. ve II. Meşrutiyet, Kanun-i Esasi ve anayasal düzene geçiş.
+on: Tanzimat dönemi
+dinle: Meşrutiyetin ilan nedenlerini ve Kanun-i Esasi'nin özelliklerini not al.
+dinle: Genç Osmanlılar ve İttihat ve Terakki'nin rolünü ayrı yaz.
+sor: I. Meşrutiyet meclisi neden kısa sürede kapatıldı?
+sor: 1909 değişiklikleri padişahın yetkilerini nasıl sınırladı?
+madde: I. Meşrutiyet'in nedenlerini ve sonuçlarını açıklayabiliyorum
+madde: Kanun-i Esasi'nin özelliklerini sayabiliyorum
+madde: II. Meşrutiyet ve 31 Mart Olayı'nı açıklayabiliyorum
+tuzak: Kanun-i Esasi'yi tam bir demokratik anayasa sanmak.
+
+= ayt-tar-11-3-1
+ozet: 1911–1913: Trablusgarp ve Balkan savaşları, nedenleri ve sonuçları.
+on: Meşrutiyet dönemi, milliyetçilik akımı
+dinle: Her savaşın tarafları, nedenleri ve sonuçlarını tablo yap.
+dinle: Mustafa Kemal'in Trablusgarp'taki rolünü ve Balkan Savaşları'nın nüfus hareketlerine etkisini not al.
+sor: Balkan devletleri Osmanlı'ya karşı nasıl birleşebildi?
+sor: II. Balkan Savaşı'nda Osmanlı neden Edirne'yi geri alabildi?
+madde: Trablusgarp Savaşı'nın nedenlerini ve sonuçlarını açıklayabiliyorum
+madde: I. ve II. Balkan Savaşları'nı karşılaştırabiliyorum
+madde: Savaşların Osmanlı'ya etkilerini yorumlayabiliyorum
+tuzak: I. ve II. Balkan Savaşı'nın taraflarını karıştırmak.
+
+= ayt-tar-11-3-2
+ozet: Birinci Dünya Savaşı: nedenleri, Osmanlı'nın cepheleri, gizli antlaşmalar ve sonuçları.
+on: Balkan savaşları, Avrupa'daki bloklaşma
+dinle: Savaşın genel ve özel nedenlerini ayırarak not al.
+dinle: Osmanlı cephelerini (taarruz/savunma) ve sonuçlarını tablo yap.
+dinle: Mondros Ateşkesi'nin maddelerini ve önemini özellikle izle.
+sor: Çanakkale Cephesi'nin savaşın süresine etkisi ne oldu?
+sor: Mondros'un hangi maddeleri işgallere zemin hazırladı?
+madde: Savaşın nedenlerini ve blokları açıklayabiliyorum
+madde: Osmanlı cephelerini sayıp sonuçlarını söyleyebiliyorum
+madde: Gizli antlaşmaları ve Wilson İlkeleri'ni açıklayabiliyorum
+madde: Mondros Ateşkesi'nin maddelerini yorumlayabiliyorum
+tuzak: Cepheleri taarruz/savunma ayrımı yapmadan ezberlemek.
+
+= ayt-cog-11-1-1
+ozet: Coğrafyanın mekânı inceleme yaklaşımı: konum, dağılış, etkileşim ve ölçek.
+on: Coğrafyanın temel kavramları (9. sınıf)
+dinle: Coğrafi sorgulamanın adımlarını (soru sor, veri topla, analiz et, yorumla) not al.
+dinle: Yerel, bölgesel ve küresel ölçek örneklerini yaz.
+sor: Aynı olaya farklı ölçeklerden bakmak sonucu nasıl değiştirir?
+sor: Coğrafi bakış açısı günlük hayatta nerede işimize yarar?
+madde: Coğrafi bakış açısının temel kavramlarını açıklayabiliyorum
+madde: Coğrafi sorgulama adımlarını uygulayabiliyorum
+madde: Ölçek kavramını örnekle açıklayabiliyorum
+
+= ayt-cog-11-2-1
+ozet: Harita, CBS, uzaktan algılama gibi mekânsal bilgi teknolojileriyle analiz ve yorum.
+on: Harita bilgisi ve ölçek (9. sınıf)
+dinle: CBS katmanlarının (yükselti, nüfus, yol vb.) üst üste konarak nasıl analiz yapıldığını not al.
+dinle: Uzaktan algılamanın kullanım alanlarına örnek yaz.
+sor: CBS ile bir afet riskini nasıl haritalayabiliriz?
+sor: Uydu görüntüsüyle arazi kullanımındaki değişim nasıl izlenir?
+madde: Mekânsal bilgi teknolojilerini sayabiliyorum
+madde: CBS'nin katman mantığını açıklayabiliyorum
+madde: Harita ve grafik verilerini yorumlayabiliyorum
+
+= ayt-cog-11-3-1
+ozet: Ekosistemin bileşenleri, biyomlar ve biyoçeşitlilik.
+on: İklim tipleri ve bitki örtüsü (9–10. sınıf)
+dinle: Biyotik–abiyotik bileşenleri ve biyomları iklimle eşleştirerek not al.
+dinle: Türkiye'nin biyoçeşitlilik açısından zengin olma nedenlerini yaz.
+sor: Türkiye neden bu kadar çok endemik bitki türüne sahip?
+sor: Biyoçeşitlilik kaybı ekosistemin dengesini nasıl bozar?
+madde: Ekosistemin bileşenlerini açıklayabiliyorum
+madde: Başlıca biyomları iklimleriyle eşleştirebiliyorum
+madde: Biyoçeşitliliği etkileyen faktörleri sayabiliyorum
+
+= ayt-cog-11-3-2
+ozet: Su, karbon, azot döngüleri ve ekosistemde enerji akışı.
+on: Ekosistemler
+on: Fotosentez ve solunum (biyoloji)
+dinle: Her döngüyü şema halinde çiz; insanın döngüye etkisini ayrı not al.
+dinle: Besin zinciri ve enerji piramidinde enerjinin azalarak aktarıldığına dikkat et.
+sor: Fosil yakıt kullanımı karbon döngüsünü nasıl bozuyor?
+sor: Enerji piramidinin üst basamaklarında neden daha az canlı bulunur?
+madde: Madde döngülerini şemayla açıklayabiliyorum
+madde: Enerji akışını ve besin zincirini açıklayabiliyorum
+madde: İnsanın döngülere etkisini yorumlayabiliyorum
+
+= ayt-cog-11-4-1
+ozet: Ülkelerin nüfus artışını yönlendirmek için uyguladığı politikalar.
+on: Nüfus, nüfus artışı ve piramitler (10. sınıf)
+dinle: Nüfus artışını teşvik eden ve sınırlayan politikaları örnek ülkelerle tablo yap.
+dinle: Türkiye'nin dönemlere göre nüfus politikalarını not al.
+sor: Yaşlanan nüfusa sahip ülkeler hangi sorunlarla karşılaşıyor?
+sor: Türkiye'nin nüfus politikası Cumhuriyet'ten bugüne nasıl değişti?
+madde: Nüfus politikası türlerini açıklayabiliyorum
+madde: Ülke örnekleriyle politikaları eşleştirebiliyorum
+madde: Türkiye'nin nüfus politikalarını dönemlerine göre sayabiliyorum
+
+= ayt-cog-11-4-2
+ozet: Şehirlerin gelişimi, şehir fonksiyonları ve yerleşme sistemleri.
+on: Yerleşme tipleri (10. sınıf)
+dinle: Şehirleri fonksiyonlarına göre (sanayi, liman, turizm, idari) örneklerle not al.
+dinle: Şehirleşmenin neden olduğu sorunları ve çözümleri yaz.
+sor: Bir şehrin birden fazla fonksiyonu olabilir mi? Türkiye'den örnek?
+sor: Hızlı şehirleşme hangi sorunları doğuruyor?
+madde: Şehirleşmeyi etkileyen faktörleri açıklayabiliyorum
+madde: Şehirleri fonksiyonlarına göre sınıflandırabiliyorum
+madde: Şehirleşme sorunlarını ve çözüm önerilerini sayabiliyorum
+
+= ayt-cog-11-5-1
+ozet: Doğal kaynakların dağılışı ve ekonomik faaliyetlere etkisi.
+on: Ekonomik faaliyet türleri (10. sınıf)
+dinle: Yenilenebilir ve yenilenemez kaynakları örneklerle ayır.
+dinle: Kaynakların dağılışının ülkeler arası ticareti nasıl etkilediğini not al.
+sor: Doğal kaynağı zengin her ülke neden gelişmiş değil?
+sor: Yenilenebilir enerjiye geçiş hangi ülkeleri avantajlı kılar?
+madde: Doğal kaynak türlerini sınıflandırabiliyorum
+madde: Kaynakların dağılışını haritada yorumlayabiliyorum
+madde: Kaynak–ekonomi ilişkisini açıklayabiliyorum
+
+= ayt-cog-11-5-2
+ozet: Türkiye ekonomisinin sektörleri: tarım, sanayi, madencilik, enerji, hizmetler.
+on: Doğal kaynaklar ve ekonomi
+on: Türkiye'nin fiziki coğrafyası (9–10. sınıf)
+dinle: Ürünlerin yetiştiği bölgeleri iklim ve yer şekliyle ilişkilendirerek not al.
+dinle: Sanayi kollarının kuruluş yeri faktörlerini (hammadde, enerji, pazar, ulaşım) yaz.
+sor: Bir sanayi tesisinin kuruluş yerini en çok hangi faktör belirler?
+sor: Türkiye'de tarımda verimi düşüren nedenler neler?
+madde: Türkiye'de tarım ürünlerinin dağılışını açıklayabiliyorum
+madde: Sanayi kollarının kuruluş yeri faktörlerini söyleyebiliyorum
+madde: Maden ve enerji kaynaklarını haritada gösterebiliyorum
+madde: Hizmet sektörünün (turizm, ulaşım) önemini açıklayabiliyorum
+tuzak: Ürünün en çok yetiştiği yer ile ilk yetiştiği yeri karıştırmak.
+
+= ayt-cog-11-6-1
+ozet: Küresel ticaret ağları, ulaşım yolları ve önemli ticaret noktaları.
+on: Ekonomik faaliyetler
+dinle: Önemli boğaz ve kanalları, ticaret yollarını harita üzerinde not al.
+dinle: Ticaret örgütlerini ve amaçlarını listele.
+sor: Türk Boğazları küresel ticarette neden stratejik?
+sor: Ulaşım teknolojisindeki gelişmeler ticareti nasıl değiştirdi?
+madde: Küresel ticareti etkileyen faktörleri açıklayabiliyorum
+madde: Önemli ticaret yollarını ve geçitleri haritada gösterebiliyorum
+madde: Uluslararası ekonomik örgütleri sayabiliyorum
+
+= ayt-cog-11-6-2
+ozet: Din, dil ve yaşam biçimine göre dünyadaki kültür bölgeleri.
+on: Bölge kavramı
+dinle: Kültür bölgelerini belirleyen ögeleri (dil, din, gelenek) not al.
+dinle: Kültürel etkileşim ve küreselleşmenin kültürlere etkisini yaz.
+sor: Küreselleşme kültürel farklılıkları azaltıyor mu?
+sor: Türk kültür bölgesinin sınırları nasıl belirleniyor?
+madde: Kültür bölgelerini belirleyen ögeleri açıklayabiliyorum
+madde: Başlıca kültür bölgelerini sayabiliyorum
+madde: Kültürel etkileşimi örneklerle açıklayabiliyorum
+
+= ayt-cog-11-7-1
+ozet: Çevre sorunları (kirlilik, iklim değişikliği, erozyon) ve sürdürülebilirlik.
+on: Madde döngüleri, ekosistemler
+dinle: Her çevre sorununun nedeni, sonucu ve çözüm önerisini tablo yap.
+dinle: Sürdürülebilir kalkınma kavramını ve uluslararası anlaşmaları not al.
+sor: Bireysel olarak çevre sorunlarına en etkili katkıyı nasıl yapabiliriz?
+sor: Türkiye'de en ciddi çevre sorunu sizce hangisi ve neden?
+madde: Çevre sorunlarının nedenlerini ve sonuçlarını açıklayabiliyorum
+madde: Sürdürülebilirlik kavramını açıklayabiliyorum
+madde: Çözüm önerileri geliştirebiliyorum
+
+= ayt-fel-11-1-1
+ozet: Çevre sorunlarına felsefi yaklaşım: insan merkezli ve doğa merkezli etik.
+on: Felsefenin temel kavramları ve ahlak felsefesi (10. sınıf)
+dinle: İnsan merkezci ve doğa merkezci yaklaşımları filozoflarıyla not al.
+dinle: Gelecek kuşaklara karşı sorumluluk fikrini izle.
+sor: Doğanın kendi başına bir değeri var mı, yoksa insan için mi değerli?
+sor: Bu tartışma günlük kararlarımızı nasıl etkiler?
+madde: Çevre etiğindeki temel yaklaşımları karşılaştırabiliyorum
+madde: Yaklaşımları temsilcileriyle eşleştirebiliyorum
+madde: Bir çevre sorununu felsefi açıdan tartışabiliyorum
+
+= ayt-fel-11-2-1
+ozet: Teknolojinin insan hayatına etkisi üzerine felsefi sorgulamalar.
+on: Bilgi ve bilim felsefesine giriş
+dinle: Teknolojiye iyimser ve eleştirel yaklaşımları filozoflarıyla not al.
+dinle: Yapay zekâ ve etik tartışmalarına örnekleri yaz.
+sor: Teknoloji tarafsız bir araç mıdır, yoksa değerler taşır mı?
+sor: Yapay zekânın karar vermesi hangi etik sorunları doğurur?
+madde: Teknoloji felsefesindeki temel soruları açıklayabiliyorum
+madde: Farklı yaklaşımları karşılaştırabiliyorum
+madde: Güncel bir teknoloji örneğini felsefi açıdan yorumlayabiliyorum
+
+= ayt-fel-11-3-1
+ozet: Akıl ile inanç arasındaki ilişki: uzlaşma, ayrılık ve öncelik tartışmaları.
+on: Din felsefesine giriş
+dinle: Aklı önceleyen, inancı önceleyen ve ikisini uzlaştıran görüşleri filozoflarıyla tablo yap.
+sor: Akıl ve inanç çatıştığında filozoflar hangi çözümleri önermiş?
+sor: Bu tartışma İslam ve Batı felsefesinde nasıl farklılaşıyor?
+madde: Akıl–inanç ilişkisine dair temel görüşleri açıklayabiliyorum
+madde: Görüşleri temsilcileriyle eşleştirebiliyorum
+madde: Bir metindeki görüşün hangi yaklaşıma ait olduğunu belirleyebiliyorum
+
+= ayt-fel-11-4-1
+ozet: Edebiyat ile felsefe ilişkisi: edebi eserlerde felsefi sorular.
+on: Felsefenin temel alanları
+dinle: Felsefi romana ve denemeye örnekleri ve işlenen soruları not al.
+sor: Bir romanı felsefi yapan nedir?
+sor: Edebiyat felsefi bir fikri anlatırken nasıl avantaj sağlar?
+madde: Edebiyat–felsefe ilişkisini açıklayabiliyorum
+madde: Edebi bir metinde felsefi soruyu belirleyebiliyorum
+
+= ayt-fel-11-5-1
+ozet: Hayatın anlamı sorusuna farklı felsefi yaklaşımlar (varoluşçuluk, absürdizm vb.).
+on: Varlık ve ahlak felsefesi temel kavramları
+dinle: Yaklaşımları ve temsilcilerini (Sartre, Camus, Kierkegaard vb.) tablo yap.
+sor: Anlam bize verilir mi, yoksa biz mi oluştururuz?
+sor: Absürt kavramı karamsarlık mı demektir?
+madde: Hayatın anlamına dair yaklaşımları açıklayabiliyorum
+madde: Yaklaşımları temsilcileriyle eşleştirebiliyorum
+madde: Bir metindeki görüşü ilgili yaklaşıma bağlayabiliyorum
+
+= ayt-fel-11-6-1
+ozet: Hukuk felsefesi: hukuk–adalet ilişkisi, doğal hukuk ve pozitif hukuk.
+on: Ahlak ve siyaset felsefesi (10. sınıf)
+dinle: Doğal hukuk ve pozitif hukuk yaklaşımlarını temsilcileriyle not al.
+dinle: Adalet kavramının farklı tanımlarını yaz.
+sor: Yasal olan her şey adil midir?
+sor: Haksız bir yasaya uymak zorunda mıyız?
+madde: Doğal hukuk ve pozitif hukuku karşılaştırabiliyorum
+madde: Adalet kavramına dair görüşleri açıklayabiliyorum
+madde: Görüşleri temsilcileriyle eşleştirebiliyorum

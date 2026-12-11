@@ -1,0 +1,45 @@
+name: cakir
+description: "ÇAKIR — kişisel YKS ajandası: geri sayım, Maarif konu ağacı, karma çalışma planı ve deneme netleri."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  archive: ^4.7.1
+  cupertino_ui: ^1.1.6
+  file_picker: ^13.5.0
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  material_ui: ^1.11.0
+  shared_preferences: ^2.5.0
+  supabase_flutter: ^2.18.5
+  url_launcher: ^6.3.3
+  xml: ^7.2.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/curriculum.json
+    - assets/guides.json
+  fonts:
+    - family: Jakarta
+      fonts:
+        - asset: assets/fonts/Jakarta-400.ttf
+          weight: 400
+        - asset: assets/fonts/Jakarta-500.ttf
+          weight: 500
+        - asset: assets/fonts/Jakarta-600.ttf
+          weight: 600
+        - asset: assets/fonts/Jakarta-700.ttf
+          weight: 700
+        - asset: assets/fonts/Jakarta-800.ttf
+          weight: 800

@@ -1,0 +1,239 @@
+# Konu rehberleri — 11. sınıf Kimya ve Biyoloji (biçim için 11-mat-fiz.txt'ye bak)
+
+= ayt-kim-11-1-1
+ozet: Tepkimelerde alınan–verilen ısı (entalpi), ekzotermik–endotermik tepkimeler ve Hess yasası.
+on: Kimyasal tepkimeler ve denkleştirme (9–10. sınıf)
+on: Mol kavramı ve stokiyometri
+dinle: ΔH işaretinin anlamını (− ekzotermik, + endotermik) ve potansiyel enerji diyagramını not al.
+dinle: Hess yasasında tepkimeyi ters çevirince ve katsayıyla çarpınca ΔH'nin nasıl değiştiğini izle.
+dinle: Oluşum entalpisi ve bağ enerjisiyle ΔH hesaplama yöntemlerini ayrı yaz.
+sor: Elementlerin standart oluşum entalpisi neden sıfır kabul ediliyor?
+sor: Bağ enerjisiyle hesapta neden "kırılan − oluşan" yapıyoruz?
+madde: Ekzotermik ve endotermik tepkimeyi ayırt edebiliyorum
+madde: Oluşum entalpilerinden ΔH hesaplayabiliyorum
+madde: Hess yasasını uygulayabiliyorum
+madde: Bağ enerjileriyle ΔH hesaplayabiliyorum
+madde: Mol miktarına göre açığa çıkan ısıyı oranlayabiliyorum
+tuzak: Tepkimeyi ters çevirip ΔH işaretini değiştirmemek.
+
+= ayt-kim-11-1-2
+ozet: Tepkime hızı, çarpışma teorisi, aktifleşme enerjisi ve hıza etki eden faktörler.
+on: Tepkimelerde enerji ve potansiyel enerji diyagramı
+on: Mol ve derişim
+dinle: Etkin çarpışma şartlarını (yeterli enerji + uygun geometri) not al.
+dinle: Hız bağıntısının deneysel verilerden nasıl yazıldığını (tablo yorumu) dikkatle izle.
+dinle: Katalizörün aktifleşme enerjisini düşürüp ΔH'yi değiştirmediğine dikkat et.
+sor: Mekanizmalı tepkimelerde hızı neden yavaş adım belirliyor?
+sor: Sıcaklık artınca hem ekzotermik hem endotermik tepkimeler neden hızlanıyor?
+madde: Hızı derişim, basınç, hacim değişimiyle ifade edebiliyorum
+madde: Deney tablosundan hız bağıntısı ve tepkime derecesini bulabiliyorum
+madde: Hıza etki eden faktörleri (sıcaklık, derişim, katalizör, temas yüzeyi) açıklayabiliyorum
+madde: Potansiyel enerji diyagramında Ea ve ΔH'yi gösterebiliyorum
+tuzak: Katı ve sıvıları hız bağıntısına yazmak.
+
+= ayt-kim-11-2-1
+ozet: Tersinir tepkimelerde denge, denge sabiti (Kc, Kp) ve Le Chatelier ilkesi.
+on: Tepkime hızı
+on: Gazlar ve kısmi basınç (10. sınıf)
+dinle: Dengenin dinamik olduğunu (ileri ve geri hızın eşitliği) not al.
+dinle: Kc yazarken katı ve saf sıvıların yazılmadığına dikkat et.
+dinle: Le Chatelier'de her etkinin (derişim, basınç, sıcaklık) dengeyi hangi yöne kaydırdığını tablo yap.
+sor: Denge sabitini sadece sıcaklık değiştirir; diğer etkiler neden değiştirmez?
+sor: Kc ile Kp arasındaki ilişkide Δn neyi temsil ediyor?
+madde: Denge bağıntısını (Kc, Kp) yazabiliyorum
+madde: Başlangıç–değişim–denge tablosuyla derişim bulabiliyorum
+madde: Q ile K'yı karşılaştırıp tepkimenin yönünü söyleyebiliyorum
+madde: Le Chatelier ilkesini uygulayabiliyorum
+madde: Kc–Kp dönüşümü yapabiliyorum
+tuzak: Katalizörün dengeyi kaydırdığını düşünmek.
+
+= ayt-kim-11-2-2
+ozet: Suyun iyonlaşması, pH–pOH, kuvvetli/zayıf asit–bazlar, nötrleşme ve tampon çözeltiler.
+on: Asit–baz tanımları (10. sınıf)
+on: Kimyasal denge, logaritma (matematik)
+dinle: 25 °C'de pH+pOH=14 ve [H⁺][OH⁻]=10⁻¹⁴ bağıntılarını not al.
+dinle: Zayıf asitte Ka ile [H⁺] bulurken yapılan yaklaşımı (x ihmal) izle.
+dinle: Titrasyon eğrisinde eşdeğerlik noktasının yerini yorumlamasına dikkat et.
+sor: Zayıf asit–kuvvetli baz titrasyonunda eşdeğerlik noktası neden pH 7 olmuyor?
+sor: Tampon çözelti pH'ı neden çok az değiştiriyor?
+madde: pH ve pOH hesaplayabiliyorum
+madde: Kuvvetli ve zayıf asit/baz çözeltilerinin pH'ını bulabiliyorum
+madde: Nötrleşme ve titrasyon sorularını çözebiliyorum
+madde: Tuz çözeltilerinin asidik/bazik/nötr olduğunu belirleyebiliyorum
+madde: Tampon çözeltiyi tanıyabiliyorum
+tuzak: Seyreltmede pH'ın 7'yi geçebileceğini sanmak.
+
+= ayt-kim-11-2-3
+ozet: Az çözünen tuzların çözünürlük dengesi, çözünürlük çarpımı (Kçç) ve ortak iyon etkisi.
+on: Kimyasal denge, çözeltiler ve derişim
+dinle: Kçç ifadesinin iyonların katsayıları kadar üssüyle yazıldığını not al.
+dinle: Çözünürlük (s) ile Kçç arasındaki bağıntının tuzun formülüne göre değiştiğini izle.
+dinle: Ortak iyon etkisinin çözünürlüğü azalttığına dikkat et.
+sor: Kçç değeri büyük olan tuz her zaman daha mı çok çözünür?
+sor: Çökme olup olmayacağını Q ile nasıl anlarız?
+madde: Kçç ifadesini yazabiliyorum
+madde: Çözünürlük ile Kçç arasında geçiş yapabiliyorum
+madde: Ortak iyon etkisini hesaplayabiliyorum
+madde: Q–Kçç karşılaştırmasıyla çökme durumunu söyleyebiliyorum
+tuzak: Farklı formül tipindeki tuzları sadece Kçç'ye bakarak karşılaştırmak.
+
+= ayt-kim-11-3-1
+ozet: Nanoteknolojinin kimyadaki uygulamaları ve yeşil hidrojenin sürdürülebilir enerji olarak üretimi.
+on: Elektroliz ve enerji kaynakları hakkında temel bilgi
+dinle: Nano ölçeğin (1–100 nm) neden farklı özellikler doğurduğunu (yüzey/hacim oranı) not al.
+dinle: Yeşil, gri ve mavi hidrojen ayrımını üretim yöntemine göre yaz.
+sor: Yeşil hidrojen neden henüz yaygın değil, en büyük engel ne?
+sor: Nanomalzemelerin sağlık ve çevre açısından riskleri neler?
+madde: Nanoteknolojinin kullanım alanlarına örnek verebiliyorum
+madde: Yeşil hidrojenin üretimini (yenilenebilir enerji + elektroliz) açıklayabiliyorum
+madde: Sürdürülebilirlik açısından avantaj ve dezavantajları tartışabiliyorum
+tuzak: Her hidrojen üretimini çevre dostu sanmak.
+
+= ayt-biy-11-1-1
+ozet: Bitkilerin uyarana verdiği tepkiler: tropizma, nasti ve bitki hormonları.
+on: Hücre yapısı ve canlıların ortak özellikleri (9. sınıf)
+dinle: Tropizma (yönelim, uyaranın yönüne bağlı) ile nasti (yönsüz) farkını örneklerle not al.
+dinle: Oksinin gölge tarafta birikmesiyle ışığa yönelimin nasıl oluştuğunu izle.
+sor: Kök ve gövde aynı oksin miktarına neden farklı tepki veriyor?
+sor: Küstüm otunun yapraklarını kapatması hangi mekanizmayla oluyor?
+madde: Tropizma ve nasti türlerini ayırt edebiliyorum
+madde: Bitki hormonlarının (oksin, giberellin, sitokinin, absisik asit, etilen) görevlerini sayabiliyorum
+madde: Deney düzeneklerini yorumlayabiliyorum
+tuzak: Nastik hareketi büyüme hareketi sanmak.
+
+= ayt-biy-11-1-2
+ozet: Nöron yapısı, impuls iletimi, sinaps, merkezi ve çevresel sinir sistemi.
+on: Hücre zarı ve madde geçişleri (9. sınıf)
+on: Aktif taşıma, difüzyon
+dinle: Dinlenme potansiyeli, depolarizasyon ve repolarizasyonu grafikle not al.
+dinle: Na⁺–K⁺ pompasının rolüne ve ATP harcanan aşamaya dikkat et.
+dinle: Beynin bölümleri ve görevlerini tablo halinde yaz.
+sor: Miyelinli nöronlarda iletim neden daha hızlı?
+sor: Sinapsta iletim neden tek yönlü?
+madde: Nöron çeşitlerini ve yapısını açıklayabiliyorum
+madde: İmpuls oluşumunu ve iletimini aşama aşama anlatabiliyorum
+madde: Sinaps ve nörotransmitterleri açıklayabiliyorum
+madde: Merkezi sinir sisteminin bölümlerini ve görevlerini sayabiliyorum
+madde: Refleks yayını çizebiliyorum
+tuzak: Eşik değerin üstünde uyarı şiddeti artınca impuls büyüklüğünün arttığını sanmak (ya hep ya hiç).
+
+= ayt-biy-11-1-3
+ozet: Hormonlar, endokrin bezler ve hormonların geri bildirimle düzenlenmesi.
+on: Sinir sistemi (hipotalamus)
+dinle: Hipotalamus–hipofiz ilişkisini ve "yönetici bez" kavramını not al.
+dinle: Her bezin salgıladığı hormonu ve az/çok salgılanınca oluşan hastalığı tablo yap.
+dinle: İnsülin–glukagon dengesini (zıt etkili hormonlar) dikkatle izle.
+sor: Sinirsel ve hormonal düzenleme arasındaki temel farklar neler?
+sor: Olumsuz geri bildirim vücutta neden daha yaygın?
+madde: Endokrin bezleri ve hormonlarını sayabiliyorum
+madde: Hormonların etki mekanizmasını açıklayabiliyorum
+madde: Zıt etkili hormonları (insülin–glukagon, kalsitonin–parathormon) karşılaştırabiliyorum
+madde: Geri bildirim mekanizmasını örnekle anlatabiliyorum
+tuzak: Hipofiz arka lobunun hormon ürettiğini sanmak (hipotalamus üretir, o depolar).
+
+= ayt-biy-11-1-4
+ozet: Göz, kulak, burun, dil ve deri: duyu reseptörleri ve algılama.
+on: Sinir sistemi ve impuls iletimi
+dinle: Gözde ışığın izlediği yolu ve retinadaki çubuk–koni hücre farkını not al.
+dinle: Kulakta işitme ve denge görevini yapan bölümleri ayrı ayrı yaz.
+sor: Karanlıkta renkleri neden ayırt edemiyoruz?
+sor: Uyum (akomodasyon) yapamayan gözde hangi kusurlar ortaya çıkar?
+madde: Göz yapısını ve görme olayını açıklayabiliyorum
+madde: Kulak yapısını, işitme ve dengeyi açıklayabiliyorum
+madde: Tat, koku ve deri reseptörlerini sayabiliyorum
+madde: Göz kusurlarını ve düzeltme yollarını söyleyebiliyorum
+tuzak: Kör noktayı görmenin en net olduğu yer sanmak.
+
+= ayt-biy-11-1-5
+ozet: İskelet, kemik ve eklem çeşitleri, kas çeşitleri ve kas kasılma mekanizması.
+on: Doku çeşitleri, ATP ve hücresel solunum fikri
+dinle: Kayan iplikler modelinde aktin–miyozin ilişkisini ve sarkomerin kısalmasını not al.
+dinle: Kasılmada ATP ve Ca²⁺ iyonlarının rolüne dikkat et.
+dinle: Kas çeşitlerini (iskelet, düz, kalp) özellik tablosuyla yaz.
+sor: Kas kasılırken sarkomerde hangi bantlar kısalıyor, hangileri değişmiyor?
+sor: Kas yorgunluğunda laktik asit birikmesi neden oluyor?
+madde: Kemik yapısını ve kemik çeşitlerini açıklayabiliyorum
+madde: Eklem çeşitlerini örnekle sayabiliyorum
+madde: Kas çeşitlerini karşılaştırabiliyorum
+madde: Kas kasılma mekanizmasını aşama aşama anlatabiliyorum
+tuzak: Kasılmada aktin ve miyozin ipliklerinin kendisinin kısaldığını sanmak.
+
+= ayt-biy-11-1-6
+ozet: Vücudun savunma sistemi: doğal ve kazanılmış bağışıklık, antikorlar, aşı ve serum.
+on: Dolaşım sistemi ve kan hücreleri
+dinle: Özgül olmayan ve özgül savunma hatlarını basamak basamak not al.
+dinle: B ve T lenfositlerin görevlerini ayrı yaz.
+dinle: Aşı (aktif) ile serum (pasif) bağışıklık farkına dikkat et.
+sor: Aşı neden hastalık öncesinde, serum neden hastalık sırasında kullanılır?
+sor: Alerji neden zararsız maddelere karşı aşırı tepki olarak açıklanır?
+madde: Savunma hatlarını sıralayabiliyorum
+madde: Lenfosit çeşitlerini ve görevlerini açıklayabiliyorum
+madde: Antijen–antikor ilişkisini açıklayabiliyorum
+madde: Aktif ve pasif bağışıklığı karşılaştırabiliyorum
+tuzak: Serumla kazanılan bağışıklığı kalıcı sanmak.
+
+= ayt-biy-11-2-1
+ozet: Sindirim kanalı, yardımcı organlar, mekanik ve kimyasal sindirim, emilim.
+on: Organik moleküller ve enzimler (9. sınıf)
+dinle: Her besin türünün sindiriminin nerede başlayıp nerede bittiğini tablo yap.
+dinle: Enzimlerin salgılandığı yer ve çalıştığı ortamın pH'ına dikkat et.
+sor: Safra bir enzim olmadığı halde yağ sindirimine nasıl yardım ediyor?
+sor: İnce bağırsağın yüzey alanını artıran yapılar neden önemli?
+madde: Sindirim kanalının bölümlerini ve görevlerini sayabiliyorum
+madde: Karbonhidrat, protein ve yağ sindirimini aşamalarıyla anlatabiliyorum
+madde: Sindirim enzimlerini ve çalıştığı yerleri söyleyebiliyorum
+madde: Emilim ve taşınma yollarını açıklayabiliyorum
+tuzak: Yağ sindiriminin midede başladığını sanmak.
+
+= ayt-biy-11-2-2
+ozet: Kalp, kan damarları, büyük ve küçük dolaşım, kan ve lenf sistemi.
+on: Doku çeşitleri, solunum sistemi ile ilişki
+dinle: Kalbin odacıkları, kapakçıklar ve kanın izlediği yolu çizerek not al.
+dinle: Atardamar–toplardamar–kılcal damar farklarını tablo yap.
+dinle: Kan gruplarında antijen–antikor ve kan nakli kurallarına dikkat et.
+sor: Kalbin sol karıncık duvarı neden sağdan kalın?
+sor: Kılcal damarlarda madde alışverişi basınçla nasıl düzenleniyor?
+madde: Kalbin yapısını ve çalışmasını açıklayabiliyorum
+madde: Büyük ve küçük dolaşımı karşılaştırabiliyorum
+madde: Damar çeşitlerini karşılaştırabiliyorum
+madde: Kan gruplarını ve kan nakli kurallarını uygulayabiliyorum
+madde: Lenf sisteminin görevlerini sayabiliyorum
+tuzak: Akciğer atardamarında temiz kan aktığını sanmak.
+
+= ayt-biy-11-2-3
+ozet: Solunum yolları, soluk alıp verme mekanizması ve gaz taşınması.
+on: Dolaşım sistemi, difüzyon
+dinle: Soluk alıp vermede diyafram ve kaburga kaslarının hareketini, basınç değişimini not al.
+dinle: O₂ ve CO₂'nin kanda hangi yollarla taşındığını yüzdeleriyle yaz.
+sor: CO zehirlenmesi neden çok tehlikeli?
+sor: Kandaki CO₂ artışı solunum hızını nasıl ve neden etkiliyor?
+madde: Solunum yollarını ve görevlerini sayabiliyorum
+madde: Soluk alma ve verme mekanizmasını açıklayabiliyorum
+madde: Alveol ve dokularda gaz değişimini açıklayabiliyorum
+madde: Gazların kanda taşınmasını açıklayabiliyorum
+tuzak: Soluk almada diyaframın gevşediğini sanmak.
+
+= ayt-biy-11-2-4
+ozet: Böbreğin yapısı, nefronda idrar oluşumu ve vücut sıvılarının dengesi.
+on: Dolaşım sistemi, madde geçişleri (difüzyon, aktif taşıma)
+dinle: Süzülme, geri emilim ve salgılama aşamalarının nefronun hangi bölümünde olduğunu not al.
+dinle: ADH ve aldosteronun idrar miktarına etkisine dikkat et.
+sor: Sağlıklı birinin idrarında glikoz neden bulunmaz?
+sor: Çok su içince idrar miktarı hormonlar açısından nasıl değişiyor?
+madde: Boşaltım organlarını sayabiliyorum
+madde: Nefronun yapısını çizebiliyorum
+madde: İdrar oluşum aşamalarını açıklayabiliyorum
+madde: Böbreğin su ve tuz dengesindeki rolünü açıklayabiliyorum
+tuzak: Süzülmenin aktif taşımayla olduğunu sanmak (basınçla olur).
+
+= ayt-biy-11-2-5
+ozet: Vücudun iç dengesini (homeostazi) geri bildirim mekanizmalarıyla koruması.
+on: Endokrin sistem, sinir sistemi, boşaltım sistemi
+dinle: Olumsuz ve olumlu geri bildirimi birer örnekle (vücut ısısı, doğum) not al.
+dinle: Sistemlerin birlikte nasıl çalıştığını gösteren şemaya dikkat et.
+sor: Ateş yükselmesi bir denge bozukluğu mu, yoksa savunma mı?
+sor: Kan şekeri düzenlenmesinde hangi sistemler birlikte çalışıyor?
+madde: Homeostaziyi tanımlayıp örnek verebiliyorum
+madde: Olumsuz ve olumlu geri bildirimi ayırt edebiliyorum
+madde: Vücut ısısı, kan şekeri ve su dengesinin düzenlenmesini anlatabiliyorum
+tuzak: Olumlu geri bildirimi "iyi" geri bildirim sanmak.

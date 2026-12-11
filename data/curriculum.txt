@@ -1,0 +1,467 @@
+# ÇAKIR — Maarif Modeli konu ağacı (taslak)
+#
+# Bu dosya düzenlenip `python3 tool/build_curriculum.py` ile
+# assets/curriculum.json dosyasına dönüştürülür.
+#
+# Biçim:
+#   @exam   <id> | <ad> | <aşama>
+#   #subject <id> | <ad> | <kısa> | <renk hex> | <varsayılan dk> | <varsayılan soru> | <alanlar (AYT)>
+#   ## <sınıf (0 = genel)> | <ünite / tema adı>
+#   - <konu / kazanım adı>  [| dk | soru]
+#
+# Kaynak: MEB Türkiye Yüzyılı Maarif Modeli öğretim programlarının tema/ünite
+# yapısı (tymm.meb.gov.tr) + yayınevi özetleri. ÖSYM 2028 YKS kapsamını henüz
+# resmî olarak yayımlamadı; liste resmî programla karşılaştırılarak güncellenmeli.
+
+@exam tyt | TYT | 1. Aşama
+
+#subject tyt-tur | Türkçe | TÜR | 3B82F6 | 50 | 40
+## 0 | Anlam Bilgisi
+- Sözcükte Anlam
+- Söz Öbeklerinde Anlam (Deyim, Atasözü, İkileme)
+- Cümlede Anlam
+- Cümle Yorumu ve Kavramlar
+- Paragrafta Anlatım Biçimleri ve Düşünceyi Geliştirme Yolları
+- Paragrafta Yapı (Giriş, Gelişme, Sonuç; Cümle Ekleme-Çıkarma)
+- Paragrafta Ana Düşünce ve Konu
+- Paragrafta Yardımcı Düşünce
+- Görsel / Tablo / Grafik Okuma (Beceri Temelli)
+## 0 | Ses ve Yazım
+- Ses Bilgisi (Ses Olayları)
+- Yazım Kuralları
+- Noktalama İşaretleri
+## 0 | Dil Bilgisi
+- Sözcük Yapısı (Kök, Gövde, Ek)
+- İsimler ve İsim Tamlamaları
+- Sıfatlar
+- Zamirler
+- Zarflar
+- Edat, Bağlaç, Ünlem
+- Fiillerde Kip, Kişi ve Ek Fiil
+- Fiilimsiler
+- Fiilde Çatı
+- Cümlenin Ögeleri
+- Cümle Türleri
+- Anlatım Bozuklukları
+
+#subject tyt-mat | Matematik | MAT | 8B5CF6 | 75 | 50
+## 0 | Temel Kavramlar ve Problemler
+- Temel Kavramlar ve Sayı Basamakları
+- Bölme ve Bölünebilme
+- EBOB – EKOK
+- Rasyonel Sayılar ve Ondalık Sayılar
+- Oran – Orantı
+- Sayı ve Kesir Problemleri
+- Yaş Problemleri
+- Yüzde, Kâr – Zarar Problemleri
+- Karışım Problemleri
+- Hareket Problemleri
+- İşçi – Havuz Problemleri
+- Grafik ve Tablo Problemleri
+- Mantıksal Muhakeme Problemleri
+## 9 | Sayılar
+- Sayı Kümeleri ve Gerçek Sayılar
+- Gerçek Sayı Aralıkları
+- Üslü İfadeler
+- Köklü İfadeler
+- Özdeşlikler (İki Kare Farkı, Tam Kare)
+- Çarpanlara Ayırma
+## 9 | Nicelikler ve Değişimler
+- Fonksiyon Kavramı ve Gösterimleri
+- Doğrusal Fonksiyonlar ve Grafikleri
+- Mutlak Değer ve Mutlak Değer Fonksiyonu
+- Doğrusal Denklemler
+- Doğrusal Eşitsizlikler
+- Denklem ve Eşitsizlik Problemleri
+## 9 | Algoritma ve Bilişim
+- Algoritma ve Akış Şeması
+- Mantık Bağlaçları ve Niceleyiciler
+- Kümeler ve Küme İşlemleri
+## 9 | Geometrik Şekiller
+- Üçgende Açılar
+- Üçgende Açı – Kenar Bağıntıları
+- Üçgen Eşitsizliği
+## 9 | Eşlik ve Benzerlik
+- Üçgenlerde Eşlik
+- Üçgenlerde Benzerlik
+- Temel Orantı ve Tales Teoremi
+- Pisagor ve Öklid Bağıntıları
+- Üçgende Alan
+## 9 | İstatistiksel Araştırma Süreci
+- İstatistiksel Soru ve Veri Toplama
+- Merkezî Eğilim ve Yayılım Ölçüleri
+- Veri Gösterimleri ve Grafikler
+## 9 | Veriden Olasılığa
+- Deneysel ve Teorik Olasılık
+- Basit Olayların Olasılıkları
+## 10 | Sayılar
+- Sayılarla İşlemler ve Sayı Örüntüleri
+## 10 | Nicelikler ve Değişimler
+- Fonksiyonların Özellikleri (Birebir, Örten)
+- Ters Fonksiyon
+- İkinci Dereceden Denklemler
+- Karesel Fonksiyonlar ve Parabol
+- Karekök Fonksiyonu
+- Rasyonel Fonksiyonlar
+- Fonksiyon Grafiklerinde Dönüşümler
+## 10 | Sayma, Algoritma ve Bilişim
+- Toplama ve Çarpma Yoluyla Sayma
+- Faktöriyel
+- Permütasyon
+- Kombinasyon
+- Pascal Üçgeni ve Binom Açılımı
+## 10 | Analitik İnceleme
+- Koordinat Sistemi ve İki Nokta Arası Uzaklık
+- Doğrunun Eğimi ve Denklemi
+- Doğruların Birbirine Göre Durumları
+## 10 | Geometrik Şekiller
+- Dik Üçgende Trigonometrik Oranlar
+- Birim Çember
+- Sinüs ve Kosinüs Teoremleri
+## 10 | İstatistiksel Araştırma Süreci
+- Veri Analizi ve Yorumlama
+## 10 | Veriden Olasılığa
+- Koşullu Olasılık
+- Bağımlı ve Bağımsız Olaylar
+- Bayes Teoremi
+
+#subject tyt-fiz | Fizik | FİZ | 06B6D4 | 50 | 30
+## 9 | Fizik Bilimi ve Kariyer Keşfi
+- Fizik Bilimi ve Alt Dalları
+- Fiziksel Büyüklükler ve Birimler
+## 9 | Kuvvet ve Hareket
+- Vektörler
+- Konum, Yer Değiştirme, Hız
+- Kuvvet ve Newton'un Hareket Yasalarına Giriş
+- Sürtünme Kuvveti
+## 9 | Akışkanlar
+- Katılarda Basınç
+- Sıvılarda Basınç
+- Açık Hava Basıncı ve Gazlarda Basınç
+- Kaldırma Kuvveti
+- Akışkanlarda Hız – Basınç İlişkisi
+## 9 | Enerji
+- İş, Güç ve Enerji
+- Mekanik Enerji ve Korunumu
+- Isı ve Sıcaklık
+- Hâl Değişimi
+- Genleşme
+- Isı Aktarım Yolları
+## 10 | Kuvvet ve Hareket
+- Düzgün Doğrusal Hareket
+- Düzgün Hızlanan Hareket
+- Newton'un Hareket Yasaları
+- Serbest Düşme
+## 10 | Enerji
+- İş – Enerji İlişkisi
+- Enerji Dönüşümleri ve Verim
+- Enerji Kaynakları
+## 10 | Elektrik
+- Elektrik Yükü ve Elektriklenme
+- Akım, Potansiyel Fark ve Direnç
+- Ohm Yasası
+- Elektrik Devreleri (Seri – Paralel)
+- Elektrik Enerjisi ve Güç
+## 10 | Dalgalar
+- Dalga Kavramı ve Türleri
+- Yay Dalgaları
+- Su Dalgaları
+- Ses Dalgaları
+- Deprem Dalgaları
+
+#subject tyt-kim | Kimya | KİM | 10B981 | 50 | 30
+## 9 | Etkileşim
+- Kimya Disiplini ve İş Güvenliği
+- Atom Teorileri
+- Atomun Yapısı
+- Orbitaller ve Elektron Dizilimi
+- Periyodik Tablo
+- Periyodik Özellikler
+## 9 | Çeşitlilik
+- İyonik Bağ
+- Kovalent Bağ ve Lewis Yapıları
+- Polar ve Apolar Yapılar
+- Bileşiklerin Adlandırılması
+- Zayıf Etkileşimler (Hidrojen Bağı, Van der Waals)
+## 9 | Sürdürülebilirlik
+- Nanoparçacıklar
+- Atık Önleme ve Yenilenebilir Ham Maddeler
+## 10 | Etkileşim
+- Kimyanın Temel Kanunları
+- Mol Kavramı
+- Kimyasal Tepkimeler ve Denklemler
+- Tepkime Türleri
+- Kimyasal Hesaplamalar
+## 10 | Çeşitlilik
+- Karışımlar ve Ayırma Teknikleri
+- Çözeltiler ve Derişim
+- Asitler, Bazlar ve Tuzlar
+- Gazlar
+## 10 | Sürdürülebilirlik
+- Hava Kirliliği ve Sera Etkisi
+- Kimya ve Çevre
+
+#subject tyt-biy | Biyoloji | BİY | 22C55E | 45 | 30
+## 9 | Yaşam
+- Biyoloji ve Bilimin Doğası
+- Canlıların Ortak Özellikleri
+- Canlıların Sınıflandırılması
+- Biyoçeşitlilik
+## 9 | Organizasyon
+- İnorganik Moleküller (Su, Mineraller)
+- Karbonhidratlar
+- Lipitler
+- Proteinler ve Enzimler
+- Nükleik Asitler, ATP ve Vitaminler
+- Hücrenin Yapısı ve Organeller
+- Hücre Zarından Madde Geçişi
+- Doku, Organ, Sistem Organizasyonu
+## 10 | Enerji
+- Fotosentez
+- Kemosentez
+- Hücresel Solunum ve Fermantasyon
+## 10 | Ekoloji
+- Ekosistemin Bileşenleri
+- Besin Zinciri ve Enerji Akışı
+- Madde Döngüleri
+- Güncel Çevre Sorunları ve Sürdürülebilirlik
+
+#subject tyt-tar | Tarih | TAR | F59E0B | 40 | 25
+## 9 | Geçmişin İnşa Sürecinde Tarih
+- Tarih Bilimi ve Yöntemi
+- Zaman ve Takvim
+## 9 | Eski Çağ Medeniyetleri
+- İlk İnsanlar ve Yerleşik Hayat
+- Mezopotamya, Mısır ve Anadolu Medeniyetleri
+- İran, Hint, Çin, Yunan ve Roma
+- İlk Türk Devletleri
+## 9 | Orta Çağ Medeniyetleri
+- Orta Çağ'da Dünya
+- İslamiyet'in Doğuşu ve İlk İslam Devletleri
+- Türk – İslam Devletleri
+## 10 | Türkistan'dan Türkiye'ye (1040-1299)
+- Malazgirt ve Anadolu'nun Yurt Edinilmesi
+- Türkiye Selçuklu Devleti
+- Haçlı Seferleri ve Moğol İstilası
+## 10 | Beylikten Devlete Osmanlı (1299-1453)
+- Osmanlı'nın Kuruluşu
+- Rumeli'de Yayılma ve Fetret Devri
+- İstanbul'un Fethi
+## 10 | Cihan Devleti Osmanlı (1453-1683)
+- Klasik Dönem Fetihleri
+- Osmanlı Devlet Teşkilatı
+- Osmanlı'da Toplum ve Ekonomi
+
+#subject tyt-cog | Coğrafya | COĞ | 14B8A6 | 40 | 25
+## 9 | Coğrafyanın Doğası
+- Coğrafya Bilimi ve Bölümleri
+## 9 | Mekânsal Bilgi Teknolojileri
+- Harita Bilgisi ve Ölçek
+- Koordinat Sistemi ve Konum
+- Coğrafi Bilgi Sistemleri
+## 9 | Doğal Sistemler ve Süreçler
+- Dünya'nın Hareketleri ve Sonuçları
+- Atmosfer ve İklim Elemanları
+- İklim Tipleri
+## 9 | Beşerî Sistemler ve Süreçler
+- Nüfus ve Yerleşme
+## 9 | Ekonomik Faaliyetler ve Etkileri
+- Ekonomik Faaliyet Türleri
+## 9 | Afetler ve Sürdürülebilir Çevre
+- Doğal Afetler
+## 9 | Bölgeler, Ülkeler ve Küresel Bağlantılar
+- Bölge Kavramı
+## 10 | Doğal Sistemler ve Süreçler
+- Yerin Yapısı ve Levha Tektoniği
+- İç ve Dış Kuvvetler
+- Kayaçlar ve Yer Şekilleri
+- Su, Toprak ve Bitki Örtüsü
+## 10 | Beşerî Sistemler ve Süreçler
+- Türkiye'de Nüfus ve Göç
+## 10 | Ekonomik Faaliyetler ve Etkileri
+- Türkiye'de Ekonomik Faaliyetler
+## 10 | Afetler ve Sürdürülebilir Çevre
+- Türkiye'de Afetler ve Korunma
+
+#subject tyt-fel | Felsefe | FEL | EC4899 | 35 | 25
+## 10 | Felsefenin Doğası
+- Felsefenin Anlamı ve Özellikleri
+## 10 | Felsefe, Mantık ve Argümantasyon
+- Akıl Yürütme ve Argüman
+## 10 | Varlık Felsefesi
+- Varlık Felsefesi
+## 10 | Bilgi Felsefesi
+- Bilgi Felsefesi
+## 10 | Ahlak Felsefesi
+- Ahlak Felsefesi
+## 10 | Estetik ve Sanat Felsefesi
+- Estetik ve Sanat Felsefesi
+## 10 | Siyaset Felsefesi
+- Siyaset Felsefesi
+## 10 | Din Felsefesi
+- Din Felsefesi
+## 10 | Bilim Felsefesi
+- Bilim Felsefesi
+
+#subject tyt-din | Din Kültürü | DİN | A855F7 | 30 | 20
+## 10 | İslam'da Varlık ve Bilgi
+- İslam'da Varlık ve Bilgi
+## 10 | Allah'ı Tanımak
+- Allah'ın Varlığı, İsim ve Sıfatları
+## 10 | İslam'ın Evrensel Mesajları
+- İslam'ın Evrensel Mesajları
+## 10 | Din, Çevre ve Teknoloji
+- Din, Çevre ve Teknoloji
+
+@exam ayt | AYT | 2. Aşama
+
+#subject ayt-mat | Matematik | MAT | 8B5CF6 | 90 | 50 | SAY,EA
+## 11 | Nicelikler ve Değişimler
+- Fonksiyonlarda Dört İşlem ve Bileşke
+- Üstel Fonksiyon ve e Sayısı
+- Logaritma Fonksiyonu ve Özellikleri
+- Üstel ve Logaritmik Denklemler
+- Üstel ve Logaritmik Eşitsizlikler
+## 11 | Geometrik Şekiller
+- Yönlü Açılar ve Radyan
+- Trigonometrik Fonksiyonlar
+- Trigonometrik Fonksiyonların Grafikleri
+- Toplam – Fark ve Yarım Açı Formülleri
+- Trigonometrik Denklemler
+- Çokgenler
+- Dörtgenler ve Özel Dörtgenler
+## 11 | İstatistiksel Araştırma Süreci
+- İki Nicel Değişkenli Veriler
+- Serpme Diyagramı ve Korelasyon
+
+#subject ayt-fiz | Fizik | FİZ | 06B6D4 | 60 | 35 | SAY
+## 11 | Kuvvet ve Hareket
+- Bağıl Hareket
+- Newton'un Hareket Yasaları (İleri)
+- Atışlar (Yatay ve Eğik)
+- İş, Enerji ve Korunum
+- İtme ve Çizgisel Momentum
+- Tork ve Denge
+- Kütle Merkezi
+## 11 | Elektrik ve Manyetizma
+- Coulomb Kuvveti
+- Elektrik Alan ve Potansiyel
+- Kondansatörler
+- Manyetik Alan ve Mıknatıslar
+- Akım Geçen Telin Manyetik Alanı
+- Manyetik Kuvvet
+- Manyetik Akı ve İndüksiyon
+## 11 | Optik
+- Işığın Yansıması ve Düzlem Ayna
+- Küresel Aynalar
+- Kırılma
+- Mercekler
+- Renkler ve Aydınlanma
+
+#subject ayt-kim | Kimya | KİM | 10B981 | 60 | 35 | SAY
+## 11 | Etkileşim
+- Tepkimelerde Enerji
+- Tepkime Hızı
+## 11 | Çeşitlilik
+- Kimyasal Denge
+- Asit – Baz Dengesi (pH, pOH)
+- Çözünürlük Dengesi
+## 11 | Sürdürülebilirlik
+- Nanoteknoloji ve Yeşil Hidrojen
+
+#subject ayt-biy | Biyoloji | BİY | 22C55E | 55 | 35 | SAY
+## 11 | Tepki
+- Bitkilerde Tepki ve Hareket
+- Sinir Sistemi
+- Endokrin Sistem
+- Duyu Organları
+- Destek ve Hareket Sistemi
+- Bağışıklık Sistemi
+## 11 | Homeostazi
+- Sindirim Sistemi
+- Dolaşım Sistemi
+- Solunum Sistemi
+- Boşaltım Sistemi
+- Geri Bildirim ve İç Denge
+
+#subject ayt-edb | Edebiyat | EDB | EF4444 | 50 | 30 | EA,SÖZ
+## 9 | Sözün İnceliği
+- Edebiyat, Dil ve İletişim
+- Söz Sanatları
+## 9 | Anlam Arayışı
+- Şiir Bilgisi (Ahenk, Ölçü, Kafiye)
+- Şiir Tahlili
+## 9 | Anlamın Yapı Taşları
+- Hikâye ve Roman Unsurları
+- Masal ve Fabl
+## 9 | Dilin Zenginliği
+- Tiyatro
+- Gezi Yazısı ve Deneme
+## 10 | Sözün Ezgisi
+- Halk Şiiri (Âşık, Tekke Şiiri)
+- Divan Şiiri
+## 10 | Kelimelerin Ritmi
+- Nazım Biçimleri ve Türleri
+## 10 | Dünden Bugüne
+- Destan ve Efsane
+- Dede Korkut ve Halk Hikâyeleri
+## 10 | Nesillerin Mirası
+- İslamiyet Öncesi ve Geçiş Dönemi Türk Edebiyatı
+## 11 | Bir Diyeceğim Var!
+- Makale, Fıkra, Sohbet, Eleştiri
+- Söylev ve Mülakat
+## 11 | Kültür Yolculuğu
+- Tanzimat Edebiyatı
+- Servet-i Fünun ve Fecr-i Âti
+## 11 | Yaşamın İzinde
+- Biyografi, Otobiyografi, Anı, Mektup
+## 11 | Hayatın Aynası
+- Millî Edebiyat Dönemi
+- Cumhuriyet Dönemi Roman ve Hikâye
+
+#subject ayt-tar | Tarih | TAR | F59E0B | 45 | 25 | EA,SÖZ
+## 11 | Değişen Dünyada Osmanlı (1683-1789)
+- Avrupa'da Değişim ve Osmanlı
+- Osmanlı'da Islahat Hareketleri
+- Toprak Kayıpları ve Antlaşmalar
+## 11 | Dönüşüm Sürecinde Osmanlı (1789-1908)
+- Fransız İhtilali ve Sanayi Devrimi'nin Etkileri
+- Tanzimat ve Islahat Fermanları
+- Meşrutiyet Dönemi
+## 11 | Savaşlar Sarmalında Osmanlı (1908-1918)
+- Trablusgarp ve Balkan Savaşları
+- Birinci Dünya Savaşı
+
+#subject ayt-cog | Coğrafya | COĞ | 14B8A6 | 45 | 25 | EA,SÖZ
+## 11 | Coğrafyanın Doğası
+- Coğrafi Bakış Açısı
+## 11 | Mekânsal Bilgi Teknolojileri
+- Mekânsal Analiz ve Yorumlama
+## 11 | Doğal Sistemler ve Süreçler
+- Ekosistemler ve Biyoçeşitlilik
+- Madde Döngüleri ve Enerji Akışı
+## 11 | Beşerî Sistemler ve Süreçler
+- Nüfus Politikaları
+- Şehirler ve Yerleşme Sistemleri
+## 11 | Ekonomik Faaliyetler ve Etkileri
+- Doğal Kaynaklar ve Ekonomi
+- Türkiye Ekonomisi ve Sektörler
+## 11 | Bölgeler, Ülkeler ve Küresel Bağlantılar
+- Küresel Ticaret ve Ulaşım
+- Kültür Bölgeleri
+## 11 | Afetler ve Sürdürülebilir Çevre
+- Çevre Sorunları ve Sürdürülebilirlik
+
+#subject ayt-fel | Felsefe Grubu | FEL | EC4899 | 35 | 20 | SÖZ
+## 11 | Çevre Sorunları ve Felsefe
+- Çevre Sorunları ve Felsefe
+## 11 | Teknoloji ve Hayat
+- Teknoloji ve Hayat
+## 11 | Akıl ve İnanç
+- Akıl ve İnanç
+## 11 | Edebiyat ve Felsefe
+- Edebiyat ve Felsefe
+## 11 | Hayatın Anlamı
+- Hayatın Anlamı
+## 11 | Hukuk ve Felsefe
+- Hukuk ve Felsefe

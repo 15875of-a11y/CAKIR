@@ -1,0 +1,364 @@
+import 'dart:math' as math;
+
+import 'models.dart';
+import 'state.dart';
+import 'util.dart';
+
+// ---------------------------------------------------------------------------
+// Bölüm seviyesi ve kaynak önerisi
+// ---------------------------------------------------------------------------
+
+enum SectionLevel { base, mid, good, top }
+
+String levelName(SectionLevel l) => switch (l) {
+      SectionLevel.base => 'Temel eksik',
+      SectionLevel.mid => 'Orta',
+      SectionLevel.good => 'İyi',
+      SectionLevel.top => 'Çok iyi',
+    };
+
+SectionLevel levelOf(double ratio) => ratio < 0.35
+    ? SectionLevel.base
+    : ratio < 0.6
+        ? SectionLevel.mid
+        : ratio < 0.8
+            ? SectionLevel.good
+            : SectionLevel.top;
+
+/// Seviyeye göre ne tür kaynak alınmalı / kullanılmalı.
+String resourceFor(SectionLevel l) => switch (l) {
+      SectionLevel.base =>
+        'Konu anlatımlı kitap + başlangıç seviyesi soru bankası. Bu derste şimdilik deneme yerine konu kapat.',
+      SectionLevel.mid =>
+        'Orta seviye soru bankası. Eksik konuları kapatırken haftada 1 branş denemesi çöz.',
+      SectionLevel.good =>
+        'Zor seviye soru bankası ve ÖSYM çıkmış sorular. Haftada 2 branş denemesi.',
+      SectionLevel.top =>
+        'Branş denemesi ve süre çalışması. Yeni kaynak yerine yanlış defteri ve tekrar.',
+    };
+
+// ---------------------------------------------------------------------------
+// Deneme analizi
+// ---------------------------------------------------------------------------
+
+class SectionResult {
+  SectionResult(this.section, this.total, this.correct, this.wrong);
+  final ExamSection section;
+  final int total;
+  final int correct;
+  final int wrong;
+  int get blank => math.max(0, total - correct - wrong);
+  double get net => correct - wrong / 4;
+  double get ratio => total == 0 ? 0 : net / total;
+  SectionLevel get level => levelOf(ratio);
+}
+
+class GapTopic {
+  GapTopic(this.topic, this.count, this.hours, this.done);
+  final Topic topic;
+
+  /// Kaçırılan soru sayısı.
+  final int count;
+
+  /// Kapatmak için tahmini çalışma süresi (saat).
+  final double hours;
+  final bool done;
+
+  /// Konu kapanınca tahmini net kazancı (yanlışın düzelmesi D−Y/4 etkisiyle ~1,1).
+  double get netGain => count * 1.1;
+}
+
+class ExamAnalysis {
+  ExamAnalysis({
+    required this.exam,
+    required this.sections,
+    required this.gaps,
+    required this.totalHours,
+    required this.totalGain,
+    required this.comments,
+    required this.prevNet,
+    required this.daysToClose,
+    required this.dailyFocusMinutes,
+  });
+
+  final MockExam exam;
+  final List<SectionResult> sections;
+  final List<GapTopic> gaps;
+  final double totalHours;
+  final double totalGain;
+  final List<String> comments;
+  final double? prevNet;
+  final int daysToClose;
+  final int dailyFocusMinutes;
+
+  int get total => sections.fold(0, (a, s) => a + s.total);
+  int get blank => sections.fold(0, (a, s) => a + s.blank);
+}
+
+/// Bir konuyu kapatmak için kalan tahmini süre (saat).
+double hoursToClose(AppState s, Topic t) {
+  final st = s.statsOf(t.id);
+  if (s.statusOf(t.id) == TopicStatus.done) {
+    // Bitmiş ama denemede kaçmış: özet tekrarı + 20-30 karma soru.
+    return 1.0;
+  }
+  final tm = s.targetMinutes(t);
+  final tq = s.targetQuestions(t);
+  final leftMin = math.max(0, tm - st.minutes);
+  final leftQ = math.max(0, tq - st.questions);
+  // Soru başına ~1,5 dk
+  return math.max(0.5, (leftMin + leftQ * 1.5) / 60);
+}
+
+/// Eksik kapatmaya günlük sürenin ne kadarı ayrılmalı.
+const gapShare = 0.4;
+
+ExamAnalysis analyzeExam(AppState s, MockExam exam) {
+  final secs = [
+    for (final sec in sectionsFor(exam.kind, s.settings.field))
+      if (exam.scores[sec.key] != null)
+        SectionResult(sec, exam.countOf(sec), exam.scores[sec.key]!.correct, exam.scores[sec.key]!.wrong),
+  ];
+
+  final gaps = <GapTopic>[];
+  for (final e in exam.missed.entries) {
+    final t = s.curriculum.topicById[e.key];
+    if (t == null) continue;
+    gaps.add(GapTopic(t, e.value, hoursToClose(s, t), s.statusOf(t.id) == TopicStatus.done));
+  }
+  // Önce kaçan soru sayısı çok olan, sonra kapatması kolay olan.
+  gaps.sort((a, b) {
+    final c = b.count.compareTo(a.count);
+    return c != 0 ? c : a.hours.compareTo(b.hours);
+  });
+  final hours = gaps.fold(0.0, (a, g) => a + g.hours);
+  final gain = gaps.fold(0.0, (a, g) => a + g.netGain);
+  final focus = math.max(30, (s.settings.dailyMinutes * gapShare).round());
+  final days = hours == 0 ? 0 : (hours * 60 / focus).ceil();
+
+  final same = [...s.examsOf(exam.kind).where((m) => m.id != exam.id && m.date.isBefore(exam.date))]
+    ..sort((a, b) => b.date.compareTo(a.date));
+  final prev = same.isEmpty ? null : same.first.net;
+
+  return ExamAnalysis(
+    exam: exam,
+    sections: secs,
+    gaps: gaps,
+    totalHours: hours,
+    totalGain: gain,
+    comments: _comments(s, exam, secs, gaps, prev, hours, gain, days, focus),
+    prevNet: prev,
+    daysToClose: days,
+    dailyFocusMinutes: focus,
+  );
+}
+
+String _n(double v) => fmtNet(v);
+
+List<String> _comments(
+  AppState s,
+  MockExam exam,
+  List<SectionResult> secs,
+  List<GapTopic> gaps,
+  double? prev,
+  double hours,
+  double gain,
+  int days,
+  int focus,
+) {
+  final out = <String>[];
+  if (secs.isEmpty) return ['Bu denemeye henüz bölüm sonucu girilmemiş.'];
+
+  final total = secs.fold(0, (a, x) => a + x.total);
+  final ratio = exam.net / math.max(1, total);
+  out.add('Toplam ${_n(exam.net)} net, soruların yüzde ${(ratio * 100).round()} kadarı. '
+      'Genel seviye: ${levelName(levelOf(ratio)).toLowerCase()}.');
+
+  if (prev != null) {
+    final d = exam.net - prev;
+    out.add(d >= 0
+        ? 'Bir önceki ${exam.kind} denemesine göre +${_n(d)} net; doğru yoldasın.'
+        : 'Bir önceki ${exam.kind} denemesine göre ${_n(d)} net. Tek denemeye takılma; '
+            'eğilimi en az 3 denemede değerlendir.');
+  }
+
+  final sorted = [...secs]..sort((a, b) => b.ratio.compareTo(a.ratio));
+  if (sorted.length > 1) {
+    out.add('En güçlü bölüm ${sorted.first.section.name} (${_n(sorted.first.net)}/${sorted.first.total}), '
+        'en zayıf bölüm ${sorted.last.section.name} (${_n(sorted.last.net)}/${sorted.last.total}). '
+        'Netini en hızlı artıracak yer en zayıf bölüm.');
+  }
+
+  final c = secs.fold(0, (a, x) => a + x.correct);
+  final w = secs.fold(0, (a, x) => a + x.wrong);
+  final b = secs.fold(0, (a, x) => a + x.blank);
+  if (c + w > 0 && w / (c + w) > 0.3) {
+    out.add('Cevapladığın soruların yüzde ${(w / (c + w) * 100).round()} kadarı yanlış. '
+        '4 yanlış 1 doğruyu götürüyor: emin olmadığın soruları eleme yapamıyorsan boş bırak.');
+  }
+  if (total > 0 && b / total > 0.3) {
+    out.add('$b soru boş kaldı. Konu bilmediğin için mi yoksa süre yetmediği için mi? '
+        'Süre yetmediyse turlama tekniği dene: önce emin olduklarını çöz, sonra dön.');
+  }
+
+  if (gaps.isEmpty) {
+    out.add('Yanlış ve boş yaptığın konuları işaretlersen hangi konuları kaç saatte '
+        'kapatabileceğini ve kaç net kazanacağını hesaplarım.');
+  } else {
+    out.add('İşaretlediğin ${gaps.length} konuyu kapatmak yaklaşık ${hours.toStringAsFixed(1).replaceAll('.', ',')} saat sürer. '
+        'Günde $focus dakikayı eksiklere ayırırsan $days günde biter ve bir sonraki denemede '
+        'yaklaşık +${_n(gain)} net bekleyebilirsin.');
+    final undone = gaps.where((g) => !g.done).length;
+    if (undone > 0) {
+      out.add('Bu konulardan $undone tanesini henüz bitirmemişsin; bu yanlışlar beklenen. '
+          'Önce bitmiş ama kaçan konuları tekrar et, onlar daha hızlı kapanır.');
+    }
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// Son denemelerin eksik haritası
+// ---------------------------------------------------------------------------
+
+class GapMapItem {
+  GapMapItem(this.topic, this.count, this.exams, this.hours, this.done);
+  final Topic topic;
+  final int count;
+  final int exams;
+  final double hours;
+  final bool done;
+}
+
+/// Son [lastN] denemede işaretlenen eksik konular, en çok kaçandan aza.
+List<GapMapItem> gapMap(AppState s, {int lastN = 5}) {
+  final list = [...s.mockExams]..sort((a, b) => b.date.compareTo(a.date));
+  final counts = <String, int>{};
+  final seen = <String, int>{};
+  for (final m in list.take(lastN)) {
+    for (final e in m.missed.entries) {
+      counts[e.key] = (counts[e.key] ?? 0) + e.value;
+      seen[e.key] = (seen[e.key] ?? 0) + 1;
+    }
+  }
+  final out = <GapMapItem>[];
+  for (final e in counts.entries) {
+    final t = s.curriculum.topicById[e.key];
+    if (t == null) continue;
+    out.add(GapMapItem(t, e.value, seen[e.key]!, hoursToClose(s, t), s.statusOf(t.id) == TopicStatus.done));
+  }
+  out.sort((a, b) {
+    final c = b.count.compareTo(a.count);
+    return c != 0 ? c : b.exams.compareTo(a.exams);
+  });
+  return out;
+}
+
+/// Eksik konuları önümüzdeki günlere dağıtır (günde en fazla [perDay] konu).
+int scheduleGaps(AppState s, List<Topic> topics, {int perDay = 2}) {
+  var day = today();
+  var placed = 0, n = 0;
+  for (final t in topics) {
+    final done = s.statusOf(t.id) == TopicStatus.done;
+    final h = hoursToClose(s, t);
+    s.addTask(PlanTask(
+      id: newId(),
+      date: day,
+      kind: done ? TaskKind.review : TaskKind.study,
+      title: 'Deneme eksiği: ${t.name}',
+      subtitle: done ? 'Özet tekrar + 25 karma soru' : 'Konuyu kapat',
+      subjectId: t.subject.id,
+      topicIds: [t.id],
+      minutes: math.min(90, math.max(30, (h * 60).round())),
+      questions: done ? 25 : math.min(40, s.targetQuestions(t)),
+      auto: false,
+    ));
+    placed++;
+    n++;
+    if (n >= perDay) {
+      n = 0;
+      day = addDays(day, 1);
+    }
+  }
+  return placed;
+}
+
+// ---------------------------------------------------------------------------
+// Metinden deneme içe aktarma
+// ---------------------------------------------------------------------------
+
+/// Örnek:
+///   #ÇAKIR-DENEME
+///   ad: 345 TYT-3
+///   sinav: TYT
+///   tarih: 2026-12-06
+///   Türkçe: 40 soru 28 D 7 Y
+///   Temel Matematik: 40 soru 18 D 9 Y
+///   eksik: tyt-mat-9-1-1 x2; tyt-tur-t-1-3
+MockExam parseExamText(AppState s, String text) {
+  String? name, kind;
+  DateTime? date;
+  final scores = <String, Score>{};
+  final missed = <String, int>{};
+  final pending = <(String, int, int, int?)>[];
+
+  for (final raw in text.split('\n')) {
+    final line = raw.trim();
+    if (line.isEmpty || line.startsWith('#')) continue;
+    final i = line.indexOf(':');
+    if (i < 0) continue;
+    final key = fold(line.substring(0, i).trim());
+    final val = line.substring(i + 1).trim();
+    if (key == 'ad') {
+      name = val;
+    } else if (key == 'sinav' || key == 'tur' && (val.toUpperCase() == 'TYT' || val.toUpperCase() == 'AYT')) {
+      kind = val.toUpperCase();
+    } else if (key == 'tarih') {
+      date = DateTime.tryParse(val) ?? _trDate(val);
+    } else if (key == 'eksik') {
+      for (final part in val.split(RegExp(r'[;,]'))) {
+        final m = RegExp(r'^\s*([\w\-]+)(?:\s*x\s*(\d+))?\s*$').firstMatch(part);
+        if (m == null) continue;
+        final id = m.group(1)!;
+        if (s.curriculum.topicById[id] == null) continue;
+        missed[id] = (missed[id] ?? 0) + int.parse(m.group(2) ?? '1');
+      }
+    } else {
+      final d = RegExp(r'(\d+)\s*D\b', caseSensitive: false).firstMatch(val);
+      final y = RegExp(r'(\d+)\s*Y\b', caseSensitive: false).firstMatch(val);
+      if (d == null && y == null) continue;
+      final q = RegExp(r'(\d+)\s*soru', caseSensitive: false).firstMatch(val);
+      pending.add((key, int.parse(d?.group(1) ?? '0'), int.parse(y?.group(1) ?? '0'),
+          q == null ? null : int.parse(q.group(1)!)));
+    }
+  }
+  if (kind == null) throw const FormatException('"sinav: TYT" ya da "sinav: AYT" satırı bulunamadı.');
+  final secs = kind == 'TYT' ? tytSections : aytSections;
+  for (final (key, c, w, q) in pending) {
+    ExamSection? sec;
+    for (final x in secs) {
+      final fn = fold(x.name);
+      if (x.key == key || fn == key || fn.startsWith(key) || key.startsWith(fn.split(' ').first)) {
+        sec = x;
+        break;
+      }
+    }
+    if (sec == null) continue;
+    scores[sec.key] = Score(c, w, q == null || q == sec.count ? null : q);
+  }
+  if (scores.isEmpty) throw const FormatException('Hiçbir bölüm sonucu okunamadı.');
+  return MockExam(
+    id: newId(),
+    date: date ?? DateTime.now(),
+    kind: kind,
+    name: name ?? '',
+    scores: scores,
+    missed: missed,
+  );
+}
+
+DateTime? _trDate(String v) {
+  final m = RegExp(r'(\d{1,2})[./](\d{1,2})[./](\d{4})').firstMatch(v);
+  if (m == null) return null;
+  return DateTime(int.parse(m.group(3)!), int.parse(m.group(2)!), int.parse(m.group(1)!));
+}
