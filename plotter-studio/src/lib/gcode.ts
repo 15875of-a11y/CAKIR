@@ -35,8 +35,8 @@ export interface MachineProfile {
 export const defaultMachine: MachineProfile = {
   id: 'default', name: 'CoreXY Pen Plotter (FluidNC)',
   bedW: 230, bedH: 310, paperX: 0, paperY: 0, origin: 'bottom-left',
-  penMode: 'z', zUp: 5, zDown: 0, zFeed: 3000,
-  m3Up: 'M3 S0', m3Down: 'M3 S1000', customUp: 'G0 Z5', customDown: 'G1 Z0 F3000',
+  penMode: 'm3', zUp: 5, zDown: 0, zFeed: 3000,
+  m3Up: 'M3 S2000', m3Mid: 'M3 S1000', m3Down: 'M3 S200', customUp: 'G0 Z5', customDown: 'G1 Z0 F3000',
   penUpDelay: 0.12, penDownDelay: 0.15,
   drawFeed: 3000, travelFeed: 6000, accel: 200, maxRate: 8000, junctionDev: 0.01,
   stepsPerMm: 80, kinematics: 'corexy',

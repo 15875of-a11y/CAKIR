@@ -30,7 +30,7 @@ export function PenCalib() {
     setV((o) => ({ ...o, [key(v.mode, which)]: n }));
     if (live) test(which, n);
   };
-  const step = v.mode === 'z' ? 0.5 : 5;
+  const step = v.mode === 'z' ? 0.5 : 50;
   const save = async () => {
     const st = useStore.getState();
     const next: MachineProfile = v.mode === 'z' ? { ...m, penMode: 'z', zUp: v.zUp, zMid: v.zMid, zDown: v.zDown } : { ...m, penMode: 'm3', m3Up: `M3 S${v.sUp}`, m3Mid: `M3 S${v.sMid}`, m3Down: `M3 S${v.sDown}` };
@@ -71,7 +71,7 @@ export function PenCalib() {
         <Btn variant="primary" icon={<Save size={15} />} onClick={save} disabled={!dirty}>Kaydet</Btn>
         {dirty && <Btn variant="ghost" onClick={() => setV(saved)}>Vazgeç</Btn>}
       </div>
-      <p className="small dim" style={{ marginBottom: 0 }}>Kaydedince bütün çizimler bu sayılarla üretilir. {v.mode === 'm3' ? 'Servoda sayı genelde 0–180 veya 0–1000 arasıdır; kalem ters hareket ediyorsa yukarı ve aşağıyı yer değiştir.' : 'Z’de yukarı sayısı aşağıdan büyük olur (ör. 5 ve 0).'} <b>Orta</b>: kalem kâğıda değmeden bekler; kalemi takarken ya da kâğıt yerleştirirken kullan.{''}</p>
+      <p className="small dim" style={{ marginBottom: 0 }}>Kaydedince bütün çizimler bu sayılarla üretilir. {v.mode === 'm3' ? 'Servoda sayı genelde 0–180, 0–1000 ya da 0–2000 arasıdır; kalem ters hareket ediyorsa yukarı ve aşağıyı yer değiştir.' : 'Z’de yukarı sayısı aşağıdan büyük olur (ör. 5 ve 0).'} <b>Orta</b>: kalem kâğıda değmeden bekler; kalemi takarken ya da kâğıt yerleştirirken kullan.{''}</p>
     </Card>
   );
 }
