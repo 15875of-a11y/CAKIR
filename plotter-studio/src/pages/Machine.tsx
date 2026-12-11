@@ -72,6 +72,7 @@ export function MachinePage() {
               <Btn variant="primary" icon={<Home size={16} />} onClick={() => cmd('$H')}>Home al</Btn>
               <Btn variant="soft" icon={<Unlock size={16} />} onClick={() => cmd('$X')}>Kilidi aç</Btn>
               <Btn variant="soft" icon={<RotateCcw size={16} />} onClick={() => cmd('\x18')}>Reset</Btn>
+              {conn instanceof SerialConn && <Btn variant="soft" icon={<Power size={16} />} onClick={() => (conn as SerialConn).hardReset()} title="ESP32 kartını USB üzerinden yeniden başlatır">Kartı yeniden başlat</Btn>}
               <Btn variant="soft" icon={<Crosshair size={16} />} onClick={() => cmd('G10 L20 P1 X0 Y0')}>Burayı 0,0 yap</Btn>
             </div>
           </Card>

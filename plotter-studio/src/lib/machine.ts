@@ -127,7 +127,7 @@ export class WifiConn extends Conn {
 }
 
 // ---------------- USB / Web Serial ----------------
-interface SerialPortLike { open(o: { baudRate: number }): Promise<void>; close(): Promise<void>; readable: ReadableStream<Uint8Array> | null; writable: WritableStream<Uint8Array> | null }
+interface SerialPortLike { open(o: { baudRate: number }): Promise<void>; close(): Promise<void>; setSignals?(s: { dataTerminalReady?: boolean; requestToSend?: boolean }): Promise<void>; getInfo?(): { usbVendorId?: number; usbProductId?: number }; readable: ReadableStream<Uint8Array> | null; writable: WritableStream<Uint8Array> | null }
 export class SerialConn extends Conn {
   kind: ConnKind = 'serial';
   port: SerialPortLike | null = null;
@@ -140,19 +140,45 @@ export class SerialConn extends Conn {
     if (!nav.serial) throw new Error('Bu tarayıcı USB seri bağlantıyı desteklemiyor. Bilgisayarda Chrome veya Edge kullanın.');
     this.port = await nav.serial.requestPort();
     await this.port.open({ baudRate: this.baud });
+    // ESP32 (FluidNC) kartları: tarayıcı portu açınca DTR/RTS açık kalır ve kart reset/boot
+    // modunda takılır → hiç cevap gelmez. Sinyalleri bırakıp kartın açılmasına izin ver.
+    try { await this.port.setSignals?.({ dataTerminalReady: false, requestToSend: false }); } catch { /* */ }
     this.writer = this.port.writable!.getWriter();
     this.connected = true;
     this.readLoop();
-    this.ev.line(`USB bağlandı (${this.baud} baud)`, 'sys');
-    setTimeout(() => this.writeRaw('\n'), 300);
+    const info = this.port.getInfo?.() ?? {};
+    const chip = ({ 0x1a86: 'CH340', 0x10c4: 'CP210x', 0x0403: 'FTDI', 0x303a: 'ESP32 USB' } as Record<number, string>)[info.usbVendorId ?? 0];
+    this.ev.line(`USB bağlandı (${this.baud} baud${chip ? ', ' + chip : ''}). Makine açılıyor…`, 'sys');
+    setTimeout(() => { if (this.connected) this.writeRaw('\n'); }, 1200);
     this.startPolling(400);
+    // Hâlâ ses yoksa: önce yazılımsal reset, sonra kartı donanımsal olarak yeniden başlat, en son ipuçları.
+    setTimeout(() => { if (this.connected && !this.heard) { this.ev.line('Cevap yok → yazılımsal reset (Ctrl-X) gönderiliyor…', 'sys'); this.writeRaw('\x18'); } }, 3000);
+    setTimeout(() => { if (this.connected && !this.heard) this.hardReset(); }, 5500);
+    setTimeout(() => {
+      if (this.connected && !this.heard) this.ev.line(
+        'Makineden hâlâ cevap yok. Kontrol et: (1) Doğru COM portunu mu seçtin? Listede birden fazla varsa diğerini dene. ' +
+        '(2) Arduino Serial Monitor, LaserGRBL, UGS, FluidNC Web Installer gibi başka bir program portu açık tutuyor olabilir, kapat. ' +
+        '(3) Ayarlar’daki baud hızı 115200 olmalı (FluidNC ve GRBL varsayılanı). ' +
+        '(4) Kablo sadece şarj kablosu olabilir; veri kablosuyla dene. (5) Makinenin güç adaptörü takılı mı?', 'sys');
+    }, 9000);
+  }
+  heard = false;
+  /** Kartı RTS ile yeniden başlatır (ESP32 EN pini). */
+  async hardReset() {
+    if (!this.port?.setSignals) return;
+    this.ev.line('Kart yeniden başlatılıyor (RTS)…', 'sys');
+    try {
+      await this.port.setSignals({ dataTerminalReady: false, requestToSend: true });
+      await new Promise((r) => setTimeout(r, 150));
+      await this.port.setSignals({ dataTerminalReady: false, requestToSend: false });
+    } catch { /* */ }
   }
   async readLoop() {
     const dec = new TextDecoder();
     while (this.port?.readable && this.connected) {
       this.reader = this.port.readable.getReader();
       try {
-        for (;;) { const { value, done } = await this.reader.read(); if (done) break; if (value) this.feed(dec.decode(value)); }
+        for (;;) { const { value, done } = await this.reader.read(); if (done) break; if (value) { this.heard = true; this.feed(dec.decode(value, { stream: true })); } }
       } catch (e) { this.ev.line('Okuma hatası: ' + (e as Error).message, 'sys'); break; }
       finally { this.reader.releaseLock(); }
     }
