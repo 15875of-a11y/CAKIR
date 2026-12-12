@@ -404,7 +404,7 @@ Map<String, dynamic> buildStats(AppState s) {
     if (last != null) 'ld': last.date.toIso8601String().substring(0, 10),
     // Kilit ve alarm (Kısayollar okur)
     'gd': t0.toIso8601String().substring(0, 10),
-    'gl': s.settings.lockOn,
+    'gl': false,
     'gx': gate.left,
     'gm': gate.minutesLeft,
     'am': s.settings.alarmOn ? (alarmMinuteFor(s, now) ?? -1) : -1,

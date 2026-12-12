@@ -14,11 +14,10 @@ import '../state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import 'routine_screen.dart' show openRoutineScreen;
-import 'auto_track_screen.dart' show CopyField, KeyValues, SetupStep;
+import 'auto_track_screen.dart' show CopyField, SetupStep;
 
 void openLockScreen(BuildContext context) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LockScreen()));
 
-const _warn = Color(0xFFF59E0B);
 
 String get _appUrl {
   final b = Uri.base;
@@ -58,9 +57,7 @@ class _AlarmWatcherState extends State<AlarmWatcher> {
     if (_startHandled || !mounted) return;
     _startHandled = true;
     final e = startScreen();
-    if (e == 'kilit') {
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LockStatusScreen()));
-    } else if (e == 'alarm') {
+    if (e == 'alarm') {
       final s = AppScope.of(context);
       if (!satToday(s)) _ring(currentSlot(s));
     }
@@ -314,119 +311,6 @@ class _AlarmScreenState extends State<AlarmScreen> {
 // Kilit durumu (Kısayollar ?ekran=kilit ile açar)
 // ---------------------------------------------------------------------------
 
-class LockStatusScreen extends StatelessWidget {
-  const LockStatusScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final s = AppScope.of(context);
-    final p = Palette.of(context);
-    final g = gateOf(s);
-    final tasks = s.tasksOn(DateTime.now()).where((t) => !t.done).toList();
-    return Scaffold(
-      appBar: AppBar(title: const Text('Kilit')),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 560),
-          child: ListView(
-            padding: const EdgeInsets.all(20),
-            children: [
-              Icon(g.open ? Icons.lock_open_rounded : Icons.lock_rounded, size: 84, color: g.open ? p.success : p.danger),
-              const SizedBox(height: 10),
-              Text(
-                g.open ? 'Kilit açık!' : 'Şu an diğer uygulamaları açamazsın',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: g.open ? p.success : p.text),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                g.open
-                    ? 'Bugünkü işlerini bitirdin. Keyfini çıkar, yarın görüşürüz.'
-                    : 'Bugünkü ${g.left} işini bitir, kilit kendiliğinden açılır. Toplam ~${g.minutesLeft} dk.',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: p.muted, height: 1.4),
-              ),
-              const SizedBox(height: 16),
-              Bar(value: g.progress, color: g.open ? p.success : _warn, height: 10),
-              const SizedBox(height: 16),
-              for (final t in tasks.take(8))
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Panel(
-                    padding: const EdgeInsets.all(12),
-                    child: Row(
-                      children: [
-                        Icon(Icons.radio_button_unchecked_rounded, color: p.muted),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(t.title, style: const TextStyle(fontWeight: FontWeight.w700)),
-                        ),
-                        Text('${t.minutes} dk', style: TextStyle(color: p.muted)),
-                      ],
-                    ),
-                  ),
-                ),
-              if (g.homeworkLeft > 0)
-                Text(
-                  '+ ${g.homeworkLeft} ödev teslimi bugün ya da geçmiş',
-                  style: TextStyle(color: p.danger, fontWeight: FontWeight.w700),
-                ),
-              const SizedBox(height: 16),
-              FilledButton.icon(
-                onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst),
-                icon: const Icon(Icons.play_arrow_rounded),
-                label: const Text('Görevlere git'),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Bugün ekranında küçük kilit şeridi.
-class LockBanner extends StatelessWidget {
-  const LockBanner({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final s = AppScope.of(context);
-    if (!s.settings.lockOn) return const SizedBox.shrink();
-    final p = Palette.of(context);
-    final g = gateOf(s);
-    final c = g.open ? p.success : p.danger;
-    return Panel(
-      onTap: () => openLockScreen(context),
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-      borderColor: c.withValues(alpha: .5),
-      child: Row(
-        children: [
-          Icon(g.open ? Icons.lock_open_rounded : Icons.lock_rounded, color: c),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  g.open ? 'Kilit açıldı 🎉' : 'Uygulamalar kilitli • ${g.left} iş kaldı',
-                  style: TextStyle(fontWeight: FontWeight.w800, color: c),
-                ),
-                const SizedBox(height: 5),
-                Bar(value: g.progress, color: c),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Kilit ve alarm ayarları + Kısayollar kurulumu
-// ---------------------------------------------------------------------------
-
 class LockScreen extends StatefulWidget {
   const LockScreen({super.key});
 
@@ -435,7 +319,7 @@ class LockScreen extends StatefulWidget {
 }
 
 class _LockScreenState extends State<LockScreen> {
-  int _guide = 0; // 0 yok, 1 kilit, 2 alarm, 3 Saat uygulaması
+  int _guide = 0; // 0 yok, 2 alarm, 3 Saat uygulaması
 
   @override
   void initState() {
@@ -448,9 +332,8 @@ class _LockScreenState extends State<LockScreen> {
     final s = AppScope.of(context);
     final p = Palette.of(context);
     final st = s.settings;
-    final g = gateOf(s);
     return Scaffold(
-      appBar: AppBar(title: const Text('Kilit ve alarm')),
+      appBar: AppBar(title: const Text('Alarm')),
       body: ListenableBuilder(
         listenable: cloud,
         builder: (context, _) => Center(
@@ -459,37 +342,6 @@ class _LockScreenState extends State<LockScreen> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
               children: [
-                // --- Kilit
-                const SectionTitle('Kilit modu', padding: EdgeInsets.fromLTRB(4, 8, 4, 12)),
-                Panel(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Column(
-                    children: [
-                      SwitchListTile(
-                        secondary: Icon(Icons.lock_rounded, color: st.lockOn ? p.danger : p.muted),
-                        title: const Text('Görevler bitmeden uygulamaları kilitle'),
-                        subtitle: const Text('Instagram, YouTube, oyun… açınca "Şu an açamazsın" der ve seni Çakır\'a geri yollar'),
-                        value: st.lockOn,
-                        onChanged: (v) => s.updateSettings((x) => x.lockOn = v),
-                      ),
-                      ListTile(
-                        leading: Icon(g.open ? Icons.lock_open_rounded : Icons.hourglass_top_rounded, color: g.open ? p.success : _warn),
-                        title: Text(g.open ? 'Bugün tamam: kilit açık' : 'Bugün ${g.left} iş kaldı (~${g.minutesLeft} dk)'),
-                        subtitle: Padding(
-                          padding: const EdgeInsets.only(top: 6),
-                          child: Bar(value: g.progress, color: g.open ? p.success : _warn),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 10),
-                _GuideToggle(
-                  open: _guide == 1,
-                  title: 'Kilidi telefona/tablete kur (Kısayollar)',
-                  onTap: () => setState(() => _guide = _guide == 1 ? 0 : 1),
-                ),
-                if (_guide == 1) const _LockGuide(),
                 // --- Alarm
                 const SectionTitle('Çalışma alarmı'),
                 Panel(
@@ -645,56 +497,6 @@ class _NeedCloud extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.all(12),
       child: Text('Bunun için hesabına giriş yapmış olman gerekiyor (Ayarlar → Hesap).', style: TextStyle(color: p.danger)),
-    );
-  }
-}
-
-class _LockGuide extends StatelessWidget {
-  const _LockGuide();
-
-  @override
-  Widget build(BuildContext context) {
-    final p = Palette.of(context);
-    final token = cloud.ingestToken;
-    if (!cloud.signedIn || token == null) return const _NeedCloud();
-    return Padding(
-      padding: const EdgeInsets.only(top: 10),
-      child: Panel(
-        padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SetupStep(n: 1, text: 'Kısayollar → Otomasyon → + → "Uygulama".'),
-            const SetupStep(
-              n: 2,
-              text:
-                  '"Seç" → kilitlemek istediğin uygulamaları işaretle (Instagram, TikTok, YouTube, oyunlar…) → '
-                  'sadece "Açıldığında" → "Hemen Çalıştır" → İleri → Yeni Boş Otomasyon.',
-            ),
-            const SetupStep(n: 3, text: '"URL\'nin İçeriğini Al" ekle. URL:'),
-            CopyField(label: 'URL', value: _rpcUrl('cakir_kilit')),
-            const SetupStep(n: 4, text: 'Oka dokun → Yöntem POST → Başlık ekle: apikey ='),
-            CopyField(label: 'apikey', value: cloud.anonKey),
-            const SetupStep(n: 5, text: 'İstek Gövdesi: JSON → Metin alanı:'),
-            KeyValues(rows: [('p_token', token)]),
-            CopyField(label: 'Gövde', value: jsonEncode({'p_token': token})),
-            const SetupStep(n: 6, text: '"Eğer" ekle → "URL\'nin İçeriği" → "şunu içerir" → KILITLI'),
-            const CopyField(label: 'Koşul', value: 'KILITLI'),
-            const SetupStep(n: 7, text: 'Eğer\'in içine: "Bildirim Göster" (içerik: URL\'nin İçeriği) ve "URL\'leri Aç":'),
-            CopyField(label: 'Çakır', value: _screenUrl('kilit')),
-            const SetupStep(
-              n: 8,
-              text: 'Bitti. Artık o uygulamaları açınca işin bitmediyse "Şu an açamazsın" der ve Çakır\'ın kilit ekranı açılır.',
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'İpucu: Çakır\'ı Safari\'de "Ana Ekrana Ekle" ile eklediysen bildirim ve ses daha güvenilir çalışır. '
-              'Kilit, uygulamaya bugün hiç girmediysen de kapalı kalır.',
-              style: TextStyle(color: p.faint, fontSize: 11.5, height: 1.4),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
@@ -855,7 +657,6 @@ String lockDeepLink(String e) => _screenUrl(e);
 String lockSummary(AppState s) {
   final st = s.settings;
   final parts = <String>[
-    st.lockOn ? 'Kilit açık' : 'Kilit kapalı',
     if (st.alarmOn)
       switch (alarmMinuteFor(s, DateTime.now())) {
         final m? => 'bugün alarm ${fmtHm(m)}',
@@ -877,6 +678,6 @@ Future<void> installClockAlarms(BuildContext context) async {
   }
   final ok = await launchUrl(clockShortcutUri(text, back: _appUrl), mode: LaunchMode.externalApplication);
   if (!ok && context.mounted) {
-    toast(context, 'Kısayollar açılamadı. Önce "$clockShortcutName" kısayolunu kur (Ayarlar → Kilit ve alarm).');
+    toast(context, 'Kısayollar açılamadı. Önce "$clockShortcutName" kısayolunu kur (Ayarlar → Alarm).');
   }
 }

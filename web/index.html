@@ -105,6 +105,38 @@
       };
     })();
   </script>
+  <script>
+    // Dikte: tarayıcının konuşma tanıması (Safari/Chrome). Desteklenmezse klavyedeki mikrofon kullanılır.
+    (function () {
+      var R = window.SpeechRecognition || window.webkitSpeechRecognition;
+      var rec = null, finalText = '';
+      window.cakirSpeech = {
+        supported: function () { return !!R; },
+        start: function (onText, onEnd) {
+          if (!R) return false;
+          try { if (rec) rec.abort(); } catch (e) {}
+          rec = new R();
+          rec.lang = 'tr-TR';
+          rec.continuous = true;
+          rec.interimResults = true;
+          finalText = '';
+          rec.onresult = function (ev) {
+            var interim = '';
+            for (var i = ev.resultIndex; i < ev.results.length; i++) {
+              var r = ev.results[i];
+              if (r.isFinal) finalText += r[0].transcript + ' ';
+              else interim += r[0].transcript;
+            }
+            onText((finalText + interim).trim());
+          };
+          rec.onerror = function (ev) { onEnd(String(ev.error || 'hata')); };
+          rec.onend = function () { rec = null; onEnd(''); };
+          try { rec.start(); return true; } catch (e) { return false; }
+        },
+        stop: function () { try { if (rec) rec.stop(); } catch (e) {} }
+      };
+    })();
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

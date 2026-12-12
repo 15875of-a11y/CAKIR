@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:cakir/cloud/admin_data.dart';
 import 'package:cakir/cloud/app_usage.dart';
+import 'package:cakir/dictation.dart';
 import 'package:cakir/exam_analysis.dart';
 import 'package:cakir/goal.dart';
 import 'package:cakir/lock.dart';
@@ -28,6 +29,38 @@ AppState _state() {
 }
 
 void main() {
+  test('dikte: sayı kelimeleri, konu, doğru/yanlış, süre ve oturma-kalkma saatleri ayrıştırılır', () {
+    final s = _state();
+    expect(digitize('kirk bes soru'), '45 soru');
+    expect(digitize('yuz yirmi uc'), '123');
+    expect(digitize('ondan sonra'), 'ondan sonra');
+    final r = parseDictation(
+        'Bugün trigonometrik oranlardan yaklaşık otuz soru çözdüm, on sekiz doğru on iki yanlış çıktı, '
+        'bir saat beş dakika sürdü. Ondan sonra limit hız konusunu bitirdim. '
+        'Bir de fizikten 20 soru çözdüm.',
+        s);
+    expect(r.entries.length, 3);
+    final a = r.entries[0];
+    expect(s.curriculum.topicById[a.topicId]!.name, contains('Trigonometrik'));
+    expect((a.questions, a.correct, a.wrong, a.minutes), (30, 18, 12, 65));
+    final b = r.entries[1];
+    expect(s.curriculum.topicById[b.topicId]!.name, 'Limit Hız');
+    expect(b.finished, true);
+    expect(r.entries[2].subjectId, endsWith('-fiz'));
+    expect(r.entries[2].topicId, isNull);
+    expect(r.entries[2].questions, 20);
+
+    final r2 = parseDictation('Saat 3te oturdum 5te kalktım, paragraf çalıştım 40 soru', s);
+    expect(r2.sessionMinutes, 120);
+    expect(r2.entries.single.minutes, 120);
+    expect(r2.entries.single.questions, 40);
+
+    final before = s.logs.length;
+    applyDictation(s, r);
+    expect(s.logs.length, before + 2);
+    expect(s.statusOf(b.topicId!), TopicStatus.done);
+  });
+
   test('bugün yaptıkların: plan dışı kayıt bugüne yazılır, görev bitmeden ilerleme sayılır', () {
     final s = _state();
     final topic = s.curriculum.topicById.values.first;
@@ -501,7 +534,7 @@ Felsefe | Performans 1 | 15.01.2027 | -''')) {
     final monList = w['2026-12-14']!;
     expect(monList.any((e) => e[0] == b.start && (e[1] as String).startsWith('Çakır • ${b.name}')), isTrue);
     final st = buildStats(s);
-    expect(st['gl'], isTrue);
+    expect(st['gl'], isFalse); // kilit kaldırıldı
     expect(st.containsKey('gx'), isTrue);
   });
 

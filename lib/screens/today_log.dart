@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../dictation.dart';
+import '../fx/speech.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../util.dart';
@@ -76,10 +78,24 @@ class TodayDoneCard extends StatelessWidget {
           else
             for (final l in logs) _LogRow(log: l),
           const SizedBox(height: 4),
-          FilledButton.tonalIcon(
-            onPressed: () => showFreeLogSheet(context, day: day),
-            icon: const Icon(Icons.add_rounded),
-            label: const Text('Kendi çalışmamı ekle'),
+          Row(
+            children: [
+              Expanded(
+                child: FilledButton.icon(
+                  onPressed: () => showDictationSheet(context),
+                  icon: const Icon(Icons.mic_rounded),
+                  label: const Text('Sesle anlat'),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: FilledButton.tonalIcon(
+                  onPressed: () => showFreeLogSheet(context, day: day),
+                  icon: const Icon(Icons.add_rounded),
+                  label: const Text('Elle ekle'),
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -148,27 +164,31 @@ class _LogRow extends StatelessWidget {
 }
 
 /// Plandan bağımsız çalışma kaydı: ders (+ isteğe bağlı konu), soru, süre, doğru/yanlış.
-Future<void> showFreeLogSheet(BuildContext context, {required DateTime day}) => showModalBottomSheet(
+/// [edit] verilirse kayıt eklenmez; düzenlenen değerler o nesneye yazılır (dikte önizlemesi için).
+Future<void> showFreeLogSheet(BuildContext context, {required DateTime day, DictEntry? edit}) => showModalBottomSheet(
   context: context,
   isScrollControlled: true,
   builder: (_) => AppScope(
     state: AppScope.read(context),
-    child: _FreeLogSheet(day: day),
+    child: _FreeLogSheet(day: day, edit: edit),
   ),
 );
 
 class _FreeLogSheet extends StatefulWidget {
-  const _FreeLogSheet({required this.day});
+  const _FreeLogSheet({required this.day, this.edit});
   final DateTime day;
+  final DictEntry? edit;
 
   @override
   State<_FreeLogSheet> createState() => _FreeLogSheetState();
 }
 
 class _FreeLogSheetState extends State<_FreeLogSheet> {
-  String? subjectId;
-  String? topicId;
-  int q = 0, m = 0, c = 0, w = 0;
+  late final e = widget.edit;
+  late String? subjectId = e?.subjectId;
+  late String? topicId = e?.topicId;
+  late int q = e?.questions ?? 0, m = e?.minutes ?? 0, c = e?.correct ?? 0, w = e?.wrong ?? 0;
+  late bool finished = e?.finished ?? false;
 
   @override
   Widget build(BuildContext context) {
@@ -264,38 +284,305 @@ class _FreeLogSheetState extends State<_FreeLogSheet> {
                   ),
                 ],
               ),
+              if (topicId != null)
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Bu konuyu bitirdim'),
+                  value: finished,
+                  onChanged: (v) => setState(() => finished = v),
+                ),
               const SizedBox(height: 16),
               FilledButton.icon(
-                onPressed: (q == 0 && m == 0)
+                onPressed: (q == 0 && m == 0 && !(finished && topicId != null))
                     ? null
                     : () {
+                        if (e != null) {
+                          e!
+                            ..subjectId = subjectId
+                            ..topicId = topicId
+                            ..questions = q
+                            ..minutes = m
+                            ..correct = c
+                            ..wrong = w
+                            ..finished = finished;
+                          Navigator.pop(context);
+                          return;
+                        }
                         final now = DateTime.now();
                         final when = sameDay(widget.day, now)
                             ? now
                             : DateTime(widget.day.year, widget.day.month, widget.day.day, 20);
-                        s.addLog(
-                          StudyLog(
-                            id: newId(),
-                            date: when,
-                            topicId: topicId,
-                            subjectId: subjectId,
-                            minutes: m,
-                            questions: q,
-                            correct: c.clamp(0, q),
-                            wrong: w.clamp(0, q),
-                          ),
-                        );
-                        if (topicId != null && s.statusOf(topicId!) == TopicStatus.none) {
+                        if (q > 0 || m > 0) {
+                          s.addLog(
+                            StudyLog(
+                              id: newId(),
+                              date: when,
+                              topicId: topicId,
+                              subjectId: subjectId,
+                              minutes: m,
+                              questions: q,
+                              correct: c.clamp(0, q),
+                              wrong: w.clamp(0, q),
+                            ),
+                          );
+                        }
+                        if (topicId != null && finished) {
+                          s.setStatus(topicId!, TopicStatus.done);
+                        } else if (topicId != null && s.statusOf(topicId!) == TopicStatus.none) {
                           s.setStatus(topicId!, TopicStatus.studying);
                         }
                         Navigator.pop(context);
                         toast(context, 'Bugüne eklendi');
                       },
                 icon: const Icon(Icons.check_rounded),
-                label: const Text('Kaydet'),
+                label: Text(e != null ? 'Tamam' : 'Kaydet'),
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Sesle anlat (dikte)
+// ---------------------------------------------------------------------------
+
+Future<void> showDictationSheet(BuildContext context) => showModalBottomSheet(
+  context: context,
+  isScrollControlled: true,
+  builder: (_) => AppScope(state: AppScope.read(context), child: const _DictationSheet()),
+);
+
+class _DictationSheet extends StatefulWidget {
+  const _DictationSheet();
+
+  @override
+  State<_DictationSheet> createState() => _DictationSheetState();
+}
+
+class _DictationSheetState extends State<_DictationSheet> {
+  final ctrl = TextEditingController();
+  DictResult? result;
+  bool listening = false;
+  String? error;
+  String base = '';
+
+  void _parse() {
+    final t = ctrl.text.trim();
+    setState(() => result = t.isEmpty ? null : parseDictation(t, AppScope.read(context)));
+  }
+
+  void _toggleMic() {
+    if (listening) {
+      speechStop();
+      setState(() => listening = false);
+      return;
+    }
+    base = ctrl.text.trim();
+    final ok = speechStart(
+      (text) {
+        if (!mounted) return;
+        ctrl.text = base.isEmpty ? text : '$base $text';
+        _parse();
+      },
+      (err) {
+        if (!mounted) return;
+        setState(() {
+          listening = false;
+          if (err.isNotEmpty && err != 'no-speech' && err != 'aborted') {
+            error = 'Mikrofon açılamadı ($err). Klavyedeki 🎤 tuşuyla söyleyebilirsin.';
+          }
+        });
+      },
+    );
+    setState(() {
+      listening = ok;
+      error = ok ? null : 'Bu tarayıcıda sesli giriş yok. Klavyedeki 🎤 tuşuna basıp konuş.';
+    });
+  }
+
+  @override
+  void dispose() {
+    speechStop();
+    ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context);
+    final p = Palette.of(context);
+    final r = result;
+    final canMic = speechSupported();
+    return Padding(
+      padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
+      child: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('Bugün ne yaptın? Anlat', style: Theme.of(context).textTheme.headlineSmall),
+              const SizedBox(height: 4),
+              Text(
+                'Konuş ya da yaz; soru, doğru, yanlış, süre ve konuları ben ayırırım. Kaydetmeden önce kontrol et.',
+                style: TextStyle(color: p.muted, fontSize: 13, height: 1.35),
+              ),
+              const SizedBox(height: 14),
+              Center(
+                child: GestureDetector(
+                  onTap: _toggleMic,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 250),
+                    width: listening ? 84 : 72,
+                    height: listening ? 84 : 72,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: listening ? p.danger : p.accent,
+                      boxShadow: [
+                        if (listening)
+                          BoxShadow(color: p.danger.withValues(alpha: 0.45), blurRadius: 24, spreadRadius: 4),
+                      ],
+                    ),
+                    child: Icon(listening ? Icons.stop_rounded : Icons.mic_rounded, size: 36, color: p.bg),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                listening
+                    ? 'Dinliyorum… bitince durdur'
+                    : canMic
+                    ? 'Dokun ve anlat'
+                    : 'Klavyedeki 🎤 ile de söyleyebilirsin',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: listening ? p.danger : p.muted, fontWeight: FontWeight.w700, fontSize: 12.5),
+              ),
+              if (error != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    error!,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: p.danger, fontSize: 12.5),
+                  ),
+                ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: ctrl,
+                minLines: 3,
+                maxLines: 8,
+                onChanged: (_) => _parse(),
+                decoration: const InputDecoration(
+                  hintText:
+                      'Örn: Trigonometriden 30 soru çözdüm, 18 doğru 12 yanlış, 1 saat sürdü. '
+                      'Sonra limit hızı bitirdim. Saat 3te oturdum 5te kalktım.',
+                ),
+              ),
+              const SizedBox(height: 12),
+              if (r != null && r.entries.isEmpty)
+                Text(
+                  'Henüz bir şey çıkaramadım. Konu adı ve sayı söyle: "türevden 20 soru çözdüm" gibi.',
+                  style: TextStyle(color: p.muted, fontSize: 13),
+                ),
+              if (r != null && r.entries.isNotEmpty) ...[
+                Text(
+                  'Anladığım (dokunup düzeltebilirsin)'
+                  '${r.sessionMinutes != null ? ' • masada ${fmtMinutes(r.sessionMinutes!)}' : ''}',
+                  style: TextStyle(color: p.muted, fontWeight: FontWeight.w700, fontSize: 12.5),
+                ),
+                const SizedBox(height: 6),
+                for (final e in r.entries)
+                  _DictRow(
+                    entry: e,
+                    onEdit: () async {
+                      await showFreeLogSheet(context, day: today(), edit: e);
+                      if (mounted) setState(() {});
+                    },
+                    onRemove: () => setState(() => r.entries.remove(e)),
+                  ),
+              ],
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                onPressed: r == null || r.entries.isEmpty
+                    ? null
+                    : () {
+                        speechStop();
+                        applyDictation(s, r);
+                        Navigator.pop(context);
+                        toast(context, 'Bugüne yazıldı: ${r.questions} soru • ${fmtMinutes(r.minutes)}');
+                      },
+                icon: const Icon(Icons.check_rounded),
+                label: Text(r == null || r.entries.isEmpty ? 'Kaydet' : 'Kaydet (${r.entries.length} kayıt)'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DictRow extends StatelessWidget {
+  const _DictRow({required this.entry, required this.onEdit, required this.onRemove});
+  final DictEntry entry;
+  final VoidCallback onEdit, onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context);
+    final p = Palette.of(context);
+    final e = entry;
+    final topic = e.topicId == null ? null : s.curriculum.topicById[e.topicId];
+    final subject = topic?.unit.subject ?? (e.subjectId == null ? null : s.curriculum.subjectById[e.subjectId]);
+    final parts = [
+      if (e.questions > 0) '${e.questions} soru',
+      if (e.correct > 0 || e.wrong > 0) 'D ${e.correct} / Y ${e.wrong}',
+      if (e.minutes > 0) fmtMinutes(e.minutes),
+      if (e.finished) '✓ konu bitti' else if (topic != null && !e.hasNumbers) 'çalışılıyor',
+    ];
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Panel(
+        padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
+        radius: 14,
+        onTap: onEdit,
+        child: Row(
+          children: [
+            Container(
+              width: 4,
+              height: 34,
+              decoration: BoxDecoration(color: subject?.color ?? p.muted, borderRadius: BorderRadius.circular(4)),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    topic?.name ?? subject?.fullName ?? 'Ders seçilmedi (dokun)',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14,
+                      color: subject == null ? p.danger : p.text,
+                    ),
+                  ),
+                  Text(
+                    [if (topic != null && subject != null) subject.fullName, ...parts].join(' • '),
+                    style: TextStyle(color: p.muted, fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.edit_rounded, size: 16, color: p.faint),
+            IconButton(
+              icon: Icon(Icons.close_rounded, size: 18, color: p.faint),
+              onPressed: onRemove,
+            ),
+          ],
         ),
       ),
     );

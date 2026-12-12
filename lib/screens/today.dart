@@ -19,7 +19,7 @@ import '../routine.dart';
 import 'settings.dart';
 import 'tablet_shell.dart';
 import 'goal_screen.dart' show GoalCard;
-import 'lock_screen.dart' show LockBanner;
+import 'must_do.dart';
 import 'today_log.dart';
 
 class TodayScreen extends StatelessWidget {
@@ -196,11 +196,10 @@ class TodayScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-              if (s.settings.lockOn)
-                const SliverPadding(
-                  padding: EdgeInsets.fromLTRB(18, 0, 18, 12),
-                  sliver: SliverToBoxAdapter(child: LockBanner()),
-                ),
+              const SliverPadding(
+                padding: EdgeInsets.fromLTRB(18, 0, 18, 12),
+                sliver: SliverToBoxAdapter(child: MustDoCard()),
+              ),
               if (s.deviceMode != 'tablet') ...[
                 const SliverPadding(
                   padding: EdgeInsets.fromLTRB(18, 0, 18, 12),

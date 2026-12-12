@@ -51,8 +51,8 @@ class SettingsScreen extends StatelessWidget {
                       onTap: () => openGoalScreen(context),
                     ),
                     _Item(
-                      icon: Icons.lock_clock_rounded,
-                      title: 'Kilit ve alarm',
+                      icon: Icons.alarm_rounded,
+                      title: 'Alarm',
                       value: lockSummary(s),
                       onTap: () => openLockScreen(context),
                     ),
