@@ -69,4 +69,93 @@ revoke all on function public._cakir_stats(text) from public, anon, authenticate
 revoke all on function public.cakir_kilit(text) from public;
 revoke all on function public.cakir_alarm(text) from public;
 grant execute on function public.cakir_kilit(text) to anon, authenticated;
-grant execute on function public.cakir_alarm(text) to anon, authenticated;
+grant execute on function public.cakir_alarm(text) to anon, authenticated;-- ÇAKIR • Otomatik çalışma takibi (iPad Kısayollar otomasyonu)
+-- Supabase → SQL Editor'e yapıştırıp Run. Tekrar çalıştırmak güvenlidir.
+--
+-- Kısayollar, bir uygulama (ör. Notes+) açılınca/kapanınca log_app_event'i çağırır.
+-- Kim olduğunu kişisel bağlantı kodundan (ingest_tokens) anlar; şifre gerekmez.
+
+create table if not exists public.ingest_tokens (
+  user_id    uuid primary key references public.profiles(id) on delete cascade,
+  token      text not null unique,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.app_events (
+  id      bigserial primary key,
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  app     text not null,
+  kind    text not null check (kind in ('open', 'close')),
+  at      timestamptz not null default now()
+);
+create index if not exists app_events_user_at on public.app_events (user_id, at desc);
+
+alter table public.ingest_tokens enable row level security;
+alter table public.app_events enable row level security;
+
+drop policy if exists ingest_tokens_own on public.ingest_tokens;
+create policy ingest_tokens_own on public.ingest_tokens for select
+  using (user_id = auth.uid());
+
+drop policy if exists app_events_select on public.app_events;
+create policy app_events_select on public.app_events for select
+  using (user_id = auth.uid() or public.is_admin());
+drop policy if exists app_events_delete on public.app_events;
+create policy app_events_delete on public.app_events for delete
+  using (user_id = auth.uid());
+
+-- Kendi bağlantı kodunu verir; yoksa (ya da p_rotate ise) yenisini üretir.
+create or replace function public.my_ingest_token(p_rotate boolean default false)
+returns text language plpgsql security definer set search_path = public as $$
+declare t text;
+begin
+  if auth.uid() is null then
+    raise exception 'Giriş gerekli';
+  end if;
+  if not p_rotate then
+    select token into t from public.ingest_tokens where user_id = auth.uid();
+    if t is not null then return t; end if;
+  end if;
+  t := replace(gen_random_uuid()::text, '-', '');
+  insert into public.ingest_tokens (user_id, token) values (auth.uid(), t)
+    on conflict (user_id) do update set token = excluded.token, created_at = now();
+  return t;
+end $$;
+
+-- Kısayolların çağırdığı fonksiyon. Giriş gerektirmez; kod yanlışsa reddeder.
+create or replace function public.log_app_event(p_token text, p_app text, p_kind text)
+returns text language plpgsql security definer set search_path = public as $$
+declare
+  uid uuid;
+  k text := lower(trim(coalesce(p_kind, '')));
+  a text := left(trim(coalesce(p_app, '')), 40);
+begin
+  select t.user_id into uid
+    from public.ingest_tokens t join public.profiles p on p.id = t.user_id
+   where t.token = trim(coalesce(p_token, '')) and not p.disabled;
+  if uid is null then
+    raise exception 'Bağlantı kodu geçersiz' using errcode = '28000';
+  end if;
+  if k in ('açıldı', 'acildi', 'opened') then k := 'open'; end if;
+  if k in ('kapandı', 'kapandi', 'closed') then k := 'close'; end if;
+  if k not in ('open', 'close') then
+    raise exception 'p_kind open ya da close olmalı';
+  end if;
+  if a = '' then
+    raise exception 'p_app boş olamaz';
+  end if;
+  if (select count(*) from public.app_events where user_id = uid and at > now() - interval '1 day') >= 2000 then
+    raise exception 'Günlük kayıt sınırı doldu';
+  end if;
+  insert into public.app_events (user_id, app, kind) values (uid, a, k);
+  return 'ok';
+end $$;
+
+revoke all on function public.my_ingest_token(boolean) from public, anon;
+grant execute on function public.my_ingest_token(boolean) to authenticated;
+revoke all on function public.log_app_event(text, text, text) from public;
+grant execute on function public.log_app_event(text, text, text) to anon, authenticated;
+
+grant select on public.ingest_tokens to authenticated;grant select on public.ingest_tokens to authenticated;
+grant select, delete on public.app_events to authenticated;
+revoke all on public.ingest_tokens, public.app_events from anon;
