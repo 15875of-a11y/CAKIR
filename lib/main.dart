@@ -9,6 +9,7 @@ import 'screens/coach.dart';
 import 'screens/exams.dart';
 import 'screens/onboarding.dart';
 import 'screens/plan.dart';
+import 'screens/tablet_shell.dart';
 import 'screens/today.dart';
 import 'screens/topics.dart';
 import 'state.dart';
@@ -56,7 +57,11 @@ class CakirApp extends StatelessWidget {
                   ? const AuthScreen()
                   : cloud.blocked
                       ? const BlockedScreen()
-                      : (s.settings.onboarded ? const HomeShell() : const OnboardingScreen()),
+                      : (!s.settings.onboarded
+                          ? const OnboardingScreen()
+                          : s.deviceMode == null
+                              ? const DeviceModeScreen()
+                              : const HomeShell()),
         );
       }),
     );
@@ -100,23 +105,29 @@ class _HomeShellState extends State<HomeShell> {
 
   void go(int i) => setState(() => index = i);
 
+  static const _tabs = [
+    TodayScreen(),
+    TopicsScreen(),
+    PlanScreen(),
+    ExamsScreen(),
+    CoachScreen(),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final p = Palette.of(context);
+    final s = AppScope.of(context);
     final dark = Theme.of(context).brightness == Brightness.dark;
+    if (s.deviceMode == 'tablet') {
+      return AnnotatedRegion<SystemUiOverlayStyle>(
+        value: dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+        child: TabletShell(index: index, onSelect: go, children: _tabs),
+      );
+    }
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
       child: Scaffold(
-        body: IndexedStack(
-          index: index,
-          children: const [
-            TodayScreen(),
-            TopicsScreen(),
-            PlanScreen(),
-            ExamsScreen(),
-            CoachScreen(),
-          ],
-        ),
+        body: IndexedStack(index: index, children: _tabs),
         bottomNavigationBar: DecoratedBox(
           decoration: BoxDecoration(border: Border(top: BorderSide(color: p.border))),
           child: NavigationBar(
@@ -125,32 +136,9 @@ class _HomeShellState extends State<HomeShell> {
               HapticFeedback.selectionClick();
               go(i);
             },
-            destinations: const [
-              NavigationDestination(
-                icon: Icon(Icons.wb_sunny_outlined),
-                selectedIcon: Icon(Icons.wb_sunny_rounded),
-                label: 'Bugün',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.account_tree_outlined),
-                selectedIcon: Icon(Icons.account_tree_rounded),
-                label: 'Konular',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.calendar_month_outlined),
-                selectedIcon: Icon(Icons.calendar_month_rounded),
-                label: 'Ajanda',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.insights_outlined),
-                selectedIcon: Icon(Icons.insights_rounded),
-                label: 'Denemeler',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.psychology_outlined),
-                selectedIcon: Icon(Icons.psychology_rounded),
-                label: 'Koç',
-              ),
+            destinations: [
+              for (final t in shellTabs)
+                NavigationDestination(icon: Icon(t.icon), selectedIcon: Icon(t.selectedIcon), label: t.label),
             ],
           ),
         ),

@@ -1,10 +1,13 @@
+import 'dart:math';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:cakir/cloud/admin_data.dart';
 import 'package:cakir/cloud/app_usage.dart';
 import 'package:cakir/exam_analysis.dart';
+import 'package:cakir/backlog.dart';
 import 'package:cakir/models.dart';
+import 'package:cakir/motivation.dart';
 import 'package:cakir/oys.dart';
 import 'package:cakir/pace.dart';
 import 'package:cakir/plotter.dart';
@@ -387,5 +390,31 @@ Felsefe | Performans 1 | 15.01.2027 | -''')) {
     final json = Curriculum.fromJson(jsonDecode(jsonEncode(s.curriculum.toJson())));
     expect(json.subjectById['ayt-fiz']!.units.first.hours, 54);
     expect(json.topicById[fiz.id]!.outcomes, hasLength(2));
+  });
+
+  test('motivasyon: 3000 cümle art arda, hiçbiri tekrar etmez', () {
+    final s = _state()..settings.name = 'Deniz Kaya';
+    final m = Motivator(s, Random(7));
+    final seen = <String>{};
+    for (var i = 0; i < 3000; i++) {
+      expect(seen.add(m.next()), isTrue);
+    }
+    expect(seen.where((x) => x.contains('Deniz')), isNotEmpty);
+  });
+
+  test('biriken görevler günlere bölünür', () {
+    final s = _state();
+    final t0 = today();
+    for (var i = 0; i < 6; i++) {
+      s.tasks.add(PlanTask(id: 'm$i', date: addDays(t0, -1 - i), kind: TaskKind.study, title: 'g$i', subjectId: 'ayt-mat', minutes: 40));
+    }
+    final b = backlogOf(s);
+    expect(b.missed, hasLength(6));
+    expect(b.missedMinutes, 240);
+    expect(b.suggestedDays(), 4);
+    final plan = splitPlan(s, b.missed, 3);
+    expect(plan.map((d) => d.$2.length), [2, 2, 2]);
+    expect(s.applySplit(plan), 6);
+    expect(s.missedCount, 0);
   });
 }

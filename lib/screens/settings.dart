@@ -166,6 +166,21 @@ class SettingsScreen extends StatelessWidget {
                   ),
                 ),
               ),
+              const SizedBox(height: 10),
+              Panel(
+                child: SizedBox(
+                  width: double.infinity,
+                  child: SegmentedButton<String>(
+                    showSelectedIcon: false,
+                    segments: const [
+                      ButtonSegment(value: 'tablet', label: Text('Tablet (yatay)'), icon: Icon(Icons.tablet_mac_rounded, size: 18)),
+                      ButtonSegment(value: 'phone', label: Text('Telefon'), icon: Icon(Icons.phone_iphone_rounded, size: 18)),
+                    ],
+                    selected: {s.deviceMode ?? 'phone'},
+                    onSelectionChanged: (v) => s.setDeviceMode(v.first),
+                  ),
+                ),
+              ),
               const SectionTitle('Konu listesi'),
               Panel(
                 padding: const EdgeInsets.symmetric(vertical: 4),

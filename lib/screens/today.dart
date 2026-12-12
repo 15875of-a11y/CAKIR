@@ -17,6 +17,7 @@ import 'day_flow.dart';
 import 'dershane_screen.dart';
 import '../routine.dart';
 import 'settings.dart';
+import 'tablet_shell.dart';
 
 class TodayScreen extends StatelessWidget {
   const TodayScreen({super.key});
@@ -191,34 +192,17 @@ class TodayScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-              if (missed > 0)
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
-                  sliver: SliverToBoxAdapter(
-                    child: Panel(
-                      color: p.danger.withValues(alpha: 0.08),
-                      borderColor: p.danger.withValues(alpha: 0.3),
-                      padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
-                      child: Row(
-                        children: [
-                          Icon(Icons.history_rounded, color: p.danger, size: 20),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text('Geçmiş günlerden $missed görev kaldı',
-                                style: const TextStyle(fontWeight: FontWeight.w600)),
-                          ),
-                          TextButton(
-                            onPressed: () {
-                              final n = s.carryOverMissed();
-                              toast(context, '$n görev bugüne taşındı');
-                            },
-                            child: const Text('Bugüne taşı'),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
+              if (s.deviceMode != 'tablet') ...[
+                const SliverPadding(
+                  padding: EdgeInsets.fromLTRB(18, 0, 18, 12),
+                  sliver: SliverToBoxAdapter(child: MotivationCard(compact: true)),
                 ),
+                if (missed > 0 || s.dueReviews(t0).isNotEmpty)
+                  const SliverPadding(
+                    padding: EdgeInsets.fromLTRB(18, 0, 18, 12),
+                    sliver: SliverToBoxAdapter(child: BacklogCard(compact: true)),
+                  ),
+              ],
               if (todays.isEmpty)
                 SliverPadding(
                   padding: const EdgeInsets.symmetric(horizontal: 18),

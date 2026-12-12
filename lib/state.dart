@@ -23,6 +23,29 @@ class AppState extends ChangeNotifier {
   static const _curKey = 'cakir_curriculum_v1';
 
   SharedPreferences? _prefs;
+
+  /// Bu cihazın kullanım biçimi: 'tablet' (yatay, geniş) ya da 'phone'. Cihaza özeldir, yedeğe girmez.
+  String? deviceMode;
+
+  /// Gösterilmiş motivasyon cümlelerinin özetleri (tekrar etmesin diye). Cihaza özeldir.
+  final Set<int> motivationSeen = {};
+
+  void setDeviceMode(String mode) {
+    deviceMode = mode;
+    _prefs?.setString('cakir_device', mode);
+    notifyListeners();
+  }
+
+  void markMotivationSeen(int hash) {
+    motivationSeen.add(hash);
+    if (motivationSeen.length > 20000) {
+      final keep = motivationSeen.skip(motivationSeen.length - 2000).toList();
+      motivationSeen
+        ..clear()
+        ..addAll(keep);
+    }
+    _prefs?.setStringList('cakir_motiv', [for (final h in motivationSeen) '$h']);
+  }
   late Curriculum curriculum;
   Curriculum? _builtin;
   bool customCurriculum = false;
@@ -91,6 +114,8 @@ class AppState extends ChangeNotifier {
     }
     try {
       _prefs = await SharedPreferences.getInstance();
+      deviceMode = _prefs!.getString('cakir_device');
+      motivationSeen.addAll([for (final h in _prefs!.getStringList('cakir_motiv') ?? const <String>[]) ?int.tryParse(h)]);
       final custom = _prefs!.getString(_curKey);
       if (custom != null) {
         final cj = jsonDecode(custom) as Map<String, dynamic>;
@@ -734,6 +759,19 @@ class AppState extends ChangeNotifier {
     for (final t in tasks) {
       if (!t.done && t.date.isBefore(t0) && t.kind != TaskKind.exam) {
         t.date = t0;
+        n++;
+      }
+    }
+    if (n > 0) _changed();
+    return n;
+  }
+
+  /// Biriken görevleri [plan] önizlemesindeki günlere taşır.
+  int applySplit(List<(DateTime, List<PlanTask>)> plan) {
+    var n = 0;
+    for (final (day, list) in plan) {
+      for (final t in list) {
+        t.date = day;
         n++;
       }
     }
