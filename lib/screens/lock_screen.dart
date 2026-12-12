@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../cloud/cloud.dart';
@@ -75,10 +76,13 @@ class _AlarmWatcherState extends State<AlarmWatcher> {
     if (_showing) return;
     _showing = true;
     alarmNotify('ÇAKIR • ${slot?.title ?? 'Çalışma saati'}!', '${slot?.detail ?? ''} — uygulamaya "${slot?.word ?? 'oturuyorum'}" yaz.');
-    await Navigator.of(
-      context,
-      rootNavigator: true,
-    ).push(PageRouteBuilder(opaque: true, pageBuilder: (_, _, _) => AlarmScreen(slot: slot), transitionDuration: Duration.zero));
+    await Navigator.of(context, rootNavigator: true).push(
+      PageRouteBuilder(
+        opaque: true,
+        pageBuilder: (_, _, _) => AlarmScreen(slot: slot),
+        transitionDuration: Duration.zero,
+      ),
+    );
     _showing = false;
   }
 
@@ -175,101 +179,127 @@ class _AlarmScreenState extends State<AlarmScreen> {
                 constraints: const BoxConstraints(maxWidth: 520),
                 child: Padding(
                   padding: const EdgeInsets.all(24),
-                  child: SingleChildScrollView(child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.alarm_rounded, size: plan.isEmpty ? 96 : 64, color: fg),
-                      const SizedBox(height: 8),
-                      Text(
-                        '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}',
-                        style: TextStyle(fontSize: 64, fontWeight: FontWeight.w900, color: fg, height: 1),
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        (slot?.title ?? 'Çalışma saati').toUpperCase(),
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900, color: fg, letterSpacing: 2),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        slot?.block != null
-                            ? slot!.detail
-                            : (g.left > 0 ? 'Bugün ${g.left} işin var (~${g.minutesLeft} dk). Masaya otur.' : 'Masaya otur, bugünün planına başla.'),
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 17, color: fg, fontWeight: FontWeight.w700),
-                      ),
-                      if (plan.isNotEmpty) ...[
-                        const SizedBox(height: 14),
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                          decoration: BoxDecoration(color: fg.withValues(alpha: .12), borderRadius: BorderRadius.circular(18)),
-                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text('Bu blokta yapacakların', style: TextStyle(color: fg, fontWeight: FontWeight.w800)),
-                            const SizedBox(height: 6),
-                            for (var i = 0; i < plan.length; i++)
-                              Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 2),
-                                child: Row(children: [
-                                  Text('${i + 1}. ', style: TextStyle(color: fg, fontWeight: FontWeight.w800)),
-                                  Expanded(child: Text(plan[i].$1, style: TextStyle(color: fg, fontWeight: FontWeight.w600))),
-                                  Text('~${plan[i].$2} dk', style: TextStyle(color: fg, fontWeight: FontWeight.w700)),
-                                ]),
-                              ),
-                          ]),
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.alarm_rounded, size: plan.isEmpty ? 96 : 64, color: fg),
+                        const SizedBox(height: 8),
+                        Text(
+                          '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}',
+                          style: TextStyle(fontSize: 64, fontWeight: FontWeight.w900, color: fg, height: 1),
                         ),
-                      ],
-                      const SizedBox(height: 28),
-                      Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(color: const Color(0xFF111111), borderRadius: BorderRadius.circular(22)),
-                        child: Column(
-                          children: [
-                            const Text(
-                              'Susmam için yaz:',
-                              style: TextStyle(color: Color(0xFFBBBBBB), fontWeight: FontWeight.w700),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              word,
-                              style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w900, letterSpacing: 1),
-                            ),
-                            const SizedBox(height: 12),
-                            TextField(
-                              controller: _ctl,
-                              autofocus: true,
-                              onChanged: (_) => setState(() {}),
-                              onSubmitted: (_) => _submit(),
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800),
-                              decoration: InputDecoration(
-                                filled: true,
-                                fillColor: const Color(0xFF222222),
-                                hintText: 'buraya yaz',
-                                hintStyle: const TextStyle(color: Color(0xFF666666)),
-                                errorText: wrong ? 'Tam olarak "$word" yaz' : null,
-                                border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            SizedBox(
-                              width: double.infinity,
-                              child: FilledButton(
-                                style: FilledButton.styleFrom(
-                                  backgroundColor: const Color(0xFF22C55E),
-                                  padding: const EdgeInsets.symmetric(vertical: 14),
+                        const SizedBox(height: 12),
+                        Text(
+                          (slot?.title ?? 'Çalışma saati').toUpperCase(),
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900, color: fg, letterSpacing: 2),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          slot?.block != null
+                              ? slot!.detail
+                              : (g.left > 0
+                                    ? 'Bugün ${g.left} işin var (~${g.minutesLeft} dk). Masaya otur.'
+                                    : 'Masaya otur, bugünün planına başla.'),
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: 17, color: fg, fontWeight: FontWeight.w700),
+                        ),
+                        if (plan.isNotEmpty) ...[
+                          const SizedBox(height: 14),
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                            decoration: BoxDecoration(color: fg.withValues(alpha: .12), borderRadius: BorderRadius.circular(18)),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Bu blokta yapacakların',
+                                  style: TextStyle(color: fg, fontWeight: FontWeight.w800),
                                 ),
-                                onPressed: isSitWord(_ctl.text) ? _submit : null,
-                                child: Text(slot?.isStudy == false ? 'Tamam, hazırım' : 'Tamam, oturdum', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
-                              ),
+                                const SizedBox(height: 6),
+                                for (var i = 0; i < plan.length; i++)
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(vertical: 2),
+                                    child: Row(
+                                      children: [
+                                        Text(
+                                          '${i + 1}. ',
+                                          style: TextStyle(color: fg, fontWeight: FontWeight.w800),
+                                        ),
+                                        Expanded(
+                                          child: Text(
+                                            plan[i].$1,
+                                            style: TextStyle(color: fg, fontWeight: FontWeight.w600),
+                                          ),
+                                        ),
+                                        Text(
+                                          '~${plan[i].$2} dk',
+                                          style: TextStyle(color: fg, fontWeight: FontWeight.w700),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                              ],
                             ),
-                          ],
+                          ),
+                        ],
+                        const SizedBox(height: 28),
+                        Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(color: const Color(0xFF111111), borderRadius: BorderRadius.circular(22)),
+                          child: Column(
+                            children: [
+                              const Text(
+                                'Susmam için yaz:',
+                                style: TextStyle(color: Color(0xFFBBBBBB), fontWeight: FontWeight.w700),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                word,
+                                style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w900, letterSpacing: 1),
+                              ),
+                              const SizedBox(height: 12),
+                              TextField(
+                                controller: _ctl,
+                                autofocus: true,
+                                onChanged: (_) => setState(() {}),
+                                onSubmitted: (_) => _submit(),
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800),
+                                decoration: InputDecoration(
+                                  filled: true,
+                                  fillColor: const Color(0xFF222222),
+                                  hintText: 'buraya yaz',
+                                  hintStyle: const TextStyle(color: Color(0xFF666666)),
+                                  errorText: wrong ? 'Tam olarak "$word" yaz' : null,
+                                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              SizedBox(
+                                width: double.infinity,
+                                child: FilledButton(
+                                  style: FilledButton.styleFrom(
+                                    backgroundColor: const Color(0xFF22C55E),
+                                    padding: const EdgeInsets.symmetric(vertical: 14),
+                                  ),
+                                  onPressed: isSitWord(_ctl.text) ? _submit : null,
+                                  child: Text(
+                                    slot?.isStudy == false ? 'Tamam, hazırım' : 'Tamam, oturdum',
+                                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 14),
-                      Text('Ses gelmiyorsa ekrana bir kez dokun.', style: TextStyle(color: fg.withValues(alpha: .8), fontSize: 12.5)),
-                    ],
-                  )),
+                        const SizedBox(height: 14),
+                        Text('Ses gelmiyorsa ekrana bir kez dokun.', style: TextStyle(color: fg.withValues(alpha: .8), fontSize: 12.5)),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -477,20 +507,22 @@ class _LockScreenState extends State<LockScreen> {
                         },
                       ),
                       for (var d = DateTime.monday; d <= DateTime.sunday; d++) _AlarmDayRow(weekday: d),
-                  ListTile(
-                    leading: Icon(Icons.view_week_rounded, color: p.accent),
-                    title: const Text('Haftalık programdaki bloklara alarm ekle'),
-                    subtitle: const Text('Her bloğun yanındaki ⏰ ile; alarm o bloğun saatini, süresini ve planını yazar'),
-                    trailing: const Icon(Icons.chevron_right_rounded),
-                    onTap: () => openRoutineScreen(context),
-                  ),
+                      ListTile(
+                        leading: Icon(Icons.view_week_rounded, color: p.accent),
+                        title: const Text('Haftalık programdaki bloklara alarm ekle'),
+                        subtitle: const Text('Her bloğun yanındaki ⏰ ile; alarm o bloğun saatini, süresini ve planını yazar'),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: () => openRoutineScreen(context),
+                      ),
                       ListTile(
                         leading: const Icon(Icons.play_circle_rounded),
                         title: const Text('Alarmı şimdi dene'),
-                        onTap: () => Navigator.of(
-                          context,
-                          rootNavigator: true,
-                        ).push(PageRouteBuilder(pageBuilder: (_, _, _) => AlarmScreen(slot: alarmsFor(s, DateTime.now()).firstOrNull), transitionDuration: Duration.zero)),
+                        onTap: () => Navigator.of(context, rootNavigator: true).push(
+                          PageRouteBuilder(
+                            pageBuilder: (_, _, _) => AlarmScreen(slot: alarmsFor(s, DateTime.now()).firstOrNull),
+                            transitionDuration: Duration.zero,
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -675,8 +707,14 @@ class _ClockGuide extends StatelessWidget {
     final p = Palette.of(context);
     final s = AppScope.of(context);
     final token = cloud.ingestToken;
-    if (!cloud.signedIn || token == null) return const _NeedCloud();
     final today = alarmsFor(s, DateTime.now());
+    Widget head(String t) => Padding(
+      padding: const EdgeInsets.only(top: 16, bottom: 2),
+      child: Text(
+        t,
+        style: TextStyle(color: p.accent, fontWeight: FontWeight.w800),
+      ),
+    );
     return Padding(
       padding: const EdgeInsets.only(top: 10),
       child: Panel(
@@ -685,12 +723,16 @@ class _ClockGuide extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Her sabah Kısayollar Çakır\'dan günün alarmlarını alır ve Saat uygulamasına kurar. '
-              'Saat alarmı sessizde ve kilit ekranında da çalar. Etiketinde bloğun süresi ve planı yazar.',
+              'Çakır bir web uygulaması; Saat uygulamasına kendi başına alarm kuramaz. Alarmı iPhone\'un Kısayollar '
+              'uygulaması kurar. Bir kez "$clockShortcutName" kısayolunu oluştur, sonra aşağıdaki butona basınca '
+              'günün alarmları etiketleriyle Saat uygulamasına kurulur.',
               style: TextStyle(color: p.muted, height: 1.4, fontSize: 13),
             ),
             const SizedBox(height: 10),
-            Text('Bugün kurulacaklar', style: TextStyle(color: p.muted, fontSize: 12, fontWeight: FontWeight.w800)),
+            Text(
+              'Bugün kurulacaklar',
+              style: TextStyle(color: p.muted, fontSize: 12, fontWeight: FontWeight.w800),
+            ),
             const SizedBox(height: 4),
             if (today.isEmpty)
               Text('Bugün alarm yok. Haftalık programda bloklara ⏰ ekle.', style: TextStyle(color: p.faint, fontSize: 12.5))
@@ -700,32 +742,49 @@ class _ClockGuide extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 2),
                   child: Text('${fmtHm(a.minute)}  •  ${clockLabel(s, a, DateTime.now())}', style: const TextStyle(fontSize: 12.5)),
                 ),
-            const Divider(height: 24),
-            const SetupStep(
-              n: 1,
-              text: 'Kısayollar → Otomasyon → + → "Günün Saati" → ilk alarmından önce bir saat (ör. 06:30) → Günlük → "Hemen Çalıştır".',
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: today.isEmpty ? null : () => installClockAlarms(context),
+                icon: const Icon(Icons.alarm_add_rounded),
+                label: const Text('Bugünkü alarmları Saat uygulamasına kur'),
+              ),
             ),
-            const SetupStep(n: 2, text: '"URL\'nin İçeriğini Al" ekle → URL, POST, apikey başlığı ve gövde:'),
-            CopyField(label: 'URL', value: _rpcUrl('cakir_alarm_listesi')),
-            CopyField(label: 'apikey', value: cloud.anonKey),
-            CopyField(label: 'Gövde', value: jsonEncode({'p_token': token})),
-            const SetupStep(n: 3, text: '"Metni Böl" ekle → girdi: URL\'nin İçeriği → ayırıcı: Yeni Satırlar.'),
-            const SetupStep(n: 4, text: '"Her Biri ile Yinele" ekle (Bölünmüş Metin). İçine sırayla:'),
-            const SetupStep(n: 5, text: '"Metni Böl" → girdi: Tekrar Öğesi → ayırıcı: Özel →'),
+            head('1) "$clockShortcutName" kısayolunu bir kez oluştur'),
+            const SetupStep(n: 1, text: 'Kısayollar → sağ üstte + (yeni kısayol) → üstteki adı değiştir:'),
+            const CopyField(label: 'Ad', value: clockShortcutName),
+            const SetupStep(n: 2, text: '"Metni Böl" ekle → girdi: Kısayol Girdisi → ayırıcı: Yeni Satırlar.'),
+            const SetupStep(n: 3, text: '"Her Biri ile Yinele" ekle. İçine sırayla:'),
+            const SetupStep(n: 4, text: '"Metni Böl" → girdi: Tekrar Öğesi → ayırıcı: Özel →'),
             const CopyField(label: 'Ayırıcı', value: ' | '),
-            const SetupStep(n: 6, text: '"Listeden Öğe Al" → İlk Öğe (bu saat). Sonra "Girdiden Tarihleri Al" ekle (saati tarihe çevirir).'),
-            const SetupStep(n: 7, text: 'Bir "Listeden Öğe Al" daha → girdi: Bölünmüş Metin (5. adımdaki) → Son Öğe (bu etiket).'),
-            const SetupStep(
-              n: 8,
-              text: '"Alarm Oluştur" (Saat) ekle → Saat: Tarihler (6. adım) → Etiket: Öğe (7. adım) → "Tekrarla" kapalı.',
-            ),
-            const SetupStep(n: 9, text: 'Bitti. Otomasyonu ▶︎ ile bir kez elle çalıştır; Saat uygulamasında "Çakır • …" alarmları görünmeli.'),
-            const SizedBox(height: 8),
+            const SetupStep(n: 5, text: '"Listeden Öğe Al" → İlk Öğe. Hemen altına "Girdiden Tarihleri Al" (saati tarihe çevirir).'),
+            const SetupStep(n: 6, text: 'Bir "Listeden Öğe Al" daha → girdi: 4. adımdaki Bölünmüş Metin → Son Öğe.'),
+            const SetupStep(n: 7, text: '"Alarm Oluştur" ekle → Saat: Tarihler (5. adım) → Etiket: Öğe (6. adım). Bitti.'),
+            const SetupStep(n: 8, text: 'Çakır\'a dön, yukarıdaki butona bas. Kısayollar açılıp alarmları kurar.'),
+            head('2) İstersen her sabah kendiliğinden'),
+            if (!cloud.signedIn || token == null)
+              const _NeedCloud()
+            else ...[
+              const SetupStep(n: 1, text: 'Otomasyon → + → "Günün Saati" → ilk alarmından önce (ör. 06:30) → Günlük → "Hemen Çalıştır".'),
+              const SetupStep(n: 2, text: '"URL\'nin İçeriğini Al" → URL, POST, apikey başlığı ve gövde:'),
+              CopyField(label: 'URL', value: _rpcUrl('cakir_alarm_listesi')),
+              CopyField(label: 'apikey', value: cloud.anonKey),
+              CopyField(label: 'Gövde', value: jsonEncode({'p_token': token})),
+              const SetupStep(n: 3, text: '"Kısayolu Çalıştır" ekle → $clockShortcutName → girdi: URL\'nin İçeriği.'),
+              Padding(
+                padding: const EdgeInsets.only(left: 32, top: 4),
+                child: Text(
+                  'Bunun için Supabase\'de 003_kilit_alarm.sql dosyasının son hali çalışmış olmalı.',
+                  style: TextStyle(color: p.faint, fontSize: 11.5),
+                ),
+              ),
+            ],
+            const SizedBox(height: 12),
             Text(
-              'İsteğe bağlı temizlik: en başa "Tüm Alarmları Al" → "Filtrele: Etiket şunu içerir Çakır" → "Alarmı Sil" ekle; '
-              'dünün alarmları birikmez (iOS silmeden önce onay sorabilir). '
-              'Saat alarmı tek dokunuşla susar; "oturuyorum" yazdırmak istersen yukarıdaki Çakır alarmını da açık tut. '
-              'Program değişince Çakır\'ı bir kez açman yeter, ertesi sabah yeni saatler kurulur.',
+              'Kontrol: Saat → Alarmlar listesinde "Çakır • …" etiketli alarmlar görünmeli. Görünmüyorsa kısayolda '
+              '"Alarm Oluştur"dan önce "Sonucu Göster" ekleyip neyin geldiğine bak. '
+              'Saat alarmı tek dokunuşla susar; "oturuyorum" yazdırmak istersen Çakır alarmını da açık tut.',
               style: TextStyle(color: p.faint, fontSize: 11.5, height: 1.4),
             ),
           ],
@@ -806,4 +865,18 @@ String lockSummary(AppState s) {
       'alarm kapalı',
   ];
   return parts.join(' • ');
+}
+
+/// Bugünün alarmlarını "Çakır Alarm" kısayoluyla telefonun Saat uygulamasına kurar.
+Future<void> installClockAlarms(BuildContext context) async {
+  final s = AppScope.read(context);
+  final text = clockShortcutText(s, DateTime.now());
+  if (text.isEmpty) {
+    toast(context, 'Bugün alarm yok. Haftalık programda bir bloğa ⏰ ekle.');
+    return;
+  }
+  final ok = await launchUrl(clockShortcutUri(text), mode: LaunchMode.externalApplication);
+  if (!ok && context.mounted) {
+    toast(context, 'Kısayollar açılamadı. Önce "$clockShortcutName" kısayolunu kur (Ayarlar → Kilit ve alarm).');
+  }
 }

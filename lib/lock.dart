@@ -155,3 +155,14 @@ Map<String, List<List<Object>>> weekAlarms(AppState s, {DateTime? from}) {
         ],
   };
 }
+
+/// Kısayollar'a gidecek metin: her satır "SS:DD | etiket".
+String clockShortcutText(AppState s, DateTime day) =>
+    [for (final a in alarmsFor(s, day)) '${fmtHm(a.minute)} | ${clockLabel(s, a, day)}'].join('\n');
+
+/// "Çakır Alarm" kısayolunun adı.
+const clockShortcutName = 'Çakır Alarm';
+
+/// Kısayolu metinle çalıştıran adres.
+Uri clockShortcutUri(String text) =>
+    Uri.parse('shortcuts://run-shortcut?name=${Uri.encodeComponent(clockShortcutName)}&input=text&text=${Uri.encodeComponent(text)}');

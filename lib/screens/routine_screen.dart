@@ -3,24 +3,23 @@ import 'package:material_ui/material_ui.dart';
 import '../fx/alarm_fx.dart';
 import '../lock.dart';
 import '../models.dart';
-import 'lock_screen.dart' show alarmPlan;
+import 'lock_screen.dart' show alarmPlan, installClockAlarms;
 import '../routine.dart';
 import '../theme.dart';
 import '../util.dart';
 import '../widgets/common.dart';
 
-void openRoutineScreen(BuildContext context) =>
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const RoutineScreen()));
+void openRoutineScreen(BuildContext context) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const RoutineScreen()));
 
 ({IconData icon, Color color}) blockStyle(Palette p, BlockKind k) => switch (k) {
-      BlockKind.school => (icon: Icons.school_rounded, color: p.info),
-      BlockKind.commute => (icon: Icons.directions_bus_rounded, color: p.faint),
-      BlockKind.dershane => (icon: Icons.co_present_rounded, color: const Color(0xFFA78BFA)),
-      BlockKind.library => (icon: Icons.local_library_rounded, color: p.success),
-      BlockKind.home => (icon: Icons.home_rounded, color: p.success),
-      BlockKind.coach => (icon: Icons.record_voice_over_rounded, color: p.accent),
-      BlockKind.other => (icon: Icons.more_horiz_rounded, color: p.muted),
-    };
+  BlockKind.school => (icon: Icons.school_rounded, color: p.info),
+  BlockKind.commute => (icon: Icons.directions_bus_rounded, color: p.faint),
+  BlockKind.dershane => (icon: Icons.co_present_rounded, color: const Color(0xFFA78BFA)),
+  BlockKind.library => (icon: Icons.local_library_rounded, color: p.success),
+  BlockKind.home => (icon: Icons.home_rounded, color: p.success),
+  BlockKind.coach => (icon: Icons.record_voice_over_rounded, color: p.accent),
+  BlockKind.other => (icon: Icons.more_horiz_rounded, color: p.muted),
+};
 
 String fmtHours(int minutes) {
   if (minutes < 60) return '$minutes dk';
@@ -49,11 +48,29 @@ class _RoutineScreenState extends State<RoutineScreen> {
       appBar: AppBar(
         title: const Text('Haftalık program'),
         actions: [
+          if (MediaQuery.sizeOf(context).width < 600)
+            IconButton(
+              tooltip: 'Bugünkü alarmları Saat uygulamasına kur',
+              onPressed: () => installClockAlarms(context),
+              icon: const Icon(Icons.alarm_add_rounded),
+            )
+          else
+            TextButton.icon(
+              onPressed: () => installClockAlarms(context),
+              icon: const Icon(Icons.alarm_add_rounded, size: 18),
+              label: const Text('Bugünkü alarmları Saat\'e kur'),
+            ),
           PopupMenuButton<String>(
             onSelected: (v) async {
               if (v == 'copy') {
-                final targets = [for (var w = 1; w <= 5; w++) if (w != day) w];
-                final keep = [for (final b in s.routine) if (!targets.contains(b.weekday)) b];
+                final targets = [
+                  for (var w = 1; w <= 5; w++)
+                    if (w != day) w,
+                ];
+                final keep = [
+                  for (final b in s.routine)
+                    if (!targets.contains(b.weekday)) b,
+                ];
                 s.replaceRoutine([
                   ...keep,
                   for (final w in targets)
@@ -100,8 +117,10 @@ class _RoutineScreenState extends State<RoutineScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Haftada kendi çalışman: ${fmtHours(week)}',
-                              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+                          Text(
+                            'Haftada kendi çalışman: ${fmtHours(week)}',
+                            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+                          ),
                           const SizedBox(height: 2),
                           Text(
                             'Kütüphane ve ev blokları, molalar (her 50 dk\'ya 10 dk) düşülerek. '
@@ -119,14 +138,18 @@ class _RoutineScreenState extends State<RoutineScreen> {
                 children: [
                   for (var w = 1; w <= 7; w++) ...[
                     if (w > 1) const SizedBox(width: 6),
-                    Expanded(child: _DayChip(weekday: w, selected: w == day, onTap: () => setState(() => day = w))),
+                    Expanded(
+                      child: _DayChip(weekday: w, selected: w == day, onTap: () => setState(() => day = w)),
+                    ),
                   ],
                 ],
               ),
               SectionTitle(
                 trWeekdays[day - 1],
-                trailing: Text('Çalışma ${fmtHours(studyMinutesOn(s, day))}',
-                    style: TextStyle(color: p.success, fontWeight: FontWeight.w700, fontSize: 12.5)),
+                trailing: Text(
+                  'Çalışma ${fmtHours(studyMinutesOn(s, day))}',
+                  style: TextStyle(color: p.success, fontWeight: FontWeight.w700, fontSize: 12.5),
+                ),
               ),
               if (blocks.isEmpty)
                 const Panel(
@@ -181,8 +204,10 @@ class _DayChip extends StatelessWidget {
           ),
           child: Column(
             children: [
-              Text(trWeekdaysShort[weekday - 1],
-                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: selected ? p.accentInk : p.text)),
+              Text(
+                trWeekdaysShort[weekday - 1],
+                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: selected ? p.accentInk : p.text),
+              ),
               const SizedBox(height: 2),
               Text(
                 m == 0 ? '—' : fmtHours(m),
@@ -220,7 +245,11 @@ class _BlockRow extends StatelessWidget {
                 ],
               ),
             ),
-            Container(width: 3, height: 34, decoration: BoxDecoration(color: st.color, borderRadius: BorderRadius.circular(2))),
+            Container(
+              width: 3,
+              height: 34,
+              decoration: BoxDecoration(color: st.color, borderRadius: BorderRadius.circular(2)),
+            ),
             const SizedBox(width: 12),
             Icon(st.icon, color: st.color, size: 19),
             const SizedBox(width: 10),
@@ -229,14 +258,8 @@ class _BlockRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(block.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
-                  Text(
-                    '${blockLabels[block.kind]} • ${fmtMinutes(block.length)}',
-                    style: TextStyle(color: p.muted, fontSize: 12),
-                  ),
-                  if (block.alarm) ...[
-                    const SizedBox(height: 4),
-                    _AlarmNote(block: block),
-                  ],
+                  Text('${blockLabels[block.kind]} • ${fmtMinutes(block.length)}', style: TextStyle(color: p.muted, fontSize: 12)),
+                  if (block.alarm) ...[const SizedBox(height: 4), _AlarmNote(block: block)],
                 ],
               ),
             ),
@@ -247,7 +270,21 @@ class _BlockRow extends StatelessWidget {
                 block.alarm = !block.alarm;
                 s.saveBlock(block);
                 if (block.alarm) alarmAskNotify();
-                toast(context, block.alarm ? '${fmtHm(block.start)} alarmı eklendi: ${block.name}' : 'Alarm kapatıldı');
+                ScaffoldMessenger.of(context)
+                  ..hideCurrentSnackBar()
+                  ..showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        block.alarm
+                            ? 'Çakır alarmı eklendi (${fmtHm(block.start)}). Telefonun Saat uygulamasına da kurmak için:'
+                            : 'Alarm kapatıldı',
+                      ),
+                      action: block.alarm && block.weekday == DateTime.now().weekday
+                          ? SnackBarAction(label: 'Saat\'e kur', onPressed: () => installClockAlarms(context))
+                          : null,
+                      duration: const Duration(seconds: 5),
+                    ),
+                  );
               },
               icon: Icon(block.alarm ? Icons.alarm_on_rounded : Icons.alarm_add_rounded, color: block.alarm ? p.accent : p.faint),
             ),
@@ -273,34 +310,42 @@ class _AlarmNote extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(10, 7, 10, 7),
       decoration: BoxDecoration(color: p.accent.withValues(alpha: .1), borderRadius: BorderRadius.circular(10)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Icon(Icons.alarm_rounded, size: 14, color: p.accent),
-          const SizedBox(width: 5),
-          Expanded(
-            child: Text('${fmtHm(block.start)} alarm • ${slot.detail}',
-                style: TextStyle(color: p.accent, fontSize: 12, fontWeight: FontWeight.w700)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.alarm_rounded, size: 14, color: p.accent),
+              const SizedBox(width: 5),
+              Expanded(
+                child: Text(
+                  '${fmtHm(block.start)} alarm • ${slot.detail}',
+                  style: TextStyle(color: p.accent, fontSize: 12, fontWeight: FontWeight.w700),
+                ),
+              ),
+            ],
           ),
-        ]),
-        if (plan.isNotEmpty) ...[
-          const SizedBox(height: 3),
-          for (final t in plan.take(4))
-            Text('• ${t.$1} (~${t.$2} dk)', style: TextStyle(color: p.muted, fontSize: 11.5)),
-          if (plan.length > 4) Text('+${plan.length - 4} iş daha', style: TextStyle(color: p.faint, fontSize: 11.5)),
-        ] else if (isStudyBlock(block.kind))
-          Text(isToday ? 'Bu bloğa henüz iş yerleşmedi' : 'Alarm çalınca o günün bu bloktaki işleri yazar',
-              style: TextStyle(color: p.faint, fontSize: 11.5)),
-      ]),
+          if (plan.isNotEmpty) ...[
+            const SizedBox(height: 3),
+            for (final t in plan.take(4)) Text('• ${t.$1} (~${t.$2} dk)', style: TextStyle(color: p.muted, fontSize: 11.5)),
+            if (plan.length > 4) Text('+${plan.length - 4} iş daha', style: TextStyle(color: p.faint, fontSize: 11.5)),
+          ] else if (isStudyBlock(block.kind))
+            Text(
+              isToday ? 'Bu bloğa henüz iş yerleşmedi' : 'Alarm çalınca o günün bu bloktaki işleri yazar',
+              style: TextStyle(color: p.faint, fontSize: 11.5),
+            ),
+        ],
+      ),
     );
   }
 }
 
 Future<void> openBlockEditor(BuildContext context, RoutineBlock block, {bool isNew = false}) => showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (_) => _BlockEditor(block: block, isNew: isNew),
-    );
+  context: context,
+  isScrollControlled: true,
+  showDragHandle: true,
+  builder: (_) => _BlockEditor(block: block, isNew: isNew),
+);
 
 class _BlockEditor extends StatefulWidget {
   const _BlockEditor({required this.block, required this.isNew});
@@ -346,8 +391,10 @@ class _BlockEditorState extends State<_BlockEditor> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('${trWeekdays[b.weekday - 1]} • ${widget.isNew ? 'yeni blok' : 'bloğu düzenle'}',
-              style: Theme.of(context).textTheme.titleMedium),
+          Text(
+            '${trWeekdays[b.weekday - 1]} • ${widget.isNew ? 'yeni blok' : 'bloğu düzenle'}',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           const SizedBox(height: 14),
           Wrap(
             spacing: 8,
@@ -365,9 +412,13 @@ class _BlockEditorState extends State<_BlockEditor> {
           const SizedBox(height: 14),
           Row(
             children: [
-              Expanded(child: _TimeBox(label: 'Başlangıç', value: b.start, onTap: () => _pick(true))),
+              Expanded(
+                child: _TimeBox(label: 'Başlangıç', value: b.start, onTap: () => _pick(true)),
+              ),
               const SizedBox(width: 10),
-              Expanded(child: _TimeBox(label: 'Bitiş', value: b.end, onTap: () => _pick(false))),
+              Expanded(
+                child: _TimeBox(label: 'Bitiş', value: b.end, onTap: () => _pick(false)),
+              ),
             ],
           ),
           if (!valid)
@@ -385,9 +436,11 @@ class _BlockEditorState extends State<_BlockEditor> {
             contentPadding: EdgeInsets.zero,
             secondary: Icon(b.alarm ? Icons.alarm_on_rounded : Icons.alarm_add_rounded, color: b.alarm ? p.accent : p.muted),
             title: const Text('Bu saatte alarm çal'),
-            subtitle: Text(b.alarm
-                ? '${fmtHm(b.start)} • ${blockLabels[b.kind]} • ${fmtMinutes(b.length)} — açıklamaya o bloğun planı yazılır'
-                : 'Alarm çalar, "${isStudyBlock(b.kind) ? 'oturuyorum' : 'hazırım'}" yazana kadar susmaz'),
+            subtitle: Text(
+              b.alarm
+                  ? '${fmtHm(b.start)} • ${blockLabels[b.kind]} • ${fmtMinutes(b.length)} — açıklamaya o bloğun planı yazılır'
+                  : 'Alarm çalar, "${isStudyBlock(b.kind) ? 'oturuyorum' : 'hazırım'}" yazana kadar susmaz',
+            ),
             value: b.alarm,
             onChanged: (v) => setState(() => b.alarm = v),
           ),
