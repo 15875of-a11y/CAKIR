@@ -163,6 +163,12 @@ String clockShortcutText(AppState s, DateTime day) =>
 /// "Çakır Alarm" kısayolunun adı.
 const clockShortcutName = 'Çakır Alarm';
 
-/// Kısayolu metinle çalıştıran adres.
-Uri clockShortcutUri(String text) =>
-    Uri.parse('shortcuts://run-shortcut?name=${Uri.encodeComponent(clockShortcutName)}&input=text&text=${Uri.encodeComponent(text)}');
+/// Kısayolu metinle çalıştıran adres; bitince [back] adresine (Çakır'a) geri döner.
+Uri clockShortcutUri(String text, {String? back}) {
+  final q = StringBuffer('name=${Uri.encodeComponent(clockShortcutName)}&input=text&text=${Uri.encodeComponent(text)}');
+  if (back != null) {
+    final b = Uri.encodeComponent(back);
+    q.write('&x-success=$b&x-cancel=$b&x-error=$b');
+  }
+  return Uri.parse('shortcuts://x-callback-url/run-shortcut?$q');
+}

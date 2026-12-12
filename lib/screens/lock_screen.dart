@@ -875,7 +875,7 @@ Future<void> installClockAlarms(BuildContext context) async {
     toast(context, 'Bugün alarm yok. Haftalık programda bir bloğa ⏰ ekle.');
     return;
   }
-  final ok = await launchUrl(clockShortcutUri(text), mode: LaunchMode.externalApplication);
+  final ok = await launchUrl(clockShortcutUri(text, back: _appUrl), mode: LaunchMode.externalApplication);
   if (!ok && context.mounted) {
     toast(context, 'Kısayollar açılamadı. Önce "$clockShortcutName" kısayolunu kur (Ayarlar → Kilit ve alarm).');
   }
