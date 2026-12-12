@@ -899,13 +899,16 @@ const blockLabels = {
 bool isStudyBlock(BlockKind k) => k == BlockKind.library || k == BlockKind.home;
 
 class RoutineBlock {
-  RoutineBlock({required this.weekday, required this.start, required this.end, required this.kind, this.title = ''});
+  RoutineBlock({required this.weekday, required this.start, required this.end, required this.kind, this.title = '', this.alarm = false});
 
   int weekday; // DateTime.monday … DateTime.sunday
   int start; // gece yarısından beri dakika
   int end;
   BlockKind kind;
   String title;
+
+  /// Blok başlarken alarm çalsın mı.
+  bool alarm;
 
   int get length => (end - start).clamp(0, 24 * 60);
   String get name => title.isEmpty ? blockLabels[kind]! : title;
@@ -916,11 +919,12 @@ class RoutineBlock {
         end: j['e'] as int,
         kind: BlockKind.values[(j['k'] ?? 0) as int],
         title: (j['t'] ?? '') as String,
+        alarm: (j['al'] ?? false) as bool,
       );
 
-  Map<String, dynamic> toJson() => {'w': weekday, 's': start, 'e': end, 'k': kind.index, if (title.isNotEmpty) 't': title};
+  Map<String, dynamic> toJson() => {'w': weekday, 's': start, 'e': end, 'k': kind.index, if (title.isNotEmpty) 't': title, if (alarm) 'al': true};
 
-  RoutineBlock copy() => RoutineBlock(weekday: weekday, start: start, end: end, kind: kind, title: title);
+  RoutineBlock copy() => RoutineBlock(weekday: weekday, start: start, end: end, kind: kind, title: title, alarm: alarm);
 }
 
 int hm(int h, int m) => h * 60 + m;

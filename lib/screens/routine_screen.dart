@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../fx/alarm_fx.dart';
+import '../lock.dart';
 import '../models.dart';
+import 'lock_screen.dart' show alarmPlan;
 import '../routine.dart';
 import '../theme.dart';
 import '../util.dart';
@@ -230,12 +233,64 @@ class _BlockRow extends StatelessWidget {
                     '${blockLabels[block.kind]} • ${fmtMinutes(block.length)}',
                     style: TextStyle(color: p.muted, fontSize: 12),
                   ),
+                  if (block.alarm) ...[
+                    const SizedBox(height: 4),
+                    _AlarmNote(block: block),
+                  ],
                 ],
               ),
+            ),
+            IconButton(
+              tooltip: block.alarm ? 'Alarmı kapat' : 'Alarm ekle',
+              onPressed: () {
+                final s = AppScope.read(context);
+                block.alarm = !block.alarm;
+                s.saveBlock(block);
+                if (block.alarm) alarmAskNotify();
+                toast(context, block.alarm ? '${fmtHm(block.start)} alarmı eklendi: ${block.name}' : 'Alarm kapatıldı');
+              },
+              icon: Icon(block.alarm ? Icons.alarm_on_rounded : Icons.alarm_add_rounded, color: block.alarm ? p.accent : p.faint),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Bloğun altında: alarm saati + o bloğun planı (alarmın açıklaması).
+class _AlarmNote extends StatelessWidget {
+  const _AlarmNote({required this.block});
+  final RoutineBlock block;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    final s = AppScope.of(context);
+    final slot = AlarmSlot(block.start, block.name, block: block);
+    final isToday = block.weekday == DateTime.now().weekday;
+    final plan = isToday ? alarmPlan(s, slot) : const <(String, int)>[];
+    return Container(
+      padding: const EdgeInsets.fromLTRB(10, 7, 10, 7),
+      decoration: BoxDecoration(color: p.accent.withValues(alpha: .1), borderRadius: BorderRadius.circular(10)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Icon(Icons.alarm_rounded, size: 14, color: p.accent),
+          const SizedBox(width: 5),
+          Expanded(
+            child: Text('${fmtHm(block.start)} alarm • ${slot.detail}',
+                style: TextStyle(color: p.accent, fontSize: 12, fontWeight: FontWeight.w700)),
+          ),
+        ]),
+        if (plan.isNotEmpty) ...[
+          const SizedBox(height: 3),
+          for (final t in plan.take(4))
+            Text('• ${t.$1} (~${t.$2} dk)', style: TextStyle(color: p.muted, fontSize: 11.5)),
+          if (plan.length > 4) Text('+${plan.length - 4} iş daha', style: TextStyle(color: p.faint, fontSize: 11.5)),
+        ] else if (isStudyBlock(block.kind))
+          Text(isToday ? 'Bu bloğa henüz iş yerleşmedi' : 'Alarm çalınca o günün bu bloktaki işleri yazar',
+              style: TextStyle(color: p.faint, fontSize: 11.5)),
+      ]),
     );
   }
 }
@@ -325,7 +380,18 @@ class _BlockEditorState extends State<_BlockEditor> {
             controller: title,
             decoration: InputDecoration(labelText: 'Açıklama (isteğe bağlı)', hintText: blockLabels[b.kind]),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 4),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            secondary: Icon(b.alarm ? Icons.alarm_on_rounded : Icons.alarm_add_rounded, color: b.alarm ? p.accent : p.muted),
+            title: const Text('Bu saatte alarm çal'),
+            subtitle: Text(b.alarm
+                ? '${fmtHm(b.start)} • ${blockLabels[b.kind]} • ${fmtMinutes(b.length)} — açıklamaya o bloğun planı yazılır'
+                : 'Alarm çalar, "${isStudyBlock(b.kind) ? 'oturuyorum' : 'hazırım'}" yazana kadar susmaz'),
+            value: b.alarm,
+            onChanged: (v) => setState(() => b.alarm = v),
+          ),
+          const SizedBox(height: 8),
           Row(
             children: [
               if (!widget.isNew)
@@ -346,7 +412,9 @@ class _BlockEditorState extends State<_BlockEditor> {
                           ..start = b.start
                           ..end = b.end
                           ..kind = b.kind
-                          ..title = title.text.trim();
+                          ..title = title.text.trim()
+                          ..alarm = b.alarm;
+                        if (b.alarm) alarmAskNotify();
                         s.saveBlock(o);
                         Navigator.pop(context);
                       },

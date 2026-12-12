@@ -467,6 +467,19 @@ Felsefe | Performans 1 | 15.01.2027 | -''')) {
     expect(alarmMinuteFor(s, mon), 960);
     expect(alarmDue(s, now: mon), isTrue);
     expect(alarmDue(s, now: DateTime(2026, 12, 14, 15, 50)), isFalse);
+    // Haftalık programdaki bloğa alarm: o saatte çalar, kendi adı ve süresiyle.
+    s.updateSettings((x) => x.alarmOn = false);
+    final b = s.blocksOn(DateTime.monday).last;
+    b.alarm = true;
+    s.saveBlock(b);
+    final slots = alarmsFor(s, mon);
+    expect(slots.map((x) => x.minute), contains(b.start));
+    final at = DateTime(2026, 12, 14, b.start ~/ 60, b.start % 60 + 1);
+    expect(alarmDue(s, now: at), isTrue);
+    expect(currentSlot(s, now: at)!.title, b.name);
+    expect(currentSlot(s, now: at)!.detail, contains(fmtHm(b.end)));
+    final back = RoutineBlock.fromJson(b.toJson());
+    expect(back.alarm, isTrue);
     final st = buildStats(s);
     expect(st['gl'], isTrue);
     expect(st.containsKey('gx'), isTrue);

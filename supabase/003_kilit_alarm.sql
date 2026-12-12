@@ -139,22 +139,46 @@ begin
 end $$;
 
 -- Alarm: 'BEKLIYOR' (çalmaya devam), 'OTURDU', 'ERKEN' (saati gelmedi) ya da 'YOK'
+-- Uygulama günün alarm saatlerini (als: dakika listesi) ve en son "oturuyorum"
+-- anını (sm) yazar. O an çalması gereken alarm, saati gelmiş en son alarmdır.
 create or replace function public.cakir_alarm(p_token text)
 returns text language plpgsql security definer set search_path = public as $$
 declare
   st jsonb := public._cakir_stats(p_token);
   bugun text := to_char(now() at time zone 'Europe/Istanbul', 'YYYY-MM-DD');
   am int := coalesce((st->>'am')::int, -1);
+  sm int := coalesce((st->>'sm')::int, -1);
   simdi int := extract(hour from now() at time zone 'Europe/Istanbul')::int * 60
              + extract(minute from now() at time zone 'Europe/Istanbul')::int;
+  cur int;
 begin
-  if coalesce(st->>'gd', '') = bugun and coalesce((st->>'so')::boolean, false) then
+  if coalesce(st->>'gd', '') <> bugun then
+    return 'BEKLIYOR'; -- bugün uygulama hiç açılmadı
+  end if;
+  if jsonb_typeof(st->'als') = 'array' then
+    if jsonb_array_length(st->'als') = 0 then
+      return 'YOK';
+    end if;
+    select max(v::int) into cur from jsonb_array_elements_text(st->'als') v where v::int <= simdi + 5;
+    if cur is null then
+      return 'ERKEN';
+    end if;
+    if sm >= cur - 30 then
+      return 'OTURDU';
+    end if;
+    if simdi >= cur + 120 then
+      return 'YOK';
+    end if;
+    return 'BEKLIYOR';
+  end if;
+  -- eski uygulama sürümü
+  if coalesce((st->>'so')::boolean, false) then
     return 'OTURDU';
   end if;
-  if am < 0 and coalesce(st->>'gd', '') = bugun then
+  if am < 0 then
     return 'YOK';
   end if;
-  if coalesce(st->>'gd', '') = bugun and simdi < am - 5 then
+  if simdi < am - 5 then
     return 'ERKEN';
   end if;
   return 'BEKLIYOR';

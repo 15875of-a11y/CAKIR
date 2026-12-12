@@ -31,25 +31,68 @@ int? alarmMinuteFor(AppState s, DateTime day) {
   return study.isEmpty ? null : study.first.start;
 }
 
-/// Bugün alarmdan sonra "oturdum" denildi mi.
-bool satToday(AppState s) {
-  final at = s.settings.sitAt;
-  if (at == null) return false;
-  final now = DateTime.now();
-  if (!sameDay(at, now)) return false;
-  final m = alarmMinuteFor(s, now);
-  if (m == null) return true;
-  return at.hour * 60 + at.minute >= m - 30;
+/// Günün bir alarmı: genel çalışma alarmı ya da haftalık programdaki bir blok.
+class AlarmSlot {
+  AlarmSlot(this.minute, this.title, {this.block});
+  final int minute;
+  final String title;
+  final RoutineBlock? block;
+
+  bool get isStudy => block == null || isStudyBlock(block!.kind);
+
+  /// Susturmak için yazılacak kelime.
+  String get word => isStudy ? 'oturuyorum' : 'hazırım';
+
+  /// "Evde: ödev + soru • 16:00–18:00 • 2 sa"
+  String get detail {
+    final b = block;
+    if (b == null) return 'Çalışma saati';
+    return '${blockLabels[b.kind]} • ${fmtHm(b.start)}–${fmtHm(b.end)} • ${fmtMinutes(b.length)}';
+  }
 }
 
-/// Alarm şu an çalmalı mı: saati geldi, 2 saat geçmedi, oturulmadı.
-bool alarmDue(AppState s, {DateTime? now}) {
-  if (!s.settings.alarmOn) return false;
+/// Bir günün alarmları (saat sırasıyla).
+List<AlarmSlot> alarmsFor(AppState s, DateTime day) {
+  final out = <int, AlarmSlot>{};
+  if (s.settings.alarmOn) {
+    final m = alarmMinuteFor(s, day);
+    if (m != null) out[m] = AlarmSlot(m, 'Çalışma saati');
+  }
+  for (final b in s.blocksOn(day.weekday)) {
+    if (b.alarm) out[b.start] = AlarmSlot(b.start, b.name, block: b);
+  }
+  return out.values.toList()..sort((a, b) => a.minute.compareTo(b.minute));
+}
+
+/// Şu an çalması gereken (saati gelmiş, 2 saat geçmemiş) en son alarm.
+AlarmSlot? currentSlot(AppState s, {DateTime? now}) {
   final n = now ?? DateTime.now();
-  final m = alarmMinuteFor(s, n);
-  if (m == null) return false;
   final cur = n.hour * 60 + n.minute;
-  return cur >= m && cur < m + 120 && !satToday(s);
+  AlarmSlot? hit;
+  for (final a in alarmsFor(s, n)) {
+    if (a.minute <= cur && cur < a.minute + 120) hit = a;
+  }
+  return hit;
+}
+
+/// Bu alarm için "oturuyorum" denildi mi.
+bool satFor(AppState s, AlarmSlot a, {DateTime? now}) {
+  final at = s.settings.sitAt;
+  final n = now ?? DateTime.now();
+  if (at == null || !sameDay(at, n)) return false;
+  return at.hour * 60 + at.minute >= a.minute - 30;
+}
+
+/// Şu anki alarm susturuldu mu (alarm yoksa evet).
+bool satToday(AppState s) {
+  final a = currentSlot(s);
+  return a == null || satFor(s, a);
+}
+
+/// Alarm şu an çalmalı mı: saati geldi, 2 saat geçmedi, susturulmadı.
+bool alarmDue(AppState s, {DateTime? now}) {
+  final a = currentSlot(s, now: now);
+  return a != null && !satFor(s, a, now: now);
 }
 
 /// "oturuyorum" yazıldı mı (büyük/küçük harf ve Türkçe karakter farkı önemsiz).
@@ -65,5 +108,5 @@ bool isSitWord(String v) {
       .replaceAll('ö', 'o')
       .replaceAll('ç', 'c')
       .replaceAll(RegExp(r'[^a-z ]'), '');
-  return n == 'oturuyorum' || n == 'tamam oturuyorum' || n == 'oturdum';
+  return n == 'oturuyorum' || n == 'tamam oturuyorum' || n == 'oturdum' || n == 'hazirim' || n == 'tamam hazirim';
 }

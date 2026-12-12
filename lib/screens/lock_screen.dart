@@ -8,9 +8,12 @@ import '../cloud/cloud.dart';
 import '../fx/alarm_fx.dart';
 import '../lock.dart';
 import '../models.dart';
+import '../routine.dart';
+import '../util.dart';
 import '../state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import 'routine_screen.dart' show openRoutineScreen;
 import 'auto_track_screen.dart' show CopyField, KeyValues, SetupStep;
 
 void openLockScreen(BuildContext context) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LockScreen()));
@@ -59,24 +62,24 @@ class _AlarmWatcherState extends State<AlarmWatcher> {
       Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LockStatusScreen()));
     } else if (e == 'alarm') {
       final s = AppScope.of(context);
-      if (!satToday(s)) _ring();
+      if (!satToday(s)) _ring(currentSlot(s));
     }
   }
 
   void _check() {
     if (!mounted || _showing) return;
     final s = AppScope.of(context);
-    if (alarmDue(s)) _ring();
+    if (alarmDue(s)) _ring(currentSlot(s));
   }
 
-  Future<void> _ring() async {
+  Future<void> _ring(AlarmSlot? slot) async {
     if (_showing) return;
     _showing = true;
-    alarmNotify('ÇAKIR • Çalışma saati!', 'Masaya otur ve uygulamaya "oturuyorum" yaz.');
+    alarmNotify('ÇAKIR • ${slot?.title ?? 'Çalışma saati'}!', '${slot?.detail ?? ''} — uygulamaya "${slot?.word ?? 'oturuyorum'}" yaz.');
     await Navigator.of(
       context,
       rootNavigator: true,
-    ).push(PageRouteBuilder(opaque: true, pageBuilder: (_, _, _) => const AlarmScreen(), transitionDuration: Duration.zero));
+    ).push(PageRouteBuilder(opaque: true, pageBuilder: (_, _, _) => AlarmScreen(slot: slot), transitionDuration: Duration.zero));
     _showing = false;
   }
 
@@ -94,8 +97,28 @@ class _AlarmWatcherState extends State<AlarmWatcher> {
 // Alarm ekranı: "oturuyorum" yazana kadar çalar, titrer, yanıp söner.
 // ---------------------------------------------------------------------------
 
+/// Alarmın açıklaması: o bloğa yerleşen işler (başlık, dakika).
+List<(String, int)> alarmPlan(AppState s, AlarmSlot? slot) {
+  final flow = buildDayFlow(s, today());
+  final b = slot?.block;
+  if (b != null) {
+    for (final it in flow.items) {
+      if (identical(it.block, b) || (it.block.start == b.start && it.block.weekday == b.weekday)) {
+        return [for (final t in it.tasks) if (!t.done) (t.title, t.minutes)];
+      }
+    }
+    return const [];
+  }
+  return [
+    for (final it in flow.items)
+      for (final t in it.tasks)
+        if (!t.done) (t.title, t.minutes),
+  ].take(5).toList();
+}
+
 class AlarmScreen extends StatefulWidget {
-  const AlarmScreen({super.key});
+  const AlarmScreen({super.key, this.slot});
+  final AlarmSlot? slot;
 
   @override
   State<AlarmScreen> createState() => _AlarmScreenState();
@@ -148,6 +171,9 @@ class _AlarmScreenState extends State<AlarmScreen> {
   Widget build(BuildContext context) {
     final s = AppScope.of(context);
     final g = gateOf(s);
+    final slot = widget.slot;
+    final word = slot?.word ?? 'oturuyorum';
+    final plan = alarmPlan(s, slot);
     final now = TimeOfDay.now();
     final bg = _on ? const Color(0xFFFFFFFF) : const Color(0xFFDC2626);
     final fg = _on ? const Color(0xFFDC2626) : const Color(0xFFFFFFFF);
@@ -167,10 +193,10 @@ class _AlarmScreenState extends State<AlarmScreen> {
                 constraints: const BoxConstraints(maxWidth: 520),
                 child: Padding(
                   padding: const EdgeInsets.all(24),
-                  child: Column(
+                  child: SingleChildScrollView(child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.alarm_rounded, size: 96, color: fg),
+                      Icon(Icons.alarm_rounded, size: plan.isEmpty ? 96 : 64, color: fg),
                       const SizedBox(height: 8),
                       Text(
                         '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}',
@@ -178,17 +204,39 @@ class _AlarmScreenState extends State<AlarmScreen> {
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        'ÇALIŞMA SAATİ!',
+                        (slot?.title ?? 'Çalışma saati').toUpperCase(),
+                        textAlign: TextAlign.center,
                         style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900, color: fg, letterSpacing: 2),
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        g.left > 0
-                            ? 'Bugün ${g.left} işin var (~${g.minutesLeft} dk). Masaya otur.'
-                            : 'Masaya otur, bugünün planına başla.',
+                        slot?.block != null
+                            ? slot!.detail
+                            : (g.left > 0 ? 'Bugün ${g.left} işin var (~${g.minutesLeft} dk). Masaya otur.' : 'Masaya otur, bugünün planına başla.'),
                         textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 17, color: fg, fontWeight: FontWeight.w600),
+                        style: TextStyle(fontSize: 17, color: fg, fontWeight: FontWeight.w700),
                       ),
+                      if (plan.isNotEmpty) ...[
+                        const SizedBox(height: 14),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                          decoration: BoxDecoration(color: fg.withValues(alpha: .12), borderRadius: BorderRadius.circular(18)),
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text('Bu blokta yapacakların', style: TextStyle(color: fg, fontWeight: FontWeight.w800)),
+                            const SizedBox(height: 6),
+                            for (var i = 0; i < plan.length; i++)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 2),
+                                child: Row(children: [
+                                  Text('${i + 1}. ', style: TextStyle(color: fg, fontWeight: FontWeight.w800)),
+                                  Expanded(child: Text(plan[i].$1, style: TextStyle(color: fg, fontWeight: FontWeight.w600))),
+                                  Text('~${plan[i].$2} dk', style: TextStyle(color: fg, fontWeight: FontWeight.w700)),
+                                ]),
+                              ),
+                          ]),
+                        ),
+                      ],
                       const SizedBox(height: 28),
                       Container(
                         padding: const EdgeInsets.all(16),
@@ -200,9 +248,9 @@ class _AlarmScreenState extends State<AlarmScreen> {
                               style: TextStyle(color: Color(0xFFBBBBBB), fontWeight: FontWeight.w700),
                             ),
                             const SizedBox(height: 4),
-                            const Text(
-                              'oturuyorum',
-                              style: TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w900, letterSpacing: 1),
+                            Text(
+                              word,
+                              style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w900, letterSpacing: 1),
                             ),
                             const SizedBox(height: 12),
                             TextField(
@@ -217,7 +265,7 @@ class _AlarmScreenState extends State<AlarmScreen> {
                                 fillColor: const Color(0xFF222222),
                                 hintText: 'buraya yaz',
                                 hintStyle: const TextStyle(color: Color(0xFF666666)),
-                                errorText: wrong ? 'Tam olarak "oturuyorum" yaz' : null,
+                                errorText: wrong ? 'Tam olarak "$word" yaz' : null,
                                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
                               ),
                             ),
@@ -230,7 +278,7 @@ class _AlarmScreenState extends State<AlarmScreen> {
                                   padding: const EdgeInsets.symmetric(vertical: 14),
                                 ),
                                 onPressed: isSitWord(_ctl.text) ? _submit : null,
-                                child: const Text('Tamam, oturdum', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+                                child: Text(slot?.isStudy == false ? 'Tamam, hazırım' : 'Tamam, oturdum', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
                               ),
                             ),
                           ],
@@ -239,7 +287,7 @@ class _AlarmScreenState extends State<AlarmScreen> {
                       const SizedBox(height: 14),
                       Text('Ses gelmiyorsa ekrana bir kez dokun.', style: TextStyle(color: fg.withValues(alpha: .8), fontSize: 12.5)),
                     ],
-                  ),
+                  )),
                 ),
               ),
             ),
@@ -447,13 +495,20 @@ class _LockScreenState extends State<LockScreen> {
                         },
                       ),
                       for (var d = DateTime.monday; d <= DateTime.sunday; d++) _AlarmDayRow(weekday: d),
+                  ListTile(
+                    leading: Icon(Icons.view_week_rounded, color: p.accent),
+                    title: const Text('Haftalık programdaki bloklara alarm ekle'),
+                    subtitle: const Text('Her bloğun yanındaki ⏰ ile; alarm o bloğun saatini, süresini ve planını yazar'),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => openRoutineScreen(context),
+                  ),
                       ListTile(
                         leading: const Icon(Icons.play_circle_rounded),
                         title: const Text('Alarmı şimdi dene'),
                         onTap: () => Navigator.of(
                           context,
                           rootNavigator: true,
-                        ).push(PageRouteBuilder(pageBuilder: (_, _, _) => const AlarmScreen(), transitionDuration: Duration.zero)),
+                        ).push(PageRouteBuilder(pageBuilder: (_, _, _) => AlarmScreen(slot: alarmsFor(s, DateTime.now()).firstOrNull), transitionDuration: Duration.zero)),
                       ),
                     ],
                   ),
@@ -634,7 +689,7 @@ class _AlarmGuide extends StatelessWidget {
     if (!cloud.signedIn || token == null) return const _NeedCloud();
     final times = <String>{
       for (var d = 1; d <= 7; d++)
-        if (alarmMinuteFor(s, DateTime(2024, 1, d)) case final m?) fmtHm(m),
+        for (final a in alarmsFor(s, DateTime(2024, 1, d))) fmtHm(a.minute),
     }.toList()..sort();
     return Padding(
       padding: const EdgeInsets.only(top: 10),
