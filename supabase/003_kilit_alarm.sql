@@ -156,4 +156,6 @@ grant execute on function public.my_ingest_token(boolean) to authenticated;
 revoke all on function public.log_app_event(text, text, text) from public;
 grant execute on function public.log_app_event(text, text, text) to anon, authenticated;
 
-grant select on public.ingest_tokens to authenticated;
+grant select on public.ingest_tokens to authenticated;grant select on public.ingest_tokens to authenticated;
+grant select, delete on public.app_events to authenticated;
+revoke all on public.ingest_tokens, public.app_events from anon;
