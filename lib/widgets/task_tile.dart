@@ -29,6 +29,9 @@ class TaskTile extends StatelessWidget {
     final subject = task.subjectId == null ? null : s.curriculum.subjectById[task.subjectId];
     final accent = subject?.color ?? info.color(p);
     final done = task.done;
+    final logged = done ? (minutes: 0, questions: 0) : s.taskLogged(task);
+    final spentMin = task.spentSec ~/ 60 + logged.minutes;
+    final solvedQ = task.solved + logged.questions;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
@@ -111,8 +114,8 @@ class TaskTile extends StatelessWidget {
                                 Icon(Icons.schedule_rounded, size: 14, color: p.faint),
                                 const SizedBox(width: 4),
                                 Text(
-                                    task.spentSec >= 60
-                                        ? '${fmtMinutes(task.spentSec ~/ 60)} / ~${fmtMinutes(task.minutes)}'
+                                    spentMin > 0
+                                        ? '${fmtMinutes(spentMin)} / ~${fmtMinutes(task.minutes)}'
                                         : '~${fmtMinutes(task.minutes)}',
                                     style: TextStyle(fontSize: 12, color: p.muted, fontWeight: FontWeight.w600)),
                                 const SizedBox(width: 14),
@@ -120,7 +123,7 @@ class TaskTile extends StatelessWidget {
                               if (task.questions > 0) ...[
                                 Icon(Icons.edit_note_rounded, size: 16, color: p.faint),
                                 const SizedBox(width: 4),
-                                Text('${task.questions} soru',
+                                Text(solvedQ > 0 ? '$solvedQ/${task.questions} soru' : '${task.questions} soru',
                                     style: TextStyle(fontSize: 12, color: p.muted, fontWeight: FontWeight.w600)),
                               ],
                               const Spacer(),
@@ -227,6 +230,14 @@ class _CompleteSheetState extends State<_CompleteSheet> {
   @override
   void initState() {
     super.initState();
+    // Konu ekranından bugün zaten girilen kayıtlar tekrar sayılmasın.
+    final logged = AppScope.read(context).taskLogged(widget.task);
+    if (logged.questions > 0 && widget.task.solved == 0) {
+      questions = (questions - logged.questions).clamp(0, 9999);
+    }
+    if (logged.minutes > 0 && widget.task.spentSec < 60) {
+      minutes = (minutes - logged.minutes).clamp(0, 9999);
+    }
     correct = questions;
   }
 

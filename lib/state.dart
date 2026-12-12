@@ -639,6 +639,30 @@ class AppState extends ChangeNotifier {
     return (minutes: m, questions: q);
   }
 
+  /// Bir günün çalışma kayıtları (yeniden eskiye).
+  List<StudyLog> logsOn(DateTime day) {
+    final list = [
+      for (final l in logs)
+        if (sameDay(l.date, day)) l,
+    ];
+    list.sort((a, b) => b.date.compareTo(a.date));
+    return list;
+  }
+
+  /// Görevin konularına o gün girilmiş kayıtların toplamı (görev bitmeden ilerleme).
+  ({int minutes, int questions}) taskLogged(PlanTask t) {
+    if (t.topicIds.isEmpty) return (minutes: 0, questions: 0);
+    final ids = t.topicIds.toSet();
+    var m = 0, q = 0;
+    for (final l in logs) {
+      if (l.topicId != null && ids.contains(l.topicId) && sameDay(l.date, t.date)) {
+        m += l.minutes;
+        q += l.questions;
+      }
+    }
+    return (minutes: m, questions: q);
+  }
+
   /// Arka arkaya çalışma yapılan gün sayısı (bugün veya dünden geriye).
   int get streak {
     final days = <DateTime>{

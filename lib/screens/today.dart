@@ -20,6 +20,7 @@ import 'settings.dart';
 import 'tablet_shell.dart';
 import 'goal_screen.dart' show GoalCard;
 import 'lock_screen.dart' show LockBanner;
+import 'today_log.dart';
 
 class TodayScreen extends StatelessWidget {
   const TodayScreen({super.key});
@@ -32,8 +33,8 @@ class TodayScreen extends StatelessWidget {
     final todays = s.tasksOn(t0);
     final doneCount = todays.where((t) => t.done).length;
     final plannedMin = todays.fold<int>(0, (a, t) => a + t.minutes);
-    final week = s.totalsBetween(addDays(t0, -(t0.weekday - 1)), t0);
-    final todayQ = s.totalsBetween(t0, t0).questions;
+    final todayT = s.totalsBetween(t0, t0);
+    final todayQ = todayT.questions;
     final tyt = s.curriculum.exam('tyt');
     final ayt = s.curriculum.exam('ayt');
     final lastTyt = s.examsOf('TYT').lastOrNull;
@@ -135,12 +136,13 @@ class TodayScreen extends StatelessWidget {
                       const SizedBox(width: 10),
                       Expanded(
                         child: StatTile(
-                          label: 'Bu hafta süre',
-                          value: fmtMinutes(week.minutes),
+                          label: 'Bugün süre',
+                          value: todayT.minutes == 0 ? '0 dk' : fmtMinutes(todayT.minutes),
                           icon: Icons.schedule_rounded,
                           color: p.success,
                         ),
                       ),
+
                       const SizedBox(width: 10),
                       Expanded(
                         child: StatTile(
@@ -244,6 +246,14 @@ class TodayScreen extends StatelessWidget {
                     children: [for (final t in todays) TaskTile(task: t)],
                   ),
                 ),
+              const SliverPadding(
+                padding: EdgeInsets.symmetric(horizontal: 18),
+                sliver: SliverToBoxAdapter(child: SectionTitle('Bugün yaptıkların')),
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
+                sliver: SliverToBoxAdapter(child: TodayDoneCard(day: t0)),
+              ),
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(18, 4, 18, 0),
                 sliver: SliverToBoxAdapter(

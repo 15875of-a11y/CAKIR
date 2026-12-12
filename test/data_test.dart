@@ -28,6 +28,21 @@ AppState _state() {
 }
 
 void main() {
+  test('bugün yaptıkların: plan dışı kayıt bugüne yazılır, görev bitmeden ilerleme sayılır', () {
+    final s = _state();
+    final topic = s.curriculum.topicById.values.first;
+    final t0 = today();
+    final task = PlanTask(
+        id: 'g1', date: t0, kind: TaskKind.study, title: topic.name, topicIds: [topic.id], minutes: 75, questions: 50);
+    s.addTask(task);
+    s.addLog(StudyLog(id: 'l1', date: DateTime.now(), topicId: topic.id, minutes: 65, questions: 30, correct: 18, wrong: 12));
+    s.addLog(StudyLog(id: 'l2', date: DateTime.now(), minutes: 20, questions: 10));
+    s.addLog(StudyLog(id: 'l3', date: addDays(t0, -1), topicId: topic.id, minutes: 40, questions: 20));
+    expect(s.logsOn(t0).length, 2);
+    expect(s.totalsBetween(t0, t0), (minutes: 85, questions: 40));
+    expect(s.taskLogged(task), (minutes: 65, questions: 30));
+  });
+
   test('eski sürüm yedeği (school / eksik konu alanı yok) yüklenir', () {
     final s = _state();
     s.importBackup(jsonEncode({
