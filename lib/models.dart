@@ -608,7 +608,15 @@ class Settings {
     this.onboarded = false,
     this.weeklyQuestions = 500,
     this.hasPlotter = true,
-  }) : examDate = examDate ?? DateTime(2028, 6, 17, 10, 15);
+    this.goal,
+    LifeHabits? life,
+    this.lockOn = false,
+    this.alarmOn = false,
+    Map<int, int>? alarmTimes,
+    this.sitAt,
+  })  : life = life ?? LifeHabits(),
+        alarmTimes = alarmTimes ?? {},
+        examDate = examDate ?? DateTime(2028, 6, 17, 10, 15);
 
   String name;
   String field; // SAY | EA | SÖZ | DİL
@@ -626,6 +634,24 @@ class Settings {
   /// Pen plotter (Plotter Studio + GRBL/FluidNC) var: performans/ödev yazıları plotter'la yazılır.
   bool hasPlotter;
 
+  /// Hedef bölüm + sıralama.
+  Goal? goal;
+
+  /// Kendi beyan ettiğin günlük ortalamalar (uyku, oyun, yemek...).
+  LifeHabits life;
+
+  /// Kilit modu: bugünkü görevler bitmeden diğer uygulamalar (Kısayollar ile) kilitli.
+  bool lockOn;
+
+  /// Çalışma alarmı açık mı.
+  bool alarmOn;
+
+  /// Gün → alarm saati (gece yarısından dakika). Boşsa rutindeki ilk çalışma bloğu.
+  final Map<int, int> alarmTimes;
+
+  /// En son "oturdum" denilen an.
+  DateTime? sitAt;
+
   factory Settings.fromJson(Map<String, dynamic> j) => Settings(
         name: (j['name'] ?? '') as String,
         field: (j['field'] ?? 'SAY') as String,
@@ -638,6 +664,15 @@ class Settings {
         onboarded: (j['onboarded'] ?? false) as bool,
         weeklyQuestions: (j['weeklyQuestions'] ?? 500) as int,
         hasPlotter: (j['hasPlotter'] ?? true) as bool,
+        goal: j['goal'] == null ? null : Goal.fromJson(j['goal'] as Map<String, dynamic>),
+        life: j['life'] == null ? null : LifeHabits.fromJson(j['life'] as Map<String, dynamic>),
+        lockOn: (j['lockOn'] ?? false) as bool,
+        alarmOn: (j['alarmOn'] ?? false) as bool,
+        alarmTimes: {
+          for (final e in ((j['alarms'] ?? <String, dynamic>{}) as Map<String, dynamic>).entries)
+            int.parse(e.key): e.value as int,
+        },
+        sitAt: _date(j['sitAt']),
       );
 
   Map<String, dynamic> toJson() => {
@@ -652,6 +687,82 @@ class Settings {
         'onboarded': onboarded,
         'weeklyQuestions': weeklyQuestions,
         'hasPlotter': hasPlotter,
+        if (goal != null) 'goal': goal!.toJson(),
+        'life': life.toJson(),
+        'lockOn': lockOn,
+        'alarmOn': alarmOn,
+        if (alarmTimes.isNotEmpty) 'alarms': {for (final e in alarmTimes.entries) '${e.key}': e.value},
+        if (sitAt != null) 'sitAt': sitAt!.toIso8601String(),
+      };
+}
+
+/// Hedef: bölüm/program + hedef başarı sırası.
+class Goal {
+  Goal({
+    required this.program,
+    required this.type,
+    required this.rank,
+    this.university = '',
+    this.code,
+    DateTime? createdAt,
+  }) : createdAt = createdAt ?? DateTime.now();
+
+  String program;
+  String university;
+  String type; // SAY | EA | SÖZ | DİL
+  int rank;
+  String? code; // YÖK Atlas program kodu (varsa)
+  DateTime createdAt;
+
+  factory Goal.fromJson(Map<String, dynamic> j) => Goal(
+        program: (j['p'] ?? '') as String,
+        university: (j['u'] ?? '') as String,
+        type: (j['t'] ?? 'SAY') as String,
+        rank: (j['r'] ?? 10000) as int,
+        code: j['c'] as String?,
+        createdAt: _date(j['at']),
+      );
+
+  Map<String, dynamic> toJson() => {
+        'p': program,
+        if (university.isNotEmpty) 'u': university,
+        't': type,
+        'r': rank,
+        if (code != null) 'c': code,
+        'at': createdAt.toIso8601String(),
+      };
+}
+
+/// Günlük ortalamalar (saat). friends: haftalık saat.
+class LifeHabits {
+  LifeHabits({this.sleep = 0, this.game = 0, this.food = 0, this.phone = 0, this.friends = 0, this.sport = 0, this.updated});
+
+  double sleep, game, food, phone, friends, sport;
+  DateTime? updated;
+
+  bool get filled => updated != null;
+
+  factory LifeHabits.fromJson(Map<String, dynamic> j) {
+    double d(String k) => ((j[k] ?? 0) as num).toDouble();
+    return LifeHabits(
+      sleep: d('sl'),
+      game: d('gm'),
+      food: d('fd'),
+      phone: d('ph'),
+      friends: d('fr'),
+      sport: d('sp'),
+      updated: _date(j['at']),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'sl': sleep,
+        'gm': game,
+        'fd': food,
+        'ph': phone,
+        'fr': friends,
+        'sp': sport,
+        if (updated != null) 'at': updated!.toIso8601String(),
       };
 }
 

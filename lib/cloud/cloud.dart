@@ -53,6 +53,7 @@ class Cloud extends ChangeNotifier {
   AppLifecycleListener? _life;
   bool _visible = true;
   bool _statsDirty = true, _backupDirty = false;
+  Timer? _statsDebounce;
   int _tick = 0;
   DateTime? lastBackup;
 
@@ -95,6 +96,11 @@ class Cloud extends ChangeNotifier {
     state.addListener(() {
       _statsDirty = true;
       _backupDirty = true;
+      // Kilit/alarm durumu Kısayollar'a birkaç saniyede ulaşsın.
+      _statsDebounce?.cancel();
+      _statsDebounce = Timer(const Duration(seconds: 4), () {
+        if (signedIn) pushStats();
+      });
     });
     _life = AppLifecycleListener(
       onResume: () {

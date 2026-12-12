@@ -30,6 +30,7 @@ flutter:
   assets:
     - assets/curriculum.json
     - assets/guides.json
+    - assets/programs.json
   fonts:
     - family: Jakarta
       fonts:

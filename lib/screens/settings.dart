@@ -9,6 +9,9 @@ import 'onboarding.dart' show fieldNames;
 import '../routine.dart';
 import 'dershane_screen.dart';
 import 'routine_screen.dart';
+import '../goal.dart' show fmtRank;
+import 'goal_screen.dart' show openGoalScreen;
+import 'lock_screen.dart' show lockSummary, openLockScreen;
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -40,6 +43,18 @@ class SettingsScreen extends StatelessWidget {
                         final v = await _prompt(context, 'Adın', st.name);
                         if (v != null) s.updateSettings((x) => x.name = v.trim());
                       },
+                    ),
+                    _Item(
+                      icon: Icons.flag_rounded,
+                      title: 'Hedefim',
+                      value: st.goal == null ? 'Bölüm ve sıralama seç' : '${st.goal!.program} • ilk ${fmtRank(st.goal!.rank)}',
+                      onTap: () => openGoalScreen(context),
+                    ),
+                    _Item(
+                      icon: Icons.lock_clock_rounded,
+                      title: 'Kilit ve alarm',
+                      value: lockSummary(s),
+                      onTap: () => openLockScreen(context),
                     ),
                     _Item(
                       icon: Icons.school_rounded,

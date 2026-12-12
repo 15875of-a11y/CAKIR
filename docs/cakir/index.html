@@ -40,6 +40,71 @@
       if (s) { s.style.opacity = '0'; setTimeout(function () { s.remove(); }, 400); }
     });
   </script>
-  <script src="flutter_bootstrap.js?v=941c0a5a9c" async></script>
+  <script>
+    // Çalışma alarmı: ses (WebAudio), titreşim (destekleyen cihazlarda), fener (Android Chrome).
+    (function () {
+      var ctx = null, beepTimer = null, torchTrack = null, torchTimer = null, torchOn = false;
+      function unlock() {
+        try {
+          if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+          if (ctx.state === 'suspended') ctx.resume();
+          var o = ctx.createOscillator(), g = ctx.createGain();
+          g.gain.value = 0.0001; o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.02);
+        } catch (e) {}
+      }
+      document.addEventListener('pointerdown', unlock, { passive: true });
+      document.addEventListener('keydown', unlock);
+      function beep() {
+        if (!ctx) return;
+        var t = ctx.currentTime;
+        [0, 0.18, 0.36].forEach(function (d, i) {
+          var o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = 'square'; o.frequency.value = i === 2 ? 1320 : 880;
+          g.gain.setValueAtTime(0.0001, t + d);
+          g.gain.exponentialRampToValueAtTime(0.5, t + d + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.15);
+          o.connect(g); g.connect(ctx.destination); o.start(t + d); o.stop(t + d + 0.16);
+        });
+        if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate([400, 150, 400]);
+      }
+      function startTorch() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(function (s) {
+          var tr = s.getVideoTracks()[0];
+          var caps = tr.getCapabilities ? tr.getCapabilities() : {};
+          if (!caps.torch) { tr.stop(); return; }
+          torchTrack = tr;
+          torchTimer = setInterval(function () {
+            torchOn = !torchOn;
+            tr.applyConstraints({ advanced: [{ torch: torchOn }] }).catch(function () {});
+          }, 500);
+        }).catch(function () {});
+      }
+      window.cakirAlarm = {
+        start: function (torch) {
+          unlock();
+          if (beepTimer) return;
+          beep(); beepTimer = setInterval(beep, 1200);
+          if (torch) startTorch();
+        },
+        stop: function () {
+          if (beepTimer) { clearInterval(beepTimer); beepTimer = null; }
+          if (torchTimer) { clearInterval(torchTimer); torchTimer = null; }
+          if (torchTrack) { try { torchTrack.stop(); } catch (e) {} torchTrack = null; }
+          if (navigator.vibrate) navigator.vibrate(0);
+        },
+        notify: function (title, body) {
+          try {
+            if (!('Notification' in window)) return;
+            if (Notification.permission === 'granted') new Notification(title, { body: body, icon: 'icons/Icon-192.png' });
+          } catch (e) {}
+        },
+        askNotify: function () {
+          try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {}
+        }
+      };
+    })();
+  </script>
+  <script src="flutter_bootstrap.js?v=3a0e900f9a" async></script>
 </body>
 </html>

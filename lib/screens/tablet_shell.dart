@@ -9,6 +9,7 @@ import '../motivation.dart';
 import '../theme.dart';
 import '../util.dart';
 import '../widgets/common.dart';
+import 'goal_screen.dart' show GoalCard;
 
 /// Alt menü / yan menü sekmeleri.
 class ShellTab {
@@ -347,6 +348,8 @@ class SidePanel extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(14, 16, 14, 12),
             children: [
+              const GoalCard(),
+              const SizedBox(height: 14),
               const TodayMustDo(),
               const SizedBox(height: 14),
               const BacklogCard(),

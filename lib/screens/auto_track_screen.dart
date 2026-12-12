@@ -223,7 +223,7 @@ class _SetupGuide extends StatelessWidget {
           if (token == null)
             Text('Kod alınamadı. Yönetici Supabase kurulumunu bitirmemiş olabilir.', style: TextStyle(color: p.danger))
           else
-            _CopyField(label: 'Kod', value: token, secret: true),
+            CopyField(label: 'Kod', value: token, secret: true),
           Padding(
             padding: const EdgeInsets.only(top: 4),
             child: Row(children: [
@@ -238,24 +238,24 @@ class _SetupGuide extends StatelessWidget {
             ]),
           ),
           const Divider(height: 28),
-          _Step(n: 1, text: 'iPad\'de Kısayollar uygulamasını aç → alttan Otomasyon → sağ üstte +.'),
-          _Step(n: 2, text: '"Uygulama"yı seç → Uygulama: $trackedApp → yalnızca "Açıldığında" işaretli olsun → "Hemen Çalıştır" seç → İleri.'),
-          _Step(n: 3, text: '"Yeni Boş Otomasyon" → eylem ara: "URL\'nin İçeriğini Al" (Get Contents of URL) ekle.'),
-          _Step(n: 4, text: 'URL alanına şunu yapıştır:'),
-          _CopyField(label: 'URL', value: cloud.ingestUrl),
-          _Step(n: 5, text: 'Eylemdeki oka dokun → Yöntem: POST.'),
-          _Step(n: 6, text: 'Başlıklar → "Yeni başlık ekle": Anahtar apikey, Değer:'),
-          _CopyField(label: 'apikey', value: cloud.anonKey),
-          _Step(n: 7, text: 'İstek Gövdesi: JSON → üç "Metin" alanı ekle:'),
-          _KeyValues(rows: [('p_token', token ?? '—'), ('p_app', trackedApp), ('p_kind', 'open')]),
-          _Step(n: 8, text: 'Bitti\'ye bas. Aynı adımları "Kapatıldığında" için tekrarla; tek fark p_kind = close.'),
-          _KeyValues(rows: const [('p_kind', 'close')]),
-          _Step(n: 9, text: 'Deneme: otomasyonu açıp ▶︎ ile elle çalıştır, sonra bu sayfada "Son kayıtlar"a bak. "ok" dönerse tamamdır.'),
+          SetupStep(n: 1, text: 'iPad\'de Kısayollar uygulamasını aç → alttan Otomasyon → sağ üstte +.'),
+          SetupStep(n: 2, text: '"Uygulama"yı seç → Uygulama: $trackedApp → yalnızca "Açıldığında" işaretli olsun → "Hemen Çalıştır" seç → İleri.'),
+          SetupStep(n: 3, text: '"Yeni Boş Otomasyon" → eylem ara: "URL\'nin İçeriğini Al" (Get Contents of URL) ekle.'),
+          SetupStep(n: 4, text: 'URL alanına şunu yapıştır:'),
+          CopyField(label: 'URL', value: cloud.ingestUrl),
+          SetupStep(n: 5, text: 'Eylemdeki oka dokun → Yöntem: POST.'),
+          SetupStep(n: 6, text: 'Başlıklar → "Yeni başlık ekle": Anahtar apikey, Değer:'),
+          CopyField(label: 'apikey', value: cloud.anonKey),
+          SetupStep(n: 7, text: 'İstek Gövdesi: JSON → üç "Metin" alanı ekle:'),
+          KeyValues(rows: [('p_token', token ?? '—'), ('p_app', trackedApp), ('p_kind', 'open')]),
+          SetupStep(n: 8, text: 'Bitti\'ye bas. Aynı adımları "Kapatıldığında" için tekrarla; tek fark p_kind = close.'),
+          KeyValues(rows: const [('p_kind', 'close')]),
+          SetupStep(n: 9, text: 'Deneme: otomasyonu açıp ▶︎ ile elle çalıştır, sonra bu sayfada "Son kayıtlar"a bak. "ok" dönerse tamamdır.'),
           const SizedBox(height: 10),
           Text('İstersen gövdeyi tek parça da kopyalayabilirsin:', style: TextStyle(color: p.muted, fontSize: 12)),
           const SizedBox(height: 6),
-          _CopyField(label: 'Açılış gövdesi', value: body('open')),
-          _CopyField(label: 'Kapanış gövdesi', value: body('close')),
+          CopyField(label: 'Açılış gövdesi', value: body('open')),
+          CopyField(label: 'Kapanış gövdesi', value: body('close')),
           const SizedBox(height: 8),
           Text(
             'Not: Bölünmüş ekranda iOS "kapandı" bilgisini bazen geç yollar; birkaç dakikalık sapma olabilir. '
@@ -283,8 +283,8 @@ class _SetupGuide extends StatelessWidget {
   }
 }
 
-class _Step extends StatelessWidget {
-  const _Step({required this.n, required this.text});
+class SetupStep extends StatelessWidget {
+  const SetupStep({super.key, required this.n, required this.text});
   final int n;
   final String text;
 
@@ -308,18 +308,18 @@ class _Step extends StatelessWidget {
   }
 }
 
-class _KeyValues extends StatelessWidget {
-  const _KeyValues({required this.rows});
+class KeyValues extends StatelessWidget {
+  const KeyValues({super.key, required this.rows});
   final List<(String, String)> rows;
 
   @override
   Widget build(BuildContext context) {
-    return Column(children: [for (final r in rows) _CopyField(label: r.$1, value: r.$2, secret: r.$1 == 'p_token')]);
+    return Column(children: [for (final r in rows) CopyField(label: r.$1, value: r.$2, secret: r.$1 == 'p_token')]);
   }
 }
 
-class _CopyField extends StatelessWidget {
-  const _CopyField({required this.label, required this.value, this.secret = false});
+class CopyField extends StatelessWidget {
+  const CopyField({super.key, required this.label, required this.value, this.secret = false});
   final String label;
   final String value;
   final bool secret;

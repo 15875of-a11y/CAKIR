@@ -1,3 +1,4 @@
+import '../lock.dart';
 import '../models.dart';
 import '../routine.dart';
 import '../state.dart';
@@ -381,6 +382,7 @@ Map<String, dynamic> buildStats(AppState s) {
   }
   final todays = s.tasksOn(t0);
   final last = s.mockExams.isEmpty ? null : s.mockExams.last;
+  final gate = gateOf(s);
   var doneTopics = 0;
   for (final p in s.progress.values) {
     if (p.status == TopicStatus.done) doneTopics++;
@@ -400,5 +402,12 @@ Map<String, dynamic> buildStats(AppState s) {
     if (last != null) 'ln': double.parse(last.net.toStringAsFixed(2)),
     if (last != null) 'lk': last.kind,
     if (last != null) 'ld': last.date.toIso8601String().substring(0, 10),
+    // Kilit ve alarm (Kısayollar okur)
+    'gd': t0.toIso8601String().substring(0, 10),
+    'gl': s.settings.lockOn,
+    'gx': gate.left,
+    'gm': gate.minutesLeft,
+    'am': s.settings.alarmOn ? (alarmMinuteFor(s, now) ?? -1) : -1,
+    'so': satToday(s),
   };
 }

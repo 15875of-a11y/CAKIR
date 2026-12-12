@@ -5,6 +5,8 @@ import 'dart:io';
 import 'package:cakir/cloud/admin_data.dart';
 import 'package:cakir/cloud/app_usage.dart';
 import 'package:cakir/exam_analysis.dart';
+import 'package:cakir/goal.dart';
+import 'package:cakir/lock.dart';
 import 'package:cakir/backlog.dart';
 import 'package:cakir/models.dart';
 import 'package:cakir/motivation.dart';
@@ -416,5 +418,56 @@ Felsefe | Performans 1 | 15.01.2027 | -''')) {
     expect(plan.map((d) => d.$2.length), [2, 2, 2]);
     expect(s.applySplit(plan), 6);
     expect(s.missedCount, 0);
+  });
+
+  test('hedef: sıralama küçüldükçe net artar, bölüm netleri toplamı tutar, plan kurulur', () {
+    for (final type in ['SAY', 'EA', 'SÖZ', 'DİL']) {
+      double prev = 999;
+      for (final r in [50, 1000, 10000, 100000, 500000]) {
+        final n = netsForRank(type, r);
+        expect(n.tyt + n.ayt, lessThan(prev));
+        prev = n.tyt + n.ayt;
+        final tyt = n.sections.where((x) => x.exam == 'TYT').fold(0.0, (a, x) => a + x.net);
+        expect((tyt - n.tyt).abs(), lessThan(2.1));
+        for (final x in n.sections) {
+          expect(x.net, inInclusiveRange(0, x.count));
+        }
+      }
+    }
+    final s = _state();
+    final g = Goal(program: 'Uçak Mühendisliği', type: 'SAY', rank: 1000);
+    s.updateSettings((x) => x.goal = g);
+    final plan = buildGoalPlan(s, g);
+    expect(plan.tier.maxRank, 1000);
+    expect(plan.nets.tyt, greaterThan(100));
+    expect(plan.subjects.any((x) => x.subject.id == 'ayt-fiz'), isTrue);
+    expect(plan.topicsNeeded, greaterThan(100));
+    expect(plan.life.length, 7);
+    // yedekten geri okunur
+    final back = Settings.fromJson(jsonDecode(jsonEncode(s.settings.toJson())) as Map<String, dynamic>);
+    expect(back.goal!.program, 'Uçak Mühendisliği');
+    expect(back.goal!.rank, 1000);
+  });
+
+  test('kilit ve alarm: görev bitince açılır, oturuyorum kelimesi tanınır', () {
+    final s = _state();
+    s.updateSettings((x) => x.lockOn = true);
+    final g = gateOf(s);
+    expect(g.open, g.left <= 0);
+    expect(isSitWord('Oturuyorum'), isTrue);
+    expect(isSitWord(' OTURUYORUM! '), isTrue);
+    expect(isSitWord('tamam oturuyorum'), isTrue);
+    expect(isSitWord('oturmuyorum'), isFalse);
+    s.updateSettings((x) {
+      x.alarmOn = true;
+      x.alarmTimes[DateTime.monday] = 16 * 60;
+    });
+    final mon = DateTime(2026, 12, 14, 16, 5);
+    expect(alarmMinuteFor(s, mon), 960);
+    expect(alarmDue(s, now: mon), isTrue);
+    expect(alarmDue(s, now: DateTime(2026, 12, 14, 15, 50)), isFalse);
+    final st = buildStats(s);
+    expect(st['gl'], isTrue);
+    expect(st.containsKey('gx'), isTrue);
   });
 }

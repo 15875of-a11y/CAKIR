@@ -18,6 +18,8 @@ import 'dershane_screen.dart';
 import '../routine.dart';
 import 'settings.dart';
 import 'tablet_shell.dart';
+import 'goal_screen.dart' show GoalCard;
+import 'lock_screen.dart' show LockBanner;
 
 class TodayScreen extends StatelessWidget {
   const TodayScreen({super.key});
@@ -192,10 +194,19 @@ class TodayScreen extends StatelessWidget {
                     ),
                   ),
                 ),
+              if (s.settings.lockOn)
+                const SliverPadding(
+                  padding: EdgeInsets.fromLTRB(18, 0, 18, 12),
+                  sliver: SliverToBoxAdapter(child: LockBanner()),
+                ),
               if (s.deviceMode != 'tablet') ...[
                 const SliverPadding(
                   padding: EdgeInsets.fromLTRB(18, 0, 18, 12),
                   sliver: SliverToBoxAdapter(child: MotivationCard(compact: true)),
+                ),
+                const SliverPadding(
+                  padding: EdgeInsets.fromLTRB(18, 0, 18, 12),
+                  sliver: SliverToBoxAdapter(child: GoalCard()),
                 ),
                 if (missed > 0 || s.dueReviews(t0).isNotEmpty)
                   const SliverPadding(
