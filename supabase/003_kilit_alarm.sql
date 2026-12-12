@@ -184,8 +184,32 @@ begin
   return 'BEKLIYOR';
 end $$;
 
+-- Saat uygulaması için bugünün alarmları: her satır "SS:DD | etiket".
+-- Kısayollar sabah bunu alıp her satır için "Alarm Oluştur" çalıştırır.
+create or replace function public.cakir_alarm_listesi(p_token text)
+returns text language plpgsql security definer set search_path = public as $$
+declare
+  st jsonb := public._cakir_stats(p_token);
+  bugun text := to_char(now() at time zone 'Europe/Istanbul', 'YYYY-MM-DD');
+  gun jsonb := st->'alw'->bugun;
+  sonuc text;
+begin
+  if gun is null or jsonb_typeof(gun) <> 'array' then
+    return '';
+  end if;
+  select string_agg(
+           lpad(((e->>0)::int / 60)::text, 2, '0') || ':' || lpad(((e->>0)::int % 60)::text, 2, '0')
+           || ' | ' || coalesce(e->>1, 'Çakır'),
+           E'\n' order by (e->>0)::int)
+    into sonuc
+    from jsonb_array_elements(gun) e;
+  return coalesce(sonuc, '');
+end $$;
+
 revoke all on function public._cakir_stats(text) from public, anon, authenticated;
 revoke all on function public.cakir_kilit(text) from public;
 revoke all on function public.cakir_alarm(text) from public;
 grant execute on function public.cakir_kilit(text) to anon, authenticated;
 grant execute on function public.cakir_alarm(text) to anon, authenticated;
+revoke all on function public.cakir_alarm_listesi(text) from public;
+grant execute on function public.cakir_alarm_listesi(text) to anon, authenticated;

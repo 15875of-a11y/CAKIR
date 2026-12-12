@@ -8,7 +8,6 @@ import '../cloud/cloud.dart';
 import '../fx/alarm_fx.dart';
 import '../lock.dart';
 import '../models.dart';
-import '../routine.dart';
 import '../util.dart';
 import '../state.dart';
 import '../theme.dart';
@@ -97,24 +96,7 @@ class _AlarmWatcherState extends State<AlarmWatcher> {
 // Alarm ekranı: "oturuyorum" yazana kadar çalar, titrer, yanıp söner.
 // ---------------------------------------------------------------------------
 
-/// Alarmın açıklaması: o bloğa yerleşen işler (başlık, dakika).
-List<(String, int)> alarmPlan(AppState s, AlarmSlot? slot) {
-  final flow = buildDayFlow(s, today());
-  final b = slot?.block;
-  if (b != null) {
-    for (final it in flow.items) {
-      if (identical(it.block, b) || (it.block.start == b.start && it.block.weekday == b.weekday)) {
-        return [for (final t in it.tasks) if (!t.done) (t.title, t.minutes)];
-      }
-    }
-    return const [];
-  }
-  return [
-    for (final it in flow.items)
-      for (final t in it.tasks)
-        if (!t.done) (t.title, t.minutes),
-  ].take(5).toList();
-}
+List<(String, int)> alarmPlan(AppState s, AlarmSlot? slot) => planFor(s, slot, today());
 
 class AlarmScreen extends StatefulWidget {
   const AlarmScreen({super.key, this.slot});
@@ -423,7 +405,7 @@ class LockScreen extends StatefulWidget {
 }
 
 class _LockScreenState extends State<LockScreen> {
-  int _guide = 0; // 0 yok, 1 kilit, 2 alarm
+  int _guide = 0; // 0 yok, 1 kilit, 2 alarm, 3 Saat uygulaması
 
   @override
   void initState() {
@@ -520,6 +502,13 @@ class _LockScreenState extends State<LockScreen> {
                   onTap: () => setState(() => _guide = _guide == 2 ? 0 : 2),
                 ),
                 if (_guide == 2) const _AlarmGuide(),
+                const SizedBox(height: 10),
+                _GuideToggle(
+                  open: _guide == 3,
+                  title: 'Telefonun Saat uygulamasına kur (en sağlam yol)',
+                  onTap: () => setState(() => _guide = _guide == 3 ? 0 : 3),
+                ),
+                if (_guide == 3) const _ClockGuide(),
                 const SizedBox(height: 14),
                 Text(
                   'Neden Kısayollar? Web uygulamaları iOS\'ta diğer uygulamaları kendi başına engelleyemez; Duolingo bunu '
@@ -669,6 +658,74 @@ class _LockGuide extends StatelessWidget {
             Text(
               'İpucu: Çakır\'ı Safari\'de "Ana Ekrana Ekle" ile eklediysen bildirim ve ses daha güvenilir çalışır. '
               'Kilit, uygulamaya bugün hiç girmediysen de kapalı kalır.',
+              style: TextStyle(color: p.faint, fontSize: 11.5, height: 1.4),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ClockGuide extends StatelessWidget {
+  const _ClockGuide();
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    final s = AppScope.of(context);
+    final token = cloud.ingestToken;
+    if (!cloud.signedIn || token == null) return const _NeedCloud();
+    final today = alarmsFor(s, DateTime.now());
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Panel(
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Her sabah Kısayollar Çakır\'dan günün alarmlarını alır ve Saat uygulamasına kurar. '
+              'Saat alarmı sessizde ve kilit ekranında da çalar. Etiketinde bloğun süresi ve planı yazar.',
+              style: TextStyle(color: p.muted, height: 1.4, fontSize: 13),
+            ),
+            const SizedBox(height: 10),
+            Text('Bugün kurulacaklar', style: TextStyle(color: p.muted, fontSize: 12, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 4),
+            if (today.isEmpty)
+              Text('Bugün alarm yok. Haftalık programda bloklara ⏰ ekle.', style: TextStyle(color: p.faint, fontSize: 12.5))
+            else
+              for (final a in today)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 2),
+                  child: Text('${fmtHm(a.minute)}  •  ${clockLabel(s, a, DateTime.now())}', style: const TextStyle(fontSize: 12.5)),
+                ),
+            const Divider(height: 24),
+            const SetupStep(
+              n: 1,
+              text: 'Kısayollar → Otomasyon → + → "Günün Saati" → ilk alarmından önce bir saat (ör. 06:30) → Günlük → "Hemen Çalıştır".',
+            ),
+            const SetupStep(n: 2, text: '"URL\'nin İçeriğini Al" ekle → URL, POST, apikey başlığı ve gövde:'),
+            CopyField(label: 'URL', value: _rpcUrl('cakir_alarm_listesi')),
+            CopyField(label: 'apikey', value: cloud.anonKey),
+            CopyField(label: 'Gövde', value: jsonEncode({'p_token': token})),
+            const SetupStep(n: 3, text: '"Metni Böl" ekle → girdi: URL\'nin İçeriği → ayırıcı: Yeni Satırlar.'),
+            const SetupStep(n: 4, text: '"Her Biri ile Yinele" ekle (Bölünmüş Metin). İçine sırayla:'),
+            const SetupStep(n: 5, text: '"Metni Böl" → girdi: Tekrar Öğesi → ayırıcı: Özel →'),
+            const CopyField(label: 'Ayırıcı', value: ' | '),
+            const SetupStep(n: 6, text: '"Listeden Öğe Al" → İlk Öğe (bu saat). Sonra "Girdiden Tarihleri Al" ekle (saati tarihe çevirir).'),
+            const SetupStep(n: 7, text: 'Bir "Listeden Öğe Al" daha → girdi: Bölünmüş Metin (5. adımdaki) → Son Öğe (bu etiket).'),
+            const SetupStep(
+              n: 8,
+              text: '"Alarm Oluştur" (Saat) ekle → Saat: Tarihler (6. adım) → Etiket: Öğe (7. adım) → "Tekrarla" kapalı.',
+            ),
+            const SetupStep(n: 9, text: 'Bitti. Otomasyonu ▶︎ ile bir kez elle çalıştır; Saat uygulamasında "Çakır • …" alarmları görünmeli.'),
+            const SizedBox(height: 8),
+            Text(
+              'İsteğe bağlı temizlik: en başa "Tüm Alarmları Al" → "Filtrele: Etiket şunu içerir Çakır" → "Alarmı Sil" ekle; '
+              'dünün alarmları birikmez (iOS silmeden önce onay sorabilir). '
+              'Saat alarmı tek dokunuşla susar; "oturuyorum" yazdırmak istersen yukarıdaki Çakır alarmını da açık tut. '
+              'Program değişince Çakır\'ı bir kez açman yeter, ertesi sabah yeni saatler kurulur.',
               style: TextStyle(color: p.faint, fontSize: 11.5, height: 1.4),
             ),
           ],

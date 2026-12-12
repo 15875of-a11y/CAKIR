@@ -410,6 +410,7 @@ Map<String, dynamic> buildStats(AppState s) {
     'am': s.settings.alarmOn ? (alarmMinuteFor(s, now) ?? -1) : -1,
     'so': satToday(s),
     'als': [for (final a in alarmsFor(s, now)) a.minute],
+    'alw': weekAlarms(s, from: now),
     'sm': s.settings.sitAt != null && sameDay(s.settings.sitAt!, now) ? s.settings.sitAt!.hour * 60 + s.settings.sitAt!.minute : -1,
   };
 }

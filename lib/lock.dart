@@ -1,4 +1,5 @@
 import 'models.dart';
+import 'routine.dart';
 import 'state.dart';
 import 'util.dart';
 
@@ -109,4 +110,48 @@ bool isSitWord(String v) {
       .replaceAll('ç', 'c')
       .replaceAll(RegExp(r'[^a-z ]'), '');
   return n == 'oturuyorum' || n == 'tamam oturuyorum' || n == 'oturdum' || n == 'hazirim' || n == 'tamam hazirim';
+}
+
+/// Alarmın açıklaması: o bloğa yerleşen işler (başlık, dakika).
+List<(String, int)> planFor(AppState s, AlarmSlot? slot, DateTime day) {
+  final flow = buildDayFlow(s, dayOf(day));
+  final b = slot?.block;
+  if (b != null) {
+    for (final it in flow.items) {
+      if (identical(it.block, b) || (it.block.start == b.start && it.block.weekday == b.weekday)) {
+        return [
+          for (final t in it.tasks)
+            if (!t.done) (t.title, t.minutes),
+        ];
+      }
+    }
+    return const [];
+  }
+  return [
+    for (final it in flow.items)
+      for (final t in it.tasks)
+        if (!t.done) (t.title, t.minutes),
+  ].take(5).toList();
+}
+
+/// Saat uygulamasındaki alarmın etiketi: "Çakır • Evde çalışma 3 sa: Çokgenler, Tepkime Hızı"
+String clockLabel(AppState s, AlarmSlot a, DateTime day) {
+  final b = a.block;
+  final head = b == null ? 'Çakır • Çalışma saati' : 'Çakır • ${b.name} ${fmtMinutes(b.length)}';
+  final plan = planFor(s, a, day);
+  var label = plan.isEmpty ? head : '$head: ${plan.map((e) => e.$1).join(', ')}';
+  if (label.length > 90) label = '${label.substring(0, 88)}…';
+  return label.replaceAll('|', '/').replaceAll('\n', ' ');
+}
+
+/// Önümüzdeki 7 günün alarmları: 'YYYY-AA-GG' → [[dakika, etiket], ...]
+Map<String, List<List<Object>>> weekAlarms(AppState s, {DateTime? from}) {
+  final d0 = dayOf(from ?? DateTime.now());
+  return {
+    for (var i = 0; i < 7; i++)
+      if (d0.add(Duration(days: i)) case final d)
+        d.toIso8601String().substring(0, 10): [
+          for (final a in alarmsFor(s, d)) [a.minute, clockLabel(s, a, d)],
+        ],
+  };
 }

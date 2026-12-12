@@ -480,6 +480,11 @@ Felsefe | Performans 1 | 15.01.2027 | -''')) {
     expect(currentSlot(s, now: at)!.detail, contains(fmtHm(b.end)));
     final back = RoutineBlock.fromJson(b.toJson());
     expect(back.alarm, isTrue);
+    // Saat uygulaması için: önümüzdeki 7 günün alarmları etiketleriyle.
+    final w = weekAlarms(s, from: mon);
+    expect(w.length, 7);
+    final monList = w['2026-12-14']!;
+    expect(monList.any((e) => e[0] == b.start && (e[1] as String).startsWith('Çakır • ${b.name}')), isTrue);
     final st = buildStats(s);
     expect(st['gl'], isTrue);
     expect(st.containsKey('gx'), isTrue);
