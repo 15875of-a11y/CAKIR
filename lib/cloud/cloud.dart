@@ -10,6 +10,7 @@ import '../models.dart';
 import '../state.dart';
 import '../util.dart';
 import 'admin_data.dart';
+import '../sync_merge.dart';
 import 'admin_source.dart';
 import 'app_usage.dart';
 
@@ -471,10 +472,12 @@ class Cloud extends ChangeNotifier {
     _localAt ??= DateTime.tryParse(_prefs!.getString(_localAtKey) ?? '')?.toUtc() ?? _state?.loadedSavedAt?.toUtc();
   }
 
-  /// Cihazlar arası eşitleme: bulutta daha yeni sürüm varsa çeker, bu cihazda
-  /// yeni değişiklik varsa yükler. İkisi de değiştiyse en son değişen kazanır.
+  /// Cihazlar arası eşitleme: buluttaki veriyle bu cihazdakini BİRLEŞTİRİR,
+  /// sonucu hem buraya hem buluta yazar. Hiçbir cihazın verisi ezilmez.
   Future<void> sync() => _running ??= _sync().whenComplete(() => _running = null);
   Future<void>? _running;
+
+  static const _rescueKey = 'cakir_eski_birlesti';
 
   Future<void> _sync() async {
     final st = _state;
@@ -484,51 +487,50 @@ class Cloud extends ChangeNotifier {
       final head = await _safe(() => db!.from('backups').select('updated_at').eq('user_id', me!.id).maybeSingle());
       final remoteAt = head == null ? null : DateTime.parse(head['updated_at'] as String).toUtc();
       final localDirty = _localAt != null && (_syncedAt == null || _localAt!.isAfter(_syncedAt!));
-      final remoteNewer = remoteAt != null && (_syncedAt == null || remoteAt.isAfter(_syncedAt!.add(const Duration(seconds: 1))));
+      final rescue = _prefs?.getBool(_rescueKey) != true;
+      final remoteChanged = remoteAt != null && (_syncedAt == null || remoteAt.isAfter(_syncedAt!.add(const Duration(seconds: 1))));
+      if (!remoteChanged && !localDirty && !_backupDirty && !rescue) return;
 
-      if (remoteNewer) {
-        var pull = !localDirty || remoteAt.isAfter(_localAt!);
-        if (_syncedAt == null) {
-          // Bu cihaz ilk kez eşitleniyor: veri çoğunluğu buluttaysa onu al.
-          final j = await _safe(() => db!.from('backups').select('data').eq('user_id', me!.id).maybeSingle());
-          if (j == null) return;
-          final data = j['data'] as Map<String, dynamic>;
-          int n(String k) => ((data[k] ?? const []) as Iterable).length;
-          final remoteScore = n('tasks') + n('logs') + ((data['progress'] ?? const {}) as Map).length + n('exams') + n('hw') + n('sx');
-          pull = remoteScore > st.contentScore || remoteAt.isAfter(_localAt ?? DateTime(2000));
-          if (pull) {
-            await _applyRemote(data, remoteAt);
-            return;
-          }
-        } else if (pull) {
-          final j = await _safe(() => db!.from('backups').select('data').eq('user_id', me!.id).maybeSingle());
-          if (j == null) return;
-          await _applyRemote(j['data'] as Map<String, dynamic>, remoteAt);
-          return;
+      var local = st.backupJson();
+      // Bir kereye mahsus: önceki sürümün eşitlemesinden önce saklanan veriyi de geri kat.
+      if (rescue) {
+        final old = _prefs?.getString('cakir_state_v1_eski');
+        if (old != null) {
+          try {
+            local = mergeBackups(local, jsonDecode(old) as Map<String, dynamic>);
+          } catch (_) {}
         }
       }
-      if (localDirty || remoteAt == null || _backupDirty) await uploadBackup();
+      Map<String, dynamic>? remote;
+      if (remoteAt != null) {
+        final j = await _safe(() => db!.from('backups').select('data').eq('user_id', me!.id).maybeSingle());
+        if (j == null) return; // okunamadı: bir dahaki sefere
+        remote = Map<String, dynamic>.from(j['data'] as Map);
+      }
+      final merged = remote == null ? local : mergeBackups(local, remote);
+      if (!sameBackup(merged, st.backupJson())) _applyLocal(merged);
+      if (remote == null || !sameBackup(merged, remote)) {
+        await uploadBackup();
+      } else {
+        _backupDirty = false;
+        _setSynced(remoteAt!);
+      }
+      if (rescue) await _prefs?.setBool(_rescueKey, true);
+      notifyListeners();
     } catch (e) {
       debugPrint('ÇAKIR eşitleme: $e');
     }
   }
 
-  Future<void> _applyRemote(Map<String, dynamic> data, DateTime remoteAt) async {
-    final st = _state!;
-    await st.keepSnapshot();
+  void _applyLocal(Map<String, dynamic> data) {
     _applyingRemote = true;
     try {
-      st.importBackup(jsonEncode(data));
+      _state!.importBackup(jsonEncode(data));
     } catch (e) {
       debugPrint('ÇAKIR eşitleme: $e');
     } finally {
       _applyingRemote = false;
     }
-    _localAt = remoteAt;
-    _prefs?.setString(_localAtKey, remoteAt.toIso8601String());
-    _backupDirty = false;
-    _setSynced(remoteAt);
-    notifyListeners();
   }
 
   /// Buluttaki yedeğin tarihi (yoksa null).
@@ -540,7 +542,8 @@ class Cloud extends ChangeNotifier {
   Future<void> restoreBackup() async {
     final j = await db!.from('backups').select('data, updated_at').eq('user_id', me!.id).maybeSingle();
     if (j == null) throw const FormatException('Bulutta yedek yok.');
-    await _applyRemote(j['data'] as Map<String, dynamic>, DateTime.parse(j['updated_at'] as String).toUtc());
+    _applyLocal(mergeBackups(_state!.backupJson(), Map<String, dynamic>.from(j['data'] as Map)));
+    await uploadBackup();
   }
 
   // -------------------------------------------------------------------------

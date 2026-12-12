@@ -210,6 +210,9 @@ class AppState extends ChangeNotifier {
         for (final e in ((j['school'] ?? <String, dynamic>{}) as Map<String, dynamic>).entries)
           e.key: SchoolMark.fromJson(e.value as Map<String, dynamic>),
       });
+    deleted
+      ..clear()
+      ..addAll({for (final e in ((j['del'] ?? <String, dynamic>{}) as Map<String, dynamic>).entries) e.key: e.value as String});
     _statsDirty = true;
   }
 
@@ -232,20 +235,27 @@ class AppState extends ChangeNotifier {
     if (absentExcused + absentUnexcused > 0) 'dv': [absentExcused, absentUnexcused],
     if (yearAverages.isNotEmpty) 'ys': {for (final e in yearAverages.entries) '${e.key}': e.value},
     if (homework.isNotEmpty) 'hw': [for (final h in homework) h.toJson()],
+    if (deleted.isNotEmpty) 'del': deleted,
   };
+
+  /// Silinen kayıtların kimlikleri (eşitlemede diğer cihazdan geri gelmesin).
+  final Map<String, String> deleted = {};
+
+  void _forget(Iterable<String> ids) {
+    final now = DateTime.now().toIso8601String();
+    for (final id in ids) {
+      deleted[id] = now;
+    }
+  }
+
+  /// Eşitleme için tam yedek (JSON nesnesi).
+  Map<String, dynamic> backupJson() => jsonDecode(exportBackup()) as Map<String, dynamic>;
 
   /// Bu cihazdaki kaydın son yazılma anı (yüklemede okunur; eşitleme için).
   DateTime? loadedSavedAt;
 
   /// Verinin büyüklüğü: ilk eşitlemede hangi cihazın verisi "asıl" sayılacak.
   int get contentScore => tasks.length + logs.length + progress.length + mockExams.length + homework.length + schoolExams.length;
-
-  /// Eşitlemeden önce bu cihazdaki veriyi güvenceye al.
-  Future<void> keepSnapshot() async {
-    try {
-      await _prefs?.setString('${_key}_eski', jsonEncode(toJson()));
-    } catch (_) {}
-  }
 
   void _changed() {
     _statsDirty = true;
@@ -283,6 +293,13 @@ class AppState extends ChangeNotifier {
   }
 
   void resetAll() {
+    _forget([
+      for (final x in tasks) x.id,
+      for (final x in logs) x.id,
+      for (final x in mockExams) x.id,
+      for (final x in homework) x.id,
+      for (final x in schoolExams) x.id,
+    ]);
     settings = Settings(onboarded: true);
     progress.clear();
     logs.clear();
@@ -364,6 +381,7 @@ class AppState extends ChangeNotifier {
 
   void removeSchoolExam(String id) {
     schoolExams.removeWhere((e) => e.id == id);
+    _forget([id]);
     _changed();
   }
 
@@ -587,6 +605,7 @@ class AppState extends ChangeNotifier {
 
   void removeLog(String id) {
     logs.removeWhere((l) => l.id == id);
+    _forget([id]);
     _changed();
   }
 
@@ -660,6 +679,7 @@ class AppState extends ChangeNotifier {
 
   void removeTask(String id) {
     tasks.removeWhere((t) => t.id == id);
+    _forget([id]);
     _changed();
   }
 
@@ -738,6 +758,10 @@ class AppState extends ChangeNotifier {
   /// Bugünden itibaren otomatik planı yeniden üretir.
   int generatePlan() {
     final from = today();
+    _forget([
+      for (final t in tasks)
+        if (t.auto && !t.done && !t.date.isBefore(from)) t.id,
+    ]);
     tasks.removeWhere((t) => t.auto && !t.done && !t.date.isBefore(from));
     final created = Planner(this).build(from, settings.planDays);
     tasks.addAll(created);
@@ -801,6 +825,7 @@ class AppState extends ChangeNotifier {
 
   void removeMockExam(String id) {
     mockExams.removeWhere((m) => m.id == id);
+    _forget([id]);
     _changed();
   }
 
@@ -844,6 +869,7 @@ class AppState extends ChangeNotifier {
 
   void removeHomework(String id) {
     homework.removeWhere((x) => x.id == id);
+    _forget([id]);
     _changed();
   }
 

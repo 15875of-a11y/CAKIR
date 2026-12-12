@@ -18,6 +18,7 @@ import 'package:cakir/session.dart';
 import 'package:cakir/util.dart';
 import 'package:cakir/school.dart';
 import 'package:cakir/state.dart';
+import 'package:cakir/sync_merge.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 AppState _state() {
@@ -469,5 +470,30 @@ Felsefe | Performans 1 | 15.01.2027 | -''')) {
     final st = buildStats(s);
     expect(st['gl'], isTrue);
     expect(st.containsKey('gx'), isTrue);
+  });
+
+  test('eşitleme: iki cihazın verisi birleşir, hiçbiri ezilmez, silinen geri gelmez', () {
+    final tablet = _state(), phone = _state();
+    // Tablette çalışma kaydı ve bitmiş görev, telefonda ayrı bir deneme.
+    tablet.logs.add(StudyLog(id: 'log-tablet', date: DateTime(2026, 12, 10), minutes: 90, questions: 60));
+    final t = tablet.tasks.isNotEmpty ? tablet.tasks.first : null;
+    if (t != null) t.done = true;
+    phone.mockExams.add(MockExam(id: 'exam-phone', date: DateTime(2026, 12, 11), kind: 'TYT', name: 'Deneme', scores: {'tur': const Score(30, 4)}));
+    tablet.updateSettings((x) => x.goal = Goal(program: 'Tıp', type: 'SAY', rank: 500));
+    final a = tablet.backupJson(), b = phone.backupJson();
+    final m1 = mergeBackups(a, b), m2 = mergeBackups(b, a);
+    for (final m in [m1, m2]) {
+      expect((m['logs'] as List).any((l) => l['id'] == 'log-tablet'), isTrue);
+      expect((m['exams'] as List).any((x) => x['id'] == 'exam-phone'), isTrue);
+      expect((m['settings'] as Map)['goal'], isNotNull);
+      if (t != null) expect((m['tasks'] as List).firstWhere((x) => x['id'] == t.id)['dn'], isTrue);
+    }
+    // Birleşmiş veri iki cihaza yüklenince aynı olur, tekrar birleştirmek değiştirmez.
+    phone.importBackup(jsonEncode(m1));
+    expect(sameBackup(mergeBackups(phone.backupJson(), m1), phone.backupJson()), isTrue);
+    // Telefonda silinen kayıt, tabletin eski verisiyle birleşince geri gelmez.
+    phone.removeLog('log-tablet');
+    final m3 = mergeBackups(phone.backupJson(), a);
+    expect((m3['logs'] as List).any((l) => l['id'] == 'log-tablet'), isFalse);
   });
 }
