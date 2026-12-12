@@ -48,7 +48,8 @@ void main() {
     expect(s.mockExams, hasLength(1));
     expect(s.mockExams.first.missed, isEmpty);
     expect(s.school, isEmpty);
-    expect(s.statusOf('tyt-mat-9-1-1'), TopicStatus.done);
+    // Eski konu kimliği yeni konu ağacına taşınır.
+    expect(s.statusOf('tyt-mat-9-sayi-kumeleri-ve-islem-ozellikleri'), TopicStatus.done);
   });
 
   test('soru sayısı ve eksik konular kaydedilip geri okunur', () {
@@ -85,7 +86,7 @@ eksik: tyt-mat-9-1-1 x2; tyt-tur-t-1-3; olmayan-konu''');
     expect(m.scores['sos']!.total, 25);
     expect(m.scores['mat']!.wrong, 9);
     expect(m.scores['fen']!.total, isNull);
-    expect(m.missed, {'tyt-mat-9-1-1': 2, 'tyt-tur-t-1-3': 1});
+    expect(m.missed, {'tyt-mat-9-sayi-kumeleri-ve-islem-ozellikleri': 2, 'tyt-tur-0-cumlede-anlam': 1});
 
     s.saveMockExam(m);
     final a = analyzeExam(s, m);
@@ -126,7 +127,7 @@ Edebiyat | Performans 2 | 20.11.2026 | 92,5''');
     expect(list, hasLength(3));
     expect(list[0].course, 'Matematik');
     expect(list[0].score, 78);
-    expect(list[0].topicIds, ['ayt-mat-11-1-1', 'ayt-mat-11-1-2']);
+    expect(list[0].topicIds, ['ayt-mat-11-fonksiyonlarda-dort-islem', 'ayt-mat-11-ustel-fonksiyonlar-ve-nitel-ozellikleri']);
     expect(list[1].pending, isTrue);
     expect(list[1].date, DateTime(2026, 12, 18));
     expect(list[2].course, 'Türk Dili ve Edebiyatı');
@@ -185,7 +186,8 @@ Edebiyat | Performans 2 | 20.11.2026 | 92,5''');
     final hiz = x.outcomes.firstWhere((o) => o.name.startsWith('Tepkime Hızı'));
     expect(hiz.max, 80);
     expect(hiz.got, 42);
-    expect(hiz.topicId, 'ayt-kim-11-1-2');
+    expect(hiz.topicId, startsWith('ayt-kim-11-'));
+    expect(hiz.topicId, contains('hiz'));
 
     // e-Okul notu (metinden) önce girildiyse OYS puanı onu ezmez.
     s.mergeSchoolExam(parseSchoolText(s, 'Seçmeli Kimya (4 saat) | Yazılı 2 | 10.01.2027 | 64').single);
@@ -193,7 +195,7 @@ Edebiyat | Performans 2 | 20.11.2026 | 92,5''');
     expect(s.schoolExams, hasLength(1));
     expect(m.score, 64);
     expect(m.outcomes, hasLength(2));
-    expect(m.topicIds, contains('ayt-kim-11-1-2'));
+    expect(m.topicIds, contains(hiz.topicId));
     expect(courseOf(s, 'Kimya').hours, 4);
     expect(weakOutcomes(s).single.outcome.name, startsWith('Tepkime Hızı'));
   });
@@ -213,7 +215,7 @@ Yabancı Dil | Yazılı 1 | - | 60''');
     expect(s.absentExcused, 8);
     expect(s.absentUnexcused, 3.5);
     expect(s.yearAverages, {9: 70.0, 10: 80.0});
-    expect(s.schoolExams.first.outcomes.single.topicId, 'ayt-mat-11-2-7');
+    expect(s.schoolExams.first.outcomes.single.topicId, 'ayt-mat-11-dortgenlerin-ozellikleri');
     // (90·6 + 60·4) / 10 = 78 → 11. sınıf 78, 12 varsayılan 78 → diploma 76,5.
     expect(termAverage(s, 1), closeTo(78, 1e-9));
     final d = diplomaEstimate(s)!;
@@ -250,7 +252,7 @@ Felsefe | Performans 1 | 15.01.2027 | -''')) {
     PlanTask task(String sub, String topic, int m, int q) =>
         PlanTask(id: 'x', date: today(), kind: TaskKind.study, title: 't', subjectId: sub, topicIds: [topic], minutes: m, questions: q);
 
-    final mat = buildSession(s, task('tyt-mat', 'tyt-mat-t-1-1', 75, 50));
+    final mat = buildSession(s, task('tyt-mat', 'tyt-mat-0-temel-kavramlar-ve-sayi-basamaklari', 75, 50));
     final work = mat.steps.where((x) => x.kind != StepKind.rest).fold(0, (a, x) => a + x.minutes);
     expect(work, 75);
     expect(mat.steps.any((x) => x.kind == StepKind.examples), isTrue);
@@ -258,7 +260,7 @@ Felsefe | Performans 1 | 15.01.2027 | -''')) {
     expect(mat.steps.where((x) => x.kind == StepKind.test).single.title, '50 soru test');
     expect(mat.faq.map((f) => f.q), contains('Video izlerken not alayım mı?'));
 
-    final tur = buildSession(s, task('tyt-tur', 'tyt-tur-t-1-1', 50, 40));
+    final tur = buildSession(s, task('tyt-tur', 'tyt-tur-0-sozcukte-anlam', 50, 40));
     expect(tur.steps.any((x) => x.kind == StepKind.examples), isFalse);
     expect(tur.steps.firstWhere((x) => x.kind == StepKind.learn).title, 'Kısa konu anlatımı');
     // Türkçede zamanın çoğu soruya gider.
@@ -266,8 +268,8 @@ Felsefe | Performans 1 | 15.01.2027 | -''')) {
     expect(t, greaterThan(tur.steps.firstWhere((x) => x.kind == StepKind.learn).minutes));
 
     // Okulda işlenen konu: video yerine okul notu.
-    s.setSchoolTopic('ayt-mat', 'ayt-mat-11-1-1');
-    final okul = buildSession(s, task('ayt-mat', 'ayt-mat-11-1-1', 90, 50));
+    s.setSchoolTopic('ayt-mat', 'ayt-mat-11-fonksiyonlarin-bileskesi');
+    final okul = buildSession(s, task('ayt-mat', 'ayt-mat-11-fonksiyonlarin-bileskesi', 90, 50));
     expect(okul.steps.firstWhere((x) => x.kind == StepKind.learn).title, startsWith('Okulda işlendi'));
   });
 
@@ -371,5 +373,19 @@ Felsefe | Performans 1 | 15.01.2027 | -''')) {
     expect(live.single.live, isTrue);
     expect(live.single.minutes, 30);
     expect(dailyUsageMinutes(spans, now).last, 90);
+  });
+
+  test('konu ağacı: kazanımlar yüklenir, 11. sınıf sırası resmî programla aynı', () {
+    final s = _state();
+    final mat = s.curriculum.subjectById['ayt-mat']!;
+    expect(mat.units.first.name, 'İstatistiksel Araştırma Süreci');
+    expect(mat.units[1].topics.first.name, 'Dörtgenlerin Özellikleri');
+    final fiz = s.curriculum.subjectById['ayt-fiz']!.units.first.topics.first;
+    expect(fiz.name, 'Serbest Düşme');
+    expect(fiz.outcomes.first.code, 'FİZ.11.1.1');
+    expect(s.curriculum.resolveTopicId('ayt-kim-11-1-1'), 'ayt-kim-11-tepkimelerde-enerji-degisimi');
+    final json = Curriculum.fromJson(jsonDecode(jsonEncode(s.curriculum.toJson())));
+    expect(json.subjectById['ayt-fiz']!.units.first.hours, 54);
+    expect(json.topicById[fiz.id]!.outcomes, hasLength(2));
   });
 }

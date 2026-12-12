@@ -9,7 +9,7 @@
 #   tuzak: sık yapılan hata
 # Satırlar tekrar edebilir.
 
-= ayt-mat-11-1-1
+= ayt-mat-11-fonksiyonlarda-dort-islem
 ozet: İki fonksiyonu toplamak, çarpmak, bölmek ve iç içe (bileşke) yazmak.
 on: Fonksiyon tanımı, tanım ve görüntü kümesi (10. sınıf)
 on: Fonksiyon grafiği okumak, f(a) değerini grafikten bulmak
@@ -27,7 +27,7 @@ madde: Parçalı fonksiyonlarda bileşke alabiliyorum
 tuzak: f(g(x)) yerine g(f(x)) hesaplamak.
 tuzak: f/g'de g(x)=0 olan değerleri tanım kümesinde bırakmak.
 
-= ayt-mat-11-1-2
+= ayt-mat-11-ustel-fonksiyonlar-ve-nitel-ozellikleri
 ozet: aˣ biçimindeki fonksiyonlar, grafikleri ve doğal sabit e.
 on: Üslü sayılar ve üslü ifadelerin kuralları (9. sınıf)
 on: Fonksiyon grafiği, artan–azalan fonksiyon
@@ -41,7 +41,7 @@ madde: Grafiği öteleme (y=aˣ⁺ᵏ+m) yapabiliyorum
 madde: Büyüme–azalma problemlerini üstel modelle kurabiliyorum
 tuzak: Tabanı negatif ya da 1 olan ifadeyi üstel fonksiyon sanmak.
 
-= ayt-mat-11-1-3
+= ayt-mat-11-logaritmik-fonksiyonlar-ve-nitel-ozellik
 ozet: Logaritma, üstel fonksiyonun tersidir: log_a(b)=c ⇔ aᶜ=b.
 on: Üstel fonksiyon ve ters fonksiyon
 on: Üslü sayı kuralları
@@ -58,7 +58,7 @@ madde: Basamak sayısı sorularında log kullanabiliyorum
 tuzak: log(a+b)'yi log a + log b sanmak.
 tuzak: İçeriğin pozitif olma koşulunu unutmak.
 
-= ayt-mat-11-1-4
+= ayt-mat-11-ustel-ve-logaritmik-fonksiyonlarla-denkl
 ozet: Bilinmeyenin üste veya logaritma içinde olduğu denklemleri çözmek.
 on: Logaritma özellikleri
 on: İkinci dereceden denklemler (çarpanlara ayırma, değişken değiştirme)
@@ -72,33 +72,7 @@ madde: Logaritmik denklemde tanım koşulunu kontrol ederek kök eleyebiliyorum
 madde: Kökler toplamı/çarpımı sorularını çözebiliyorum
 tuzak: Tanım koşulunu sağlamayan kökü cevap olarak işaretlemek.
 
-= ayt-mat-11-1-5
-ozet: Üstel ve logaritmik ifadelerle kurulan eşitsizlikler.
-on: Üstel ve logaritmik denklemler
-on: Eşitsizlik çözme ve işaret tablosu (10. sınıf)
-dinle: Taban 0 ile 1 arasındaysa eşitsizlik yönünün döndüğünü ayrıca vurgulamasını bekle, not al.
-dinle: Logaritmik eşitsizlikte çözüm kümesini tanım koşuluyla kesiştirmeyi unutma.
-sor: Taban bilinmeyense (ör. log_x) hangi durumları ayrı ayrı incelemeliyiz?
-sor: Çözüm kümesini tanım kümesiyle kesiştirmeyi pratikte nasıl hızlandırırız?
-madde: Tabana göre eşitsizlik yönünü doğru belirleyebiliyorum
-madde: Tanım kümesi ile çözüm kümesini kesiştirebiliyorum
-madde: Tam sayı çözüm sayısı sorularını çözebiliyorum
-tuzak: Taban 1'den küçükken yönü çevirmemek.
-
-= ayt-mat-11-2-1
-ozet: Açının yönü, birim çember ve derece–radyan dönüşümü.
-on: Açı ölçüleri ve çember (9–10. sınıf geometri)
-on: π sayısı ve çemberin çevresi
-dinle: Pozitif yönün saat yönünün tersi olduğuna dikkat et.
-dinle: Esas ölçü bulurken 360° (2π) katlarının nasıl atıldığını izle.
-sor: Radyan neden derece yerine tercih ediliyor, avantajı ne?
-sor: Negatif bir açının esas ölçüsünü bulurken kısa bir yol var mı?
-madde: Dereceyi radyana ve radyanı dereceye çevirebiliyorum
-madde: Yönlü açıyı birim çember üzerinde gösterebiliyorum
-madde: Esas ölçü bulabiliyorum
-tuzak: Negatif açının esas ölçüsünü negatif bırakmak.
-
-= ayt-mat-11-2-2
+= ayt-mat-11-trigonometrik-fonksiyonlar-ve-nitel-ozel
 ozet: sin, cos, tan, cot fonksiyonları, birim çember ve bölgelere göre işaretleri.
 on: Dik üçgende trigonometrik oranlar (10. sınıf)
 on: Yönlü açılar ve birim çember
@@ -114,34 +88,7 @@ madde: Temel özdeşlikleri (sin²+cos²=1, tan·cot=1) kullanabiliyorum
 madde: Sıralama sorularını çözebiliyorum
 tuzak: 2. bölgede cos'un işaretini pozitif almak.
 
-= ayt-mat-11-2-3
-ozet: Trigonometrik fonksiyonların grafikleri, periyot, genlik ve öteleme.
-on: Trigonometrik fonksiyonlar ve birim çember
-on: Fonksiyon grafiklerinde öteleme
-dinle: y=a·sin(bx+c)+d'de her parametrenin grafiği nasıl değiştirdiğini ayrı not al.
-dinle: Periyot formülünün (2π/|b|, tan için π/|b|) nereden geldiğini izle.
-sor: Grafikten bakarak denklemi yazarken hangi noktadan başlamak en kolayı?
-sor: Mutlak değerli trigonometrik fonksiyonun periyodu neden yarıya iner?
-madde: sin, cos, tan grafiklerini çizebiliyorum
-madde: Periyot ve genlik bulabiliyorum
-madde: Grafikten fonksiyonun denklemini bulabiliyorum
-madde: En büyük–en küçük değer sorularını çözebiliyorum
-tuzak: tan'ın periyodunu 2π almak.
-
-= ayt-mat-11-2-4
-ozet: sin(a±b), cos(a±b), tan(a±b) ve iki kat / yarım açı formülleri.
-on: Trigonometrik fonksiyonlar, indirgeme, temel özdeşlikler
-dinle: Formülleri tek tek ezberlemek yerine cos(a−b)'den diğerlerinin nasıl türediğini izle.
-dinle: cos2x'in üç farklı yazılışını not al ve hangisinin ne zaman seçildiğine dikkat et.
-sor: cos2x'in hangi biçimini kullanacağımızı soruya bakıp nasıl anlarız?
-sor: 15° ya da 75° gibi açıların değerini bulurken hangi ayrıştırma en kısası?
-madde: Toplam–fark formüllerini uygulayabiliyorum
-madde: İki kat açı formüllerini (sin2x, cos2x, tan2x) kullanabiliyorum
-madde: Yarım açı formülleriyle sadeleştirme yapabiliyorum
-madde: Özdeşlik ispatı/sadeleştirme sorularını çözebiliyorum
-tuzak: sin(a+b)'yi sin a + sin b sanmak.
-
-= ayt-mat-11-2-5
+= ayt-mat-11-trigonometrik-fonksiyonlarla-denklemler
 ozet: sin x=a, cos x=a, tan x=a biçimindeki denklemlerin çözüm kümeleri.
 on: Trigonometrik fonksiyonlar, birim çember, toplam–fark formülleri
 on: İkinci dereceden denklem çözme
@@ -155,7 +102,7 @@ madde: Değişken değiştirerek ikinci dereceden trigonometrik denklem çözebi
 madde: Kökler toplamı sorularını çözebiliyorum
 tuzak: |a|>1 olan sin x=a denklemine kök aramak.
 
-= ayt-mat-11-2-6
+= ayt-mat-11-cokgenlerin-siniflandirilmasi
 ozet: Çokgenlerde iç ve dış açılar, köşegen sayısı, düzgün çokgenler.
 on: Üçgende açılar ve alan (9–10. sınıf)
 on: Paralel doğrularda açılar
@@ -169,7 +116,7 @@ madde: Düzgün çokgenlerde açı ve kenar ilişkilerini kullanabiliyorum
 madde: Düzgün altıgen alan/uzunluk sorularını çözebiliyorum
 tuzak: Köşegen formülünde n(n−3)/2 yerine n(n−1)/2 kullanmak.
 
-= ayt-mat-11-2-7
+= ayt-mat-11-dortgenlerin-ozellikleri
 ozet: Yamuk, paralelkenar, eşkenar dörtgen, dikdörtgen, kare ve deltoidin özellikleri.
 on: Üçgende benzerlik, alan, Pisagor
 on: Çokgenlerde açı bilgisi
@@ -183,7 +130,7 @@ madde: Yamukta orta taban ve benzerlik sorularını çözebiliyorum
 madde: Yardımcı çizimle dörtgen sorusunu üçgene indirebiliyorum
 tuzak: Eşkenar dörtgenin köşegenlerini eşit sanmak.
 
-= ayt-mat-11-3-1
+= ayt-mat-11-iki-nicel-degiskenli-veriler
 ozet: İki nicel değişken arasındaki ilişkiyi tablo ve grafikle incelemek.
 on: Veri, merkezi eğilim ve yayılım ölçüleri (9–10. sınıf)
 dinle: Bağımlı ve bağımsız değişken ayrımını örneklerle not al.
@@ -195,35 +142,7 @@ madde: İki değişkenli veriyi tabloya ve grafiğe aktarabiliyorum
 madde: Araştırma sorusu kurup veri toplama planı yapabiliyorum
 tuzak: İlişkiyi nedensellik olarak yorumlamak.
 
-= ayt-mat-11-3-2
-ozet: Serpme diyagramı çizip ilişkinin yönünü ve gücünü (korelasyon) yorumlamak.
-on: İki nicel değişkenli veriler
-on: Doğru denklemi ve eğim (10. sınıf)
-dinle: Pozitif, negatif ve ilişkisiz serpme diyagramı örneklerini çizerek not al.
-dinle: Korelasyon katsayısının −1 ile 1 arasında olduğunu ve 0'a yakınlığın anlamını izle.
-sor: Korelasyon katsayısı 0 ise iki değişken arasında hiç ilişki yok mu demektir?
-sor: Eğilim doğrusunu göz kararı çizerken nelere dikkat etmeliyiz?
-madde: Serpme diyagramı çizebiliyorum
-madde: İlişkinin yönünü ve gücünü yorumlayabiliyorum
-madde: Eğilim doğrusuyla tahmin yapabiliyorum
-madde: Korelasyon ile nedensellik farkını açıklayabiliyorum
-tuzak: Güçlü korelasyonu neden-sonuç sanmak.
-
-= ayt-fiz-11-1-1
-ozet: Bir cismin hareketini başka bir hareketli gözlemciye göre tanımlamak.
-on: Vektörler, vektörlerde toplama–çıkarma (9–10. sınıf)
-on: Sabit hızlı hareket, konum–zaman grafikleri
-dinle: "Gözlemciye göre hız = cismin hızı − gözlemcinin hızı" formülünü vektörel olarak yazmasına dikkat et.
-dinle: Nehir ve yüzücü/kayık problemlerinde akıntının etkisini ayrı not al.
-sor: Nehirde karşıya en kısa sürede geçmek ile en kısa yoldan geçmek neden farklı?
-sor: Yağmur damlası soruları neden bağıl hareketle çözülüyor?
-madde: Bağıl hızı vektörel olarak bulabiliyorum
-madde: Aynı ve zıt yönlü hareketlerde bağıl hızı hesaplayabiliyorum
-madde: Nehir–kayık problemlerini çözebiliyorum
-madde: Yere göre ve gözlemciye göre hızı ayırt edebiliyorum
-tuzak: Hızları vektörel değil, sayı gibi toplamak.
-
-= ayt-fiz-11-1-2
+= ayt-fiz-11-newton-hareket-yasalari
 ozet: Newton yasalarını sürtünmeli yüzey, eğik düzlem, makara ve bağlı cisimlere uygulamak.
 on: Kuvvet, net kuvvet, serbest cisim diyagramı (9. sınıf)
 on: İvmeli hareket ve hız–zaman grafikleri (10. sınıf)
@@ -239,80 +158,7 @@ madde: Asansör (görünür ağırlık) sorularını çözebiliyorum
 madde: İp gerilmesini bulabiliyorum
 tuzak: Sürtünme kuvvetini her zaman μmg almak (eğik düzlemde μmg·cosθ).
 
-= ayt-fiz-11-1-3
-ozet: Yatay ve eğik atışta hareketi yatay (sabit hız) ve düşey (serbest düşme) olarak ayırmak.
-on: Serbest düşme ve düşey atış (10. sınıf)
-on: Vektörü bileşenlerine ayırma, sin–cos
-dinle: Yatay ve düşey hareketin birbirinden bağımsız olduğunu, ortak olanın sadece zaman olduğunu not al.
-dinle: Eğik atışta tepe noktasında düşey hızın sıfır, yatay hızın sabit olduğunu izle.
-sor: Menzil neden 45°'de en büyük oluyor?
-sor: Hava direnci olsaydı yörünge nasıl değişirdi?
-madde: Yatay atışta uçuş süresi ve menzili bulabiliyorum
-madde: Eğik atışta maksimum yükseklik ve menzili bulabiliyorum
-madde: Hızın herhangi bir andaki büyüklük ve yönünü bulabiliyorum
-madde: Tamamlayıcı açılarda menzil eşitliğini kullanabiliyorum
-tuzak: Tepe noktasında hızı sıfır sanmak.
-
-= ayt-fiz-11-1-4
-ozet: İş, kinetik ve potansiyel enerji, enerji korunumu ve sürtünmenin etkisi.
-on: İş, güç, enerji temel kavramları (9. sınıf)
-on: Newton yasaları
-dinle: İşin kuvvet ile yer değiştirmenin aynı doğrultudaki bileşenine bağlı olduğunu not al.
-dinle: "Net iş = kinetik enerji değişimi" teoreminin nasıl kullanıldığını izle.
-dinle: Sürtünmeli durumda kaybolan enerjinin ısıya dönüştüğünü vurgulamasına dikkat et.
-sor: Enerji korunumu ile iş–enerji teoremini hangi sorularda tercih etmeliyiz?
-sor: Yay potansiyel enerjisi neden ½kx² oluyor?
-madde: Kuvvetin yaptığı işi hesaplayabiliyorum
-madde: İş–enerji teoremini uygulayabiliyorum
-madde: Mekanik enerji korunumunu kullanabiliyorum
-madde: Sürtünmeli yüzeyde enerji kaybını hesaplayabiliyorum
-madde: Yaylı sistemlerde enerji sorularını çözebiliyorum
-tuzak: Kuvvete dik hareketin iş yaptığını sanmak.
-
-= ayt-fiz-11-1-5
-ozet: İtme (FΔt), momentum (mv) ve çarpışmalarda momentum korunumu.
-on: Newton'un 2. yasası, vektörler
-on: Kinetik enerji
-dinle: İtmenin momentum değişimine eşit olduğunu ve vektörel olduğunu not al.
-dinle: Esnek ve esnek olmayan çarpışmada neyin korunduğunu tablo halinde yaz.
-sor: Hava yastığı ve dizleri bükerek yere inmek neden itme ile açıklanıyor?
-sor: Esnek olmayan çarpışmada kaybolan kinetik enerji nereye gidiyor?
-madde: İtme ve momentum değişimini hesaplayabiliyorum
-madde: Kuvvet–zaman grafiğinin altındaki alanı yorumlayabiliyorum
-madde: Tek boyutlu çarpışmalarda momentum korunumunu uygulayabiliyorum
-madde: Patlama sorularını çözebiliyorum
-tuzak: Geri seken cisimde hız yönünü değiştirmeden momentum farkını almak.
-
-= ayt-fiz-11-1-6
-ozet: Kuvvetin döndürme etkisi (tork) ve cisimlerin dengede kalma şartları.
-on: Kuvvet ve vektörler
-on: Ağırlık merkezi kavramı
-dinle: Torkun kuvvet × dönme noktasına dik uzaklık olduğunu, yönünün önemini not al.
-dinle: Denge için iki şart: net kuvvet sıfır ve net tork sıfır; ikisini ayrı yazmasına dikkat et.
-dinle: Dönme noktasını bilinmeyen kuvvetin üzerine almanın işi nasıl kolaylaştırdığını izle.
-sor: Dönme noktasını seçerken hangi noktayı almak işimizi kolaylaştırır?
-sor: Kaldıraç ve makaralar tork ile nasıl açıklanır?
-madde: Bir kuvvetin torkunu hesaplayabiliyorum
-madde: Denge şartlarını yazabiliyorum
-madde: Çubuk ve ip gerilmesi denge sorularını çözebiliyorum
-madde: Destek tepki kuvvetlerini bulabiliyorum
-tuzak: Kuvvetin dönme noktasına olan dik uzaklığı yerine çubuk boyunu kullanmak.
-
-= ayt-fiz-11-1-7
-ozet: Bir sistemin kütlesinin toplanmış gibi davrandığı nokta: kütle merkezi.
-on: Tork ve denge
-on: Koordinat düzlemi
-dinle: Kütle merkezi formülünün ağırlıklı ortalama olduğunu not al.
-dinle: Parça çıkarılmış (delikli) levhalarda negatif kütle yönteminin nasıl kullanıldığını izle.
-sor: Kütle merkezi cismin dışında olabilir mi? Örnek verebilir misiniz?
-sor: Devrilme sorularında kütle merkezinin desteğe göre konumu neden belirleyici?
-madde: Noktasal kütlelerin kütle merkezini bulabiliyorum
-madde: Düzgün levha ve çubukların kütle merkezini bulabiliyorum
-madde: Parça çıkarılmış cisimlerde kütle merkezini bulabiliyorum
-madde: Devrilme koşulunu yorumlayabiliyorum
-tuzak: Kesilip çıkarılan parçayı eklenmiş gibi hesaplamak.
-
-= ayt-fiz-11-2-1
+= ayt-fiz-11-elektriksel-kuvvet-ve-elektriksel-alan
 ozet: Yüklü cisimler arasındaki elektrik kuvveti: F = k·q₁·q₂/d².
 on: Elektrik yükü, iletken–yalıtkan, elektriklenme (10. sınıf)
 on: Vektörlerin toplanması
@@ -326,36 +172,7 @@ madde: Birden fazla yükün etkisini vektörel toplayabiliyorum
 madde: Denge noktası sorularını çözebiliyorum
 tuzak: Yük işaretlerini kuvvetin büyüklüğüne katıp negatif kuvvet bulmak.
 
-= ayt-fiz-11-2-2
-ozet: Elektrik alan, potansiyel, potansiyel enerji ve yükün alanda hareketi.
-on: Coulomb kuvveti
-on: İş ve enerji
-dinle: Elektrik alanın vektör, potansiyelin skaler olduğunu ayrıca vurgulamasına dikkat et.
-dinle: Paralel levhalar arasında düzgün alan (E=V/d) ve yükün hareketini not al.
-sor: Potansiyeli sıfır olan bir noktada elektrik alan da sıfır mıdır?
-sor: Elektrik alanda yükün yaptığı hareket eğik atışa nasıl benziyor?
-madde: Noktasal yükün elektrik alanını ve potansiyelini hesaplayabiliyorum
-madde: Paralel levhalar arasındaki alanı bulabiliyorum
-madde: Yükü taşımak için yapılan işi hesaplayabiliyorum
-madde: Yüklü parçacığın levhalar arasındaki hareketini yorumlayabiliyorum
-tuzak: Potansiyelleri vektör gibi toplamak.
-
-= ayt-fiz-11-2-3
-ozet: Yük depolayan düzenekler: sığa, seri–paralel bağlama ve depolanan enerji.
-on: Elektrik alan ve potansiyel
-on: Seri–paralel devre mantığı (10. sınıf)
-dinle: C=ε·A/d formülünde her niceliğin sığayı nasıl etkilediğini not al.
-dinle: Kondansatörlerde seri–paralel bağlamanın dirençlerin tersi gibi çalıştığına dikkat et.
-dinle: Üretece bağlı iken ve bağlantı kesildikten sonra neyin sabit kaldığını ayırt et.
-sor: Üreteçten ayrılan kondansatörde levhaları uzaklaştırınca enerji neden artıyor?
-sor: Kondansatörler günlük hayatta nerelerde kullanılıyor?
-madde: Sığayı etkileyen faktörleri açıklayabiliyorum
-madde: Seri ve paralel bağlı kondansatörlerin eşdeğer sığasını bulabiliyorum
-madde: Yük, gerilim ve enerjiyi hesaplayabiliyorum
-madde: Üretece bağlı / bağlı değil durumlarını ayırt edebiliyorum
-tuzak: Kondansatörlerde seri bağlamayı dirençlerdeki gibi toplamak.
-
-= ayt-fiz-11-2-4
+= ayt-fiz-11-manyetik-alan-ve-manyetik-kuvvet
 ozet: Mıknatısların manyetik alanı, alan çizgileri ve Dünya'nın manyetik alanı.
 on: Vektörler, kuvvet alanı kavramı
 dinle: Alan çizgilerinin N'den çıkıp S'ye girdiğini ve hiç kesişmediğini not al.
@@ -367,34 +184,7 @@ madde: Pusula iğnesinin yönünü belirleyebiliyorum
 madde: Bileşke manyetik alanı vektörel bulabiliyorum
 tuzak: Pusulanın N ucunun Dünya'nın manyetik kuzeyini gösterdiğini sanmak.
 
-= ayt-fiz-11-2-5
-ozet: Akım geçen düz tel, halka ve akım makarasının (bobin) oluşturduğu manyetik alan.
-on: Elektrik akımı (10. sınıf)
-on: Manyetik alan ve mıknatıslar
-dinle: Sağ el kuralını hocanın nasıl gösterdiğini dikkatle izle ve elinle tekrar et.
-dinle: Düz telde B'nin uzaklıkla ters orantılı olduğunu, bobinde sarım sayısına bağlı olduğunu not al.
-sor: Sağ el kuralında başparmak ile dört parmağın görevi tel ve halkada neden yer değiştiriyor?
-sor: İki paralel tel neden aynı yönlü akımda birbirini çeker?
-madde: Sağ el kuralıyla alan yönünü bulabiliyorum
-madde: Düz tel, halka ve bobinin alan büyüklüğünü karşılaştırabiliyorum
-madde: Birden fazla telin bileşke alanını bulabiliyorum
-tuzak: Kâğıt düzleminden içe/dışa (⊗/⊙) yönleri karıştırmak.
-
-= ayt-fiz-11-2-6
-ozet: Manyetik alanda akım geçen tele ve hareketli yüke etki eden kuvvet.
-on: Akım geçen telin manyetik alanı, sağ el kuralı
-on: Düzgün çembersel hareket fikri
-dinle: F=B·i·L ve F=q·v·B formüllerinde açının (sinθ) rolünü not al.
-dinle: Yükün manyetik alanda çembersel hareket yaptığını ve yarıçap formülünü izle.
-sor: Manyetik kuvvet yükün hızını neden değiştirmiyor da sadece yönünü değiştiriyor?
-sor: Elektrik motoru bu kuvvetle nasıl çalışıyor?
-madde: Tele etki eden manyetik kuvveti hesaplayabiliyorum
-madde: Hareketli yüke etki eden kuvvetin yönünü bulabiliyorum
-madde: Yükün çembersel yörünge yarıçapını hesaplayabiliyorum
-madde: Paralel teller arası kuvvet sorularını çözebiliyorum
-tuzak: Negatif yükte kuvvet yönünü ters çevirmeyi unutmak.
-
-= ayt-fiz-11-2-7
+= ayt-fiz-11-induksiyon-akimi
 ozet: Manyetik akı, akı değişince oluşan indüksiyon akımı ve Lenz kuralı.
 on: Manyetik alan ve manyetik kuvvet
 dinle: Akının Φ=B·A·cosθ olduğunu ve akım için "değişim" gerektiğini vurgulamasına dikkat et.
@@ -407,7 +197,7 @@ madde: Lenz kuralıyla akım yönünü belirleyebiliyorum
 madde: Hareketli çubuk (B·L·v) sorularını çözebiliyorum
 tuzak: Akının kendisini indüksiyon emk'si sanmak.
 
-= ayt-fiz-11-3-1
+= ayt-fiz-11-duzlem-aynalar
 ozet: Işığın yansıma kanunları, düzlem aynada görüntü ve görüş alanı.
 on: Işığın doğrusal yayılması, gölge (9–10. sınıf)
 on: Açılar ve simetri
@@ -421,7 +211,7 @@ madde: Görüş alanı sorularını çözebiliyorum
 madde: Açılı aynalarda görüntü sayısını bulabiliyorum
 tuzak: Açıyı ayna yüzeyiyle ölçmek.
 
-= ayt-fiz-11-3-2
+= ayt-fiz-11-kuresel-aynalar
 ozet: Çukur ve tümsek aynalarda özel ışınlar, görüntü yeri ve büyüklüğü.
 on: Düzlem ayna ve yansıma kanunları
 dinle: Özel ışınları (asal eksene paralel, odaktan, merkezden) tek tek çizerek not al.
@@ -434,7 +224,7 @@ madde: Ayna denklemi ve büyütme hesabı yapabiliyorum
 madde: Görüntü çizimiyle soru çözebiliyorum
 tuzak: Odak uzaklığını merkez uzaklığı ile karıştırmak (f = r/2).
 
-= ayt-fiz-11-3-3
+= ayt-fiz-11-kirilma
 ozet: Işığın ortam değiştirirken kırılması, Snell yasası ve tam yansıma.
 on: Yansıma, açıların normalle ölçülmesi
 on: sin değerleri
@@ -449,7 +239,7 @@ madde: Sınır açısı ve tam yansıma sorularını çözebiliyorum
 madde: Görünür derinliği hesaplayabiliyorum
 tuzak: Tam yansımayı az yoğundan çok yoğuna geçişte aramak.
 
-= ayt-fiz-11-3-4
+= ayt-fiz-11-mercekler
 ozet: İnce ve kalın kenarlı merceklerde özel ışınlar ve görüntü oluşumu.
 on: Kırılma, küresel aynalarda özel ışınlar
 dinle: Merceklerin aynalara benzeyen ve benzemeyen yanlarını not al (ışın merceği geçer).
@@ -462,7 +252,7 @@ madde: Mercek denklemi ve büyütme hesabı yapabiliyorum
 madde: Ortam değişince merceğin davranışını yorumlayabiliyorum
 tuzak: Kalın kenarlı merceği toplayıcı sanmak.
 
-= ayt-fiz-11-3-5
+= ayt-fiz-11-isik-siddeti-isik-akisi-ve-aydinlanma
 ozet: Işığın renkleri, prizmada ayrılma, renk karışımları ve aydınlanma şiddeti.
 on: Kırılma
 dinle: Ana renkler (ışıkta kırmızı–yeşil–mavi) ile boya renklerinin farkını not al.

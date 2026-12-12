@@ -165,7 +165,7 @@ List<SchoolExam> parseSchoolText(AppState s, String text) {
     final topics = parts.length > 4
         ? [
             for (final t in parts[4].split(RegExp(r'[;,]')))
-              if (s.curriculum.topicById[t.trim()] != null) t.trim(),
+              ?s.curriculum.resolveTopicId(t.trim()),
           ]
         : <String>[];
     out.add(SchoolExam(

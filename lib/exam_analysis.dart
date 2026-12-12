@@ -319,8 +319,8 @@ MockExam parseExamText(AppState s, String text) {
       for (final part in val.split(RegExp(r'[;,]'))) {
         final m = RegExp(r'^\s*([\w\-]+)(?:\s*x\s*(\d+))?\s*$').firstMatch(part);
         if (m == null) continue;
-        final id = m.group(1)!;
-        if (s.curriculum.topicById[id] == null) continue;
+        final id = s.curriculum.resolveTopicId(m.group(1)!);
+        if (id == null) continue;
         missed[id] = (missed[id] ?? 0) + int.parse(m.group(2) ?? '1');
       }
     } else {

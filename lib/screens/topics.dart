@@ -172,7 +172,7 @@ class _SubjectCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16.5)),
                     Text(
-                      grades.isEmpty ? '${subject.units.length} ünite' : '${grades.join('-')}. sınıf • ${subject.units.length} ünite',
+                      grades.isEmpty ? '${subject.units.length} tema' : '${grades.join('-')}. sınıf • ${subject.units.length} tema',
                       style: TextStyle(color: p.muted, fontSize: 12.5),
                     ),
                   ],
@@ -315,7 +315,7 @@ class _SubjectScreenState extends State<SubjectScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('${pr.done} / ${pr.total} kazanım',
+                          Text('${pr.done} / ${pr.total} konu',
                               style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
                           const SizedBox(height: 4),
                           Text('${fmtInt(solved)} soru • ${fmtMinutes(mins)} çalışma',
@@ -392,6 +392,7 @@ class _UnitCard extends StatelessWidget {
     final done = unit.topics.where((t) => s.statusOf(t.id) == TopicStatus.done).length;
     final color = unit.subject.color;
     final topics = unit.topics.where(keep).toList();
+    final kz = unit.outcomeCount;
     return Padding(
       padding: const EdgeInsets.only(top: 12),
       child: Panel(
@@ -399,7 +400,6 @@ class _UnitCard extends StatelessWidget {
         child: Theme(
           data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
           child: ExpansionTile(
-            initiallyExpanded: true,
             shape: const RoundedRectangleBorder(),
             collapsedShape: const RoundedRectangleBorder(),
             tilePadding: const EdgeInsets.fromLTRB(16, 6, 12, 6),
@@ -409,23 +409,38 @@ class _UnitCard extends StatelessWidget {
             title: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Tag(unit.grade == 0 ? 'Genel' : '${unit.grade}. Sınıf', color: color),
-                    const SizedBox(width: 6),
-                    Tag('${unit.grade == 0 ? unit.subject.short.substring(0, 1) : unit.grade}.${unit.no}'),
-                    const Spacer(),
-                    Text('$done/${unit.topics.length}',
-                        style: TextStyle(color: p.muted, fontWeight: FontWeight.w700, fontSize: 12.5)),
+                    Tag(unit.grade == 0 ? 'Ek' : 'Tema ${unit.no}'),
+                    if (unit.hours != null)
+                      Text('${unit.hours} ders saati', style: TextStyle(color: p.faint, fontSize: 11.5)),
                   ],
                 ),
                 const SizedBox(height: 8),
                 Text(unit.name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                const SizedBox(height: 4),
+                Text(
+                  '$done/${unit.topics.length} konu bitti${kz > 0 ? ' • $kz kazanım' : ''}',
+                  style: TextStyle(color: p.muted, fontWeight: FontWeight.w600, fontSize: 12.5),
+                ),
                 const SizedBox(height: 8),
                 Bar(value: unit.topics.isEmpty ? 0 : done / unit.topics.length, color: color, height: 4),
               ],
             ),
             children: [
+              if (unit.outcomes.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 12, 4),
+                  child: KazanimList(
+                    title: 'Temanın genel kazanımları',
+                    items: unit.outcomes,
+                    color: color,
+                  ),
+                ),
               for (final t in topics) TopicRow(topic: t),
             ],
           ),
@@ -435,7 +450,93 @@ class _UnitCard extends StatelessWidget {
   }
 }
 
-/// Tek bir kazanım satırı: kod, ad, hedef, işaret kutusu.
+/// Açılıp kapanan kazanım (öğrenme çıktısı) listesi.
+class KazanimList extends StatefulWidget {
+  const KazanimList({super.key, required this.items, required this.color, this.title, this.initiallyOpen = false});
+  final List<Kazanim> items;
+  final Color color;
+  final String? title;
+  final bool initiallyOpen;
+
+  @override
+  State<KazanimList> createState() => _KazanimListState();
+}
+
+class _KazanimListState extends State<KazanimList> {
+  late bool open = widget.initiallyOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        InkWell(
+          borderRadius: BorderRadius.circular(8),
+          onTap: () => setState(() => open = !open),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AnimatedRotation(
+                  turns: open ? 0.25 : 0,
+                  duration: const Duration(milliseconds: 180),
+                  child: Icon(Icons.chevron_right_rounded, size: 18, color: widget.color),
+                ),
+                Flexible(
+                  child: Text(
+                    widget.title ?? '${widget.items.length} kazanım',
+                    style: TextStyle(color: widget.color, fontWeight: FontWeight.w700, fontSize: 12.5),
+                  ),
+                ),
+                if (widget.title != null) ...[
+                  const SizedBox(width: 6),
+                  Text('${widget.items.length}', style: TextStyle(color: p.faint, fontSize: 12)),
+                ],
+              ],
+            ),
+          ),
+        ),
+        AnimatedSize(
+          duration: const Duration(milliseconds: 200),
+          alignment: Alignment.topCenter,
+          child: !open
+              ? const SizedBox(width: double.infinity)
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final k in widget.items)
+                      Container(
+                        width: double.infinity,
+                        margin: const EdgeInsets.only(top: 4, left: 4),
+                        padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+                        decoration: BoxDecoration(
+                          color: widget.color.withValues(alpha: 0.07),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border(left: BorderSide(color: widget.color, width: 3)),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(k.code,
+                                style: TextStyle(
+                                    color: widget.color, fontWeight: FontWeight.w800, fontSize: 11)),
+                            const SizedBox(height: 2),
+                            Text(k.text, style: TextStyle(color: p.text, fontSize: 13, height: 1.3)),
+                          ],
+                        ),
+                      ),
+                    const SizedBox(height: 4),
+                  ],
+                ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Tek bir konu satırı: kod, ad, hedef, işaret kutusu; altında açılır kazanımlar.
 class TopicRow extends StatelessWidget {
   const TopicRow({super.key, required this.topic, this.showSubject = false});
   final Topic topic;
@@ -456,16 +557,20 @@ class TopicRow extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox(
               width: 54,
-              child: Text(
-                topic.code,
-                style: TextStyle(
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                  color: done ? p.faint : color,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 12.5,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Text(
+                  topic.code,
+                  style: TextStyle(
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                    color: done ? p.faint : color,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 12.5,
+                  ),
                 ),
               ),
             ),
@@ -491,12 +596,15 @@ class TopicRow extends StatelessWidget {
                         Tag('Çalışılıyor', color: p.info),
                         const SizedBox(width: 6),
                       ],
-                      Text(
-                        '${stats.questions}/$tq soru • ${s.targetMinutes(topic)} dk',
-                        style: TextStyle(color: p.faint, fontSize: 11.5, fontWeight: FontWeight.w600),
+                      Flexible(
+                        child: Text(
+                          '${stats.questions}/$tq soru • ${s.targetMinutes(topic)} dk',
+                          style: TextStyle(color: p.faint, fontSize: 11.5, fontWeight: FontWeight.w600),
+                        ),
                       ),
                     ],
                   ),
+                  if (topic.outcomes.isNotEmpty) KazanimList(items: topic.outcomes, color: color),
                 ],
               ),
             ),
@@ -590,6 +698,15 @@ class _TopicSheetState extends State<_TopicSheet> {
           Text(t.name, style: Theme.of(context).textTheme.headlineSmall),
           const SizedBox(height: 2),
           Text(t.unit.name, style: TextStyle(color: p.muted)),
+          if (t.outcomes.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            KazanimList(
+              title: 'Kazanımlar (öğrenme çıktıları)',
+              items: t.outcomes,
+              color: t.subject.color,
+              initiallyOpen: true,
+            ),
+          ],
           const SizedBox(height: 16),
           SegmentedButton<TopicStatus>(
             showSelectedIcon: false,

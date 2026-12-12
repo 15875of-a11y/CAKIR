@@ -1,17 +1,21 @@
-# ÇAKIR — Maarif Modeli konu ağacı (taslak)
+# ÇAKIR — Türkiye Yüzyılı Maarif Modeli konu ağacı
 #
-# Bu dosya düzenlenip `python3 tool/build_curriculum.py` ile
-# assets/curriculum.json dosyasına dönüştürülür.
+# Düzenleyip `python3 tool/build_curriculum.py` ile assets/curriculum.json üret.
 #
 # Biçim:
-#   @exam   <id> | <ad> | <aşama>
-#   #subject <id> | <ad> | <kısa> | <renk hex> | <varsayılan dk> | <varsayılan soru> | <alanlar (AYT)>
-#   ## <sınıf (0 = genel)> | <ünite / tema adı>
-#   - <konu / kazanım adı>  [| dk | soru]
+#   @exam    <id> | <ad> | <aşama>
+#   #subject <id> | <ad> | <kısa> | <renk> | <dk> | <soru> | <alanlar>
+#   ## <sınıf (0 = genel)> | <tema / ünite adı> [| ders saati]
+#   - <konu> [| dk | soru]
+#   > <kod> | <kazanım (öğrenme çıktısı)>   (üstündeki konuya bağlanır;
+#                                            konudan önce gelirse temanın geneline)
 #
-# Kaynak: MEB Türkiye Yüzyılı Maarif Modeli öğretim programlarının tema/ünite
-# yapısı (tymm.meb.gov.tr) + yayınevi özetleri. ÖSYM 2028 YKS kapsamını henüz
-# resmî olarak yayımlamadı; liste resmî programla karşılaştırılarak güncellenmeli.
+# Kaynak: MEB TYMM öğretim programları, tymm.meb.gov.tr (9, 10, 11. sınıf;
+# tema sırası, içerik çerçevesi ve öğrenme çıktıları resmî sayfadan alındı).
+# Konu adları içerik çerçevesinden kısaltıldı; kazanımların konulara
+# dağıtımı ÇAKIR'ın yorumudur. Grade 0 üniteleri sınav hazırlığı içindir.
+# ÖSYM 2028 YKS kapsamını henüz yayımlamadı.
+
 
 @exam tyt | TYT | 1. Aşama
 
@@ -59,409 +63,1143 @@
 - İşçi – Havuz Problemleri
 - Grafik ve Tablo Problemleri
 - Mantıksal Muhakeme Problemleri
-## 9 | Sayılar
-- Sayı Kümeleri ve Gerçek Sayılar
-- Gerçek Sayı Aralıkları
-- Üslü İfadeler
-- Köklü İfadeler
-- Özdeşlikler (İki Kare Farkı, Tam Kare)
-- Çarpanlara Ayırma
-## 9 | Nicelikler ve Değişimler
-- Fonksiyon Kavramı ve Gösterimleri
-- Doğrusal Fonksiyonlar ve Grafikleri
-- Mutlak Değer ve Mutlak Değer Fonksiyonu
-- Doğrusal Denklemler
-- Doğrusal Eşitsizlikler
-- Denklem ve Eşitsizlik Problemleri
-## 9 | Algoritma ve Bilişim
-- Algoritma ve Akış Şeması
+## 9 | Sayılar | 38
+- Gerçek Sayıların Üslü ve Köklü Gösterimleri ile Yapılan İşlemler
+> MAT.9.1.1 | Gerçek sayıların üslü ve köklü gösterimleriyle yapılan işlemlere dair muhakeme yapabilme
+- Gerçek Sayı Aralıkları ve Küme Sembolleri
+> MAT.9.1.2 | Gerçek sayı aralıklarının gösteriminde ve aralıklarla ilgili işlemlerde küme sembol ve işlemlerinden yararlanabilme
+- Sayı Kümeleri ve İşlem Özellikleri
+> MAT.9.1.3 | Farklı sayı kümelerinin özellikleri hakkında muhakeme yapabilme
+- Gerçek Sayıların İşlem Özelliklerini Cebirsel Olarak İfade Etme
+> MAT.9.1.4 | Gerçek sayıların işlem özelliklerini cebirsel olarak ifade etmede analojik akıl yürütebilme
+## 9 | Nicelikler ve Değişimler | 38
+- Doğrusal Fonksiyonlar ve Nitel Özellikleri
+> MAT.9.2.1 | Gerçek sayılarda f(x) = x şeklinde tanımlı doğrusal referans fonksiyonun nitel özellikleri ile bu fonksiyondan türetilen g(x) = a ∙ f(x ± r) ± k, (a, r, k ∈ ℝ, a ≠ 0) doğrusal fonksiyonların nitel özelliklerine ilişkin matematiksel muhakeme yapabilme
+- Mutlak Değer Fonksiyonu ve Nitel Özellikleri
+> MAT.9.2.2 | Gerçek sayılarda m(x) = ± |ax ± b| ± c (a, b, c ∈ℝ, a ≠ 0) şeklinde tanımlı mutlak değer fonksiyonlarının nitel özelliklerini incelemek için doğrusal fonksiyonlara bağlı analojik akıl yürütebilme
+- Doğrusal Fonksiyonlarla Denklem ve Eşitsizlikler İçeren Problemler
+> MAT.9.2.3 | Doğrusal fonksiyonlarla ifade edilebilen denklem ve eşitsizlikler içeren problem çözebilme
+## 9 | Geometrik Şekiller | 12
+- Üçgende Açı ve Kenarla İlgili Özellikler ve Bu Özellikler Arasındaki İlişkiler
+> MAT.9.3.1 | Üçgende açı ve kenarla ilgili özellikleri, üçgenin açıları ve kenarları arasındaki ilişkileri doğrulayabilme veya ispatlayabilme
+## 9 | Eşlik ve Benzerlik | 36
+- Geometrik Dönüşümler
+> MAT.9.4.1 | Geometrik dönüşümlerle ilgili çıkarım yapabilme
+- Eşlik ve Benzerlik Koşulları
+> MAT.9.4.2 | İki üçgenin eş veya benzer olması için gerekli olan asgari koşullarla ilgili çıkarım yapabilme
+- Benzer Üçgenler Oluşturma
+> MAT.9.4.3 | Bir üçgenden hareketle ona benzer üçgenler oluşturma ile ilgili yansıtma yapabilme
+- Tales, Öklid ve Pisagor Teoremleri
+> MAT.9.4.4 | Tales, Öklid ve Pisagor teoremlerini ispatlayabilme
+- Eşlik ve Benzerlik Problemleri
+> MAT.9.4.5 | Eşlik ve benzerlikle ilgili çıkarım ve teoremleri içeren problemleri çözebilme
+## 9 | Algoritma ve Bilişim | 30
+- Algoritma Temelli Problemler
+> MAT.9.5.1 | Algoritma temelli yaklaşımlarla problem çözebilme
 - Mantık Bağlaçları ve Niceleyiciler
-- Kümeler ve Küme İşlemleri
-## 9 | Geometrik Şekiller
-- Üçgende Açılar
-- Üçgende Açı – Kenar Bağıntıları
-- Üçgen Eşitsizliği
-## 9 | Eşlik ve Benzerlik
-- Üçgenlerde Eşlik
-- Üçgenlerde Benzerlik
-- Temel Orantı ve Tales Teoremi
-- Pisagor ve Öklid Bağıntıları
-- Üçgende Alan
-## 9 | İstatistiksel Araştırma Süreci
-- İstatistiksel Soru ve Veri Toplama
-- Merkezî Eğilim ve Yayılım Ölçüleri
-- Veri Gösterimleri ve Grafikler
-## 9 | Veriden Olasılığa
-- Deneysel ve Teorik Olasılık
-- Basit Olayların Olasılıkları
-## 10 | Sayılar
-- Sayılarla İşlemler ve Sayı Örüntüleri
-## 10 | Nicelikler ve Değişimler
-- Fonksiyonların Özellikleri (Birebir, Örten)
-- Ters Fonksiyon
-- İkinci Dereceden Denklemler
-- Karesel Fonksiyonlar ve Parabol
-- Karekök Fonksiyonu
-- Rasyonel Fonksiyonlar
-- Fonksiyon Grafiklerinde Dönüşümler
-## 10 | Sayma, Algoritma ve Bilişim
-- Toplama ve Çarpma Yoluyla Sayma
-- Faktöriyel
-- Permütasyon
-- Kombinasyon
-- Pascal Üçgeni ve Binom Açılımı
-## 10 | Analitik İnceleme
-- Koordinat Sistemi ve İki Nokta Arası Uzaklık
-- Doğrunun Eğimi ve Denklemi
-- Doğruların Birbirine Göre Durumları
-## 10 | Geometrik Şekiller
-- Dik Üçgende Trigonometrik Oranlar
-- Birim Çember
+- Mantık Bağlaçları ve Niceleyicilerin Algoritmik Problemlerde Kullanımı
+> MAT.9.5.2 | Algoritmik yapılar içerisindeki mantık bağlaçlarını ve niceleyicileri çözümleyebilme
+> MAT.9.5.3 | Mantık bağlaçları ve niceleyicilerin algoritmalarda kullanımına yönelik edindiği deneyimi farklı matematiksel görev ve problemlere yansıtabilme
+## 9 | İstatistiksel Araştırma Süreci | 34
+- Tek Nicel Değişkenli Veri Dağılımları
+> MAT.9.6.1 | Tek nicel değişkenli veri dağılımları ile çalışabilme ve tek nicel değişken içeren veriye dayalı karar verebilme
+- Başkalarının Tek Nicel Değişkenli Veri Dağılımlarını İnceleme
+> MAT.9.6.2 | Başkaları tarafından oluşturulan tek nicel değişkenli veri dağılımlarına ilişkin istatistiksel sonuç veya yorumları tartışabilme
+## 9 | Veriden Olasılığa | 18
+- Deneysel Olasılık
+> MAT.9.7.1 | Olayların olasılığını gözleme dayalı tahmin edebilme
+> MAT.9.7.2 | Olayların olasılığına ilişkin tümevarımsal akıl yürütebilme
+- Teorik Olasılık
+## 10 | Geometrik Şekiller | 36
+- Dik Üçgende Trigonometrik Oranlar ve Trigonometrik Özdeşlikler
+> MAT.10.1.1 | Dik üçgende trigonometrik oranlara (sinüs, kosinüs, tanjant, kotanjant) ve trigonometrik özdeşliklere ilişkin çıkarım yapabilme
+- Üçgende Yardımcı Elemanlar
+> MAT.10.1.2 | Üçgenin yardımcı elemanlarının özellikleri ile ilgili çıkarım yapabilme
+- Üçgenin Alanı
+> MAT.10.1.3 | Üçgenin bir kenarı ve o kenara ait yüksekliğinin değişimine bağlı olarak alanının değişimine ilişkin çıkarım yapabilme
 - Sinüs ve Kosinüs Teoremleri
-## 10 | İstatistiksel Araştırma Süreci
-- Veri Analizi ve Yorumlama
-## 10 | Veriden Olasılığa
+> MAT.10.1.4 | Sinüs ve kosinüs teoremlerini doğrulayabilme veya ispatlayabilme
+## 10 | İstatistiksel Araştırma Süreci | 24
+- İki Kategorik Değişkenli Veriler
+> MAT.10.2.1 | İki kategorik değişkenli veri ile çalışabilme ve iki kategorik değişken arasındaki ilişkililiğe dayalı karar verebilme
+- Başkalarının İki Kategorik Değişkenli Verileri İnceleme
+> MAT.10.2.2 | Başkaları tarafından oluşturulan iki kategorik değişkenli verilerin ilişkililiğine dayalı istatistiksel sonuç veya yorumları tartışabilme
+## 10 | Sayılar | 20
+- Bir Doğal Sayının Asal Çarpanları, Bölenleri
+> MAT.10.3.1 | Bir doğal sayı ile asal çarpanları ve bölenleri arasındaki ilişkilere dair çıkarım yapabilme
+> MAT.10.3.2 | Birden çok doğal sayının ortak bölenleriyle bunların en büyüğü ve ortak katlarıyla bunların en küçüğü arasındaki ilişkilere dair muhakeme yapabilme
+> MAT.10.3.3 | Bir doğal sayının belirli doğal sayılara bölümünden kalanlarına dair muhakeme yapabilme
+- En Büyük Ortak Bölen, En Küçük Ortak Kat
+- Bölünebilme
+## 10 | Nicelikler ve Değişimler | 58
+- Gerçek Sayılarda Fonksiyon Olma Şartları
+> MAT.10.4.1 | Gerçek sayılarda fonksiyon olma şartları ile gerçek sayılarda tanımlı fonksiyonların nitel özelliklerini matematiksel temsillerle değerlendirebilme
+> MAT.10.4.2 | Gerçek sayılarda f(x) = x² şeklinde tanımlı karesel referans fonksiyonun nitel özellikleri ile bu fonksiyondan türetilen (g(x) = a ∙ f(x ± r) ± k (a, r, k ∈ ℝ, a ≠ 0)) karesel fonksiyonların nitel özelliklerine ilişkin matematiksel muhakeme yapabilme
+> MAT.10.4.3 | Gerçek sayılarda şeklinde tanımlı karekök referans fonksiyonun nitel özellikleri ile bu fonksiyondan türetilen (g(x) = a ∙ f(x ± r) ± k (a, r, k ∈ ℝ, a ≠ 0)) karekök fonksiyonlarının nitel özelliklerine ilişkin matematiksel muhakeme yapabilme
+> MAT.10.4.4 | Gerçek sayılarda f(x) = 1/x (x ≠ 0) şeklinde tanımlı rasyonel referans fonksiyonun nitel özellikleri ile bu fonksiyondan türetilen (g(x) = a ∙ f(x ± r) ± k (a, r, k ∈ ℝ, a ≠ 0)) rasyonel fonksiyonların nitel özelliklerine ilişkin matematiksel muhakeme yapabilme
+- Karesel Fonksiyon ve Nitel Özellikleri
+- Karekök Fonksiyonu ve Nitel Özellikleri
+- Rasyonel Fonksiyon ve Nitel Özellikleri
+- Doğrusal, Karesel, Karekök ve Rasyonel Fonksiyonların Ters Fonksiyonları
+> MAT.10.4.5 | Doğrusal, karesel, karekök ve rasyonel referans fonksiyonlar ile bu fonksiyonlardan türetilebilen fonksiyonların ters fonksiyonlarına dair çıkarım yapabilme
+> MAT.10.4.6 | Doğrusal, karesel, karekök, rasyonel referans fonksiyonlar ve bunlardan türetilen fonksiyonlarla ifade edilebilen denklem ve eşitsizlikler içeren problemleri çözebilme
+- Fonksiyonlarla Denklem ve Eşitsizlikler İçeren Problemler
+## 10 | Sayma, Algoritma ve Bilişim | 28
+- Sayma Stratejileri
+> MAT.10.5.1 | Sayma stratejileri kullanarak problem çözebilme
+- Cebirsel ve Fonksiyonel İşlemlerin Algoritmik Yapısı
+> MAT.10.5.2 | Cebirsel ve fonksiyonel işlemleri algoritmik bir dille yapılandırabilme
+## 10 | Analitik İnceleme | 22
+- Dik Koordinat Sisteminde Noktanın Analitik İncelenmesi
+> MAT.10.6.1 | Dik koordinat sisteminde iki nokta arasındaki uzaklık ve bir doğru parçasını belli oranda bölen noktanın koordinatlarıyla ilgili çıkarım yapabilme
+- Dik Koordinat Sisteminde Doğrunun Analitik İncelenmesi
+> MAT.10.6.2 | Dik koordinat sistemini doğrunun özelliklerini incelemek ve doğru ile ilgili problemleri çözebilmek için uygun bir temsil aracı olarak kullanabilme
+## 10 | Veriden Olasılığa | 18
 - Koşullu Olasılık
-- Bağımlı ve Bağımsız Olaylar
+> MAT.10.7.1 | Koşullu olasılık ile çıkarım yapabilme
+> MAT.10.7.2 | Bir olayın gerçekleşmesinin diğer bir olayın meydana gelmesine bağlı olduğu durumların olasılığını mevcut bilgiye/veriye dayalı tahmin edebilme
 - Bayes Teoremi
 
 #subject tyt-fiz | Fizik | FİZ | 06B6D4 | 50 | 30
-## 9 | Fizik Bilimi ve Kariyer Keşfi
-- Fizik Bilimi ve Alt Dalları
-- Fiziksel Büyüklükler ve Birimler
-## 9 | Kuvvet ve Hareket
+## 9 | Fizik Bilimi ve Kariyer Keşfi | 8
+- Fizik Bilimi
+> FİZ.9.1.1 | Fizik biliminin tanımına yönelik tümevarımsal akıl yürütebilme
+- Fizik Biliminin Alt Dalları
+> FİZ.9.1.2 | Fizik biliminin alt dallarını sınıflandırabilme
+> FİZ.9.1.3 | Fizik bilimine katkıda bulunmuş bilim insanlarının deneyimlerini yansıtabilme
+- Fizik Bilimine Yön Verenler
+- Fizik Bilimi İle İlgili Kariyer Keşfi
+> FİZ.9.1.4 | Bilim ve teknoloji alanında faaliyet gösteren kurum veya kuruluşlarda fizik bilimi ile ilişkili kariyer olanaklarını sorgulayabilme
+## 9 | Kuvvet ve Hareket | 24
+- Temel ve Türetilmiş Nicelikler
+> FİZ.9.2.1 | Birimleri SI birim sisteminde verilen temel ve türetilmiş nicelikleri sınıflandırabilme
+- Skaler ve Vektörel Nicelikler
+> FİZ.9.2.2 | Skaler ve vektörel nicelikleri karşılaştırabilme
+> FİZ.9.2.3 | Aynı doğrultu üzerinde yer alan farklı vektörlerin yön ve büyüklüklerine yönelik bilimsel çıkarım yapabilme
+> FİZ.9.2.4 | Vektörlerin toplanmasında kullanılan uç uca ekleme ve paralelkenar yöntemi ile bileşenlerine ayırma işlemine ilişkin tümevarımsal akıl yürütebilme
 - Vektörler
-- Konum, Yer Değiştirme, Hız
-- Kuvvet ve Newton'un Hareket Yasalarına Giriş
-- Sürtünme Kuvveti
-## 9 | Akışkanlar
-- Katılarda Basınç
+- Doğadaki Temel Kuvvetler
+> FİZ.9.2.5 | Doğadaki temel kuvvetleri karşılaştırabilme
+- Hareket ve Hareket Türleri
+> FİZ.9.2.6 | Hareketin temel kavramlarının tanımlarına yönelik tümevarımsal akıl yürütebilme
+> FİZ.9.2.7 | Hareket türlerini sınıflandırabilme
+## 9 | Akışkanlar | 18
+- Basınç
+> FİZ.9.3.1 | Basınca yönelik bilimsel çıkarımlarda bulunabilme
 - Sıvılarda Basınç
-- Açık Hava Basıncı ve Gazlarda Basınç
+> FİZ.9.3.2 | Durgun sıvılarda basınca yönelik bilimsel çıkarımlarda bulunabilme
+> FİZ.9.3.3 | Sıvılarda basıncın kullanıldığı günlük hayat örneklerine ilişkin sorgulama yapabilme
+- Açık Hava Basıncı
+> FİZ.9.3.4 | Açık hava basıncına ilişkin çıkarım yapabilme
 - Kaldırma Kuvveti
-- Akışkanlarda Hız – Basınç İlişkisi
-## 9 | Enerji
-- İş, Güç ve Enerji
-- Mekanik Enerji ve Korunumu
-- Isı ve Sıcaklık
+> FİZ.9.3.5 | Kaldırma kuvvetini etkileyen değişkenleri belirlemeye yönelik deney yapabilme
+> FİZ.9.3.6 | Kaldırma kuvveti ile sıvılardaki basınca neden olan kuvvet arasındaki ilişkiye yönelik çıkarım yapabilme
+> FİZ.9.3.7 | Akışkanın geçtiği borunun kesit alanı ile akışkanın sürati ve boru çeperlerine yaptığı basınç arasındaki ilişkiye yönelik tümevarımsal akıl yürütebilme
+- Bernoulli İlkesi
+## 9 | Enerji | 18
+- İç Enerji, Isı ve Sıcaklık Arasındaki İlişki
+> FİZ.9.4.1 | İç enerjinin ısı ve sıcaklık ile arasındaki ilişki hakkında tümevarımsal akıl yürütebilme
+- Isı, Öz Isı, Isı Sığası ve Sıcaklık Farkı Arasındaki İlişki
+> FİZ.9.4.2 | Isı, öz ısı, ısı sığası ve sıcaklık farkı arasındaki matematiksel modele ilişkin tümevarımsal akıl yürütebilme
+> FİZ.9.4.3 | Hâl değiştirme sıcaklığında bulunan saf bir maddenin hâl değiştirmesi için alınan veya verilen ısı miktarının bağlı olduğu değişkenler hakkında bilimsel çıkarım yapabilme
 - Hâl Değişimi
-- Genleşme
+- Isıl Denge
+> FİZ.9.4.4 | Isıl denge durumu hakkında bilimsel gözlem yapabilme
 - Isı Aktarım Yolları
-## 10 | Kuvvet ve Hareket
-- Düzgün Doğrusal Hareket
-- Düzgün Hızlanan Hareket
-- Newton'un Hareket Yasaları
-- Serbest Düşme
-## 10 | Enerji
-- İş – Enerji İlişkisi
-- Enerji Dönüşümleri ve Verim
+> FİZ.9.4.5 | Isı aktarım yollarını sınıflayabilme
+> FİZ.9.4.6 | Günlük hayattaki deneyimlerinden yola çıkarak katı maddelerdeki ısı iletim hızını etkileyen etmenlere yönelik yansıtma yapabilme
+- Isı İletim Hızı
+## 10 | Kuvvet ve Hareket | 14
+- Yatay Doğrultuda Sabit Hızlı Hareket
+> FİZ.10.1.1 | Yatay doğrultuda sabit hızlı hareket ile ilgili tümevarımsal akıl yürütebilme
+- İvme ve Hız Değişimi
+> FİZ.10.1.2 | İvme ve hız değişimi arasındaki ilişkiye yönelik tümevarımsal akıl yürütebilme
+- Sabit İvmeli Hareket Grafikleri ve Matematiksel Modeller
+> FİZ.10.1.3 | Yatay doğrultuda sabit ivmeyle hareket eden cisimlerin hareket grafiklerinden elde edilen matematiksel modelleri yorumlayabilme
+## 10 | Enerji | 16
+- İş, Enerji ve Güç
+> FİZ.10.2.1 | Kuvvet-yer değiştirme grafiği kullanılarak iş ile ilgili tümevarımsal akıl yürütebilme
+> FİZ.10.2.2 | İş, enerji ve güç kavramlarına ilişkin çıkarım yapabilme
+- Enerji Biçimleri
+> FİZ.10.2.3 | Enerji biçimlerini karşılaştırabilme
+- Mekanik Enerji
+> FİZ.10.2.4 | Mekanik enerjiyi çözümleyebilme
 - Enerji Kaynakları
-## 10 | Elektrik
-- Elektrik Yükü ve Elektriklenme
-- Akım, Potansiyel Fark ve Direnç
+> FİZ.10.2.5 | Yenilenebilen ve yenilenemeyen enerji kaynaklarını karşılaştırabilme
+## 10 | Elektrik | 22
+- Basit Elektrik Devreleri
+> FİZ.10.3.1 | Basit elektrik devresinde potansiyel fark, elektrik akımı ve direnç kavramlarının tanımına ilişkin analojik akıl yürütebilme
+- Elektrik Akımı
+> FİZ.10.3.2 | Elektrik yükünün hareketi üzerinden elektrik akımı kavramını çözümleyebilme
 - Ohm Yasası
-- Elektrik Devreleri (Seri – Paralel)
-- Elektrik Enerjisi ve Güç
-## 10 | Dalgalar
-- Dalga Kavramı ve Türleri
-- Yay Dalgaları
-- Su Dalgaları
-- Ses Dalgaları
-- Deprem Dalgaları
+> FİZ.10.3.3 | Ohm Yasası ile ilgili tümevarımsal akıl yürütebilme
+- Dirençlerin Bağlanması
+> FİZ.10.3.4 | Dirençlerin bağlanma türüne göre eşdeğer dirence ilişkin bilimsel çıkarım yapabilme
+- Üreteçlerin Bağlanması
+> FİZ.10.3.5 | Üreteçlerin bağlanma türüne göre devreye sağladıkları potansiyel farka ilişkin bilimsel çıkarım yapabilme
+- Elektrik Akımının Oluşturabileceği Tehlikelere Karşı Alınması Gereken Önlemler
+> FİZ.10.3.6 | Elektrik akımının oluşturabileceği tehlikelere karşı alınması gereken önlemlerle ilgili bilgi toplayabilme
+- Topraklamanın Önemi
+> FİZ.10.3.7 | Topraklama olayının önemini sorgulayabilme
+## 10 | Dalgalar | 16
+- Periyodik Hareketler
+> FİZ.10.4.1 | Periyodik hareketlere ilişkin deneyimlerini yansıtabilme
+- Dalgaların Temel Kavramları
+> FİZ.10.4.2 | Dalgaların temel kavramlarına ilişkin operasyonel tanımlama yapabilme
+- Dalgaların Sınıflandırılması
+> FİZ.10.4.3 | Dalgaları özelliklerine göre sınıflandırabilme
+- Dalgaların Yayılma Süratini Etkileyen Etmenler
+> FİZ.10.4.4 | Dalgaların yayılma süratini etkileyen etmenlere ilişkin bilimsel gözleme dayalı tahmin yapabilme
+- Su Dalgalarında Yansıma ve Kırılma
+> FİZ.10.4.5 | Su dalgalarında yansıma ve kırılma ile ilgili tümevarımsal akıl yürütebilme
+- Rezonans ve Deprem
+> FİZ.10.4.6 | Rezonans ve depreme ilişkin kavramlar üzerinden depremi sorgulayabilme
+> FİZ.10.4.7 | Depremle ilgili bilimsel model oluşturabilme
 
 #subject tyt-kim | Kimya | KİM | 10B981 | 50 | 30
-## 9 | Etkileşim
-- Kimya Disiplini ve İş Güvenliği
-- Atom Teorileri
-- Atomun Yapısı
-- Orbitaller ve Elektron Dizilimi
-- Periyodik Tablo
-- Periyodik Özellikler
-## 9 | Çeşitlilik
+## 9 | Etkileşim | 22
+- Kimya Hayattır: Günlük Hayatta Kimya
+> KİM.9.1.1 | Kimya biliminin günlük hayata katkısına ilişkin bilimsel çıkarım yapabilme
+- Kimyasal Maddelerin Kullanımı ve Güvenlik
+> KİM.9.1.2 | Farklı ortamlarda kimyasal maddelerin kullanımından kaynaklanan problemleri çözebilme
+- Kimyanın Alt Disiplinleri ve Kariyer
+- Atom Teorileri (Bohr, Modern Atom Teorisi) ve Atomun Yapısı
+> KİM.9.1.3 | Atom teorilerindeki varsayımları kullanarak bilimsel bilginin değişebilirliliğine ilişkin bilimsel çıkarım yapabilme
+- Atom Orbitalleri ve Elektron Dizilimi
+> KİM.9.1.4 | Atom orbitallerinin bağıl enerjilerine ilişkin bilimsel veriye dayalı tahminde bulunabilme
+> KİM.9.1.5 | Elektronların atom orbitallerine yerleşimine ilişkin tümevarımsal akıl yürütebilme
+- Periyodik Tabloda Yer Bulma ve İyon Oluşumu
+> KİM.9.1.6 | Elementlerin periyodik tablodaki yerlerine ilişkin tümevarımsal akıl yürütebilme
+> KİM.9.1.7 | İyon oluşumuna ilişkin tümevarımsal akıl yürütebilme
+> KİM.9.1.8 | Elementlerin periyodik özelliklerinin periyodik tablodaki değişimini çözümleyebilme
+- Periyodik Özellikler (Atom Yarıçapı, İyonlaşma Enerjisi, Elektronegatiflik)
+## 9 | Çeşitlilik | 38
+- Metalik Bağ
+> KİM.9.2.1 | Metalik bağın oluşumuna yönelik tümevarımsal akıl yürütebilme
 - İyonik Bağ
-- Kovalent Bağ ve Lewis Yapıları
-- Polar ve Apolar Yapılar
+> KİM.9.2.2 | İyonik bağın oluşumunu bilimsel gözleme dayalı tahmin edebilme
+- Kovalent Bağ ve Lewis Nokta Yapısı
+> KİM.9.2.3 | Kovalent bağ oluşumunu bilimsel gözleme dayalı tahmin edebilme
+> KİM.9.2.4 | Moleküllerin Lewis nokta yapısına ilişkin çıkarımda bulunabilme
+- Molekül Polarlığı ve Apolarlığı
+> KİM.9.2.5 | Molekülleri polar ya da apolar olarak sınıflandırabilme
 - Bileşiklerin Adlandırılması
-- Zayıf Etkileşimler (Hidrojen Bağı, Van der Waals)
-## 9 | Sürdürülebilirlik
-- Nanoparçacıklar
-- Atık Önleme ve Yenilenebilir Ham Maddeler
-## 10 | Etkileşim
-- Kimyanın Temel Kanunları
+> KİM.9.2.6 | Bileşikleri adlandırma kurallarına ilişkin tümdengelimsel akıl yürütebilme
+- Moleküller Arası Etkileşimler
+> KİM.9.2.7 | Moleküller arası etkileşimleri sınıflandırabilme
+> KİM.9.2.8 | Etkileşimlerin katıların özellikleri üzerindeki etkilerine ilişkin bilimsel çıkarım yapabilme
+- Katılar ve Özellikleri (Amorf ve Kristal)
+- Sıvılar ve Özellikleri (Kaynama, Buhar Basıncı, Viskozite)
+> KİM.9.2.9 | Sıvıların buhar basıncını etkileyen faktörlere ilişkin hipotez oluşturabilme
+> KİM.9.2.10 | Sıvıların kaynama sıcaklığını etkileyen faktörleri belirlemeye yönelik kanıt kullanabilme
+> KİM.9.2.11 | Sıvıların viskozitesini etkileyen faktörlere ilişkin bilimsel gözlem yapabilme
+- Adezyon, Kohezyon ve Yüzey Gerilimi
+> KİM.9.2.12 | Adezyon ve kohezyon kuvvetlerinin sıvıların özelliklerine etkilerine ilişkin bilimsel çıkarım yapabilme
+> KİM.9.2.13 | Sıvıların yüzey gerilimini etkileyen faktörlere ilişkin bilimsel sorgulama yapabilme
+## 9 | Sürdürülebilirlik | 8
+- Metal Nanoparçacıklar
+> KİM.9.3.1 | Evsel atıklardan metal nanoparçacık elde etmek üzere deney yapabilme
+- Metal, Alaşım ve Nanoparçacıkların Çevresel Etkileri
+> KİM.9.3.2 | Metal, alaşım ve metal nanoparçacıkların ekosistemdeki etkilerine ilişkin problem çözebilme
+- Yeşil Kimyanın Atık Önleme İlkesi
+## 10 | Etkileşim | 32
+- Kimyasal Değişimin Göstergeleri
+> KİM.10.1.1 | Kimyasal değişimlere ilişkin kanıtları belirlemeye yönelik bilimsel gözlem yapabilme
+- Kimyasal Tepkimelerin Oluşumu ve Türleri
+> KİM.10.1.2 | Kimyasal tepkimelerin oluşumunu açıklamak için bilimsel model oluşturabilme
+> KİM.10.1.3 | Kimyasal tepkime türlerinin oluşum sürecine ilişkin bilimsel gözlem yapabilme
 - Mol Kavramı
-- Kimyasal Tepkimeler ve Denklemler
-- Tepkime Türleri
-- Kimyasal Hesaplamalar
-## 10 | Çeşitlilik
-- Karışımlar ve Ayırma Teknikleri
-- Çözeltiler ve Derişim
-- Asitler, Bazlar ve Tuzlar
-- Gazlar
-## 10 | Sürdürülebilirlik
-- Hava Kirliliği ve Sera Etkisi
-- Kimya ve Çevre
+> KİM.10.1.4 | Mol kavramına ilişkin operasyonel tanımlama yapabilme
+> KİM.10.1.5 | Saf maddelerin ölçülebilir özellikleri arasındaki ilişkileri belirlemeye yönelik tümdengelimsel akıl yürütebilme
+- Tepkime Denklemlerinin Denkleştirilmesi
+> KİM.10.1.6 | Kimyasal tepkime denklemlerinde tanecik sayılarının tutarsızlıklarına ilişkin çelişkiyi giderebilme
+- Kimyasal (Stokiyometrik) Hesaplamalar
+> KİM.10.1.7 | Kimyasal tepkimelerde stokiyometrik ilişkilere yönelik tümdengelimsel akıl yürütebilme
+- Gazların Özellikleri ve Kinetik Moleküler Teori
+> KİM.10.1.8 | Gazların özelliklerine ilişkin bilimsel gözlem yapabilme
+> KİM.10.1.9 | Gazların özellikleri arasındaki ilişkileri bilimsel sorgulayabilme
+> KİM.10.1.10 | İdeal gaz denklemini tümevarımsal akıl yürütme yoluyla oluşturabilme
+> KİM.10.1.11 | Gazların farklı ortamlarda yayılmasına ilişkin deney yapabilme
+- Gaz Yasaları ve İdeal Gaz Yasası
+- Graham Difüzyon ve Efüzyon Yasası
+## 10 | Çeşitlilik | 26
+- Çözünme Süreci ve Çözünebilirlik
+> KİM.10.2.1 | Çözünme sürecine ilişkin bilimsel model oluşturabilme
+> KİM.10.2.2 | Farklı maddelerin birbiri içinde çözünebilirliğini kanıt kullanarak açıklayabilme
+- Çözünme Olayının Sınıflandırılması
+> KİM.10.2.3 | Çözünme olayını sınıflandırabilme
+> KİM.10.2.4 | Çözünürlük kavramına ilişkin operasyonel tanımlama yapabilme
+- Çözünürlük ve Etki Eden Faktörler
+> KİM.10.2.5 | Çözünürlüğe etki eden faktörleri belirlemeye yönelik kanıt kullanabilme
+- Çözeltilerin Sınıflandırılması
+> KİM.10.2.6 | Çözeltileri sınıflandırabilme
+- Derişim Birimleri (Molarite, ppm)
+> KİM.10.2.7 | Çözeltilerin molar derişimine ilişkin tümevarımsal akıl yürütebilme
+- Koligatif Özellikler (Kaynama Noktası Yükselmesi, Donma Noktası Düşmesi)
+> KİM.10.2.8 | Çözünen maddenin tanecik sayısının çözeltilerin kaynama ve donma noktasına etkisini belirlemeye yönelik hipotez oluşturabilme
+## 10 | Sürdürülebilirlik | 10
+- Makro ve Mikro Ölçekli Deneyler
+> KİM.10.3.1 | Kimya dersinde mikro ölçekli deney tercih etmenin sonuçlarını ekosistem açısından değerlendirebilme
+- Atmosferdeki Tepkimeler ve Küresel Sorunlar
+> KİM.10.3.2 | Kimyasal tepkimeler sonucunda atmosferin doğasındaki değişimin ekosisteme etkilerine yönelik problem çözebilme
 
 #subject tyt-biy | Biyoloji | BİY | 22C55E | 45 | 30
-## 9 | Yaşam
-- Biyoloji ve Bilimin Doğası
+## 9 | Yaşam | 44
+- Biyolojinin Önemi ve Dönüm Noktaları
+> BİY.9.1.1 | Biyolojideki dönüm noktalarının insan hayatına katkılarını sorgulayabilme
+- Bilimin Doğası ve Bilimsel Araştırma
+> BİY.9.1.2 | Bilimsel araştırma süreçlerinde bilimin doğasını yorumlayabilme
+> BİY.9.1.3 | Bilimsel araştırmaların bilim etiğine uygunluğu ile ilgili bilgi toplayabilme
+> BİY.9.1.4 | Çevresindeki canlıların özelliklerini bilimsel olarak gözlemleyebilme
+- Bilim Etiği
 - Canlıların Ortak Özellikleri
-- Canlıların Sınıflandırılması
-- Biyoçeşitlilik
-## 9 | Organizasyon
 - İnorganik Moleküller (Su, Mineraller)
-- Karbonhidratlar
+> BİY.9.1.5 | İnorganik moleküllerin önemi hakkında bilimsel çıkarım yapabilme
+> BİY.9.1.6 | Organik moleküllerin yapısı ve çeşitleriyle ilgili bilgi toplayabilme
+- Karbohidratlar
+> BİY.9.1.7 | Besinlerin yapısında karbohidrat, lipit ve protein varlığının belirlenmesiyle ilgili deney yapabilme
 - Lipitler
 - Proteinler ve Enzimler
-- Nükleik Asitler, ATP ve Vitaminler
-- Hücrenin Yapısı ve Organeller
-- Hücre Zarından Madde Geçişi
-- Doku, Organ, Sistem Organizasyonu
-## 10 | Enerji
+> BİY.9.1.8 | pH ve sıcaklığın enzim aktivitesini etkilediğini gösteren deney yapabilme
+- Nükleik Asitler (DNA, RNA)
+- Vitaminler
+## 9 | Organizasyon | 24
+- Prokaryot ve Ökaryot Hücre
+> BİY.9.2.1 | Hücre alt birimlerini ve bu birimlerin işlevleri arasındaki ilişkileri çözümleyebilme
+- Hücre Zarı, Sitoplazma ve Organeller
+- Hücre Zarından Madde Geçişleri
+> BİY.9.2.2 | Hücre zarından madde geçişlerini sınıflandırabilme
+> BİY.9.2.3 | Küçük moleküllerin hücre zarından pasif geçişi ile ilgili deney yapabilme
+- Sınıflandırma (Linne, İkili Adlandırma, Kategoriler)
+> BİY.9.2.4 | Canlıları sınıflandırabilme
+- Üç Üst Âlem: Bakteriler, Arkeler, Ökaryotlar
+> BİY.9.2.5 | Üç üst âlem (domain) sisteminde yer alan canlıların özellikleri ile ilgili çıkarım yapabilme
+- Biyoçeşitlilik
+> BİY.9.2.6 | Biyoçeşitliliği oluşturan unsurlarla ilgili bilimsel çıkarım yapabilme
+## 10 | Enerji | 34
+- Canlılık İçin Enerji ve ATP
+> BİY.10.1.1 | Canlıların yaşamına devam edebilmesi için enerjinin gerekliliğini sorgulayabilme
 - Fotosentez
+> BİY.10.1.2 | Fotosentez reaksiyonlarıyla ilgili bilimsel model oluşturabilme
+> BİY.10.1.3 | Fotosentezde kullanılan ve üretilen maddelerle ilgili deney yapabilme
 - Kemosentez
-- Hücresel Solunum ve Fermantasyon
-## 10 | Ekoloji
+> BİY.10.1.4 | Kemosentez hakkında bilgi toplayabilme
+- Sindirim ve Sindirim Yapıları
+> BİY.10.1.5 | Canlılarda sindirim çeşitlerini ve yapılarını sınıflandırabilme
+- İnsanda Sindirim, Emilim ve Taşınma
+> BİY.10.1.6 | İnsanda enerji eldesi için sindirim, emilim ve taşıma süreçlerinin gerekliliği ile ilgili bilimsel çıkarım yapabilme
+- Hücresel Solunum
+> BİY.10.1.7 | Hücresel solunum reaksiyonlarıyla ilgili bilimsel model oluşturabilme
+- Besinlerin Solunuma Katılma Yolları
+> BİY.10.1.8 | Farklı besin gruplarından enerji eldesi süreçlerini karşılaştırabilme
+- Fermantasyon
+> BİY.10.1.9 | Fermantasyon ile ilgili deney yapabilme
+- Enerji-Metabolizma İlişkisi
+> BİY.10.1.10 | Besinlerden elde edilen enerjinin canlının metabolik süreçlerine katkısı ile ilgili bilimsel çıkarım yapabilme
+## 10 | Ekoloji | 34
 - Ekosistemin Bileşenleri
-- Besin Zinciri ve Enerji Akışı
-- Madde Döngüleri
-- Güncel Çevre Sorunları ve Sürdürülebilirlik
+> BİY.10.2.1 | Ekosistemin cansız ve canlı bileşenleri arasındaki ilişkileri çözümleyebilme
+- Tür İçi ve Türler Arası Etkileşimler
+> BİY.10.2.2 | Komünitelerde ve popülasyonlarda görülen etkileşimleri ve değişimleri sorgulayabilme
+- Süksesyon ve Popülasyon Dinamikleri
+- Ekosistemde Madde ve Enerji Akışı
+> BİY.10.2.3 | Ekosistemdeki enerji akışıyla ilgili tümevarımsal akıl yürütebilme
+- Madde Döngüleri (Su, Karbon, Azot)
+> BİY.10.2.4 | Madde döngüleri ile ilgili bilimsel model oluşturabilme
+- Ekolojik Sürdürülebilirlik
+> BİY.10.2.5 | Ekolojik sürdürülebilirliğin önemini yorumlayabilme
+> BİY.10.2.6 | Çevresinde sürdürülebilirliği kısıtlayan durumlarla ilgili gözleme dayalı tahmin yapabilme
+- Ekolojik Ayak İzi, Koruma ve Atık Yönetimi
+> BİY.10.2.7 | Ekolojik ayak izini küçültebilme yollarını bilimsel olarak sorgulayabilme
+> BİY.10.2.8 | Doğal kaynakların ve biyoçeşitliliğin korunması için alınan önlemleri sorgulayabilme
+> BİY.10.2.9 | Çevresinde atık yönetimi konusunda yapılan çalışmalarla ilgili bilgi toplayabilme
 
 #subject tyt-tar | Tarih | TAR | F59E0B | 40 | 25
-## 9 | Geçmişin İnşa Sürecinde Tarih
-- Tarih Bilimi ve Yöntemi
-- Zaman ve Takvim
-## 9 | Eski Çağ Medeniyetleri
-- İlk İnsanlar ve Yerleşik Hayat
-- Mezopotamya, Mısır ve Anadolu Medeniyetleri
-- İran, Hint, Çin, Yunan ve Roma
-- İlk Türk Devletleri
-## 9 | Orta Çağ Medeniyetleri
-- Orta Çağ'da Dünya
-- İslamiyet'in Doğuşu ve İlk İslam Devletleri
-- Türk – İslam Devletleri
-## 10 | Türkistan'dan Türkiye'ye (1040-1299)
-- Malazgirt ve Anadolu'nun Yurt Edinilmesi
-- Türkiye Selçuklu Devleti
-- Haçlı Seferleri ve Moğol İstilası
-## 10 | Beylikten Devlete Osmanlı (1299-1453)
-- Osmanlı'nın Kuruluşu
-- Rumeli'de Yayılma ve Fetret Devri
-- İstanbul'un Fethi
-## 10 | Cihan Devleti Osmanlı (1453-1683)
-- Klasik Dönem Fetihleri
-- Osmanlı Devlet Teşkilatı
-- Osmanlı'da Toplum ve Ekonomi
+## 9 | Geçmişin İnşa Sürecinde Tarih | 18
+- Tarih Öğrenmenin Faydaları
+> TAR.9.1.1 | Tarih öğrenmenin bireye ve topluma faydalarını yorumlayabilme
+- Tarihin Doğası
+> TAR.9.1.2 | Tarihin doğasını farklı kaynaklar üzerinden inceleyebilme
+- Tarihsel Bilginin Üretim Süreci
+> TAR.9.1.3 | Tarihsel bilginin üretim sürecini çözümleyebilme
+- Tarih Araştırma ve Yazımında Dijitalleşme
+> TAR.9.1.4 | Dijitalleşmenin tarih araştırma ve yazımının dönüşümüne etkisini değerlendirebilme
+## 9 | Eski Çağ Medeniyetleri | 24
+- Tarım Devrimi’nin Eski Çağ Medeniyetlerindeki Yerleşmeye ve Ekonomiye Etkisi
+> TAR.9.2.1 | Tarım Devrimi’nin Eski Çağ medeniyetlerindeki yerleşmeye ve ekonomik faaliyetlere etkisini değerlendirebilme
+- Eski Çağ Medeniyetlerinde Yönetim ve Ordu
+> TAR.9.2.2 | Eski Çağ’daki farklı medeniyetlerin yönetim ve ordu sistemlerini özetleyebilme
+- Eski Çağ Medeniyetlerinde Hukuk
+> TAR.9.2.3 | Eski Çağ medeniyetlerinde hukukun toplumsal düzeni sağlamadaki rolünü sorgulayabilme
+- Eski Çağ’da İnançlar ile Bilim ve Sanat Anlayışları
+> TAR.9.2.4 | Eski Çağ toplumlarındaki inançlar ile bilim ve sanat anlayışları arasındaki ilişkiyiyorumlayabilme
+- Türklerde Konargöçer Yaşam
+> TAR.9.2.5 | Türklerde konargöçer yaşama ilişkin bakış açısı geliştirebilme
+## 9 | Orta Çağ Medeniyetleri | 26
+- Orta Çağ’da Yaşanan Kitlesel Göçler
+> TAR.9.3.1 | Orta Çağ’da yaşanan kitlesel göçlerin Avrupa ve Asya’da oluşturduğu değişimi neden ve sonuçlarıyla birlikte yorumlayabilme
+- Orta Çağ’daki Başlıca Devletlerin Yönetim ve Ordu Yapıları
+> TAR.9.3.2 | Orta Çağ’daki başlıca devletlerin yönetim ve ordu yapılarını karşılaştırabilme
+- Orta Çağ’daki Ticaret Yolları
+> TAR.9.3.3 | Orta Çağ’daki ticaret yollarının kendi çevresinde meydana getirdiği etkiyi sorgulayabilme
+- Orta Çağ’daki Başlıca Medeniyet Havzalarında Bilim, Kültür ve Sanat
+> TAR.9.3.4 | Orta Çağ’daki başlıca medeniyet havzalarının bilim, kültür ve sanata etkilerine ilişkin oluşturduğu ürünleri paylaşabilme
+## 10 | Türkistan’dan Türkiye’ye (1040-1299) | 20
+- Meydana Gelen Önemli Askerî Mücadeleler
+> TAR.10.1.1 | Türkistan’dan Türkiye’ye uzanan süreçte 1040-1299 yılları arasında meydana gelen önemli askerî mücadelelerin Türk tarihinin seyrine etkilerini karşılaştırabilme
+- Türk Devlet ve Ordu Teşkilatında Meydana Gelen Değişim
+> TAR.10.1.2 | Türkistan’dan Türkiye’ye uzanan süreçte Türklerde devlet ve ordu teşkilatında meydana gelen değişim ve sürekliliği yorumlayabilme
+- Türklerin Sosyal Yaşamları ve Ekonomik Faaliyetleri
+> TAR.10.1.3 | Türkistan’dan Türkiye’ye uzanan süreçte Türklerin sosyoekonomik faaliyetleri ile yerleşme ve şehirleşme anlayışları arasındaki ilişkiyi sorgulayabilme
+- Türk-İslam Medeniyetinin Bilim, Kültür, Eğitim ve Sanat Alanlarında Ortaya Çıkardığı Etkiler
+> TAR.10.1.4 | Türkistan’dan Türkiye’ye uzanan süreçte Türk-İslam medeniyetinde bilim, kültür, eğitim ve sanat alanlarında meydana gelen gelişmeleri Anadolu’nun Türkleşme ve İslamlaşma sürecine etkisi açısından değerlendirebilme
+## 10 | Beylikten Devlete Osmanlı (1299-1453) | 24
+- Osmanlı’nın Kuruluşuna Dair Farklı Görüşler
+> TAR.10.2.1 | Osmanlı Devleti’nin kuruluşuna dair farklı görüşleri tartışabilme
+- Osmanlı’nın Anadolu ve Rumeli’deki Siyasi ve Askerî Mücadeleleri
+> TAR.10.2.2 | 1299-1453 yılları arasında Osmanlı Devleti’nin Anadolu ve Rumeli’de gerçekleştirdiği siyasi ve askerî mücadeleleri yorumlayabilme
+- Osmanlı’nın Devletleşme Süreci ile Ordu, Hukuk ve Toprak Sistemleri Arasındaki İlişkiler
+> TAR.10.2.3 | Osmanlı Devleti’nin ordu, hukuk ve toprak sistemi ile devletleşme süreci arasındaki ilişkiyi çözümleyebilme
+- Osmanlı’nın Fethettiği Topraklarda Kalıcı Olabilmek İçin İzlediği Politikalar
+> TAR.10.2.4 | Osmanlı Devleti’nin fethettiği topraklarda kalıcı olabilmek için izlediği politikaları sorgulayabilme
+- Osmanlı’nın İlim ve İrfan Geleneğinin Oluşmasında Mekânların ve Kişilerin Etkisi
+> TAR.10.2.5 | Osmanlı Devleti’nin ilim ve irfan geleneğinin oluşmasında şehir, kurum ve şahsiyetlerin etkilerine dair fikirler üretebilme
+## 10 | Cihan Devleti Osmanlı (1453-1683) | 24
+- 1453-1683 Siyasi ve Askerî Mücadeleler
+> TAR.10.3.1 | 1453-1683 yılları arasındaki siyasi ve askerî mücadelelerin Osmanlı Devleti’nin cihan devleti hâline gelmesindeki rolüne ilişkin özgün fikirler üretebilme
+- Osmanlı’nın Yönetim ve Ordu Yapısında Meydana Gelen Değişim
+> TAR.10.3.2 | 1453-1683 yılları arasında Osmanlı Devleti’nin yönetim ve ordu yapısında meydana gelen değişim ve sürekliliğe ilişkin kaynakları yorumlayabilme
+- Avrupa’nın Sömürgeci Politikalarının Etkileri
+> TAR.10.3.3 | Avrupalıların sömürgeci politikalarının etkilerini tarihsel bağlamı içerisinde değerlendirebilme
+- Osmanlı Devleti’ndeki Önemli İsyanların Neden ve Sonuçları
+> TAR.10.3.4 | 1453-1683 yılları arasında Osmanlı Devleti’nde gerçekleşen önemli isyanların neden ve sonuçlarını müzakere edebilme
+- 1453-1683 Osmanlı’da Bilim, Kültür, Eğitim ve Sanat
+> TAR.10.3.5 | 1453-1683 yılları arasında Osmanlı Devleti’nde bilim, kültür, eğitim ve sanat alanlarında ortaya çıkan gelişmelere ilişkin oluşturduğu özgün ürünleri paylaşabilme
 
 #subject tyt-cog | Coğrafya | COĞ | 14B8A6 | 40 | 25
-## 9 | Coğrafyanın Doğası
-- Coğrafya Bilimi ve Bölümleri
-## 9 | Mekânsal Bilgi Teknolojileri
-- Harita Bilgisi ve Ölçek
-- Koordinat Sistemi ve Konum
-- Coğrafi Bilgi Sistemleri
-## 9 | Doğal Sistemler ve Süreçler
-- Dünya'nın Hareketleri ve Sonuçları
-- Atmosfer ve İklim Elemanları
-- İklim Tipleri
-## 9 | Beşerî Sistemler ve Süreçler
-- Nüfus ve Yerleşme
-## 9 | Ekonomik Faaliyetler ve Etkileri
-- Ekonomik Faaliyet Türleri
-## 9 | Afetler ve Sürdürülebilir Çevre
-- Doğal Afetler
-## 9 | Bölgeler, Ülkeler ve Küresel Bağlantılar
-- Bölge Kavramı
-## 10 | Doğal Sistemler ve Süreçler
-- Yerin Yapısı ve Levha Tektoniği
-- İç ve Dış Kuvvetler
-- Kayaçlar ve Yer Şekilleri
-- Su, Toprak ve Bitki Örtüsü
-## 10 | Beşerî Sistemler ve Süreçler
-- Türkiye'de Nüfus ve Göç
-## 10 | Ekonomik Faaliyetler ve Etkileri
-- Türkiye'de Ekonomik Faaliyetler
-## 10 | Afetler ve Sürdürülebilir Çevre
-- Türkiye'de Afetler ve Korunma
+## 9 | Coğrafyanın Doğası | 6
+- Coğrafya Biliminin Konusu ve Bölümleri
+> COĞ.9.1.1 | Coğrafya biliminin konusu ve bölümlerini çözümleyebilme
+- Niçin Coğrafya Öğrenmeliyiz?
+> COĞ.9.1.2 | Örnek olay, olgu veya konu üzerinden mekânsal düşünme ile coğrafya öğrenmenin önemini çözümleyebilme
+- Coğrafya Biliminin Gelişimi
+> COĞ.9.1.3 | Coğrafya biliminin gelişimi hakkında bilgi toplayabilme
+## 9 | Mekânsal Bilgi Teknolojileri | 10
+- Mekânın Aynası Haritalar
+> COĞ.9.2.1 | Harita uygulamaları yapabilme
+- Türkiye’nin Coğrafi Konumu
+> COĞ.9.2.2 | Türkiye’nin konum özelliklerini algılayabilme
+- Mekânsal Bilgi Teknolojilerinin Bileşenleri
+> COĞ.9.2.3 | Mekânsal bilgi teknolojilerini oluşturan bileşenleri çözümleyebilme
+## 9 | Doğal Sistemler ve Süreçler | 20
+- Hava Olayları ve Günlük Hayata Etkileri
+> COĞ.9.3.1 | Hava olaylarının günlük hayata etkisini gözleme dayalı tahmin edebilme
+- İklim Sisteminin Bileşen ve Değişkenleri
+> COĞ.9.3.2 | İklim sisteminin bileşen ve değişkenlerini çözümleyebilme
+> COĞ.9.3.3 | Türkiye ve dünyadaki farklı iklim türlerine sahip yerlerin iklim verilerini kullanarak tablo, grafik, şekil ve/veya diyagram hazırlayabilme
+> COĞ.9.3.4 | İklim sistemi ve sürecinde meydana gelen değişiklikleri algılayabilme
+- İklim Türleri
+- İklim Sisteminde Yaşanan Değişiklikler
+## 9 | Beşerî Sistemler ve Süreçler | 16
+- Nüfusun Tarihsel Değişimi ve Geleceği
+> COĞ.9.4.1 | Nüfusun zaman içerisindeki değişimini tablo ve grafikler aracılığı ile yorumlayabilme
+- Nüfusun Dağılışı ve Hareketleri
+> COĞ.9.4.2 | Dünya ve Türkiye’deki nüfusun dağılışı ve hareketlerini etkileyen faktörler hakkında haritalar üzerinden çıkarımda bulunabilme Dünya ve Türkiye’de nüfus yoğunluğunun fazla ve az olduğu alanlar ile nüfusun dağılışı ve hareketlerini etkileyen faktörlerin incelenebildiği haritaları ilişkilendirerek çıkarım yapar.
+- Demografik Dönüşüm ve Nüfus Piramitleri
+> COĞ.9.4.3 | Türkiye ve farklı ülkelerin nüfus piramitlerinden yararlanarak demografik dönüşüm sürecini yorumlayabilme
+- Nüfusla İlgili Fırsat, Sorun ve Politikalar
+> COĞ.9.4.4 | Türkiye ve farklı ülkelerdeki nüfusla ilgili fırsat ve sorunların nüfus politikalarının belirlenmesindeki etkisini sorgulayabilme
+## 9 | Ekonomik Faaliyetler ve Etkileri | 4
+- Ekonomik Faaliyetleri Etkileyen Coğrafi Faktörler
+> COĞ.9.5.1 | Doğal ve beşerî faktörlerin ekonomik faaliyetlere etkilerini sorgulayabilme
+## 9 | Afetler ve Sürdürülebilir Çevre | 8
+- Tehlike, Risk ve Afet
+> COĞ.9.6.1 | Tehlike, risk ve afet kavramlarını çözümleyebilme
+> COĞ.9.6.2 | Afetleri sınıflandırabilme
+- Afet Türleri
+- Bütüncül Afet Yönetimi
+> COĞ.9.6.3 | Bütüncül afet yönetimi uygulamalarını tablo, grafik, şekil ve/veya diyagramlar aracılığıyla yorumlayabilme
+## 9 | Bölgeler, Ülkeler ve Küresel Bağlantılar | 4
+- Bölge ve Bölge Sınırı
+> COĞ.9.7.1 | Bölgelerin belirlenmesinde kullanılan kriterlere göre bölge hakkında çıkarım yapabilme
+## 10 | Coğrafyanın Doğası | 4
+- Coğrafi Bakış
+> COĞ.10.1.1 | Örnek olay, olgu ve/veya mekânı coğrafyanın temel kavramları ile ilişkilendirebilme
+## 10 | Mekânsal Bilgi Teknolojileri | 6
+- CBS ve Uzaktan Algılamanın Uygulama Alanları
+> COĞ.10.2.1 | Örnek uygulamalar üzerinden CBS ve uzaktan algılamanın kullanım alanlarını özetleyebilme
+- Mekânsal Verilerin Haritalara Aktarılması
+> COĞ.10.2.2 | Mekânsal bilgi teknolojilerini kullanarak altlık haritalar üzerinde mekânsal veriler oluşturabilme
+## 10 | Doğal Sistemler ve Süreçler | 18
+- Tektonik Süreçler
+> COĞ.10.3.1 | Yerkürenin tektonik yapısını çözümleyebilme
+- İklim ve Kayaç Yapısının Aşınma ve Çözünme Süreçlerine Etkisi
+> COĞ.10.3.2 | Yeryüzü şekillerinin oluşumunda etkili olan aşınma ve çözünme süreçleri ile iklim ve kayaç özellikleri arasındaki ilişkileri yapılandırabilme
+- Aşınım ve Birikim Süreçlerinin Yeryüzü Şekillerinin Oluşumuna Etkisi
+> COĞ.10.3.3 | Yeryüzü şekillerinin oluşumunu aşınım ve birikim süreçleri açısından çözümleyebilme
+> COĞ.10.3.4 | Yeryüzü şekillerinin oluşumunda doğal süreçlerin etkilerini saha/sanal saha çalışmalarıyla araştırabilme
+- Yeryüzü Şekilleri ile İlgili Gözlem ve Saha Çalışması
+- Yeryüzü Şekilleri ile Beşerî Faaliyetler Arasındaki Etkileşim
+> COĞ.10.3.5 | Yakın çevresindeki yeryüzü şekilleri ile beşerî faaliyetler arasındaki etkileşimi sorgulayabilme
+## 10 | Beşerî Sistemler ve Süreçler | 8
+- Yerleşmelerin Kuruluşu ve Gelişimi
+> COĞ.10.4.1 | Yerleşme yeri seçiminde ve yerleşmelerin gelişiminde etkili olan coğrafi faktörleri sorgulayabilme
+- Yerleşmelerin Fonksiyonları
+> COĞ.10.4.2 | Türkiye ve dünyadaki yerleşmeleri fonksiyonlarına göre sınıflandırabilme
+## 10 | Ekonomik Faaliyetler ve Etkileri | 10
+- Ekonomik Faaliyetlerin Özellikleri
+> COĞ.10.5.1 | Ekonomik faaliyetleri sektörlere göre sınıflandırabilme
+- Ekonomik Sektörler ve Gelişmişlik
+> COĞ.10.5.2 | Ekonomik sektörlerin dağılımını gösteren tablo, grafik, şekil ve/veya diyagramlar üzerinden farklı gelişmişlik seviyesine sahip ülkeleri karşılaştırabilme
+- Türkiye Ekonomisinin Sektörel Dağılımı
+> COĞ.10.5.3 | Ekonomik sektörlerin Türkiye ekonomisindeki yeri ve önemini gösteren tablo, grafik, şekil ve/veya diyagram hazırlayabilme
+## 10 | Afetler ve Sürdürülebilir Çevre | 16
+- Afetlerle Mücadelede İyi Uygulama Örnekleri
+> COĞ.10.6.1 | Afetlerle mücadelede iyi uygulama örneklerini sorgulayabilme
+- Afetlere Karşı Dirençli Yaşam Alanları
+> COĞ.10.6.2 | Afete dirençli yaşam alanlarının coğrafi koşullarını çözümleyebilme
+- Afetlerden Korunma
+> COĞ.10.6.3 | Mekânın özelliklerine göre afetlerden korunma uygulamalarına karar verebilme
+> COĞ.10.6.4 | Afetlerden korunma amacı ile afet bilinci oluşturmanın faydalarını yansıtabilme
+- Afet Bilinci
+## 10 | Bölgeler, Ülkeler ve Küresel Bağlantılar | 6
+- Türk Kültürünün Mekânsal Özellikleri
+> COĞ.10.7.1 | Türk dünyasının ortak kültürel özellikleri hakkında analojik çıkarım yapabilme
 
 #subject tyt-fel | Felsefe | FEL | EC4899 | 35 | 25
-## 10 | Felsefenin Doğası
-- Felsefenin Anlamı ve Özellikleri
-## 10 | Felsefe, Mantık ve Argümantasyon
-- Akıl Yürütme ve Argüman
-## 10 | Varlık Felsefesi
-- Varlık Felsefesi
-## 10 | Bilgi Felsefesi
-- Bilgi Felsefesi
-## 10 | Ahlak Felsefesi
-- Ahlak Felsefesi
-## 10 | Estetik ve Sanat Felsefesi
-- Estetik ve Sanat Felsefesi
-## 10 | Siyaset Felsefesi
-- Siyaset Felsefesi
-## 10 | Din Felsefesi
-- Din Felsefesi
-## 10 | Bilim Felsefesi
-- Bilim Felsefesi
+## 10 | Felsefenin Doğası | 10
+- Felsefenin Anlamı
+> FEL.10.1.1 | Felsefenin anlamını, gelişim sürecini ve işlevini sorgulayabilme
+- Felsefi Düşüncenin Özellikleri
+- Felsefi Düşüncenin Gelişimi
+- Felsefi Sorunun Temel Özellikleri
+- Felsefenin Diğer Alanlarla İlişkisi
+- Felsefenin Bireysel ve Toplumsal İşlevi
+## 10 | Felsefe, Mantık ve Argümantasyon | 8
+- Düşünme ve Dil İlişkisi
+> FEL.10.2.1 | Düşünme ve dil ilişkisini yapılandırabilme
+- Mantık ve Argümantasyonun Temel Kavramları
+> FEL.10.2.2 | Mantığın temel kavramlarını ve argümantasyon sürecini yorumlayabilme.
+- Argümantasyonun Yapısı
+## 10 | Varlık Felsefesi | 8
+- Varlık Felsefesinin Konusu ve Temel Kavramları
+- Varlık Felsefesinin Temel Problemleri: Varlığın Var Olup Olmadığı, Varlığın Ne Olduğu
+> FEL.10.3.1 | Varlık felsefesinin konusunu, kavramlarını ve problemlerini muhakeme edebilme
+## 10 | Bilgi Felsefesi | 8
+- Bilgi Felsefesinin Konusu ve Temel Kavramları
+- Bilgi Felsefesinin Temel Problemleri: Bilginin İmkânı, Kaynağı ve Doğruluk Ölçütleri
+> FEL.10.4.1 | Bilgi felsefesinin konusunu, kavramlarını ve problemlerini muhakeme edebilme
+## 10 | Ahlak Felsefesi | 8
+- Ahlak Felsefesinin Konusu ve Temel Kavramları
+- Ahlak Felsefesinin Temel Problemleri: Evrensel Ahlak Yasasının İmkânı Özgürlük-Sorumluluk İlişkisi
+> FEL.10.5.1 | Ahlak felsefesinin konusunu, kavramlarını ve problemlerini muhakeme edebilme
+## 10 | Estetik ve Sanat Felsefesi | 6
+- Estetik ve Sanat Felsefesinin Konusu ve Temel Kavramları
+- Estetik ve Sanat Felsefesinin Temel Problemleri: Sanatın Ne Olduğu, Güzellik ve Ortak Estetik Yargıların İmkânı
+> FEL.10.6.1 | Estetik ve sanat felsefesinin konusunu, kavramlarını ve problemlerini muhakeme edebilme
+## 10 | Siyaset Felsefesi | 8
+- Siyaset Felsefesinin Konusu ve Temel Kavramları
+> FEL.10.7.1 | Siyaset felsefesinin konusunu, kavramlarını ve problemlerini muhakeme edebilme
+- Devletin Kökeni, İktidarın Kaynağı ve Meşruiyeti
+- İdeal Düzen ve Ütopyalar
+## 10 | Din Felsefesi | 6
+- Din Felsefesinin Konusu ve Temel Kavramları
+> FEL.10.8.1 | Din felsefesinin konusunu, kavramlarını ve problemlerini muhakeme edebilme
+- Tanrı’nın Varlığına İlişkin Görüşler ve Argümanlar
+- Evrenin Sonluluğu-Sonsuzluğu ve Ruhun Ölümsüzlüğü
+## 10 | Bilim Felsefesi | 6
+- Bilim Felsefesinin Konusu ve Temel Kavramları
+- Bilim Felsefesinin Temel Problemleri: Bilimin Ne Olduğu, Bilimi Oluşturan Unsurlar
+> FEL.10.9.1 | Bilim felsefesinin konusunu, kavramlarını ve problemlerini muhakeme edebilme
 
 #subject tyt-din | Din Kültürü | DİN | A855F7 | 30 | 20
-## 10 | İslam'da Varlık ve Bilgi
-- İslam'da Varlık ve Bilgi
-## 10 | Allah'ı Tanımak
-- Allah'ın Varlığı, İsim ve Sıfatları
-## 10 | İslam'ın Evrensel Mesajları
-- İslam'ın Evrensel Mesajları
-## 10 | Din, Çevre ve Teknoloji
-- Din, Çevre ve Teknoloji
+## 9 | Allah-İnsan İlişkisi | 14
+- İnsan ve İnsanın Yaratılışı
+> DKAB.9.1.1 | İnsanın yaratılışını ve özelliklerini ayetlerden hareketle tefekkür ederek sorgulayabilme
+- Doğruyu Arayan Bir Varlık Olarak İnsan
+> DKAB.9.1.2 | İnsanın doğruyu arayan bir varlık olarak bilgiye ulaşma yolları hakkında eleştirel düşünebilme
+> DKAB.9.1.3 | Allah (cc) ile iletişimin ibadet ve dua ile sağlandığını yansıtabilme
+- İbadet ve Dua Eden Bir Varlık Olarak İnsan
+- Kur’an’dan Mesajlar
+> DKAB.9.1.4 | Rum suresi 17-27. ayetlerin mesajlarını özetleyebilme
+## 9 | İslam’da İnanç Esasları | 16
+- İman ve İmanın mahiyeti
+> DKAB.9.2.1 | İman ve imanın mahiyetiyle ilgili konuları sorgulayabilme
+- İslam’da İman Esasları
+> DKAB.9.2.2 | İslam’ın iman esaslarını ayet ve hadisler bağlamında özetleyebilme
+- İmanın Bireye ve Topluma Kazandırdıkları
+> DKAB.9.2.3 | İmanın bireye ve topluma kazandırdıklarını yansıtabilme
+- Kur’an’dan Mesajlar
+> DKAB.9.2.4 | Bakara suresinin 177. ayetindeki mesajları özetleyebilme
+## 9 | İslam’da İbadetler | 14
+- İslam’da İbadetin Kapsamı
+> DKAB.9.3.1 | İslam’da ibadet ve ibadetin temel ilkeleri hakkında bilgi toplayabilme
+> DKAB.9.3.2 | İslam’da temel ibadetleri sınıflandırabilme
+- İslam’da Temel İbadetler
+- İnsan ve İbadet
+> DKAB.9.3.3 | İnsan ve ibadet ilişkisini yorumlayabilme
+- Kur’an’dan Mesajlar
+> DKAB.9.3.4 | Bakara suresi 21, Zariyat suresi 56 ve Hicr suresi 99. ayetlerin mesajlarını özetleyebilme
+## 9 | İslam’da Ahlak İlkeleri | 12
+- İslam’da Ahlakın Mahiyeti
+> DKAB.9.4.1 | İslam’da ahlakın mahiyetini sorgulayabilme
+- Ahlakın Temel Unsurları
+> DKAB.9.4.2 | Ahlakın temel unsurlarını sentezleyebilme
+- Ahlaki Tutum ve Davranışlar
+> DKAB.9.4.3 | Ahlaki tutum ve davranışlarla ilgili eleştirel düşünebilme
+- Kur’an’dan Mesajlar
+> DKAB.9.4.4 | İsra suresi 23-29. ayetlerdeki mesajları özetleyebilme
+## 9 | Kur’an’a Göre Hz. Muhammed | 12
+- Hz. Muhammed’in Beşerî ve Peygamberlik Yönü
+> DKAB.9.5.1 | Hz. Muhammed’in (sav) beşerî ve peygamberlik yönünü özetleyebilme
+- Hz. Muhammed’in Örnekliği
+> DKAB.9.5.2 | Hz. Muhammed’in (sav) örnekliğini esas alarak kendi bakış açısını yapılandırabilme
+- Kültürümüzde Hz. Muhammed ve Ehlibeyt Sevgisi
+> DKAB.9.5.3 | Kültürümüzde Hz. Muhammed (sav) ve Ehlibeyt sevgisini yorumlayabilme
+- Kur’an’dan Mesajlar
+> DKAB.9.5.4 | Ahzab suresinin 45-46 ve Nahl suresinin 43-44. ayetlerindeki mesajları özetleyebilme
+## 10 | İslam’da Varlık ve Bilgi | 14
+- İslam’da Bilgi ve Bilginin Kaynakları
+> DKAB.10.1.1 | İslam’da bilginin yerini ve kaynaklarını çözümleyebilme
+- Allah-Âlem İlişkisi
+> DKAB.10.1.2 | Allah-âlem ilişkisini tefekkür ederek sorgulayabilme
+- Kur’an’dan Mesajlar
+> DKAB.10.1.3 | İsra suresi 36 ve Mülk suresi 23. ayetlerin mesajlarını özetleyebilme
+## 10 | Allah’ı Tanımak | 16
+- Allah’ın Varlığının Delilleri
+> DKAB.10.2.1 | Allah’ın (cc) varlığının delilleri üzerine akıl yürütebilme
+- Allah’ı İsim ve Sıfatlarıyla Tanımak
+> DKAB.10.2.2 | Allah’ı (cc) gereği gibi tanıyabilmek için O’nun isim ve sıfatlarını hayata yansıması bakımından sentezleyebilme
+- Kur’an’dan Mesajlar
+> DKAB.10.2.3 | Haşr suresi 22-24. ayetlerin mesajlarını özetleyebilme
+## 10 | İslam’ın Evrensel Mesajları | 14
+- İslam’ın Tevhit İlkesi
+> DKAB.10.3.1 | İslam’ın evrensel mesajlarından biri olan tevhit ilkesi hakkında bilgi toplayabilme
+- İslam’da Adalet ve Eşitlik
+> DKAB.10.3.2 | İslam’ın adalet ve eşitlik ilkeleri arasındaki ilişkiyi sentezleyebilme
+- İslam ve Barış
+> DKAB.10.3.3 | İslam ve barış ilişkisini yorumlayabilme
+- Kur’an’dan Mesajlar
+> DKAB.10.3.4 | Nahl suresi 90, Nisa suresi 58 ve Bakara suresi 208. ayetlerin mesajlarını özetleyebilme
+## 10 | Din, Çevre ve Teknoloji | 12
+- İnsan, Çevre ve Ahlak
+> DKAB.10.4.1 | İnsan, çevre ve ahlak arasındaki ilişkiyi yorumlayabilme
+- Teknoloji ve Ahlak
+> DKAB.10.4.2 | Teknoloji ve ahlak ilişkisini çözümleyebilme
+- Çevre ve Teknoloji
+> DKAB.10.4.3 | Çevre ve teknoloji ilişkisini özetleyebilme
+- Kur’an’dan Mesajlar
+> DKAB.10.4.4 | Rum suresi 41. ayetin mesajlarını özetleyebilme
+## 10 | İslam Düşüncesinde İtikadi-Siyasi ve Fıkhi Yorumlar | 12
+- Dinî Yorum Farklılıklarının Sebepleri
+> DKAB.10.5.1 | Dinî yorum farklılıklarının ortaya çıkış sebeplerini sentezleyebilme
+- İslam Düşüncesinde İtikadi-Siyasi ve Fıkhi Yorumlar
+> DKAB.10.5.2 | İslam düşüncesindeki itikadi-siyasi ve fıkhi yorumları karşılaştırabilme
+- Kur’an’dan Mesajlar
+> DKAB.10.5.3 | Hucurat suresi 13. ayetin mesajını özetleyebilme
 
 @exam ayt | AYT | 2. Aşama
 
 #subject ayt-mat | Matematik | MAT | 8B5CF6 | 90 | 50 | SAY,EA
-## 11 | Nicelikler ve Değişimler
-- Fonksiyonlarda Dört İşlem ve Bileşke
-- Üstel Fonksiyon ve e Sayısı
-- Logaritma Fonksiyonu ve Özellikleri
-- Üstel ve Logaritmik Denklemler
-- Üstel ve Logaritmik Eşitsizlikler
-## 11 | Geometrik Şekiller
-- Yönlü Açılar ve Radyan
-- Trigonometrik Fonksiyonlar
-- Trigonometrik Fonksiyonların Grafikleri
-- Toplam – Fark ve Yarım Açı Formülleri
-- Trigonometrik Denklemler
-- Çokgenler
-- Dörtgenler ve Özel Dörtgenler
-## 11 | İstatistiksel Araştırma Süreci
+## 11 | İstatistiksel Araştırma Süreci | 24
 - İki Nicel Değişkenli Veriler
-- Serpme Diyagramı ve Korelasyon
+> MAT.11.1.1 | İki nicel değişkenli veri ile çalışabilme ve iki nicel değişken arasındaki ilişkililiğe dayalı karar verebilme
+- Başkalarının İki Nicel Değişkenli Verileri İnceleme
+> MAT.11.1.2 | Başkaları tarafından oluşturulan iki nicel değişkenli verilerin ilişkililiğine dayalı istatistiksel sonuç veya yorumları tartışabilme
+## 11 | Geometrik Şekiller | 62
+- Dörtgenlerin Özellikleri
+> MAT.11.2.1 | Üçgenlerde açı, benzerlik ve alan özelliklerinden yola çıkarak dörtgenlerin açı, kenar, köşegen, simetri ve alan özelliklerine ilişkin muhakeme yapabilme
+- Özel Dörtgenler Arasındaki İlişkiler
+> MAT.11.2.2 | Özel dörtgenlerin kenar, açı, köşegen ve simetri özelliklerinden hareketle aralarındaki ilişkileri yapılandırabilme
+- Çokgenlerin Sınıflandırılması
+> MAT.11.2.3 | Çokgenleri içbükey veya dışbükey olarak sınıflandırabilme
+- Dışbükey Çokgenlerin Özellikleri
+> MAT.11.2.4 | Dışbükey çokgenlerin kenar, açı, köşegen, simetri ve alan özelliklerine dair çıkarım yapabilme
+- Çokgenlerle İlgili Problemler
+> MAT.11.2.5 | Çokgenlerin kenar, açı, köşegen, simetri ve alan özelliklerini içeren problemler çözebilme
+## 11 | Nicelikler ve Değişimler: Trigonometrik Fonksiyonlar | 42
+- Trigonometrik Fonksiyonlar ve Nitel Özellikleri
+> MAT.11.3.1 | f(x)=sinx (x∈ℝ), f(x)=cosx (x∈ℝ), f(x)=tanx (x∈ℝ, x≠π/2+kπ, k∈ℤ ) ve f(x)=cotx (x∈ℝ, x≠kπ, k∈ℤ) şeklinde tanımlı trigonometrik referans fonksiyonların nitel özellikleri ile bu fonksiyonlardan türetilen [g(x) = k∙f(mx±r)±s (k, m, r, s ∈ ℝ, k≠0, m≠0)] trigonometrik fonksiyonların nitel özelliklerine ilişkin matematiksel muhakeme yapabilme
+- Trigonometrik Fonksiyonlarla Denklemler İçeren Problemler
+> MAT.11.3.2 | Trigonometrik fonksiyonlarla ifade edilebilen denklemleri içeren problemleri çözebilme
+## 11 | Nicelikler ve Değişimler: Üstel ve Logaritmik Fonksiyonlar | 42
+- Üstel Fonksiyonlar ve Nitel Özellikleri
+> MAT.11.3.3 | Gerçek sayılarda f(x) = aˣ (a>0, a≠1) şeklinde tanımlı üstel referans fonksiyonun nitel özellikleri ile bu fonksiyondan türetilen [g(x)=k∙f(mx ± r)±s (k, m, r, s ∈ ℝ, k≠0, m≠0)] üstel fonksiyonların nitel özelliklerine ilişkin matematiksel muhakeme yapabilme
+- Üstel Fonksiyonların Ters Fonksiyonları
+> MAT.11.3.4 | Üstel fonksiyonların ters fonksiyonlarını inceleyerek logaritmik fonksiyona dair çıkarım yapabilme
+- Logaritmik Fonksiyonlar ve Nitel Özellikleri
+> MAT.11.3.5 | f(x)=logₐx (a>0, a≠1, x>0 ) şeklinde tanımlı logaritmik referans fonksiyonun nitel özellikleri ile bu fonksiyondan türetilen [g(x)=k∙f(mx±r)±s (k, m, r, s ∈ ℝ, k≠0, m≠0)] logaritmik fonksiyonların nitel özelliklerine ilişkin matematiksel muhakeme yapabilme
+- Üstel ve Logaritmik Fonksiyonlarla Denklem ve Eşitsizlikler İçeren Problemler
+> MAT.11.3.6 | Gerçek yaşam durumlarında üstel ve logaritmik fonksiyonlarla ifade edilen denklem ve eşitsizlikleri içeren problemler çözebilme
+## 11 | Nicelikler ve Değişimler: Bileşke ve Dört İşlem | 36
+- Fonksiyonların Bileşkesi
+> MAT.11.3.7 | Fonksiyonların bileşkelerine ilişkin muhakeme yapabilme
+- Fonksiyonlarda Dört İşlem
+> MAT.11.3.8 | Fonksiyonlarda dört işlem özelliklerini yorumlayabilme
 
 #subject ayt-fiz | Fizik | FİZ | 06B6D4 | 60 | 35 | SAY
-## 11 | Kuvvet ve Hareket
-- Bağıl Hareket
-- Newton'un Hareket Yasaları (İleri)
-- Atışlar (Yatay ve Eğik)
-- İş, Enerji ve Korunum
-- İtme ve Çizgisel Momentum
-- Tork ve Denge
-- Kütle Merkezi
-## 11 | Elektrik ve Manyetizma
-- Coulomb Kuvveti
-- Elektrik Alan ve Potansiyel
-- Kondansatörler
-- Manyetik Alan ve Mıknatıslar
-- Akım Geçen Telin Manyetik Alanı
-- Manyetik Kuvvet
-- Manyetik Akı ve İndüksiyon
-## 11 | Optik
-- Işığın Yansıması ve Düzlem Ayna
+## 11 | Kuvvet ve Hareket | 54
+- Serbest Düşme
+> FİZ.11.1.1 | Serbest düşme hareketi yapan cisimlerin ivmesine yönelik tümevarımsal akıl yürütebilme
+> FİZ.11.1.2 | Serbest düşme hareketi ile ilgili kanıt kullanabilme
+- İki Boyutta Sabit İvmeli Hareket
+> FİZ.11.1.3 | İki boyutta sabit ivmeli hareket ile ilgili tümevarımsal akıl yürütebilme
+- Newton Hareket Yasaları
+> FİZ.11.1.4 | Newton'ın Hareket Yasaları ile ilgili tümevarımsal akıl yürütebilme
+> FİZ.11.1.5 | Newton'ın Hareket Yasalarını serbest cisim diyagramını kullanarak yorumlayabilme
+- Sürtünme Kuvveti
+> FİZ.11.1.6 | Statik ve kinetik sürtünme kuvvetlerini karşılaştırabilme
+> FİZ.11.1.7 | Sürtünme kuvvetinin matematiksel modeline ilişkin tümevarımsal akıl yürütebilme
+- Limit Hız
+> FİZ.11.1.8 | Limit hızı etkileyen değişkenler ile ilgili bilimsel çıkarım yapabilme
+- Çembersel Hareket
+> FİZ.11.1.9 | Düzgün çembersel hareket yapan cisimlerin yörüngeleri ve hız vektörleri hakkında analojik akıl yürütebilme
+> FİZ.11.1.10 | Düzgün çembersel hareketin değişkenleri arasındaki ilişkilerin matematiksel olarak modellenmesine ilişkin tümevarımsal akıl yürütebilme
+## 11 | Elektrik ve Manyetizma | 48
+- Elektriksel Kuvvet ve Elektriksel Alan
+> FİZ.11.2.1 | Elektrik yükleri arasındaki elektriksel kuvvetin matematiksel modeline yönelik tümevarımsal akıl yürütebilme
+> FİZ.11.2.2 | Elektriksel alanın matematiksel modeline yönelik tümevarımsal akıl yürütebilme
+> FİZ.11.2.3 | Faraday kafesi ve Faraday kafesinin kullanım alanları ile ilgili bilgi toplayabilme
+- Manyetik Alan ve Manyetik Kuvvet
+> FİZ.11.2.4 | Mıknatısların birbiriyle etkileşimine yönelik bilimsel gözlem yapabilme
+> FİZ.11.2.5 | Üzerinden akım geçen düz bir iletken telin oluşturduğu manyetik alana ilişkin tümevarımsal akıl yürütebilme
+> FİZ.11.2.6 | Akım makarasının merkez ekseninde oluşan manyetik alanın matematiksel modeline ilişkin tümevarımsal akıl yürütebilme
+> FİZ.11.2.7 | Elektromıknatısların kullanım alanlarına ilişkin bilgi toplayabilme
+> FİZ.11.2.8 | Manyetik alanda akım geçen düz bir tele etki eden kuvvete ilişkin matematiksel modele yönelik tümevarımsal akıl yürütebilme
+> FİZ.11.2.9 | Manyetik alanda akım geçen düz bir tele etki eden kuvvet ile ilgili deneyimini elektrik motorlarının çalışma prensibine yansıtabilme
+> FİZ.11.2.10 | Manyetik akıya etki eden etmenleri çözümleyebilme
+- İndüksiyon Akımı
+> FİZ.11.2.11 | İndüksiyon geriliminin matematiksel modeline ilişkin tümevarımsal akıl yürütebilme
+> FİZ.11.2.12 | İndüklenme sonucu oluşan alternatif (değişken) akım hakkında bilimsel çıkarım yapabilme
+- Transformatörler
+> FİZ.11.2.13 | Transformatörün yapısı ve kullanım alanlarına yönelik bilimsel çıkarım yapabilme
+## 11 | Optik | 36
+- Işık Şiddeti, Işık Akısı ve Aydınlanma
+> FİZ.11.3.1 | Işık şiddeti, ışık akısı ve aydınlanma kavramlarına ilişkin bilimsel çıkarım yapabilme
+- Düzlem Aynalar
+> FİZ.11.3.2 | Düzlem aynaları kullanarak bilimsel model oluşturabilme
 - Küresel Aynalar
+> FİZ.11.3.3 | Küresel aynaların özelliklerine ilişkin karşılaştırma yapabilme
+> FİZ.11.3.4 | Küresel aynalarda görüntü oluşumu ile ilgili deney yapabilme
 - Kırılma
+> FİZ.11.3.5 | Işığın saydam ortamlardaki davranışını kullanarak deney yapabilme
+- Görünür Derinlik
+> FİZ.11.3.6 | Saydam ortamlarda görünür derinliğin, gerçek derinlik ve ortamların ışığı kırma indislerine bağlı olarak değiştiğine ilişkin bilimsel gözlem yapabilme
+- Fiber Optik
+> FİZ.11.3.7 | Fiber optik malzemelerin yapısı, çalışma prensibi ve kullanım alanlarına ilişkin bilgi toplayabilme
+- Prizmalar
+> FİZ.11.3.8 | Prizmalar ve prizmalar ile kurulan birleşik sistemlerde ışığın izlediği yola ilişkin tümdengelimsel akıl yürütebilme
 - Mercekler
-- Renkler ve Aydınlanma
+> FİZ.11.3.9 | Merceklerin özelliklerine ilişkin karşılaştırma yapabilme
+> FİZ.11.3.10 | Merceklerde görüntü oluşumu ile ilgili deney yapabilme
 
 #subject ayt-kim | Kimya | KİM | 10B981 | 60 | 35 | SAY
-## 11 | Etkileşim
-- Tepkimelerde Enerji
-- Tepkime Hızı
-## 11 | Çeşitlilik
-- Kimyasal Denge
-- Asit – Baz Dengesi (pH, pOH)
-- Çözünürlük Dengesi
-## 11 | Sürdürülebilirlik
-- Nanoteknoloji ve Yeşil Hidrojen
+## 11 | Etkileşim | 48
+- Tepkimelerde Enerji Değişimi
+> KİM.11.1.1 | Fiziksel ve kimyasal olaylardaki enerji değişimine ilişkin deney yapabilme
+- Maddelerin Enerji Kaynağı Olma Potansiyeli
+> KİM.11.1.2 | Maddelerin enerji kaynağı olma potansiyeline ilişkin hipotezler oluşturabilme
+- Bağ Enerjileriyle Tepkime Entalpisi
+> KİM.11.1.3 | Bağ enerjileri temelinde tepkimelerin entalpi değişimine ilişkin tümevarımsal akıl yürütebilme
+- Standart Oluşum Entalpileriyle Tepkime Entalpisi
+> KİM.11.1.4 | Kimyasal tepkimelerin standart tepkime entalpilerini standart oluşum entalpi verilerini kullanarak tahmin edebilme
+- Tepkimelerin Gerçekleşme Şartları
+> KİM.11.1.5 | Kimyasal tepkimelerin gerçekleşme şartlarını açıklamak için kanıt kullanabilme
+- Ortalama Tepkime Hızı
+- Tepkime Hızına Etki Eden Faktörler
+> KİM.11.1.6 | Tepkime hızının zamanla değişimini bilimsel veriye dayalı tahmin edebilme
+> KİM.11.1.7 | Tepkime hızına etki eden faktörleri bilimsel sorgulayabilme
+- Hız Denklemi (Deneysel Veriyle)
+> KİM.11.1.8 | Kimyasal tepkimelerin hız denklemini bilimsel veriye dayalı tahmin edebilme
+## 11 | Çeşitlilik | 70
+- Tersinir Tepkimeler ve Denge
+> KİM.11.2.1 | Tepkimelerin tersinir olabileceğine ilişkin bilimsel gözlem yapabilme
+> KİM.11.2.2 | Tepkimelerdeki denge sürecine ilişkin bilimsel gözleme dayalı tahminde bulunabilme
+- Denge Sabiti ve Tepkime Oranı
+> KİM.11.2.3 | Denge sabiti ifadesinin oluşturulmasına ilişkin tümevarımsal akıl yürütebilme
+> KİM.11.2.4 | Tersinir tepkimelerin dengeye ulaşıp ulaşmadığını bilimsel veriye dayalı tahmin edebilme
+- Dengeyi Etkileyen Faktörler
+> KİM.11.2.5 | Dengeye etki eden faktörleri bilimsel sorgulayabilme
+- Suyun Otoiyonizasyonu
+> KİM.11.2.6 | Saf suyun otoiyonizasyonuna ilişkin bilimsel gözlem yapabilme
+- Asit-Baz Teorileri
+> KİM.11.2.7 | Asit ve baz teorilerini karşılaştırabilme
+- Asitlerin ve Bazların Kuvveti
+> KİM.11.2.8 | Asitlerin ve bazların kuvvetlerine ilişkin bilimsel sorgulama yapabilme
+- pH Hesaplamaları
+> KİM.11.2.9 | Kuvvetli asit-zayıf asit ve kuvvetli baz-zayıf baz sulu çözeltilerindeki pH hesaplamalarını karşılaştırabilme
+- Nötralleşme ve Titrasyon
+> KİM.11.2.10 | Nötralleşme olayını operasyonel tanımlayabilme
+> KİM.11.2.11 | Kuvvetli asit ve kuvvetli baz çözeltilerinin derişimlerini titrasyon yöntemiyle belirlemeye yönelik deney yapabilme
+- Asidik ve Bazik Ürün Seçimi
+> KİM.11.2.12 | Asidik ya da bazik ürünlerin en uygun olanına karar verebilme
+- Çözünürlük Dengesi ve Kçç
+> KİM.11.2.13 | Suda az çözünen tuzların çözünürlüğüne ilişkin bilimsel model oluşturabilme
+- Tuzların Çözünürlüğüne Etki Eden Faktörler (Sıcaklık, Ortak İyon)
+> KİM.11.2.14 | Suda az çözünen tuzların çözünürlüğüne etki eden faktörlere ilişkin bilimsel çıkarım yapabilme
+## 11 | Sürdürülebilirlik | 20
+- Fermantasyonla Yeşil Hidrojen
+> KİM.11.3.1 | Evsel atıklardan fermantasyon yöntemi ile yeşil hidrojen enerjisi elde etme sürecine yönelik hipotez oluşturabilme
+- Nanoteknolojik Ürünler
+> KİM.11.3.2 | Nanoteknolojik ürünlerin seçimine yönelik eleştirel düşünebilme
+- Mikroplastik ve Nanoplastikler
+> KİM.11.3.3 | Mikroplastik ve nanoplastiklerin etkilerini sorgulayabilme
 
 #subject ayt-biy | Biyoloji | BİY | 22C55E | 55 | 35 | SAY
-## 11 | Tepki
-- Bitkilerde Tepki ve Hareket
-- Sinir Sistemi
-- Endokrin Sistem
-- Duyu Organları
-- Destek ve Hareket Sistemi
-- Bağışıklık Sistemi
-## 11 | Homeostazi
-- Sindirim Sistemi
-- Dolaşım Sistemi
-- Solunum Sistemi
-- Boşaltım Sistemi
-- Geri Bildirim ve İç Denge
+## 11 | Tepki | 78
+- Canlılarda Uyaranlara Tepki
+> BİY.11.1.1 | Farklı canlıların uyaranlara karşı oluşturduğu tepki mekanizmaları ile ilgili tümevarımsal akıl yürütebilme
+- Bitkisel Hormonlar
+> BİY.11.1.2 | Bitkisel hormonların etkileri hakkında akıl yürütebilme
+- Bitkilerde Tepki Mekanizmaları (Tropizma, Nasti)
+> BİY.11.1.3 | Bitkilerdeki tepki mekanizmalarını sınıflandırabilme
+> BİY.11.1.4 | Bitkilerde yönelme hareketlerini gözlemleyebileceği deney yapabilme
+- Duyu Reseptörleri ve Duyu Organları
+> BİY.11.1.5 | Duyu reseptörlerini ve duyu reseptörlerinin bulunduğu duyu organlarını sınıflandırabilme
+- Nöronlar, Sinyal İletimi ve Sinaps
+- Hayvanlarda Sinir Sistemi Farklılıkları
+> BİY.11.1.6 | Hayvanlardaki sinir sistemi farklılıkları ile ilgili analojik akıl yürütebilme
+- İnsan Sinir Sisteminin Yapısı
+> BİY.11.1.7 | İnsanda sinir sistemi yapısını çözümleyebilme
+- Refleksler
+> BİY.11.1.8 | Refleks olayını yorumlayabilme
+- Kemik, Eklem ve Kaslar
+> BİY.11.1.9 | Harekete dayalı tepkinin oluşmasında iskelet, kas ve eklemlerin eş güdümlü çalışmasıyla ilgili eleştirel düşünebilme
+- Kas Kasılma Mekanizması
+> BİY.11.1.10 | İskelet kaslarının kasılma ve gevşeme mekanizması ile ilgili bilimsel model oluşturabilme
+- Bağışıklık (Doğal, Kazanılmış)
+> BİY.11.1.11 | Bağışıklığı sınıflandırabilme
+- Alerji
+> BİY.11.1.12 | Alerjik tepkilerin oluşumunu sorgulayabilme
+## 11 | Homeostazi | 60
+- Homeostazi ve Önemi
+> BİY.11.2.1 | Homeostazinin canlılar için önemiyle ilgili bilimsel çıkarım yapabilme
+- Homeostatik Süreçler
+> BİY.11.2.2 | Homeostatik süreçleri sorgulayabilme
+- Pozitif ve Negatif Geri Bildirim
+> BİY.11.2.3 | Pozitif ve negatif geri bildirim mekanizmalarını karşılaştırabilme
+- Sinir Sistemi ve Homeostazi
+> BİY.11.2.4 | Homeostazinin sağlanmasında sinir sisteminin etkilerini çözümleyebilme
+- Endokrin Sistem ve Homeostazi
+> BİY.11.2.5 | Endokrin sisteminin homeostazi işlevine yönelik bilimsel çıkarım yapabilme
+- Dolaşım Sistemi ve Homeostazi
+> BİY.11.2.6 | Dolaşım sistemi ve homeostazi arasındaki ilişki ile ilgili bilimsel model oluşturabilme
+- Solunum Sistemi ve Homeostazi
+> BİY.11.2.7 | Solunum sisteminin homeostazinin sağlanmasındaki rolünü kanıtlarla ortaya koyabilme
+- Boşaltım Sistemi ve Homeostazi
+> BİY.11.2.8 | Boşaltım sisteminin homeostazi işlevine yönelik bilimsel çıkarım yapabilme
+- Sistemlerin Eş Güdümlü Çalışması
+> BİY.11.2.9 | Homeostazinin sağlanmasında sistemlerin eş güdümlü çalışmasıyla ilgili eleştirel düşünebilme
+- Homeostazi Bozuklukları (Diyabet, Tansiyon, Obezite)
+> BİY.11.2.10 | Homeostazinin sağlanamadığı durumlarda oluşabilecek sağlık problemleri hakkında hipotez oluşturabilme
 
 #subject ayt-edb | Edebiyat | EDB | EF4444 | 50 | 30 | EA,SÖZ
-## 9 | Sözün İnceliği
-- Edebiyat, Dil ve İletişim
-- Söz Sanatları
-## 9 | Anlam Arayışı
-- Şiir Bilgisi (Ahenk, Ölçü, Kafiye)
-- Şiir Tahlili
-## 9 | Anlamın Yapı Taşları
-- Hikâye ve Roman Unsurları
-- Masal ve Fabl
-## 9 | Dilin Zenginliği
+## 9 | Sözün İnceliği | 43
+> TDE.9.1.3.1 | Söyleyişin inceliğini kullanarak akıcı bir konuşma süreci yönetebilme
+> TDE.9.1.3.2 | Muhatabını ikna etmek için söyleyiş inceliklerine yer veren bir konuşma içeriği oluşturabilme
+> TDE.9.1.3.3 | Muhatabını ikna etmek için söyleyiş inceliklerine yer veren bir konuşmada kural uygulayabilme
+> TDE.9.1.3.4 | Söyleyiş inceliğinin konuşmasına etkisiyle ilgili süreci değerlendirebilme
+> TDE.9.1.4.1 | Edebî söyleyişin inceliğini yansıtmak için paragraf düzeyindeki bir yazısında süreci yönetebilme
+> TDE.9.1.4.2 | Edebî söyleyişin inceliğini yansıtan metinlerden edindiği söz varlığını kullanarak yazısına içerik oluşturabilme
+> TDE.9.1.4.3 | Edebî söyleyişin inceliğini yansıttığı yazısında kural uygulayabilme
+> TDE.9.1.4.4 | Edebî söyleyişin inceliğini yansıttığı yazısında yazma sürecini değerlendirebilme
+- Şiir (İmge, Sembol, Söz Sanatları)
+- Deneme
+- Mülakat
+## 9 | Anlam Arayışı | 43
+> TDE.9.2.3.1 | Konusunu ana düşünce etrafında detaylandırdığı akıcı bir konuşma sürecini yönetebilme
+> TDE.9.2.3.2 | Konusunu ana düşünce etrafında detaylandırdığı konuşma içeriğini oluşturabilme
+> TDE.9.2.3.3 | Konusunu ana düşünce etrafında detaylandırdığı konuşmasında kural uygulayabilme
+> TDE.9.2.3.4 | Konuşmasının içeriğinde kullandığı unsurların konuşmasına olan etkisine yönelik süreci değerlendirebilme
+> TDE.9.2.4.1 | Konu zenginliği ve çeşitliliğini sağlayan edebî metinlerde yazma sürecini yönetebilme
+> TDE.9.2.4.2 | Yazısını zenginleştirecek içerik oluşturabilme
+> TDE.9.2.4.3 | Konu zenginliği ve çeşitliliğini sağlayan yazısında kural uygulayabilme
+> TDE.9.2.4.4 | Beğeni ve eleştirilerini dile getirdiği yazısına yönelik yazma sürecini değerlendirebilme
+- Hikâye (Anlamı Oluşturan Unsurlar)
+- İstiklal Marşı
+- Cumhuriyet Dönemi Şiiri
+## 9 | Anlamın Yapı Taşları | 43
+> TDE.9.3.3.1 | Edebî metinlerde yapısal inceliklere odaklanan akıcı bir konuşma sürecini yönetebilme
+> TDE.9.3.3.2 | Benzetme, karşılaştırma yaparak yapısal özellikleri ortaya koyduğu bir konuşma içeriği oluşturabilme
+> TDE.9.3.3.3 | Benzetme, karşılaştırma yaparak yapısal özellikleri ortaya koyduğu bir konuşmada kural uygulayabilme
+> TDE.9.3.3.4 | Edebî metinlerdeki yapısal inceliklerin konuşmaya etkisine yönelik süreci değerlendirebilme
+> TDE.9.3.4.1 | Yapısını incelikle ördüğü bir yazılı anlatım sürecini yönetebilme
+> TDE.9.3.4.2 | Yapısı incelikle örülmüş edebî metinlerden edindiği söz varlığını kullanarak yazısı için içerik oluşturabilme
+> TDE.9.3.4.3 | Yapısını incelikle ördüğü yazısında kural uygulayabilme
+> TDE.9.3.4.4 | Yapısını incelikle ördüğü yazısına yönelik yazma sürecini değerlendirebilme
+- Hikâye
+- Gezi Yazısı
+- Şiir
+## 9 | Dilin Zenginliği | 43
+> TDE.9.4.3.1 | Dilin zenginliğini kullandığı akıcı bir konuşma sürecini yönetebilme
+> TDE.9.4.3.2 | Konusunu dilin zenginliğinden yararlanarak oluşturduğu konuşma içeriğini oluşturabilme
+> TDE.9.4.3.3 | Konusunu dilin zenginliğinden yararlanarak oluşturduğu konuşmasında kural uygulayabilme
+> TDE.9.4.3.4 | Kullandığı dil özelliklerinin konuşmasına etkisine yönelik süreci değerlendirebilme
+> TDE.9.4.4.1 | Öz yaşam öyküsünü oluşturabilmek için bir yazılı anlatım sürecini yönetebilme
+> TDE.9.4.4.2 | Öz yaşam öyküsünü aktarmak için kendi üslup özelliklerini yansıtan bir yazılı anlatım içeriği oluşturabilme
+> TDE.9.4.4.3 | Öz yaşam öyküsünü aktarmak için kendi üslup özelliklerini yansıtan yazısında kural uygulayabilme
+> TDE.9.4.4.4 | Beğeni ve eleştirilerini dile getirdiği yazısına yönelik yazma sürecini değerlendirebilme
+- Roman ve Üslup
 - Tiyatro
-- Gezi Yazısı ve Deneme
-## 10 | Sözün Ezgisi
-- Halk Şiiri (Âşık, Tekke Şiiri)
-- Divan Şiiri
-## 10 | Kelimelerin Ritmi
-- Nazım Biçimleri ve Türleri
-## 10 | Dünden Bugüne
-- Destan ve Efsane
-- Dede Korkut ve Halk Hikâyeleri
-## 10 | Nesillerin Mirası
+- Eleştiri
+- Otobiyografi
+## 10 | Sözün Ezgisi | 43
+> TDE.10.1.3.1 | Belirlenen bir tema çerçevesinde seçtiği şiirlerden oluşan bir şiir dinletisi hazırlama ve sunma sürecini yönetebilme
+> TDE.10.1.3.2 | Seçtiği şiirleri etkili ve güzel bir biçimde sunmak için şiir dinletisinin içeriğini oluşturabilme
+> TDE.10.1.3.3 | Seçilen şiirleri etkili ve güzel bir biçimde sunabilmek için kural uygulayabilme
+> TDE.10.1.3.4 | Gerçekleştirilen şiir dinletisine yönelik süreci değerlendirebilme
+> TDE.10.1.4.1 | Dinlediği/izlediği metni film şeridi hâline getireceği yazma sürecini yönetebilme
+> TDE.10.1.4.2 | Dinlediği/izlediği metni film şeridi hâline getireceği yazısına içerik oluşturabilme
+> TDE.10.1.4.3 | Film şeridi hâline getirdiği yazısını düzenlerken kural uygulayabilme
+> TDE.10.1.4.4 | Film şeridi hâline getirdiği yazısına yönelik yazma sürecini değerlendirebilme
+- Koşuk ve Türkü
+- Koşma ve Ninni
+- Masal
+## 10 | Kelimelerin Ritmi | 43
+> TDE.10.2.3.1 | Dilin ritimle ilişkili estetik yönünü kullanarak edebiyat alanında iz bırakmış şahsiyetlerin edebî yönünü yansıtan bir podcast (sesli blog) hazırlama sürecini yönetebilme
+> TDE.10.2.3.2 | Dilin ritimle ilişkili estetik yönünü kullanarak edebiyat alanında iz bırakmış şahsiyetlerin edebî yönünü yansıtan bir podcast hazırlamak için gerekli içeriği oluşturabilme
+> TDE.10.2.3.3 | Hazırlanan podcastleri sunarken kural uygulayabilme
+> TDE.10.2.3.4 | Hazırlanan podcastlere yönelik süreci değerlendirebilme
+> TDE.10.2.4.1 | Bilgilendirici bir metni edebî metne dönüştüreceği yazma sürecini yönetebilme
+> TDE.10.2.4.2 | Bilgilendirici bir metni edebî metne dönüştüreceği yazısına içerik oluşturabilme
+> TDE.10.2.4.3 | Edebî metne dönüştürdüğü yazısında kural uygulayabilme
+> TDE.10.2.4.4 | Edebî metne dönüştürdüğü yazısına yönelik yazma sürecini değerlendirebilme
+- Gazel
+- Saf Şiir
+- Söyleşi
+## 10 | Dünden Bugüne | 43
+> TDE.10.3.3.1 | Türk destanlarıyla ilgili hazırladığı konuşmasında konuşmayı yönetebilme
+> TDE.10.3.3.2 | Türk destanlarıyla ilgili hazırladığı konuşmasında türe özgü içerik oluşturabilme
+> TDE.10.3.3.3 | Türk destanlarıyla ilgili hazırladığı konuşmasında kural uygulayabilme
+> TDE.10.3.3.4 | Türk destanlarıyla ilgili hazırladığı konuşmasına yönelik süreci değerlendirebilme
+> TDE.10.3.4.1 | Fabl türünün özelliklerine uygun olarak oluşturduğu metinlerde yazmayı yönetebilme
+> TDE.10.3.4.2 | Fabl türünün özelliklerine uygun olarak oluşturduğu metinlerde içerik oluşturabilme
+> TDE.10.3.4.3 | Fabl türünün özelliklerine uygun olarak oluşturduğu metinlerde kural uygulayabilme
+> TDE.10.3.4.4 | Fabl türünün özelliklerine uygun olarak oluşturduğu metinlere yönelik yazma sürecini değerlendirebilme
+- Destan
+- Mesnevi
+- Fabl
+## 10 | Nesillerin Mirası | 43
+> TDE.10.4.3.1 | Dede Korkut hikâyelerinden birini canlandırdığı konuşma sürecini yönetebilme
+> TDE.10.4.3.2 | Dede Korkut hikâyelerinden birini canlandırdığı konuşmasına uygun içerik oluşturabilme
+> TDE.10.4.3.3 | Dede Korkut hikâyelerinden birini canlandırdığı konuşmasında kural uygulayabilme
+> TDE.10.4.3.4 | Dede Korkut hikâyelerinden birini canlandırdığı konuşmasına yönelik süreci değerlendirebilme
+> TDE.10.4.4.1 | Dinleme/izlemede incelediği hikâyeyi şiire dönüştürerek oluşturduğu yazısında yazmayı yönetebilme
+> TDE.10.4.4.2 | Dinleme/izlemede incelediği hikâyeyi şiire dönüştürerek oluşturduğu yazısında içerik oluşturabilme
+> TDE.10.4.4.3 | Dinleme/izlemede incelediği hikâyeyi şiire dönüştürerek oluşturduğu yazısında kural uygulayabilme
+> TDE.10.4.4.4 | Dinleme/izlemede incelediği hikâyeyi şiire dönüştürerek oluşturduğu yazısına yönelik yazma sürecini değerlendirebilme
+- Dede Korkut Hikâyeleri
+- Tanzimat Dönemi
+- Servetifünun Romanı ve Fecriati Şiiri
+- Millî Edebiyat Hikâyesi
+## 11 | Bir Diyeceğim Var! | 43
+> TDE.11.1.3.1 | Günlük yaşamda karşılaşabileceği iletişim engellerini konu alan konuşmasını yönetebilme
+> TDE.11.1.3.2 | İletişim engellerinin nedenlerini, sonuçlarını ve çözümlerini yansıtacağı konuşması için içerik oluşturabilme
+> TDE.11.1.3.3 | Sözlü iletişim engellerine ilişkin farklı bakış açılarını deneyimlediği konuşmasında kural uygulayabilme
+> TDE.11.1.3.4 | Günlük hayatta karşılaşılan sözlü iletişim engellerine yönelik gerçekleştirdiği konuşmasında süreci değerlendirebilme
+> TDE.11.1.4.1 | Duygu, düşünce ve isteklerini etkili bir şekilde ileteceği yazısını yönetebilme
+> TDE.11.1.4.2 | Günlük hayatta karşılaşılan durumlara ilişkin duygu ve düşüncelerini etkili kullanacağı yazısı için içerik oluşturabilme
+> TDE.11.1.4.3 | Günlük hayatta karşılaşılan durumlara ilişkin duygu ve düşüncelerini etkili kullanacağı yazısı için kural uygulayabilme
+> TDE.11.1.4.4 | Günlük hayatta duygu, düşünce ve isteklerini ifade ettiği yazısında yazma sürecini değerlendirebilme
+- Karagöz ve Geleneksel Türk Tiyatrosu
+- Mektup
+- Dilekçe
+- E-posta
+## 11 | Kültür Yolculuğu | 43
+> TDE.11.2.3.1 | Türk dünyasının ortak kültürünü (dil, din, coğrafya, sanat) yansıtan konuşmasını yönetebilme
+> TDE.11.2.3.2 | Kültürel çeşitliliği konu edeceği konuşması için içerik oluşturabilme
+> TDE.11.2.3.3 | Kültürel çeşitliliği konu edeceği konuşması için kural uygulayabilme
+> TDE.11.2.3.4 | Türk dünyasının ortak kültürüne (dil, din, coğrafya, sanat) yönelik konuşmasıyla ilgili süreci değerlendirebilme
+> TDE.11.2.4.1 | Kültürel miraslara yönelik gözlemlerini ve incelemelerini yansıtacağı yazısını yönetebilme
+> TDE.11.2.4.2 | Kültürel unsurlara ilişkin gözlemlerini benzerlik ve farklılıklarıyla ortaya koyacağı yazısı için içerik oluşturabilme
+> TDE.11.2.4.3 | Kültürel unsurlara ilişkin gözlemlerini benzerlik ve farklılıklarıyla ortaya koyacağı yazısı için kural uygulayabilme
+> TDE.11.2.4.4 | Kültürel miraslara yönelik gözlemlerini ve incelemelerini anlattığı yazısıyla ilgili yazma sürecini değerlendirebilme
+- Türk Dünyasından Hikâye
+- Orhun Abideleri
+- Anı
+- Dîvânu Lugâti't-Türk
+- Âşık Tarzı Halk Şiiri ve Atışma
+## 11 | Yaşamın İzinde | 43
+> TDE.11.3.3.1 | Edebiyat ve sanatın yaşamdaki yansımalarını etkileşimli bir biçimde ele aldığı konuşmasını yönetebilme
+> TDE.11.3.3.2 | Sanatçının ve eserden seçtiği karakterin yaşamındaki izlenimlerini yaratıcılığı ile bütünleştirdiği bir konuşma içeriği oluşturabilme
+> TDE.11.3.3.3 | Sanatçının ve eserden seçtiği karakterin yaşamındaki izlenimlerini yaratıcılığı ile bütünleştirdiği konuşmasında kural uygulayabilme
+> TDE.11.3.3.4 | Yaşamdan izler taşıyan karakterlerle kurduğu etkileşimi yansıtan konuşmasına yönelik süreci değerlendirebilme
+> TDE.11.3.4.1 | Edebiyat ve sanatın yaşamdaki yansımalarını kendi kurgusuyla oluşturacağı yazısını yönetebilme
+> TDE.11.3.4.2 | Kendi yaşamını, ilgi alanını veya beğenilerini bağlama uygun bir şekilde kurguladığı yazısı için içerik oluşturabilme
+> TDE.11.3.4.3 | Kendi yaşamını, ilgi alanı veya beğenilerini bağlama uygun bir şekilde kurguladığı yazısı için kural uygulayabilme
+> TDE.11.3.4.4 | Edebiyat ve sanatın yaşamdaki izlerine yönelik görüşlerini anlattığı yazısında yazma sürecini değerlendirebilme
+- Roman (Yazarın Yaşamından İzler)
+- Biyografi
+- Tezkire
+- Radyo Tiyatrosu
+## 11 | Hayatın Aynası | 43
+> TDE.11.4.3.1 | Sosyal hayata dair gözlemleri yansıtan metinlerden hareketle sergileyeceği konuşmayı yönetebilme
+> TDE.11.4.3.2 | Günlük hayatta karşılaşılabilecek olay ya da durumu etkileyici ve inandırıcı biçimde canlandırmak için konuşmasının içeriğini oluşturabilme
+> TDE.11.4.3.3 | Günlük hayatta karşılaşılabilecek olay ya da durumu etkileyici ve inandırıcı biçimde canlandırmak için konuşmasında kural uygulayabilme
+> TDE.11.4.3.4 | Hayata ayna tutan içeriği sahnelediği konuşması için konuşma sürecini değerlendirebilme
+> TDE.11.4.4.1 | Günlük hayatta karşılaşılabilecek olay ve durumları etkili bir şekilde aktaracağı yazısını yönetebilme
+> TDE.11.4.4.2 | Farklı bakış açılarını, günlük deneyimleri ve sosyal yaşamı yansıttığı yazısı için içerik oluşturabilme
+> TDE.11.4.4.3 | Farklı bakış açılarını, günlük deneyimleri ve sosyal yaşamı yansıttığı yazısı için kural uygulayabilme
+> TDE.11.4.4.4 | Günlük hayatta karşılaşılabilecek olay ve durumları etkili bir şekilde aktardığı yazılı anlatımına yönelik yazma sürecini değerlendirebilme
+- Tiyatro
+- Küçürek Hikâye
+## 0 | Ek: Edebiyat Tarihi ve Akımlar (YKS geleneği)
+- Söz Sanatları
+- Şiir Bilgisi (Ahenk, Ölçü, Kafiye, Nazım Biçimleri)
 - İslamiyet Öncesi ve Geçiş Dönemi Türk Edebiyatı
-## 11 | Bir Diyeceğim Var!
-- Makale, Fıkra, Sohbet, Eleştiri
-- Söylev ve Mülakat
-## 11 | Kültür Yolculuğu
+- Halk Edebiyatı (Anonim, Âşık, Tekke)
+- Divan Edebiyatı
 - Tanzimat Edebiyatı
-- Servet-i Fünun ve Fecr-i Âti
-## 11 | Yaşamın İzinde
-- Biyografi, Otobiyografi, Anı, Mektup
-## 11 | Hayatın Aynası
+- Servetifünun ve Fecriati
 - Millî Edebiyat Dönemi
-- Cumhuriyet Dönemi Roman ve Hikâye
+- Cumhuriyet Dönemi Şiiri
+- Cumhuriyet Dönemi Roman ve Hikâyesi
+- Batı Edebiyatı Akımları
 
 #subject ayt-tar | Tarih | TAR | F59E0B | 45 | 25 | EA,SÖZ
-## 11 | Değişen Dünyada Osmanlı (1683-1789)
-- Avrupa'da Değişim ve Osmanlı
-- Osmanlı'da Islahat Hareketleri
-- Toprak Kayıpları ve Antlaşmalar
-## 11 | Dönüşüm Sürecinde Osmanlı (1789-1908)
-- Fransız İhtilali ve Sanayi Devrimi'nin Etkileri
-- Tanzimat ve Islahat Fermanları
-- Meşrutiyet Dönemi
-## 11 | Savaşlar Sarmalında Osmanlı (1908-1918)
-- Trablusgarp ve Balkan Savaşları
-- Birinci Dünya Savaşı
+## 11 | Değişen Dünyada Osmanlı Devleti (1683-1789) | 22
+- Osmanlı’nın 1683-1789 Siyasi ve Askerî Mücadeleleri
+> TAR.11.1.1 | Osmanlı Devleti’nin 1683-1789 yılları arasındaki siyasi ve askerî mücadelelerini sonuçları açısından değerlendirebilme
+- Lale Devri’nin Devlet ve Toplum Hayatına Etkileri
+> TAR.11.1.2 | Lale Devri’nde Osmanlı devlet ve toplum hayatında meydana gelen değişimi tarihsel bağlamı içerisinde yorumlayabilme
+- 1755 Lizbon ve 1766 İstanbul Depremlerinin Etkileri
+> TAR.11.1.3 | 1755 Lizbon ve 1766 İstanbul depremlerini ortaya çıkardığı etkiler bakımından karşılaştırabilme
+- Sanayi Devrimi’nin Meydana Getirdiği Siyasi, Sosyal ve Ekonomik Değişim
+> TAR.11.1.4 | Sanayi Devrimi’nin meydana getirdiği siyasi, sosyal ve ekonomik değişimi neden ve sonuçlarıyla birlikte yorumlayabilme
+## 11 | Dönüşüm Sürecinde Osmanlı (1789-1908) | 26
+- Fransız İhtilali’nin Devlet ve Toplum Hayatında Meydana Getirdiği Değişim
+> TAR.11.2.1 | Fransız İhtilali’nin devlet ve toplum hayatında meydana getirdiği değişimi neden ve sonuçlarıyla yorumlayabilme
+- 1789-1908 Osmanlı’da Siyasi, Askerî ve İdari Gelişmeler
+> TAR.11.2.2 | 1789-1908 yılları arasında meydana gelen siyasi, askerî ve idari gelişmelerin Osmanlı Devleti’nin yönetim ve toplum yapısına etkilerini sorgulayabilme
+- 1789-1908 Osmanlı’da Bilim, Sanat ve Teknoloji
+> TAR.11.2.3 | 1789-1908 yılları arasında Osmanlı Devleti’nde bilim, sanat ve teknoloji alanlarında yapılan uygulamaları yorumlayabilme
+- Osmanlı Devleti’nde Sanayileşme Çabaları
+> TAR.11.2.4 | Osmanlı Devleti’nin sanayileşmede geri kalmasına neden olan etmenleri ortadan kaldırmaya yönelik alternatif fikirler üretebilme
+## 11 | Savaşlar Sarmalında Osmanlı (1908-1918) | 20
+- 1908-1918 Osmanlı’da Siyasi ve Askerî Gelişmeler
+> TAR.11.3.1 | 1908-1918 yılları arasında Osmanlı Devleti’nde meydana gelen siyasi ve askerî gelişmelerin sonuçlarını tarihsel bağlamı içerisinde değerlendirebilme
+- 1908-1918 Kitlesel Göç ve Salgınlar
+> TAR.11.3.2 | 1908-1918 yılları arasında yaşanan kitlesel göç ve salgınların Osmanlı devlet ve toplum hayatına etkilerine ilişkin bakış açısı geliştirebilme
+- Osmanlı’nın İnsanlık Tarihine Katkıları
+> TAR.11.3.3 | Osmanlı Devleti’nin insanlık tarihine katkılarına ilişkin oluşturduğu özgün ürünleri paylaşabilme
 
 #subject ayt-cog | Coğrafya | COĞ | 14B8A6 | 45 | 25 | EA,SÖZ
-## 11 | Coğrafyanın Doğası
-- Coğrafi Bakış Açısı
-## 11 | Mekânsal Bilgi Teknolojileri
-- Mekânsal Analiz ve Yorumlama
-## 11 | Doğal Sistemler ve Süreçler
-- Ekosistemler ve Biyoçeşitlilik
-- Madde Döngüleri ve Enerji Akışı
-## 11 | Beşerî Sistemler ve Süreçler
-- Nüfus Politikaları
-- Şehirler ve Yerleşme Sistemleri
-## 11 | Ekonomik Faaliyetler ve Etkileri
-- Doğal Kaynaklar ve Ekonomi
-- Türkiye Ekonomisi ve Sektörler
-## 11 | Bölgeler, Ülkeler ve Küresel Bağlantılar
-- Küresel Ticaret ve Ulaşım
-- Kültür Bölgeleri
-## 11 | Afetler ve Sürdürülebilir Çevre
-- Çevre Sorunları ve Sürdürülebilirlik
+## 11 | Coğrafyanın Doğası | 6
+- Mekânsal Sorunlar Karşısında Coğrafya Bilimi
+> COĞ.11.1.1 | Mekânsal sorunların çözümünde coğrafya biliminin katkılarını yapılandırabilme
+## 11 | Mekânsal Bilgi Teknolojileri | 12
+- Web Tabanlı CBS Uygulamaları
+> COĞ.11.2.1 | Web tabanlı CBS aracılığı ile harita uygulamaları yapabilme
+## 11 | Doğal Sistemler ve Süreçler | 16
+- Su Kaynakları
+> COĞ.11.3.1 | Yeryüzündeki su kaynaklarını sınıflandırabilme
+- Türkiye’deki Su Kaynaklarının Etkileri
+> COĞ.11.3.2 | Türkiye’deki su kaynaklarının çevresel, ekonomik, politik ve sosyokültürel etkilerini sorgulayabilme
+## 11 | Beşerî Sistemler ve Süreçler | 12
+- Yerleşmelerin Mekânsal Organizasyonları
+> COĞ.11.4.1 | Türkiye ve dünyadaki yerleşmelerin mekânsal organizasyonunu çözümleyebilme
+- Yerleşmelerin Etki Alanları
+> COĞ.11.4.2 | Türkiye ve dünyadaki yerleşmelerin etki alanını sorgulayabilme
+## 11 | Ekonomik Faaliyetler ve Etkileri | 34
+- Tarımsal Faaliyetler ve Gıda Güvencesi
+> COĞ.11.5.1 | Tarımsal faaliyetleri gıda güvencesi açısından sorgulayabilme
+- Tarım Uygulamalarında Sürdürülebilirlik
+> COĞ.11.5.2 | Dünya ve Türkiye’deki tarım uygulamalarını sürdürülebilirlik ölçütlerine göre değerlendirebilme
+- Stratejik ve Kritik Madenler
+> COĞ.11.5.3 | Dünya ve Türkiye’de bulunan stratejik-kritik madenlerin ülke ekonomileri ve ülkeler arası ilişkilerdeki yerine yönelik çıkarım yapabilme
+- Enerji Kaynakları
+> COĞ.11.5.4 | Dünya ve Türkiye’deki enerji kaynaklarının kullanımında meydana gelen değişim ve sürekliliği algılayabilme
+- Sanayileşmenin Mekânsal Etkileri
+> COĞ.11.5.5 | Sanayi faaliyetlerinin mekânsal etkilerini sorgulayabilme
+## 11 | Afetler ve Sürdürülebilir Çevre | 22
+- Gezegen Sınırı
+> COĞ.11.6.1 | Gezegen sınırının zorlanması sonucu oluşan çevre sorunlarına yönelik içerik oluşturabilme
+- Küresel İklim Değişikliği
+> COĞ.11.6.2 | Küresel iklim değişikliğinin etkilerini azaltma ve iklim değişikliğine uyum sağlamaya yönelik stratejileri tartışabilme
+- Türkiye’de Suyun Sürdürülebilir Kullanımı
+> COĞ.11.6.3 | Türkiye’de bulunan su kaynaklarının sürdürülebilir kullanımını sorgulayabilme
+## 11 | Bölgeler, Ülkeler ve Küresel Bağlantılar | 36
+- Türkiye’nin Kültürel Hinterlandı
+> COĞ.11.7.1 | Türkiye ile Türkiye’nin kültürel açıdan güçlü ve köklü bağlara sahip olduğu yerler arasındaki etkileşimi sorgulayabilme
+- Tarımsal Üretim: Örnek Ülke
+> COĞ.11.7.2 | Örnek bir ülkenin tarımsal üretim özelliklerini coğrafi açıdan özetleyebilme
+- Sanayileşme Süreci: Örnek Ülkeler
+> COĞ.11.7.3 | Örnek ülkelerin sanayileşme süreçlerini coğrafi açıdan karşılaştırabilme
+- Madencilik Faaliyetleri: Örnek Ülke
+> COĞ.11.7.4 | Örnek bir ülkede yürütülen madencilik faaliyetleriyle ilgili tablo, grafik, şekil ve/veya diyagram hazırlayabilme
+- Enerji Kaynakları: Örnek Ülkeler
+> COĞ.11.7.5 | Örnek ülkelerin enerji kaynaklarını coğrafi açıdan karşılaştırabilme
 
 #subject ayt-fel | Felsefe Grubu | FEL | EC4899 | 35 | 20 | SÖZ
-## 11 | Çevre Sorunları ve Felsefe
-- Çevre Sorunları ve Felsefe
-## 11 | Teknoloji ve Hayat
-- Teknoloji ve Hayat
-## 11 | Akıl ve İnanç
-- Akıl ve İnanç
-## 11 | Edebiyat ve Felsefe
-- Edebiyat ve Felsefe
-## 11 | Hayatın Anlamı
-- Hayatın Anlamı
-## 11 | Hukuk ve Felsefe
-- Hukuk ve Felsefe
+## 11 | Çevre Sorunları ve Felsefe | 12
+- Çevre ve İnsan İlişkisi
+> FEL.11.1.1 | Çevre ile ilgili felsefi soru ve problemleri anlayabilme
+> FEL.11.1.2 | Çevre sorunlarıyla ilgili felsefi düşünce ortaya koyabilme
+- Çevre Etiği (İnsan Merkezci Etik, Canlı Merkezci Etik, Çevre Merkezci Etik)
+## 11 | Teknoloji ve Hayat | 12
+- Teknoloji ve İnsan Hayatı
+> FEL.11.2.1 | Teknoloji ile ilgili felsefi soru ve problemleri anlayabilme
+> FEL.11.2.2 | Teknoloji ve hayat ilişkisiyle ilgili felsefi düşünce ortaya koyabilme
+- Teknoloji Bağlamında Ontolojik Problemler (Ontolojik Anlam Kaybı, Yabancılaşma)
+- Teknoloji Bağlamında Aksiyolojik Problemler (Güvenlik Sorunları, Değerlerin Tahribatı, Ahlaki Eylemin İmkânı)
+## 11 | Akıl ve İnanç | 10
+- Akıl-İnanç İlişkisine Yönelik Felsefi Sorular ve Problemler
+> FEL.11.3.1 | Akıl-inanç ilişkisiyle ilgili felsefi soru ve problemleri anlayabilme
+> FEL.11.3.2 | Akıl-inanç ilişkisiyle ilgili felsefi düşünce ortaya koyabilme
+- Akıl-İnanç İlişkisine Yönelik Felsefi Görüş ve Argümanlar
+## 11 | Edebiyat ve Felsefe | 12
+- Edebiyat Felsefe İlişkisi
+- Edebiyat Felsefe İlişkisi Problemleri (Edebî Unsurlara Felsefi Bakış, Edebî Unsurlarla Felsefe Yapma)
+> FEL.11.4.1 | Edebiyat felsefe ilişkisi ile ilgili soru ve problemleri anlayabilme
+> FEL.11.4.2 | Edebiyat felsefe ilişkisi ile ilgili felsefi düşünce ortaya koyabilme
+## 11 | Hayatın Anlamı | 12
+- Mutluluk ve Hayat İlişkisi
+- Varoluş ve Kendi Olma
+- Hayatın Anlamına Yönelik Görüş ve Argümanlar
+> FEL.11.5.1 | Hayatın anlamına ilişkin felsefi soru ve problemleri anlayabilme
+> FEL.11.5.2 | Hayatın anlamına ilişkin felsefi düşünce ortaya koyabilme
+## 11 | Hukuk ve Felsefe | 10
+- Hukuk ve İnsan
+- Hukukun Doğasına Yönelik Felsefi Problemler [Hukukun Gereği ve Önemi, Hukukun Kaynağı (Doğal Hukuk, Pozitif Hukuk), Ahlak-Hukuk İlişkisi]
+> FEL.11.6.1 | Hukukun doğasına yönelik soru ve felsefi problemleri anlayabilme
+> FEL.11.6.2 | Hukuk sorunları üzerine felsefi düşünce ortaya koyabilme
+
+#subject ayt-din | Din Kültürü | DİN | A855F7 | 25 | 15 | SÖZ
+## 11 | Kader, İrade ve Sorumluluk | 14
+- İnsan ve Kader
+> DKAB.11.1.1 | Kader ve kaderle ilgili kavramları yapılandırabilme
+- Akıl, İrade ve Sorumluluk Sahibi Bir Varlık Olarak İnsan
+> DKAB.11.1.2 | İnsan, akıl, irade ve sorumluluk kavramları arasındaki ilişki hakkında eleştirel düşünebilme
+- Kur’an’dan Mesajlar
+> DKAB.11.1.3 | Bakara suresi 286. ayetin mesajlarını özetleyebilme
+## 11 | Din, Felsefe, Bilim ve Sanat | 14
+- Din
+> DKAB.11.2.1 | Din tanımlarını ve din ile ilgili yaklaşımları genelleyebilme
+- Din, Felsefe ve Bilim
+> DKAB.11.2.2 | Dinin felsefe ve bilimle ilişkisini sorgulayabilme
+- Din ve Sanat
+> DKAB.11.2.3 | Din ve sanat arasındaki ilişkiyi çözümleyebilme
+- Kur’an’dan Mesajlar
+> DKAB.11.2.4 | Al-i İmran suresi 190-191. ayetlerin mesajlarını özetleyebilme
+## 11 | İslam Medeniyeti ve Gönül Coğrafyamız | 14
+- Medeniyetin Oluşumu
+> DKAB.11.3.1 | Medeniyetin oluşumuna etki eden unsurları çözümleyebilme
+- İslam Medeniyetinin İzleri
+> DKAB.11.3.2 | İslam medeniyetinin izlerini özetleyebilme
+- İslam Medeniyetinin Bugünü ve Geleceği
+> DKAB.11.3.3 | İslam medeniyetinin bugünü ve geleceği hakkında akıl yürütebilme
+- Kur’an’dan Mesajlar
+> DKAB.11.3.4 | Rum suresi 9. ayetin mesajlarını özetleyebilme
+## 11 | İnançla İlgili Meseleler | 16
+- İnançla İlgili Felsefi Yaklaşımlar
+> DKAB.11.4.1 | İnançla ilgili felsefi yaklaşımları sorgulayabilme
+- Kötülük Problemi
+> DKAB.11.4.2 | Kötülük problemi hakkında eleştirel düşünebilme
+- Yeni Dinî Hareketler ve Din İstismarı
+> DKAB.11.4.3 | Din istismarının ve yeni dinî hareketlerin ortaya çıkış sebeplerinisonuçlarını sorgulayabilme
+- Kur’an’dan Mesajlar
+> DKAB.11.4.4 | Hadid suresi 1-5. ayetlerin mesajlarını özetleyebilme
+## 11 | Yahudilik ve Hristiyanlık | 10
+- Yahudilik
+> DKAB.11.5.1 | Yahudilik ve Hristiyanlık dinlerinin tarihini ve temel özelliklerini özetleyebilme
+- Hristiyanlık

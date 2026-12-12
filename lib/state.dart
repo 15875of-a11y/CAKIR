@@ -93,16 +93,47 @@ class AppState extends ChangeNotifier {
       _prefs = await SharedPreferences.getInstance();
       final custom = _prefs!.getString(_curKey);
       if (custom != null) {
-        curriculum = Curriculum.fromJson(jsonDecode(custom));
-        customCurriculum = true;
+        final cj = jsonDecode(custom) as Map<String, dynamic>;
+        if (((cj['version'] ?? 1) as int) >= 2) {
+          curriculum = Curriculum.fromJson(cj);
+          customCurriculum = true;
+        } else {
+          // Eski (Maarif öncesi taslak) konu ağacı: yenisine geç.
+          await _prefs!.remove(_curKey);
+        }
       }
       final s = _prefs!.getString(_key);
-      if (s != null) _restore(jsonDecode(s) as Map<String, dynamic>);
+      if (s != null) _restore(migrateTopicIds(jsonDecode(s), curriculum) as Map<String, dynamic>);
     } catch (e) {
       debugPrint('ÇAKIR: kayıt okunamadı: $e');
     }
     ready = true;
     notifyListeners();
+  }
+
+  /// Kayıttaki eski konu kimliklerini yeni konu ağacındaki karşılıklarına çevirir.
+  /// Aynı yeni konuya birden çok eski konu düşerse ilerlemesi en ileri olan kalır.
+  static dynamic migrateTopicIds(dynamic j, Curriculum c) {
+    if (c.aliases.isEmpty) return j;
+    String map(String v) => c.topicById.containsKey(v) ? v : (c.aliases[v] ?? v);
+    dynamic walk(dynamic x) {
+      if (x is String) return map(x);
+      if (x is List) return [for (final e in x) walk(e)];
+      if (x is Map) {
+        final out = <String, dynamic>{};
+        for (final e in x.entries) {
+          final k = map(e.key as String);
+          final v = walk(e.value);
+          final prev = out[k];
+          if (prev is Map && v is Map && ((v['s'] ?? 0) as int) <= ((prev['s'] ?? 0) as int)) continue;
+          out[k] = v;
+        }
+        return out;
+      }
+      return x;
+    }
+
+    return walk(j);
   }
 
   void _restore(Map<String, dynamic> j) {
@@ -204,10 +235,11 @@ class AppState extends ChangeNotifier {
     if (j is! Map<String, dynamic> || j['app'] != 'cakir') {
       throw const FormatException('Bu bir ÇAKIR yedeği değil.');
     }
-    if (j['curriculum'] != null) {
-      setCurriculum(Curriculum.fromJson(j['curriculum']), save: false);
+    final cur = j['curriculum'];
+    if (cur is Map<String, dynamic> && ((cur['version'] ?? 1) as int) >= 2) {
+      setCurriculum(Curriculum.fromJson(cur), save: false);
     }
-    _restore(j);
+    _restore(migrateTopicIds(j, curriculum) as Map<String, dynamic>);
     _changed();
   }
 

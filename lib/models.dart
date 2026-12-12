@@ -5,7 +5,7 @@ import 'dart:ui' show Color;
 // ---------------------------------------------------------------------------
 
 class Curriculum {
-  Curriculum(this.title, this.exams) {
+  Curriculum(this.title, this.exams, {this.aliases = const {}}) {
     for (final e in exams) {
       for (final s in e.subjects) {
         s.exam = e;
@@ -23,19 +23,33 @@ class Curriculum {
 
   final String title;
   final List<ExamType> exams;
+
+  /// Eski konu kimliği -> yeni konu kimliği (konu ağacı yenilenince ilerlemeyi taşımak için).
+  final Map<String, String> aliases;
   final Map<String, Subject> subjectById = {};
   final Map<String, Topic> topicById = {};
 
   factory Curriculum.fromJson(Map<String, dynamic> j) => Curriculum(
         (j['title'] ?? 'Konu Listesi') as String,
         [for (final e in (j['exams'] as List)) ExamType.fromJson(e)],
+        aliases: {
+          for (final e in ((j['aliases'] ?? const {}) as Map).entries) e.key as String: e.value as String,
+        },
       );
 
   Map<String, dynamic> toJson() => {
-        'version': 1,
+        'version': 2,
         'title': title,
         'exams': [for (final e in exams) e.toJson()],
+        if (aliases.isNotEmpty) 'aliases': aliases,
       };
+
+  /// Kimliği (eski kimlikler dahil) konuya çevirir.
+  String? resolveTopicId(String id) {
+    if (topicById.containsKey(id)) return id;
+    final a = aliases[id];
+    return a != null && topicById.containsKey(a) ? a : null;
+  }
 
   ExamType? exam(String id) {
     for (final e in exams) {
@@ -124,38 +138,67 @@ class Subject {
       };
 }
 
+/// Öğretim programındaki bir öğrenme çıktısı (kazanım), ör. FİZ.11.1.1.
+class Kazanim {
+  const Kazanim(this.code, this.text);
+  final String code;
+  final String text;
+
+  static List<Kazanim> listFrom(dynamic j) => [
+        for (final o in (j ?? const []) as List) Kazanim(o[0] as String, o[1] as String),
+      ];
+
+  List toJson() => [code, text];
+}
+
+/// Tema / ünite.
 class Unit {
-  Unit(this.grade, this.no, this.name, this.topics);
+  Unit(this.grade, this.no, this.name, this.topics, {this.hours, this.outcomes = const []});
   final int grade;
   final int no;
   final String name;
   final List<Topic> topics;
+
+  /// Programdaki ders saati.
+  final int? hours;
+
+  /// Belirli bir konuya bağlanmamış, temanın geneline ait kazanımlar.
+  final List<Kazanim> outcomes;
   late Subject subject;
 
   String get gradeLabel => grade == 0 ? 'Genel' : '$grade. Sınıf';
+
+  int get outcomeCount => outcomes.length + topics.fold(0, (a, t) => a + t.outcomes.length);
 
   factory Unit.fromJson(Map<String, dynamic> j) => Unit(
         (j['grade'] ?? 0) as int,
         (j['no'] ?? 1) as int,
         j['name'],
         [for (final t in (j['topics'] as List)) Topic.fromJson(t)],
+        hours: j['hours'] as int?,
+        outcomes: Kazanim.listFrom(j['outcomes']),
       );
 
   Map<String, dynamic> toJson() => {
         'grade': grade,
         'no': no,
         'name': name,
+        if (hours != null) 'hours': hours,
+        if (outcomes.isNotEmpty) 'outcomes': [for (final o in outcomes) o.toJson()],
         'topics': [for (final t in topics) t.toJson()],
       };
 }
 
 class Topic {
-  Topic(this.id, this.code, this.name, {this.minutes, this.questions});
+  Topic(this.id, this.code, this.name, {this.minutes, this.questions, this.outcomes = const []});
   final String id;
   final String code;
   final String name;
   final int? minutes;
   final int? questions;
+
+  /// Bu konuya bağlı kazanımlar (öğrenme çıktıları).
+  final List<Kazanim> outcomes;
   late Unit unit;
 
   Subject get subject => unit.subject;
@@ -166,6 +209,7 @@ class Topic {
         j['name'],
         minutes: j['minutes'] as int?,
         questions: j['questions'] as int?,
+        outcomes: Kazanim.listFrom(j['outcomes']),
       );
 
   Map<String, dynamic> toJson() => {
@@ -174,6 +218,7 @@ class Topic {
         'name': name,
         if (minutes != null) 'minutes': minutes,
         if (questions != null) 'questions': questions,
+        if (outcomes.isNotEmpty) 'outcomes': [for (final o in outcomes) o.toJson()],
       };
 }
 

@@ -1,6 +1,6 @@
 # Konu rehberleri — 11. sınıf Kimya ve Biyoloji (biçim için 11-mat-fiz.txt'ye bak)
 
-= ayt-kim-11-1-1
+= ayt-kim-11-tepkimelerde-enerji-degisimi
 ozet: Tepkimelerde alınan–verilen ısı (entalpi), ekzotermik–endotermik tepkimeler ve Hess yasası.
 on: Kimyasal tepkimeler ve denkleştirme (9–10. sınıf)
 on: Mol kavramı ve stokiyometri
@@ -16,7 +16,7 @@ madde: Bağ enerjileriyle ΔH hesaplayabiliyorum
 madde: Mol miktarına göre açığa çıkan ısıyı oranlayabiliyorum
 tuzak: Tepkimeyi ters çevirip ΔH işaretini değiştirmemek.
 
-= ayt-kim-11-1-2
+= ayt-kim-11-ortalama-tepkime-hizi
 ozet: Tepkime hızı, çarpışma teorisi, aktifleşme enerjisi ve hıza etki eden faktörler.
 on: Tepkimelerde enerji ve potansiyel enerji diyagramı
 on: Mol ve derişim
@@ -31,7 +31,7 @@ madde: Hıza etki eden faktörleri (sıcaklık, derişim, katalizör, temas yüz
 madde: Potansiyel enerji diyagramında Ea ve ΔH'yi gösterebiliyorum
 tuzak: Katı ve sıvıları hız bağıntısına yazmak.
 
-= ayt-kim-11-2-1
+= ayt-kim-11-tersinir-tepkimeler-ve-denge
 ozet: Tersinir tepkimelerde denge, denge sabiti (Kc, Kp) ve Le Chatelier ilkesi.
 on: Tepkime hızı
 on: Gazlar ve kısmi basınç (10. sınıf)
@@ -47,7 +47,7 @@ madde: Le Chatelier ilkesini uygulayabiliyorum
 madde: Kc–Kp dönüşümü yapabiliyorum
 tuzak: Katalizörün dengeyi kaydırdığını düşünmek.
 
-= ayt-kim-11-2-2
+= ayt-kim-11-ph-hesaplamalari
 ozet: Suyun iyonlaşması, pH–pOH, kuvvetli/zayıf asit–bazlar, nötrleşme ve tampon çözeltiler.
 on: Asit–baz tanımları (10. sınıf)
 on: Kimyasal denge, logaritma (matematik)
@@ -63,7 +63,7 @@ madde: Tuz çözeltilerinin asidik/bazik/nötr olduğunu belirleyebiliyorum
 madde: Tampon çözeltiyi tanıyabiliyorum
 tuzak: Seyreltmede pH'ın 7'yi geçebileceğini sanmak.
 
-= ayt-kim-11-2-3
+= ayt-kim-11-cozunurluk-dengesi-ve-kcc
 ozet: Az çözünen tuzların çözünürlük dengesi, çözünürlük çarpımı (Kçç) ve ortak iyon etkisi.
 on: Kimyasal denge, çözeltiler ve derişim
 dinle: Kçç ifadesinin iyonların katsayıları kadar üssüyle yazıldığını not al.
@@ -77,7 +77,7 @@ madde: Ortak iyon etkisini hesaplayabiliyorum
 madde: Q–Kçç karşılaştırmasıyla çökme durumunu söyleyebiliyorum
 tuzak: Farklı formül tipindeki tuzları sadece Kçç'ye bakarak karşılaştırmak.
 
-= ayt-kim-11-3-1
+= ayt-kim-11-fermantasyonla-yesil-hidrojen
 ozet: Nanoteknolojinin kimyadaki uygulamaları ve yeşil hidrojenin sürdürülebilir enerji olarak üretimi.
 on: Elektroliz ve enerji kaynakları hakkında temel bilgi
 dinle: Nano ölçeğin (1–100 nm) neden farklı özellikler doğurduğunu (yüzey/hacim oranı) not al.
@@ -89,7 +89,7 @@ madde: Yeşil hidrojenin üretimini (yenilenebilir enerji + elektroliz) açıkla
 madde: Sürdürülebilirlik açısından avantaj ve dezavantajları tartışabiliyorum
 tuzak: Her hidrojen üretimini çevre dostu sanmak.
 
-= ayt-biy-11-1-1
+= ayt-biy-11-bitkilerde-tepki-mekanizmalari-tropizma
 ozet: Bitkilerin uyarana verdiği tepkiler: tropizma, nasti ve bitki hormonları.
 on: Hücre yapısı ve canlıların ortak özellikleri (9. sınıf)
 dinle: Tropizma (yönelim, uyaranın yönüne bağlı) ile nasti (yönsüz) farkını örneklerle not al.
@@ -101,7 +101,7 @@ madde: Bitki hormonlarının (oksin, giberellin, sitokinin, absisik asit, etilen
 madde: Deney düzeneklerini yorumlayabiliyorum
 tuzak: Nastik hareketi büyüme hareketi sanmak.
 
-= ayt-biy-11-1-2
+= ayt-biy-11-insan-sinir-sisteminin-yapisi
 ozet: Nöron yapısı, impuls iletimi, sinaps, merkezi ve çevresel sinir sistemi.
 on: Hücre zarı ve madde geçişleri (9. sınıf)
 on: Aktif taşıma, difüzyon
@@ -117,7 +117,7 @@ madde: Merkezi sinir sisteminin bölümlerini ve görevlerini sayabiliyorum
 madde: Refleks yayını çizebiliyorum
 tuzak: Eşik değerin üstünde uyarı şiddeti artınca impuls büyüklüğünün arttığını sanmak (ya hep ya hiç).
 
-= ayt-biy-11-1-3
+= ayt-biy-11-endokrin-sistem-ve-homeostazi
 ozet: Hormonlar, endokrin bezler ve hormonların geri bildirimle düzenlenmesi.
 on: Sinir sistemi (hipotalamus)
 dinle: Hipotalamus–hipofiz ilişkisini ve "yönetici bez" kavramını not al.
@@ -131,7 +131,7 @@ madde: Zıt etkili hormonları (insülin–glukagon, kalsitonin–parathormon) k
 madde: Geri bildirim mekanizmasını örnekle anlatabiliyorum
 tuzak: Hipofiz arka lobunun hormon ürettiğini sanmak (hipotalamus üretir, o depolar).
 
-= ayt-biy-11-1-4
+= ayt-biy-11-duyu-reseptorleri-ve-duyu-organlari
 ozet: Göz, kulak, burun, dil ve deri: duyu reseptörleri ve algılama.
 on: Sinir sistemi ve impuls iletimi
 dinle: Gözde ışığın izlediği yolu ve retinadaki çubuk–koni hücre farkını not al.
@@ -144,7 +144,7 @@ madde: Tat, koku ve deri reseptörlerini sayabiliyorum
 madde: Göz kusurlarını ve düzeltme yollarını söyleyebiliyorum
 tuzak: Kör noktayı görmenin en net olduğu yer sanmak.
 
-= ayt-biy-11-1-5
+= ayt-biy-11-kemik-eklem-ve-kaslar
 ozet: İskelet, kemik ve eklem çeşitleri, kas çeşitleri ve kas kasılma mekanizması.
 on: Doku çeşitleri, ATP ve hücresel solunum fikri
 dinle: Kayan iplikler modelinde aktin–miyozin ilişkisini ve sarkomerin kısalmasını not al.
@@ -158,7 +158,7 @@ madde: Kas çeşitlerini karşılaştırabiliyorum
 madde: Kas kasılma mekanizmasını aşama aşama anlatabiliyorum
 tuzak: Kasılmada aktin ve miyozin ipliklerinin kendisinin kısaldığını sanmak.
 
-= ayt-biy-11-1-6
+= ayt-biy-11-bagisiklik-dogal-kazanilmis
 ozet: Vücudun savunma sistemi: doğal ve kazanılmış bağışıklık, antikorlar, aşı ve serum.
 on: Dolaşım sistemi ve kan hücreleri
 dinle: Özgül olmayan ve özgül savunma hatlarını basamak basamak not al.
@@ -172,20 +172,7 @@ madde: Antijen–antikor ilişkisini açıklayabiliyorum
 madde: Aktif ve pasif bağışıklığı karşılaştırabiliyorum
 tuzak: Serumla kazanılan bağışıklığı kalıcı sanmak.
 
-= ayt-biy-11-2-1
-ozet: Sindirim kanalı, yardımcı organlar, mekanik ve kimyasal sindirim, emilim.
-on: Organik moleküller ve enzimler (9. sınıf)
-dinle: Her besin türünün sindiriminin nerede başlayıp nerede bittiğini tablo yap.
-dinle: Enzimlerin salgılandığı yer ve çalıştığı ortamın pH'ına dikkat et.
-sor: Safra bir enzim olmadığı halde yağ sindirimine nasıl yardım ediyor?
-sor: İnce bağırsağın yüzey alanını artıran yapılar neden önemli?
-madde: Sindirim kanalının bölümlerini ve görevlerini sayabiliyorum
-madde: Karbonhidrat, protein ve yağ sindirimini aşamalarıyla anlatabiliyorum
-madde: Sindirim enzimlerini ve çalıştığı yerleri söyleyebiliyorum
-madde: Emilim ve taşınma yollarını açıklayabiliyorum
-tuzak: Yağ sindiriminin midede başladığını sanmak.
-
-= ayt-biy-11-2-2
+= ayt-biy-11-dolasim-sistemi-ve-homeostazi
 ozet: Kalp, kan damarları, büyük ve küçük dolaşım, kan ve lenf sistemi.
 on: Doku çeşitleri, solunum sistemi ile ilişki
 dinle: Kalbin odacıkları, kapakçıklar ve kanın izlediği yolu çizerek not al.
@@ -200,7 +187,7 @@ madde: Kan gruplarını ve kan nakli kurallarını uygulayabiliyorum
 madde: Lenf sisteminin görevlerini sayabiliyorum
 tuzak: Akciğer atardamarında temiz kan aktığını sanmak.
 
-= ayt-biy-11-2-3
+= ayt-biy-11-solunum-sistemi-ve-homeostazi
 ozet: Solunum yolları, soluk alıp verme mekanizması ve gaz taşınması.
 on: Dolaşım sistemi, difüzyon
 dinle: Soluk alıp vermede diyafram ve kaburga kaslarının hareketini, basınç değişimini not al.
@@ -213,7 +200,7 @@ madde: Alveol ve dokularda gaz değişimini açıklayabiliyorum
 madde: Gazların kanda taşınmasını açıklayabiliyorum
 tuzak: Soluk almada diyaframın gevşediğini sanmak.
 
-= ayt-biy-11-2-4
+= ayt-biy-11-bosaltim-sistemi-ve-homeostazi
 ozet: Böbreğin yapısı, nefronda idrar oluşumu ve vücut sıvılarının dengesi.
 on: Dolaşım sistemi, madde geçişleri (difüzyon, aktif taşıma)
 dinle: Süzülme, geri emilim ve salgılama aşamalarının nefronun hangi bölümünde olduğunu not al.
@@ -226,7 +213,7 @@ madde: İdrar oluşum aşamalarını açıklayabiliyorum
 madde: Böbreğin su ve tuz dengesindeki rolünü açıklayabiliyorum
 tuzak: Süzülmenin aktif taşımayla olduğunu sanmak (basınçla olur).
 
-= ayt-biy-11-2-5
+= ayt-biy-11-pozitif-ve-negatif-geri-bildirim
 ozet: Vücudun iç dengesini (homeostazi) geri bildirim mekanizmalarıyla koruması.
 on: Endokrin sistem, sinir sistemi, boşaltım sistemi
 dinle: Olumsuz ve olumlu geri bildirimi birer örnekle (vücut ısısı, doğum) not al.
