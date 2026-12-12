@@ -67196,7 +67196,7 @@ A.acd.prototype={
 A(a){var s,r=null,q=A.ax(a),p=$.d7(),o=p.id
 if(p.gjW()==null||o==null)return B.vs
 s=t.N
-return new A.a3(B.qV,A.aT(r,A.a6(A.a([B.aqT,B.aqL,B.aqN,new A.eU("URL",p.a+"/rest/v1/rpc/cakir_kilit",!1,r),B.aqW,new A.eU("apikey",p.b,!1,r),B.ar0,new A.As(A.a([new A.am("p_token",o)],t.Wy),r),new A.eU("G\xf6vde",B.af.kk(A.ag(["p_token",o],s,s),r),!1,r),B.ar4,B.XA,B.ar3,new A.eU("\xc7ak\u0131r",A.biy()+"?ekran=kilit",!1,r),B.ar7,B.ac,A.i("\u0130pucu: \xc7ak\u0131r'\u0131 Safari'de \"Ana Ekrana Ekle\" ile eklediysen bildirim ve ses daha g\xfcvenilir \xe7al\u0131\u015f\u0131r. Kilit, uygulamaya bug\xfcn hi\xe7 girmediysen de kapal\u0131 kal\u0131r.",r,r,r,r,r,A.v(r,r,q.w,r,r,r,r,r,r,r,r,11.5,r,r,r,r,1.4,!0,r,r,r,r,r,r,r,r),r,r,r)],t.p),B.q,B.h,B.i,0,B.k),r,r,r,B.xR,22),r)}}
+return new A.a3(B.qV,A.aT(r,A.a6(A.a([B.aqS,B.aqL,B.aqN,new A.eU("URL",p.a+"/rest/v1/rpc/cakir_kilit",!1,r),B.aqW,new A.eU("apikey",p.b,!1,r),B.ar1,new A.As(A.a([new A.am("p_token",o)],t.Wy),r),new A.eU("G\xf6vde",B.af.kk(A.ag(["p_token",o],s,s),r),!1,r),B.ar4,B.XA,B.ar3,new A.eU("\xc7ak\u0131r",A.biy()+"?ekran=kilit",!1,r),B.ar7,B.ac,A.i("\u0130pucu: \xc7ak\u0131r'\u0131 Safari'de \"Ana Ekrana Ekle\" ile eklediysen bildirim ve ses daha g\xfcvenilir \xe7al\u0131\u015f\u0131r. Kilit, uygulamaya bug\xfcn hi\xe7 girmediysen de kapal\u0131 kal\u0131r.",r,r,r,r,r,A.v(r,r,q.w,r,r,r,r,r,r,r,r,11.5,r,r,r,r,1.4,!0,r,r,r,r,r,r,r,r),r,r,r)],t.p),B.q,B.h,B.i,0,B.k),r,r,r,B.xR,22),r)}}
 A.a8S.prototype={
 A(a){var s,r,q,p,o=null,n=A.ax(a),m=a.R(t.T).f,l=$.d7().id,k=A.EI(m,new A.aj(Date.now(),0,!1)),j=new A.aS5(n),i=n.r,h=t.p
 i=A.a([A.i('\xc7ak\u0131r bir web uygulamas\u0131; Saat uygulamas\u0131na kendi ba\u015f\u0131na alarm kuramaz. Alarm\u0131 iPhone\'un K\u0131sayollar uygulamas\u0131 kurar. Bir kez "\xc7ak\u0131r Alarm" k\u0131sayolunu olu\u015ftur, sonra a\u015fa\u011f\u0131daki butona bas\u0131nca g\xfcn\xfcn alarmlar\u0131 etiketleriyle Saat uygulamas\u0131na kurulur.',o,o,o,o,o,A.v(o,o,i,o,o,o,o,o,o,o,o,13,o,o,o,o,1.4,!0,o,o,o,o,o,o,o,o),o,o,o),B.T,A.i("Bug\xfcn kurulacaklar",o,o,o,o,o,A.v(o,o,i,o,o,o,o,o,o,o,o,12,o,o,B.B,o,o,!0,o,o,o,o,o,o,o,o),o,o,o),B.ap],h)
@@ -67209,19 +67209,19 @@ i.push(A.bB(A.oZ(B.zg,B.azL,k.length===0?o:new A.aS4(a),o),o,1/0))
 i.push(j.$1('1) "\xc7ak\u0131r Alarm" k\u0131sayolunu bir kez olu\u015ftur'))
 i.push(B.aqM)
 i.push(B.XC)
-i.push(B.aqO)
+i.push(B.aqT)
 i.push(B.aqV)
-i.push(B.ar2)
+i.push(B.aqX)
 i.push(B.XB)
 i.push(B.aqU)
-i.push(B.aqP)
-i.push(B.ar1)
-i.push(B.aqS)
+i.push(B.aqO)
+i.push(B.ar2)
+i.push(B.aqR)
 i.push(j.$1("2) \u0130stersen her sabah kendili\u011finden"))
 s=$.d7()
 if(s.gjW()==null||l==null)i.push(B.vs)
 else{p=t.N
-B.b.H(i,A.a([B.ar5,B.ar_,new A.eU("URL",s.a+"/rest/v1/rpc/cakir_alarm_listesi",!1,o),new A.eU("apikey",s.b,!1,o),new A.eU("G\xf6vde",B.af.kk(A.ag(["p_token",l],p,p),o),!1,o),B.aqQ,new A.a3(B.a1h,A.i("Bunun i\xe7in Supabase'de 003_kilit_alarm.sql dosyas\u0131n\u0131n son hali \xe7al\u0131\u015fm\u0131\u015f olmal\u0131.",o,o,o,o,o,A.v(o,o,n.w,o,o,o,o,o,o,o,o,11.5,o,o,o,o,o,!0,o,o,o,o,o,o,o,o),o,o,o),o)],h))}i.push(B.ab)
+B.b.H(i,A.a([B.ar5,B.ar0,new A.eU("URL",s.a+"/rest/v1/rpc/cakir_alarm_listesi",!1,o),new A.eU("apikey",s.b,!1,o),new A.eU("G\xf6vde",B.af.kk(A.ag(["p_token",l],p,p),o),!1,o),B.aqP,new A.a3(B.a1h,A.i("Bunun i\xe7in Supabase'de 003_kilit_alarm.sql dosyas\u0131n\u0131n son hali \xe7al\u0131\u015fm\u0131\u015f olmal\u0131.",o,o,o,o,o,A.v(o,o,n.w,o,o,o,o,o,o,o,o,11.5,o,o,o,o,o,!0,o,o,o,o,o,o,o,o),o,o,o),o)],h))}i.push(B.ab)
 i.push(A.i('Kontrol: Saat \u2192 Alarmlar listesinde "\xc7ak\u0131r \u2022 \u2026" etiketli alarmlar g\xf6r\xfcnmeli. G\xf6r\xfcnm\xfcyorsa k\u0131sayolda "Alarm Olu\u015ftur"dan \xf6nce "Sonucu G\xf6ster" ekleyip neyin geldi\u011fine bak. Saat alarm\u0131 tek dokunu\u015fla susar; "oturuyorum" yazd\u0131rmak istersen \xc7ak\u0131r alarm\u0131n\u0131 da a\xe7\u0131k tut.',o,o,o,o,o,A.v(o,o,n.w,o,o,o,o,o,o,o,o,11.5,o,o,o,o,1.4,!0,o,o,o,o,o,o,o,o),o,o,o))
 return new A.a3(B.qV,A.aT(o,A.a6(i,B.q,B.h,B.i,0,B.k),o,o,o,B.a0I,22),o)}}
 A.aS5.prototype={
@@ -67242,7 +67242,7 @@ B.b.hP(m)
 s=m.length===0?"alarm saatin":B.b.bT(m,", ")
 q=A.biy()
 p=$.d7()
-return new A.a3(B.qV,A.aT(l,A.a6(A.a([new A.da(1,'K\u0131sayollar \u2192 Otomasyon \u2192 + \u2192 "G\xfcn\xfcn Saati" \u2192 saat: '+s+' (her farkl\u0131 saat i\xe7in ayr\u0131 otomasyon) \u2192 G\xfcnl\xfck \u2192 "Hemen \xc7al\u0131\u015ft\u0131r".',l),B.aqX,new A.eU("\xc7ak\u0131r",q+"?ekran=alarm",!1,l),B.aqY,B.aqK,new A.eU("URL",p.a+"/rest/v1/rpc/cakir_alarm",!1,l),new A.eU("apikey",p.b,!1,l),new A.eU("G\xf6vde",B.af.kk(A.ag(["p_token",h],i,i),l),!1,l),B.aqR,B.Xz,B.aqZ,B.ar6,B.ac,A.i("Sesin duyulmas\u0131 i\xe7in telefon sessizde olmas\u0131n. Alarm saatini de\u011fi\u015ftirirsen otomasyondaki saati de g\xfcncelle.",l,l,l,l,l,A.v(l,l,k.w,l,l,l,l,l,l,l,l,11.5,l,l,l,l,1.4,!0,l,l,l,l,l,l,l,l),l,l,l)],t.p),B.q,B.h,B.i,0,B.k),l,l,l,B.xR,22),l)}}
+return new A.a3(B.qV,A.aT(l,A.a6(A.a([new A.da(1,'K\u0131sayollar \u2192 Otomasyon \u2192 + \u2192 "G\xfcn\xfcn Saati" \u2192 saat: '+s+' (her farkl\u0131 saat i\xe7in ayr\u0131 otomasyon) \u2192 G\xfcnl\xfck \u2192 "Hemen \xc7al\u0131\u015ft\u0131r".',l),B.aqY,new A.eU("\xc7ak\u0131r",q+"?ekran=alarm",!1,l),B.aqZ,B.aqK,new A.eU("URL",p.a+"/rest/v1/rpc/cakir_alarm",!1,l),new A.eU("apikey",p.b,!1,l),new A.eU("G\xf6vde",B.af.kk(A.ag(["p_token",h],i,i),l),!1,l),B.aqQ,B.Xz,B.ar_,B.ar6,B.ac,A.i("Sesin duyulmas\u0131 i\xe7in telefon sessizde olmas\u0131n. Alarm saatini de\u011fi\u015ftirirsen otomasyondaki saati de g\xfcncelle.",l,l,l,l,l,A.v(l,l,k.w,l,l,l,l,l,l,l,l,11.5,l,l,l,l,1.4,!0,l,l,l,l,l,l,l,l),l,l,l)],t.p),B.q,B.h,B.i,0,B.k),l,l,l,B.xR,22),l)}}
 A.J3.prototype={
 Y(){return new A.ad2(new A.cG(B.bK,$.ad()),A.Z(2028,6,17,10,15,0,0))}}
 A.ad2.prototype={
@@ -150070,22 +150070,22 @@ B.aqK=new A.da(4,'"URL\'nin \u0130\xe7eri\u011fini Al" \u2192 URL a\u015fa\u011f
 B.aqL=new A.da(2,'"Se\xe7" \u2192 kilitlemek istedi\u011fin uygulamalar\u0131 i\u015faretle (Instagram, TikTok, YouTube, oyunlar\u2026) \u2192 sadece "A\xe7\u0131ld\u0131\u011f\u0131nda" \u2192 "Hemen \xc7al\u0131\u015ft\u0131r" \u2192 \u0130leri \u2192 Yeni Bo\u015f Otomasyon.',null)
 B.aqM=new A.da(1,"K\u0131sayollar \u2192 sa\u011f \xfcstte + (yeni k\u0131sayol) \u2192 \xfcstteki ad\u0131 de\u011fi\u015ftir:",null)
 B.aqN=new A.da(3,'"URL\'nin \u0130\xe7eri\u011fini Al" ekle. URL:',null)
-B.aqO=new A.da(2,'"Metni B\xf6l" ekle \u2192 girdi: K\u0131sayol Girdisi \u2192 ay\u0131r\u0131c\u0131: Yeni Sat\u0131rlar.',null)
-B.aqP=new A.da(6,'Bir "Listeden \xd6\u011fe Al" daha \u2192 girdi: 4. ad\u0131mdaki B\xf6l\xfcnm\xfc\u015f Metin \u2192 Son \xd6\u011fe.',null)
-B.aqQ=new A.da(3,'"K\u0131sayolu \xc7al\u0131\u015ft\u0131r" ekle \u2192 \xc7ak\u0131r Alarm \u2192 girdi: URL\'nin \u0130\xe7eri\u011fi.',null)
-B.aqR=new A.da(5,'"E\u011fer" \u2192 URL\'nin \u0130\xe7eri\u011fi \u2192 "\u015funu i\xe7ermez" \u2192 BEKLIYOR \u2192 i\xe7ine "Bu K\u0131sayolu Durdur".',null)
-B.aqS=new A.da(8,"\xc7ak\u0131r'a d\xf6n, yukar\u0131daki butona bas. K\u0131sayollar a\xe7\u0131l\u0131p alarmlar\u0131 kurar.",null)
-B.aqT=new A.da(1,'K\u0131sayollar \u2192 Otomasyon \u2192 + \u2192 "Uygulama".',null)
+B.aqO=new A.da(6,'Bir "Listeden \xd6\u011fe Al" daha \u2192 girdi: 4. ad\u0131mdaki Ayr\u0131lm\u0131\u015f Metin \u2192 Son \xd6\u011fe.',null)
+B.aqP=new A.da(3,'"K\u0131sayolu \xc7al\u0131\u015ft\u0131r" ekle \u2192 \xc7ak\u0131r Alarm \u2192 girdi: URL\'nin \u0130\xe7eri\u011fi.',null)
+B.aqQ=new A.da(5,'"E\u011fer" \u2192 URL\'nin \u0130\xe7eri\u011fi \u2192 "\u015funu i\xe7ermez" \u2192 BEKLIYOR \u2192 i\xe7ine "Bu K\u0131sayolu Durdur".',null)
+B.aqR=new A.da(8,"\xc7ak\u0131r'a d\xf6n, yukar\u0131daki butona bas. K\u0131sayollar a\xe7\u0131l\u0131p alarmlar\u0131 kurar.",null)
+B.aqS=new A.da(1,'K\u0131sayollar \u2192 Otomasyon \u2192 + \u2192 "Uygulama".',null)
+B.aqT=new A.da(2,'"Metni Ay\u0131r" ekle \u2192 girdi: K\u0131sayol Girdisi \u2192 ay\u0131r\u0131c\u0131: Yeni Sat\u0131rlar.',null)
 B.aqU=new A.da(5,'"Listeden \xd6\u011fe Al" \u2192 \u0130lk \xd6\u011fe. Hemen alt\u0131na "Girdiden Tarihleri Al" (saati tarihe \xe7evirir).',null)
 B.aqV=new A.da(3,'"Her Biri ile Yinele" ekle. \u0130\xe7ine s\u0131rayla:',null)
 B.aqW=new A.da(4,"Oka dokun \u2192 Y\xf6ntem POST \u2192 Ba\u015fl\u0131k ekle: apikey =",null)
-B.aqX=new A.da(2,'"URL\'leri A\xe7" ekle (alarm ekran\u0131n\u0131 a\xe7ar):',null)
-B.aqY=new A.da(3,'"Yinele" ekle \u2192 60 kez. \u0130\xe7ine s\u0131rayla:',null)
-B.aqZ=new A.da(6,'E\u011fer\'in alt\u0131na: "Feneri Ayarla: A\xe7" \u2192 "Cihaz\u0131 Titret" (varsa) \u2192 "Metni Seslendir": "\xc7al\u0131\u015fma saati! \xc7ak\u0131r\'a oturuyorum yaz" \u2192 "Bekle 1 sn" \u2192 "Feneri Ayarla: Kapat" \u2192 "Bekle 3 sn".',null)
-B.ar_=new A.da(2,'"URL\'nin \u0130\xe7eri\u011fini Al" \u2192 URL, POST, apikey ba\u015fl\u0131\u011f\u0131 ve g\xf6vde:',null)
-B.ar0=new A.da(5,"\u0130stek G\xf6vdesi: JSON \u2192 Metin alan\u0131:",null)
-B.ar1=new A.da(7,'"Alarm Olu\u015ftur" ekle \u2192 Saat: Tarihler (5. ad\u0131m) \u2192 Etiket: \xd6\u011fe (6. ad\u0131m). Bitti.',null)
-B.ar2=new A.da(4,'"Metni B\xf6l" \u2192 girdi: Tekrar \xd6\u011fesi \u2192 ay\u0131r\u0131c\u0131: \xd6zel \u2192',null)
+B.aqX=new A.da(4,'"Metni Ay\u0131r" \u2192 girdi: Tekrar \xd6\u011fesi \u2192 ay\u0131r\u0131c\u0131: \xd6zel \u2192',null)
+B.aqY=new A.da(2,'"URL\'leri A\xe7" ekle (alarm ekran\u0131n\u0131 a\xe7ar):',null)
+B.aqZ=new A.da(3,'"Yinele" ekle \u2192 60 kez. \u0130\xe7ine s\u0131rayla:',null)
+B.ar_=new A.da(6,'E\u011fer\'in alt\u0131na: "Feneri Ayarla: A\xe7" \u2192 "Cihaz\u0131 Titret" (varsa) \u2192 "Metni Seslendir": "\xc7al\u0131\u015fma saati! \xc7ak\u0131r\'a oturuyorum yaz" \u2192 "Bekle 1 sn" \u2192 "Feneri Ayarla: Kapat" \u2192 "Bekle 3 sn".',null)
+B.ar0=new A.da(2,'"URL\'nin \u0130\xe7eri\u011fini Al" \u2192 URL, POST, apikey ba\u015fl\u0131\u011f\u0131 ve g\xf6vde:',null)
+B.ar1=new A.da(5,"\u0130stek G\xf6vdesi: JSON \u2192 Metin alan\u0131:",null)
+B.ar2=new A.da(7,'"Alarm Olu\u015ftur" ekle \u2192 Saat: Tarihler (5. ad\u0131m) \u2192 Etiket: \xd6\u011fe (6. ad\u0131m). Bitti.',null)
 B.ar3=new A.da(7,'E\u011fer\'in i\xe7ine: "Bildirim G\xf6ster" (i\xe7erik: URL\'nin \u0130\xe7eri\u011fi) ve "URL\'leri A\xe7":',null)
 B.ar4=new A.da(6,'"E\u011fer" ekle \u2192 "URL\'nin \u0130\xe7eri\u011fi" \u2192 "\u015funu i\xe7erir" \u2192 KILITLI',null)
 B.ar5=new A.da(1,'Otomasyon \u2192 + \u2192 "G\xfcn\xfcn Saati" \u2192 ilk alarm\u0131ndan \xf6nce (\xf6r. 06:30) \u2192 G\xfcnl\xfck \u2192 "Hemen \xc7al\u0131\u015ft\u0131r".',null)
