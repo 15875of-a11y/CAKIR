@@ -187,7 +187,8 @@ class _TabletShellState extends State<TabletShell> {
             children: [
               if (portrait) const _RotateHint(),
               Expanded(child: content),
-              if (!showRight)
+              // Tek motivasyon kartı: sol menü genişse onun altında, değilse burada (sol alt).
+              if (!wideLeft)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
                   child: MotivationCard(compact: true, period: const Duration(seconds: 45)),
@@ -197,7 +198,7 @@ class _TabletShellState extends State<TabletShell> {
         ),
         if (showRight) ...[
           VerticalDivider(width: 1, color: p.border),
-          SizedBox(width: w >= 1300 ? 380 : 330, child: SidePanel(showMotivation: true, secondMotivation: !wideLeft)),
+          SizedBox(width: w >= 1300 ? 380 : 330, child: const SidePanel()),
         ],
       ],
     );
@@ -206,7 +207,7 @@ class _TabletShellState extends State<TabletShell> {
       data: mq.copyWith(textScaler: TextScaler.linear(mq.textScaler.scale(1) * 1.08)),
       child: Scaffold(
         body: SafeArea(child: body),
-        endDrawer: showRight ? null : const Drawer(width: 360, child: SafeArea(child: SidePanel(showMotivation: false))),
+        endDrawer: showRight ? null : const Drawer(width: 360, child: SafeArea(child: SidePanel())),
         floatingActionButton: showRight ? null : const _PanelButton(),
         floatingActionButtonLocation: FloatingActionButtonLocation.endTop,
       ),
@@ -334,11 +335,7 @@ class _SideNav extends StatelessWidget {
 // ---------------------------------------------------------------------------
 
 class SidePanel extends StatelessWidget {
-  const SidePanel({super.key, this.showMotivation = true, this.secondMotivation = false});
-  final bool showMotivation;
-
-  /// Sol menüde motivasyon yoksa burada iki tane göster.
-  final bool secondMotivation;
+  const SidePanel({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -353,18 +350,9 @@ class SidePanel extends StatelessWidget {
               const TodayMustDo(),
               const SizedBox(height: 14),
               const BacklogCard(),
-              if (secondMotivation && showMotivation) ...[
-                const SizedBox(height: 14),
-                const MotivationCard(period: Duration(seconds: 55)),
-              ],
             ],
           ),
         ),
-        if (showMotivation)
-          const Padding(
-            padding: EdgeInsets.fromLTRB(14, 0, 14, 14),
-            child: MotivationCard(period: Duration(seconds: 40), accent: true),
-          ),
       ],
     );
   }
