@@ -557,22 +557,80 @@ class AppState extends ChangeNotifier {
     p.nextReview = p.reviewStage < reviewIntervals.length ? addDays(today(), reviewIntervals[p.reviewStage]) : null;
   }
 
-  ({int done, int total}) subjectProgress(Subject s) {
-    var done = 0;
-    for (final t in s.topics) {
-      if (statusOf(t.id) == TopicStatus.done) done++;
+  /// Konuya hakimiyet 0–1. "Bitti" ya da "bitmedi" değil: kitapta yer kalsa da bildiğin kadar sayılır.
+  /// Öncelik: ölçtüğün seviye → kazanım işaretleri → bitti → kontrol listesi/soru ilerlemesi.
+  double masteryOf(Topic t) {
+    final p = progress[t.id];
+    if (p == null) return 0;
+    if (p.level != null) {
+      final lv = p.level! / 4;
+      return p.status == TopicStatus.done ? (lv < .75 ? .75 : lv) : lv;
     }
-    return (done: done, total: s.topicCount);
+    if (p.kz.isNotEmpty) {
+      final total = t.outcomes.isEmpty ? p.kz.length : t.outcomes.length;
+      final sum = p.kz.values.fold<int>(0, (a, v) => a + v);
+      final r = sum / (2 * total);
+      return p.status == TopicStatus.done ? (r < .75 ? .75 : r) : r.clamp(0, 1).toDouble();
+    }
+    if (p.status == TopicStatus.done) return 1;
+    if (p.status == TopicStatus.none && p.checks.isEmpty) return 0;
+    final total = (guideOf(t.id)?.checklist.length ?? 0) > 0 ? guideOf(t.id)!.checklist.length : genericChecklist.length;
+    final ck = p.checks.length / total;
+    final tq = targetQuestions(t);
+    final q = tq == 0 ? 0.0 : (statsOf(t.id).questions / tq).clamp(0, 1).toDouble();
+    final v = [ck * .8, q * .6, p.status == TopicStatus.studying ? .1 : 0.0].reduce((a, b) => a > b ? a : b);
+    return v.clamp(0, .9).toDouble();
   }
 
-  ({int done, int total}) examProgress(ExamType e) {
-    var done = 0, total = 0;
+  /// Seviyeyi kaydeder (mini test ya da elle). 4 → konu bitti sayılır.
+  void setLevel(String topicId, int? level) {
+    final p = progressOf(topicId);
+    p.level = level;
+    p.levelAt = DateTime.now();
+    if (level != null && level >= 1 && p.status == TopicStatus.none) p.status = TopicStatus.studying;
+    _changed();
+  }
+
+  void setKazanim(String topicId, String code, int? v) {
+    final p = progressOf(topicId);
+    if (v == null) {
+      p.kz.remove(code);
+    } else {
+      p.kz[code] = v;
+    }
+    if (p.status == TopicStatus.none && p.kz.values.any((x) => x > 0)) p.status = TopicStatus.studying;
+    _changed();
+  }
+
+  /// Ölçülmüş (seviye ya da kazanım girilmiş) konu mu?
+  bool isMeasured(String topicId) {
+    final p = progress[topicId];
+    return p != null && (p.level != null || p.kz.isNotEmpty || p.status == TopicStatus.done);
+  }
+
+  ({int done, int total, double mastery, int measured}) subjectProgress(Subject s) {
+    var done = 0, measured = 0;
+    var m = 0.0;
+    for (final t in s.topics) {
+      if (statusOf(t.id) == TopicStatus.done) done++;
+      if (isMeasured(t.id)) measured++;
+      m += masteryOf(t);
+    }
+    final n = s.topicCount;
+    return (done: done, total: n, mastery: n == 0 ? 0.0 : m / n, measured: measured);
+  }
+
+  ({int done, int total, double mastery, int measured}) examProgress(ExamType e) {
+    var done = 0, total = 0, measured = 0;
+    var m = 0.0;
     for (final s in visibleSubjects(e)) {
       final p = subjectProgress(s);
       done += p.done;
       total += p.total;
+      measured += p.measured;
+      m += p.mastery * p.total;
     }
-    return (done: done, total: total);
+    return (done: done, total: total, mastery: total == 0 ? 0.0 : m / total, measured: measured);
   }
 
   /// AYT'de seçilen alana göre görünen dersler.

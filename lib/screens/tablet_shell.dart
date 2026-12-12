@@ -198,7 +198,7 @@ class _TabletShellState extends State<TabletShell> {
         ),
         if (showRight) ...[
           VerticalDivider(width: 1, color: p.border),
-          SizedBox(width: w >= 1300 ? 380 : 330, child: const SidePanel()),
+          SizedBox(width: w >= 1300 ? 380 : 330, child: SidePanel(onToday: widget.index == 0)),
         ],
       ],
     );
@@ -207,7 +207,7 @@ class _TabletShellState extends State<TabletShell> {
       data: mq.copyWith(textScaler: TextScaler.linear(mq.textScaler.scale(1) * 1.08)),
       child: Scaffold(
         body: SafeArea(child: body),
-        endDrawer: showRight ? null : const Drawer(width: 360, child: SafeArea(child: SidePanel())),
+        endDrawer: showRight ? null : Drawer(width: 360, child: SafeArea(child: SidePanel(onToday: widget.index == 0))),
         floatingActionButton: showRight ? null : const _PanelButton(),
         floatingActionButtonLocation: FloatingActionButtonLocation.endTop,
       ),
@@ -335,7 +335,10 @@ class _SideNav extends StatelessWidget {
 // ---------------------------------------------------------------------------
 
 class SidePanel extends StatelessWidget {
-  const SidePanel({super.key});
+  const SidePanel({super.key, this.onToday = false});
+
+  /// Bugün sekmesindeyken plan ortada zaten var; tekrar gösterme.
+  final bool onToday;
 
   @override
   Widget build(BuildContext context) {
@@ -346,8 +349,7 @@ class SidePanel extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(14, 16, 14, 12),
             children: [
               const GoalCard(),
-              const SizedBox(height: 14),
-              const TodayMustDo(),
+              if (!onToday) ...[const SizedBox(height: 14), const TodayMustDo()],
               const SizedBox(height: 14),
               const BacklogCard(),
             ],

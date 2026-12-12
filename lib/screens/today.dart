@@ -5,20 +5,17 @@ import 'package:material_ui/material_ui.dart';
 import 'auto_track_screen.dart';
 import 'inbox_card.dart';
 
-import '../main.dart';
-import '../coach.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../util.dart';
 import '../widgets/common.dart';
 import '../widgets/task_tile.dart';
-import 'coach.dart';
 import 'day_flow.dart';
-import 'dershane_screen.dart';
 import '../routine.dart';
 import 'settings.dart';
 import 'tablet_shell.dart';
-import 'goal_screen.dart' show GoalCard;
+import '../widgets/level.dart';
+import 'level_scan.dart';
 import 'must_do.dart';
 import 'today_log.dart';
 
@@ -33,21 +30,21 @@ class TodayScreen extends StatelessWidget {
     final todays = s.tasksOn(t0);
     final doneCount = todays.where((t) => t.done).length;
     final plannedMin = todays.fold<int>(0, (a, t) => a + t.minutes);
-    final todayT = s.totalsBetween(t0, t0);
-    final todayQ = todayT.questions;
-    final tyt = s.curriculum.exam('tyt');
-    final ayt = s.curriculum.exam('ayt');
-    final lastTyt = s.examsOf('TYT').lastOrNull;
-    final missed = s.missedCount;
+    final phone = s.deviceMode != 'tablet';
 
     final hour = DateTime.now().hour;
     final greet = hour < 6
         ? 'İyi geceler'
         : hour < 12
-            ? 'Günaydın'
-            : hour < 18
-                ? 'İyi çalışmalar'
-                : 'İyi akşamlar';
+        ? 'Günaydın'
+        : hour < 18
+        ? 'İyi çalışmalar'
+        : 'İyi akşamlar';
+
+    Widget pad(Widget w, {double top = 12}) => SliverPadding(
+      padding: EdgeInsets.fromLTRB(18, top, 18, 0),
+      sliver: SliverToBoxAdapter(child: w),
+    );
 
     return SafeArea(
       bottom: false,
@@ -56,122 +53,49 @@ class TodayScreen extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 720),
           child: CustomScrollView(
             slivers: [
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(18, 14, 18, 0),
-                sliver: SliverToBoxAdapter(
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'ÇAKIR',
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 5,
-                                color: p.accent,
-                              ),
+              pad(
+                top: 14,
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            fmtDayLong(t0).toUpperCase(),
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 1.6,
+                              color: p.accent,
                             ),
-                            const SizedBox(height: 4),
-                            Text(
-                              s.settings.name.isEmpty ? greet : '$greet, ${s.settings.name}',
-                              style: Theme.of(context).textTheme.headlineSmall,
-                            ),
-                            Text(fmtDayLong(t0), style: TextStyle(color: p.muted, fontSize: 13)),
-                          ],
-                        ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            s.settings.name.isEmpty ? greet : '$greet, ${s.settings.name}',
+                            style: Theme.of(context).textTheme.headlineSmall,
+                          ),
+                        ],
                       ),
-                      const AdminButton(),
-                      IconButton.filledTonal(
-                        style: IconButton.styleFrom(
-                          backgroundColor: p.card,
-                          side: BorderSide(color: p.border),
-                        ),
-                        onPressed: () => Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => const SettingsScreen()),
-                        ),
-                        icon: Icon(Icons.tune_rounded, color: p.text),
-                        tooltip: 'Ayarlar',
+                    ),
+                    const AdminButton(),
+                    IconButton.filledTonal(
+                      style: IconButton.styleFrom(
+                        backgroundColor: p.card,
+                        side: BorderSide(color: p.border),
                       ),
-                    ],
-                  ),
+                      onPressed: () =>
+                          Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SettingsScreen())),
+                      icon: Icon(Icons.tune_rounded, color: p.text),
+                      tooltip: 'Ayarlar',
+                    ),
+                  ],
                 ),
               ),
               const SliverToBoxAdapter(child: InboxCard()),
               const SliverToBoxAdapter(child: AutoTrackCard()),
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(18, 18, 18, 0),
-                sliver: SliverToBoxAdapter(child: CountdownCard(target: s.settings.examDate)),
-              ),
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(18, 12, 18, 0),
-                sliver: SliverToBoxAdapter(
-                  child: Row(
-                    children: [
-                      if (tyt != null)
-                        Expanded(child: _ExamProgressCard(exam: tyt, color: p.info)),
-                      if (tyt != null && ayt != null && s.settings.field != 'DİL')
-                        const SizedBox(width: 12),
-                      if (ayt != null && s.settings.field != 'DİL')
-                        Expanded(child: _ExamProgressCard(exam: ayt, color: const Color(0xFFA78BFA))),
-                    ],
-                  ),
-                ),
-              ),
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(18, 12, 18, 0),
-                sliver: SliverToBoxAdapter(
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: StatTile(
-                          label: 'Bugün soru',
-                          value: fmtInt(todayQ),
-                          icon: Icons.edit_note_rounded,
-                          color: p.info,
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: StatTile(
-                          label: 'Bugün süre',
-                          value: todayT.minutes == 0 ? '0 dk' : fmtMinutes(todayT.minutes),
-                          icon: Icons.schedule_rounded,
-                          color: p.success,
-                        ),
-                      ),
-
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: StatTile(
-                          label: 'Son TYT net',
-                          value: lastTyt == null ? '—' : fmtNet(lastTyt.net),
-                          icon: Icons.insights_rounded,
-                          color: p.accent,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(18, 12, 18, 0),
-                sliver: SliverToBoxAdapter(child: WeekQuestionsCard(week: weekQuestions(s))),
-              ),
-              const SliverPadding(
-                padding: EdgeInsets.fromLTRB(18, 12, 18, 0),
-                sliver: SliverToBoxAdapter(child: _CoachPeek()),
-              ),
-              const SliverPadding(
-                padding: EdgeInsets.symmetric(horizontal: 18),
-                sliver: SliverToBoxAdapter(child: SectionTitle('Günün akışı')),
-              ),
-              SliverPadding(
-                padding: const EdgeInsets.symmetric(horizontal: 18),
-                sliver: SliverToBoxAdapter(child: DayFlowCard(day: t0)),
-              ),
+              pad(top: 16, const TodayHero()),
+              pad(const MustDoCard()),
               SliverPadding(
                 padding: const EdgeInsets.symmetric(horizontal: 18),
                 sliver: SliverToBoxAdapter(
@@ -186,35 +110,6 @@ class TodayScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              if (todays.isNotEmpty)
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
-                  sliver: SliverToBoxAdapter(
-                    child: Bar(
-                      value: todays.isEmpty ? 0 : doneCount / todays.length,
-                      color: p.success,
-                    ),
-                  ),
-                ),
-              const SliverPadding(
-                padding: EdgeInsets.fromLTRB(18, 0, 18, 12),
-                sliver: SliverToBoxAdapter(child: MustDoCard()),
-              ),
-              if (s.deviceMode != 'tablet') ...[
-                const SliverPadding(
-                  padding: EdgeInsets.fromLTRB(18, 0, 18, 12),
-                  sliver: SliverToBoxAdapter(child: MotivationCard(compact: true)),
-                ),
-                const SliverPadding(
-                  padding: EdgeInsets.fromLTRB(18, 0, 18, 12),
-                  sliver: SliverToBoxAdapter(child: GoalCard()),
-                ),
-                if (missed > 0 || s.dueReviews(t0).isNotEmpty)
-                  const SliverPadding(
-                    padding: EdgeInsets.fromLTRB(18, 0, 18, 12),
-                    sliver: SliverToBoxAdapter(child: BacklogCard(compact: true)),
-                  ),
-              ],
               if (todays.isEmpty)
                 SliverPadding(
                   padding: const EdgeInsets.symmetric(horizontal: 18),
@@ -224,8 +119,8 @@ class TodayScreen extends StatelessWidget {
                         icon: Icons.auto_awesome_rounded,
                         title: 'Bugün için plan yok',
                         message:
-                            'ÇAKIR, konu ağacından karma bir haftalık plan çıkarsın: her gün farklı dersler, '
-                            'sırayla konular, araya karma çalışmalar ve tekrarlar.',
+                            'ÇAKIR seviyene göre karma bir haftalık plan çıkarsın: '
+                            'bildiğin konuları atlar, zayıf olduklarını öne alır.',
                         action: FilledButton.icon(
                           onPressed: () {
                             final n = s.generatePlan();
@@ -241,58 +136,128 @@ class TodayScreen extends StatelessWidget {
               else
                 SliverPadding(
                   padding: const EdgeInsets.symmetric(horizontal: 18),
-                  sliver: SliverList.list(
-                    children: [for (final t in todays) TaskTile(task: t)],
-                  ),
+                  sliver: SliverList.list(children: [for (final t in todays) TaskTile(task: t)]),
                 ),
               const SliverPadding(
                 padding: EdgeInsets.symmetric(horizontal: 18),
                 sliver: SliverToBoxAdapter(child: SectionTitle('Bugün yaptıkların')),
               ),
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
+                padding: const EdgeInsets.symmetric(horizontal: 18),
                 sliver: SliverToBoxAdapter(child: TodayDoneCard(day: t0)),
               ),
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(18, 4, 18, 0),
-                sliver: SliverToBoxAdapter(
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: () => HomeShell.goTo(context, 2),
-                          icon: const Icon(Icons.calendar_month_rounded, size: 18),
-                          label: const Text('Ajandaya git'),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: () => HomeShell.goTo(context, 3),
-                          icon: const Icon(Icons.add_chart_rounded, size: 18),
-                          label: const Text('Deneme gir'),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+              const SliverPadding(
+                padding: EdgeInsets.symmetric(horizontal: 18),
+                sliver: SliverToBoxAdapter(child: SectionTitle('Günün akışı')),
               ),
-              if (s.streak > 0)
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(18, 16, 18, 0),
-                  sliver: SliverToBoxAdapter(
-                    child: Center(
-                      child: Text(
-                        '🔥 ${s.streak} gündür aralıksız çalışıyorsun',
-                        style: TextStyle(color: p.muted, fontWeight: FontWeight.w600),
-                      ),
-                    ),
-                  ),
-                ),
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+                sliver: SliverToBoxAdapter(child: DayFlowCard(day: t0)),
+              ),
+              if (phone) pad(top: 16, const MotivationCard(compact: true)),
               const SliverToBoxAdapter(child: SizedBox(height: 32)),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Günün özeti: görev halkası, soru, süre, haftalık soru, seri ve sınava kalan gün.
+class TodayHero extends StatelessWidget {
+  const TodayHero({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context);
+    final p = Palette.of(context);
+    final t0 = today();
+    final todays = s.tasksOn(t0);
+    final done = todays.where((t) => t.done).length;
+    final v = todays.isEmpty ? 0.0 : done / todays.length;
+    final tt = s.totalsBetween(t0, t0);
+    final wq = weekQuestions(s);
+    final days = daysBetween(t0, dayOf(s.settings.examDate));
+
+    Widget stat(String value, String label, Color c) => Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              value,
+              style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: c),
+            ),
+          ),
+          Text(
+            label,
+            maxLines: 1,
+            style: TextStyle(fontSize: 11.5, color: p.muted, fontWeight: FontWeight.w600),
+          ),
+        ],
+      ),
+    );
+
+    return Panel(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [p.accent.withValues(alpha: 0.20), p.card, p.card],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Tag('YKS ${s.settings.examDate.year}', color: p.accent),
+              const SizedBox(width: 6),
+              Text(
+                '$days gün • ${(days / 7).floor()} hafta',
+                style: TextStyle(color: p.text, fontWeight: FontWeight.w800, fontSize: 13),
+              ),
+              const Spacer(),
+              if (s.streak > 0)
+                Text(
+                  '🔥 ${s.streak} gün',
+                  style: TextStyle(color: p.muted, fontWeight: FontWeight.w700, fontSize: 12.5),
+                ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              ProgressRing(
+                value: v,
+                size: 74,
+                stroke: 7,
+                color: v >= 1 ? p.success : p.accent,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      todays.isEmpty ? '—' : '$done/${todays.length}',
+                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
+                    ),
+                    Text(
+                      'görev',
+                      style: TextStyle(color: p.muted, fontSize: 10.5, fontWeight: FontWeight.w600),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 16),
+              stat(fmtInt(tt.questions), 'bugün soru', p.info),
+              const SizedBox(width: 8),
+              stat(tt.minutes == 0 ? '0 dk' : fmtMinutes(tt.minutes), 'bugün süre', p.success),
+              const SizedBox(width: 8),
+              stat('${fmtInt(wq.total)}/${fmtInt(wq.target)}', 'hafta soru', p.text),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -348,7 +313,13 @@ class _CountdownCardState extends State<CountdownCard> {
         border: Border.all(color: dark ? p.border : Colors.transparent),
         boxShadow: dark
             ? null
-            : [BoxShadow(color: const Color(0xFF1B2440).withValues(alpha: 0.25), blurRadius: 24, offset: const Offset(0, 10))],
+            : [
+                BoxShadow(
+                  color: const Color(0xFF1B2440).withValues(alpha: 0.25),
+                  blurRadius: 24,
+                  offset: const Offset(0, 10),
+                ),
+              ],
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(
@@ -361,9 +332,7 @@ class _CountdownCardState extends State<CountdownCard> {
               height: 170,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [p.accent.withValues(alpha: 0.35), p.accent.withValues(alpha: 0)],
-                ),
+                gradient: RadialGradient(colors: [p.accent.withValues(alpha: 0.35), p.accent.withValues(alpha: 0)]),
               ),
             ),
           ),
@@ -376,10 +345,7 @@ class _CountdownCardState extends State<CountdownCard> {
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: p.accent,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
+                      decoration: BoxDecoration(color: p.accent, borderRadius: BorderRadius.circular(8)),
                       child: Text(
                         'YKS ${widget.target.year}',
                         style: TextStyle(
@@ -446,43 +412,42 @@ class _Chip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-        ),
-        child: Text(
-          text,
-          style: const TextStyle(color: Color(0xFFDDE3F0), fontSize: 12, fontWeight: FontWeight.w700),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+    decoration: BoxDecoration(
+      color: Colors.white.withValues(alpha: 0.08),
+      borderRadius: BorderRadius.circular(10),
+      border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+    ),
+    child: Text(
+      text,
+      style: const TextStyle(color: Color(0xFFDDE3F0), fontSize: 12, fontWeight: FontWeight.w700),
+    ),
+  );
 }
 
-class _ExamProgressCard extends StatelessWidget {
-  const _ExamProgressCard({required this.exam, required this.color});
+/// TYT / AYT hakimiyet kartı (Koç ekranında). Dokununca seviye ölçme açılır.
+class ExamMasteryCard extends StatelessWidget {
+  const ExamMasteryCard({super.key, required this.exam});
   final ExamType exam;
-  final Color color;
 
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context);
     final p = Palette.of(context);
     final pr = s.examProgress(exam);
-    final v = pr.total == 0 ? 0.0 : pr.done / pr.total;
+    final v = pr.mastery;
     return Panel(
       padding: const EdgeInsets.all(14),
       radius: 20,
-      onTap: () => HomeShell.goTo(context, 1),
+      onTap: () => openLevelScan(context, examId: exam.id),
       child: Row(
         children: [
           ProgressRing(
             value: v,
             size: 50,
             stroke: 5.5,
-            color: color,
-            child: Text('%${(v * 100).round()}',
-                style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800)),
+            color: masteryColor(v),
+            child: Text('%${(v * 100).round()}', style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800)),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -490,66 +455,13 @@ class _ExamProgressCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(exam.name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
-                Text('${pr.done}/${pr.total} konu',
-                    style: TextStyle(color: p.muted, fontSize: 12, fontWeight: FontWeight.w600)),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Koç sekmesinden kısa özet: durum + en önemli öneri.
-class _CoachPeek extends StatelessWidget {
-  const _CoachPeek();
-
-  @override
-  Widget build(BuildContext context) {
-    final s = AppScope.of(context);
-    final p = Palette.of(context);
-    final r = buildReport(s);
-    final advice = buildAdvice(s);
-    final c = verdictColor(p, r.verdict);
-    final top = advice.isEmpty ? null : advice.first;
-    return Panel(
-      onTap: () => HomeShell.goTo(context, 4),
-      padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(9),
-            decoration: BoxDecoration(color: c.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(12)),
-            child: Icon(Icons.psychology_rounded, color: c, size: 22),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Text('Koç', style: TextStyle(color: p.muted, fontWeight: FontWeight.w700, fontSize: 12.5)),
-                    const SizedBox(width: 8),
-                    Tag(verdictLabel(r.verdict), color: c),
-                    if (advice.length > 1) ...[
-                      const SizedBox(width: 6),
-                      Tag('${advice.length} öneri'),
-                    ],
-                  ],
-                ),
-                const SizedBox(height: 4),
                 Text(
-                  top?.title ?? r.headline,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14, height: 1.3),
+                  '${pr.measured}/${pr.total} ölçüldü',
+                  style: TextStyle(color: p.muted, fontSize: 12, fontWeight: FontWeight.w600),
                 ),
               ],
             ),
           ),
-          Icon(Icons.chevron_right_rounded, color: p.faint),
         ],
       ),
     );

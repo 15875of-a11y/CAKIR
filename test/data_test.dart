@@ -29,6 +29,38 @@ AppState _state() {
 }
 
 void main() {
+  test('seviye: bitmemiş konu da yüzdeyle sayılır, test seviyeyi verir, cihazlar arası birleşir', () {
+    final s = _state();
+    final sub = s.curriculum.exams.first.subjects[1];
+    final t = sub.topics.first;
+    expect(s.masteryOf(t), 0);
+    s.setLevel(t.id, 3);
+    expect(s.masteryOf(t), .75);
+    expect(s.statusOf(t.id), TopicStatus.studying);
+    expect(levelFromTest(9), 4);
+    expect(levelFromTest(7), 3);
+    expect(levelFromTest(5), 2);
+    expect(levelFromTest(1), 0);
+    final t2 = sub.topics.elementAt(1);
+    if (t2.outcomes.isNotEmpty) {
+      s.setKazanim(t2.id, t2.outcomes.first.code, 2);
+      expect(s.masteryOf(t2), greaterThan(0));
+    }
+    final pr = s.subjectProgress(sub);
+    expect(pr.measured, greaterThanOrEqualTo(1));
+    expect(pr.mastery, greaterThan(0));
+    final back = AppState()..curriculum = s.curriculum;
+    back.importBackup(jsonEncode(s.backupJson()));
+    expect(back.progress[t.id]!.level, 3);
+    // birleştirme: daha yeni ölçülen seviye kazanır
+    final a = jsonDecode(jsonEncode(s.backupJson())) as Map<String, dynamic>;
+    final b = jsonDecode(jsonEncode(s.backupJson())) as Map<String, dynamic>;
+    (b['progress'][t.id] as Map)['lv'] = 1;
+    (b['progress'][t.id] as Map)['la'] = DateTime.now().add(const Duration(hours: 1)).toIso8601String();
+    final m = mergeBackups(a, b);
+    expect((m['progress'][t.id] as Map)['lv'], 1);
+  });
+
   test('dikte: sayı kelimeleri, konu, doğru/yanlış, süre ve oturma-kalkma saatleri ayrıştırılır', () {
     final s = _state();
     expect(digitize('kirk bes soru'), '45 soru');

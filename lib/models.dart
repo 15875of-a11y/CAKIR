@@ -228,6 +228,16 @@ class Topic {
 
 enum TopicStatus { none, studying, done }
 
+/// Seviye adları (0–4).
+const levelNames = ['Hiç bilmiyorum', 'Duydum', 'Temel', 'Orta', 'Zor da yaparım'];
+const levelShort = ['Hiç', 'Duydum', 'Temel', 'Orta', 'Zor'];
+
+/// 10 soruluk mini testten seviye.
+int levelFromTest(int correct, [int total = 10]) {
+  final r = total <= 0 ? 0 : correct / total;
+  return r >= .9 ? 4 : r >= .7 ? 3 : r >= .5 ? 2 : r >= .2 ? 1 : 0;
+}
+
 class TopicProgress {
   TopicProgress({
     this.status = TopicStatus.none,
@@ -237,8 +247,19 @@ class TopicProgress {
     this.doneAt,
     this.reviewStage = 0,
     this.nextReview,
+    this.level,
+    this.levelAt,
     Set<int>? checks,
-  }) : checks = checks ?? {};
+    Map<String, int>? kz,
+  })  : checks = checks ?? {},
+        kz = kz ?? {};
+
+  /// Kendi ölçtüğün seviye: 0 hiç, 1 duydum, 2 temel, 3 orta, 4 zor/çıkmış. null = ölçülmedi.
+  int? level;
+  DateTime? levelAt;
+
+  /// Kazanım kodu → 0 bilmiyorum, 1 emin değilim, 2 biliyorum.
+  final Map<String, int> kz;
 
   TopicStatus status;
   int? targetMinutes;
@@ -256,7 +277,9 @@ class TopicProgress {
       targetMinutes == null &&
       targetQuestions == null &&
       note.isEmpty &&
-      checks.isEmpty;
+      checks.isEmpty &&
+      level == null &&
+      kz.isEmpty;
 
   factory TopicProgress.fromJson(Map<String, dynamic> j) => TopicProgress(
         status: TopicStatus.values[(j['s'] ?? 0) as int],
@@ -267,6 +290,9 @@ class TopicProgress {
         reviewStage: (j['rs'] ?? 0) as int,
         nextReview: _date(j['nr']),
         checks: {for (final c in (j['ck'] ?? const [])) c as int},
+        level: j['lv'] as int?,
+        levelAt: _date(j['la']),
+        kz: {for (final e in ((j['kz'] ?? const {}) as Map).entries) e.key as String: (e.value as num).toInt()},
       );
 
   Map<String, dynamic> toJson() => {
@@ -278,6 +304,9 @@ class TopicProgress {
         if (reviewStage != 0) 'rs': reviewStage,
         if (nextReview != null) 'nr': nextReview!.toIso8601String(),
         if (checks.isNotEmpty) 'ck': (checks.toList()..sort()),
+        if (level != null) 'lv': level,
+        if (levelAt != null) 'la': levelAt!.toIso8601String(),
+        if (kz.isNotEmpty) 'kz': kz,
       };
 }
 
@@ -605,6 +634,7 @@ class Settings {
     this.mixEvery = 3,
     this.planDays = 7,
     this.themeMode = 0,
+    this.colorScheme = 0,
     this.onboarded = false,
     this.weeklyQuestions = 500,
     this.hasPlotter = true,
@@ -626,6 +656,9 @@ class Settings {
   int mixEvery;
   int planDays;
   int themeMode; // 0 koyu, 1 açık, 2 sistem
+
+  /// Renk teması: 0 Gece, 1 Klasik (amber), 2 Okyanus, 3 Orman, 4 Gül.
+  int colorScheme;
   bool onboarded;
 
   /// Dershanenin haftalık soru hedefi.
@@ -661,6 +694,7 @@ class Settings {
         mixEvery: (j['mixEvery'] ?? 3) as int,
         planDays: (j['planDays'] ?? 7) as int,
         themeMode: (j['themeMode'] ?? 0) as int,
+        colorScheme: (j['cs'] ?? 0) as int,
         onboarded: (j['onboarded'] ?? false) as bool,
         weeklyQuestions: (j['weeklyQuestions'] ?? 500) as int,
         hasPlotter: (j['hasPlotter'] ?? true) as bool,
@@ -684,6 +718,7 @@ class Settings {
         'mixEvery': mixEvery,
         'planDays': planDays,
         'themeMode': themeMode,
+        'cs': colorScheme,
         'onboarded': onboarded,
         'weeklyQuestions': weeklyQuestions,
         'hasPlotter': hasPlotter,

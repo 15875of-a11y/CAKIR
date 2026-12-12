@@ -16,6 +16,8 @@ import '../util.dart';
 import '../widgets/common.dart';
 import 'school_screen.dart';
 import 'topics.dart';
+import 'today.dart' show ExamMasteryCard;
+import 'goal_screen.dart' show GoalCard;
 
 /// Koç sekmesi: durum raporu, okulda bu hafta, editörün önerileri, kaynak yol haritası.
 class CoachScreen extends StatelessWidget {
@@ -44,6 +46,20 @@ class CoachScreen extends StatelessWidget {
                   style: TextStyle(color: p.muted, fontSize: 13)),
               const SizedBox(height: 18),
               ReportCard(report: report),
+              const SizedBox(height: 12),
+              const GoalCard(),
+              const SectionTitle('Konu hakimiyetin'),
+              Row(
+                children: [
+                  for (final e in s.curriculum.exams)
+                    if (!(s.settings.field == 'DİL' && e.id == 'ayt')) ...[
+                      if (e != s.curriculum.exams.first) const SizedBox(width: 12),
+                      Expanded(child: ExamMasteryCard(exam: e)),
+                    ],
+                ],
+              ),
+              const SizedBox(height: 12),
+              WeekQuestionsCard(week: weekQuestions(s)),
               SectionTitle(
                 'Dershane',
                 trailing: TextButton(onPressed: () => openDershaneScreen(context), child: const Text('Aç')),

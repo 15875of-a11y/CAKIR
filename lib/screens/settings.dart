@@ -183,6 +183,55 @@ class SettingsScreen extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               Panel(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('Renk teması', style: TextStyle(fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 10,
+                      children: [
+                        for (var i = 0; i < Palette.schemes.length; i++)
+                          InkWell(
+                            borderRadius: BorderRadius.circular(14),
+                            onTap: () => s.updateSettings((x) => x.colorScheme = i),
+                            child: Container(
+                              width: 92,
+                              padding: const EdgeInsets.symmetric(vertical: 10),
+                              decoration: BoxDecoration(
+                                color: Palette.schemes[i].$4,
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(
+                                  color: st.colorScheme == i ? Palette.schemes[i].$2 : p.border,
+                                  width: st.colorScheme == i ? 2 : 1,
+                                ),
+                              ),
+                              child: Column(
+                                children: [
+                                  CircleAvatar(
+                                    radius: 12,
+                                    backgroundColor: Palette.schemes[i].$2,
+                                    child: st.colorScheme == i
+                                        ? const Icon(Icons.check_rounded, size: 16, color: Color(0xFF111111))
+                                        : null,
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    Palette.schemes[i].$1,
+                                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12.5),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 10),
+              Panel(
                 child: SizedBox(
                   width: double.infinity,
                   child: SegmentedButton<String>(

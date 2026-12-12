@@ -24,37 +24,53 @@ class Palette extends ThemeExtension<Palette> {
   final Color bg, surface, card, cardHi, border, text, muted, faint;
   final Color accent, accentInk, success, danger, info;
 
-  static const dark = Palette(
-    bg: Color(0xFF090D16),
-    surface: Color(0xFF0F1522),
-    card: Color(0xFF141B2B),
-    cardHi: Color(0xFF1B2437),
-    border: Color(0xFF222C40),
-    text: Color(0xFFEEF2F8),
-    muted: Color(0xFF8C97AD),
-    faint: Color(0xFF4B5670),
-    accent: Color(0xFFFFB547),
-    accentInk: Color(0xFF1A1205),
-    success: Color(0xFF34D399),
-    danger: Color(0xFFF87171),
-    info: Color(0xFF60A5FA),
-  );
+  /// Renk temaları (ad, koyu vurgu, açık vurgu, koyu zemin tonu).
+  static const schemes = <(String, Color, Color, Color)>[
+    ('Gece', Color(0xFFA78BFA), Color(0xFF7C3AED), Color(0xFF0A0A14)),
+    ('Klasik', Color(0xFFFFB547), Color(0xFFF59E0B), Color(0xFF090D16)),
+    ('Okyanus', Color(0xFF2DD4BF), Color(0xFF0D9488), Color(0xFF071318)),
+    ('Orman', Color(0xFF4ADE80), Color(0xFF16A34A), Color(0xFF08110B)),
+    ('Gül', Color(0xFFF472B6), Color(0xFFDB2777), Color(0xFF140A10)),
+  ];
 
-  static const light = Palette(
-    bg: Color(0xFFF3F5F9),
-    surface: Color(0xFFFFFFFF),
-    card: Color(0xFFFFFFFF),
-    cardHi: Color(0xFFF1F4F9),
-    border: Color(0xFFE3E8F0),
-    text: Color(0xFF0E1525),
-    muted: Color(0xFF64708A),
-    faint: Color(0xFFB4BDCC),
-    accent: Color(0xFFF59E0B),
-    accentInk: Color(0xFF1A1205),
-    success: Color(0xFF10B981),
-    danger: Color(0xFFEF4444),
-    info: Color(0xFF3B82F6),
-  );
+  static Palette build(Brightness b, int scheme) {
+    final (_, accD, accL, bg) = schemes[scheme.clamp(0, schemes.length - 1)];
+    if (b == Brightness.light) {
+      return Palette(
+        bg: Color.lerp(const Color(0xFFF4F5FA), accL, 0.03)!,
+        surface: const Color(0xFFFFFFFF),
+        card: const Color(0xFFFFFFFF),
+        cardHi: Color.lerp(const Color(0xFFF1F3F8), accL, 0.05)!,
+        border: Color.lerp(const Color(0xFFE3E7EF), accL, 0.08)!,
+        text: const Color(0xFF0E1222),
+        muted: const Color(0xFF636B82),
+        faint: const Color(0xFFB2B9C8),
+        accent: accL,
+        accentInk: const Color(0xFFFFFFFF),
+        success: const Color(0xFF10B981),
+        danger: const Color(0xFFEF4444),
+        info: const Color(0xFF3B82F6),
+      );
+    }
+    Color tint(double t) => Color.lerp(bg, accD, t)!;
+    return Palette(
+      bg: bg,
+      surface: Color.lerp(tint(0.025), const Color(0xFF151824), 0.45)!,
+      card: Color.lerp(tint(0.04), const Color(0xFF181B29), 0.55)!,
+      cardHi: Color.lerp(tint(0.07), const Color(0xFF20243A), 0.55)!,
+      border: Color.lerp(tint(0.12), const Color(0xFF262B42), 0.55)!,
+      text: const Color(0xFFF1F2F8),
+      muted: const Color(0xFF9097AE),
+      faint: const Color(0xFF4F5672),
+      accent: accD,
+      accentInk: const Color(0xFF120B22),
+      success: const Color(0xFF34D399),
+      danger: const Color(0xFFF87171),
+      info: const Color(0xFF60A5FA),
+    );
+  }
+
+  static final dark = build(Brightness.dark, 0);
 
   static Palette of(BuildContext context) =>
       Theme.of(context).extension<Palette>() ?? dark;
@@ -84,8 +100,8 @@ class Palette extends ThemeExtension<Palette> {
   }
 }
 
-ThemeData buildTheme(Brightness b) {
-  final p = b == Brightness.dark ? Palette.dark : Palette.light;
+ThemeData buildTheme(Brightness b, [int colors = 0]) {
+  final p = Palette.build(b, colors);
   final scheme = ColorScheme.fromSeed(
     seedColor: p.accent,
     brightness: b,

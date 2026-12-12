@@ -55,6 +55,7 @@ class Planner {
         sub.id: [
           for (final t in sub.topics)
             if (state.statusOf(t.id) != TopicStatus.done &&
+                (state.progress[t.id]?.level ?? 0) < 3 && // iyi bildiğin konuyu baştan planlama
                 !alreadyPlanned.contains(t.id))
               t,
         ],

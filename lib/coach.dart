@@ -546,12 +546,17 @@ StatusReport buildReport(AppState s) {
   final windowStart = addDays(now, -28);
   DateTime? firstDone;
   var recentDone = 0;
+  var known = 0;
   for (final e in s.curriculum.exams) {
     for (final sub in s.visibleSubjects(e)) {
       var d = 0, r = 0;
       for (final t in sub.topics) {
         final p = s.progress[t.id];
-        if (p?.status != TopicStatus.done) continue;
+        if (p?.status != TopicStatus.done) {
+          // Seviyesi "orta" ve üstü olan konu baştan çalışılmaz: kalan yükten düşülür.
+          if ((p?.level ?? 0) >= 3) known++;
+          continue;
+        }
         d++;
         final at = p!.doneAt;
         if (at != null) {
@@ -574,7 +579,7 @@ StatusReport buildReport(AppState s) {
         : 28;
     pace = recentDone / span * 7;
   }
-  final remaining = total - done;
+  final remaining = math.max(0, total - done - known);
   final needed = remaining / weeksToFinish;
   final projected = pace > 0 ? addDays(now, (remaining / pace * 7).ceil()) : null;
 

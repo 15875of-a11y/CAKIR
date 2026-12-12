@@ -6,7 +6,9 @@ import '../state.dart';
 import '../theme.dart';
 import '../util.dart';
 import '../widgets/common.dart';
+import '../widgets/level.dart';
 import 'coach.dart';
+import 'level_scan.dart';
 
 class TopicsScreen extends StatefulWidget {
   const TopicsScreen({super.key});
@@ -46,10 +48,7 @@ class _TopicsScreenState extends State<TopicsScreen> {
                     children: [
                       Text('Konular', style: Theme.of(context).textTheme.headlineMedium),
                       const SizedBox(height: 2),
-                      Text(
-                        s.curriculum.title,
-                        style: TextStyle(color: p.muted, fontSize: 13),
-                      ),
+                      Text(s.curriculum.title, style: TextStyle(color: p.muted, fontSize: 13)),
                       const SizedBox(height: 16),
                       if (exams.length > 1)
                         SizedBox(
@@ -60,9 +59,7 @@ class _TopicsScreenState extends State<TopicsScreen> {
                               for (final e in exams)
                                 ButtonSegment(
                                   value: e.id,
-                                  label: Text(
-                                    e.stage.isEmpty ? e.name : '${e.name} · ${e.stage}',
-                                  ),
+                                  label: Text(e.stage.isEmpty ? e.name : '${e.name} · ${e.stage}'),
                                 ),
                             ],
                             selected: {exam.id},
@@ -92,11 +89,12 @@ class _TopicsScreenState extends State<TopicsScreen> {
                       child: Row(
                         children: [
                           ProgressRing(
-                            value: pr.total == 0 ? 0 : pr.done / pr.total,
+                            value: pr.mastery,
                             size: 58,
                             stroke: 6,
+                            color: masteryColor(pr.mastery),
                             child: Text(
-                              '%${pr.total == 0 ? 0 : (pr.done * 100 / pr.total).round()}',
+                              '%${(pr.mastery * 100).round()}',
                               style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
                             ),
                           ),
@@ -105,13 +103,25 @@ class _TopicsScreenState extends State<TopicsScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('${exam.name} genel ilerleme',
-                                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                                Text(
+                                  '${exam.name} hakimiyetin',
+                                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                                ),
                                 const SizedBox(height: 2),
-                                Text('${pr.done} konu bitti • ${pr.total - pr.done} konu kaldı',
-                                    style: TextStyle(color: p.muted, fontSize: 13)),
+                                Text(
+                                  '${pr.done} konu bitti • ${pr.measured}/${pr.total} konu ölçüldü',
+                                  style: TextStyle(color: p.muted, fontSize: 13),
+                                ),
                               ],
                             ),
+                          ),
+                          FilledButton.tonal(
+                            style: FilledButton.styleFrom(
+                              minimumSize: const Size(0, 40),
+                              padding: const EdgeInsets.symmetric(horizontal: 12),
+                            ),
+                            onPressed: () => openLevelScan(context, examId: exam.id),
+                            child: const Text('Seviyemi ölç'),
                           ),
                         ],
                       ),
@@ -149,13 +159,11 @@ class _SubjectCard extends StatelessWidget {
     final s = AppScope.of(context);
     final p = Palette.of(context);
     final pr = s.subjectProgress(subject);
-    final v = pr.total == 0 ? 0.0 : pr.done / pr.total;
+    final v = pr.mastery;
     final grades = {for (final u in subject.units) u.grade}.where((g) => g > 0).toList()..sort();
     return Panel(
       padding: const EdgeInsets.all(16),
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => SubjectScreen(subjectId: subject.id)),
-      ),
+      onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SubjectScreen(subjectId: subject.id))),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -167,12 +175,16 @@ class _SubjectCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(subject.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16.5)),
                     Text(
-                      grades.isEmpty ? '${subject.units.length} tema' : '${grades.join('-')}. sınıf • ${subject.units.length} tema',
+                      subject.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16.5),
+                    ),
+                    Text(
+                      grades.isEmpty
+                          ? '${subject.units.length} tema'
+                          : '${grades.join('-')}. sınıf • ${subject.units.length} tema',
                       style: TextStyle(color: p.muted, fontSize: 12.5),
                     ),
                   ],
@@ -184,10 +196,14 @@ class _SubjectCard extends StatelessWidget {
           const Spacer(),
           Row(
             children: [
-              Expanded(child: Bar(value: v, color: subject.color)),
+              Expanded(
+                child: Bar(value: v, color: subject.color),
+              ),
               const SizedBox(width: 12),
-              Text('${pr.done}/${pr.total}',
-                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: p.text)),
+              Text(
+                '%${(v * 100).round()}',
+                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: p.text),
+              ),
             ],
           ),
         ],
@@ -209,10 +225,7 @@ class _SearchResults extends StatelessWidget {
       for (final e in s.curriculum.exams)
         for (final sub in s.visibleSubjects(e))
           for (final t in sub.topics)
-            if (fold(t.name).contains(q) ||
-                t.code.startsWith(query.trim()) ||
-                fold(t.unit.name).contains(q))
-              t,
+            if (fold(t.name).contains(q) || t.code.startsWith(query.trim()) || fold(t.unit.name).contains(q)) t,
     ];
     if (hits.isEmpty) {
       return const SliverToBoxAdapter(
@@ -263,7 +276,7 @@ class _SubjectScreenState extends State<SubjectScreen> {
     final subject = s.curriculum.subjectById[widget.subjectId];
     if (subject == null) return const Scaffold();
     final pr = s.subjectProgress(subject);
-    final v = pr.total == 0 ? 0.0 : pr.done / pr.total;
+    final v = pr.mastery;
     final grades = {for (final u in subject.units) u.grade}.toList()..sort();
 
     var solved = 0, mins = 0;
@@ -287,7 +300,16 @@ class _SubjectScreenState extends State<SubjectScreen> {
     ];
 
     return Scaffold(
-      appBar: AppBar(title: Text(subject.fullName)),
+      appBar: AppBar(
+        title: Text(subject.fullName),
+        actions: [
+          TextButton.icon(
+            onPressed: () => openLevelScan(context, subjectId: subject.id),
+            icon: const Icon(Icons.speed_rounded, size: 18),
+            label: const Text('Seviyemi ölç'),
+          ),
+        ],
+      ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 720),
@@ -307,19 +329,29 @@ class _SubjectScreenState extends State<SubjectScreen> {
                       size: 72,
                       stroke: 7,
                       color: subject.color,
-                      child: Text('%${(v * 100).round()}',
-                          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                      child: Text(
+                        '%${(v * 100).round()}',
+                        style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                      ),
                     ),
                     const SizedBox(width: 18),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('${pr.done} / ${pr.total} konu',
-                              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
+                          Text(
+                            '%${(v * 100).round()} hakimiyet',
+                            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
+                          ),
+                          Text(
+                            '${pr.done}/${pr.total} bitti • ${pr.measured} konu ölçüldü',
+                            style: TextStyle(color: p.muted, fontSize: 13),
+                          ),
                           const SizedBox(height: 4),
-                          Text('${fmtInt(solved)} soru • ${fmtMinutes(mins)} çalışma',
-                              style: TextStyle(color: p.muted, fontSize: 13)),
+                          Text(
+                            '${fmtInt(solved)} soru • ${fmtMinutes(mins)} çalışma',
+                            style: TextStyle(color: p.muted, fontSize: 13),
+                          ),
                           const SizedBox(height: 2),
                           Text(
                             'Varsayılan hedef: ${subject.minutes} dk • ${subject.questions} soru / konu',
@@ -435,11 +467,7 @@ class _UnitCard extends StatelessWidget {
               if (unit.outcomes.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 12, 4),
-                  child: KazanimList(
-                    title: 'Temanın genel kazanımları',
-                    items: unit.outcomes,
-                    color: color,
-                  ),
+                  child: KazanimList(title: 'Temanın genel kazanımları', items: unit.outcomes, color: color),
                 ),
               for (final t in topics) TopicRow(topic: t),
             ],
@@ -519,9 +547,10 @@ class _KazanimListState extends State<KazanimList> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(k.code,
-                                style: TextStyle(
-                                    color: widget.color, fontWeight: FontWeight.w800, fontSize: 11)),
+                            Text(
+                              k.code,
+                              style: TextStyle(color: widget.color, fontWeight: FontWeight.w800, fontSize: 11),
+                            ),
                             const SizedBox(height: 2),
                             Text(k.text, style: TextStyle(color: p.text, fontSize: 13, height: 1.3)),
                           ],
@@ -551,6 +580,8 @@ class TopicRow extends StatelessWidget {
     final tq = s.targetQuestions(topic);
     final done = st == TopicStatus.done;
     final color = topic.subject.color;
+    final mastery = s.masteryOf(topic);
+    final lv = s.progress[topic.id]?.level;
 
     return InkWell(
       onTap: () => showTopicSheet(context, topic),
@@ -579,20 +610,24 @@ class TopicRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (showSubject)
-                    Text(topic.subject.fullName,
-                        style: TextStyle(color: color, fontSize: 11.5, fontWeight: FontWeight.w700)),
+                    Text(
+                      topic.subject.fullName,
+                      style: TextStyle(color: color, fontSize: 11.5, fontWeight: FontWeight.w700),
+                    ),
                   Text(
                     topic.name,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 14.5,
-                      color: done ? p.muted : p.text,
-                    ),
+                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14.5, color: done ? p.muted : p.text),
                   ),
                   const SizedBox(height: 3),
                   Row(
                     children: [
-                      if (st == TopicStatus.studying) ...[
+                      if (mastery > 0 || s.isMeasured(topic.id)) ...[
+                        Tag(
+                          lv != null ? '${levelShort[lv]} %${(mastery * 100).round()}' : '%${(mastery * 100).round()}',
+                          color: masteryColor(mastery),
+                        ),
+                        const SizedBox(width: 6),
+                      ] else if (st == TopicStatus.studying) ...[
                         Tag('Çalışılıyor', color: p.info),
                         const SizedBox(width: 6),
                       ],
@@ -604,7 +639,6 @@ class TopicRow extends StatelessWidget {
                       ),
                     ],
                   ),
-                  if (topic.outcomes.isNotEmpty) KazanimList(items: topic.outcomes, color: color),
                 ],
               ),
             ),
@@ -633,11 +667,11 @@ class TopicRow extends StatelessWidget {
 // ---------------------------------------------------------------------------
 
 Future<void> showTopicSheet(BuildContext context, Topic topic) => showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (_) => _TopicSheet(topic: topic),
-    );
+  context: context,
+  isScrollControlled: true,
+  useSafeArea: true,
+  builder: (_) => _TopicSheet(topic: topic),
+);
 
 class _TopicSheet extends StatefulWidget {
   const _TopicSheet({required this.topic});
@@ -698,15 +732,8 @@ class _TopicSheetState extends State<_TopicSheet> {
           Text(t.name, style: Theme.of(context).textTheme.headlineSmall),
           const SizedBox(height: 2),
           Text(t.unit.name, style: TextStyle(color: p.muted)),
-          if (t.outcomes.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            KazanimList(
-              title: 'Kazanımlar (öğrenme çıktıları)',
-              items: t.outcomes,
-              color: t.subject.color,
-              initiallyOpen: true,
-            ),
-          ],
+          const SizedBox(height: 14),
+          KnowPanel(topic: t),
           const SizedBox(height: 16),
           SegmentedButton<TopicStatus>(
             showSelectedIcon: false,
@@ -743,10 +770,7 @@ class _TopicSheetState extends State<_TopicSheet> {
               selected: s.isSchoolTopic(t.id),
               showCheckmark: false,
               selectedColor: p.accent,
-              labelStyle: TextStyle(
-                fontWeight: FontWeight.w700,
-                color: s.isSchoolTopic(t.id) ? p.accentInk : p.text,
-              ),
+              labelStyle: TextStyle(fontWeight: FontWeight.w700, color: s.isSchoolTopic(t.id) ? p.accentInk : p.text),
               onSelected: (v) {
                 HapticFeedback.selectionClick();
                 s.setSchoolTopic(t.subject.id, v ? t.id : null);
@@ -756,19 +780,42 @@ class _TopicSheetState extends State<_TopicSheet> {
           const SizedBox(height: 14),
           Row(
             children: [
-              Expanded(child: _MiniStat(label: 'Çözülen', value: '${stats.questions}/$tq', progress: stats.questions / (tq == 0 ? 1 : tq), color: t.subject.color)),
+              Expanded(
+                child: _MiniStat(
+                  label: 'Çözülen',
+                  value: '${stats.questions}/$tq',
+                  progress: stats.questions / (tq == 0 ? 1 : tq),
+                  color: t.subject.color,
+                ),
+              ),
               const SizedBox(width: 10),
-              Expanded(child: _MiniStat(label: 'Süre', value: '${stats.minutes}/$tm dk', progress: stats.minutes / (tm == 0 ? 1 : tm), color: p.info)),
+              Expanded(
+                child: _MiniStat(
+                  label: 'Süre',
+                  value: '${stats.minutes}/$tm dk',
+                  progress: stats.minutes / (tm == 0 ? 1 : tm),
+                  color: p.info,
+                ),
+              ),
               const SizedBox(width: 10),
-              Expanded(child: _MiniStat(label: 'Başarı', value: acc == null ? '—' : '%${(acc * 100).round()}', progress: acc ?? 0, color: p.success)),
+              Expanded(
+                child: _MiniStat(
+                  label: 'Başarı',
+                  value: acc == null ? '—' : '%${(acc * 100).round()}',
+                  progress: acc ?? 0,
+                  color: p.success,
+                ),
+              ),
             ],
           ),
           _GuideBlock(topic: t),
           SectionTitle(
             'Kontrol listesi',
             padding: const EdgeInsets.fromLTRB(0, 22, 0, 8),
-            trailing: Text('${s.checklistProgress(t.id).done}/${s.checklistProgress(t.id).total}',
-                style: TextStyle(color: p.muted, fontWeight: FontWeight.w800, fontSize: 12.5)),
+            trailing: Text(
+              '${s.checklistProgress(t.id).done}/${s.checklistProgress(t.id).total}',
+              style: TextStyle(color: p.muted, fontWeight: FontWeight.w800, fontSize: 12.5),
+            ),
           ),
           _Checklist(topic: t),
           const SectionTitle('Kaynak basamağı', padding: EdgeInsets.fromLTRB(0, 22, 0, 10)),
@@ -798,17 +845,37 @@ class _TopicSheetState extends State<_TopicSheet> {
           const SectionTitle('Çalışma ekle', padding: EdgeInsets.fromLTRB(0, 22, 0, 10)),
           Row(
             children: [
-              Expanded(child: Stepper2(label: 'Soru', value: addQ, step: 5, onChanged: (v) => setState(() => addQ = v))),
+              Expanded(
+                child: Stepper2(label: 'Soru', value: addQ, step: 5, onChanged: (v) => setState(() => addQ = v)),
+              ),
               const SizedBox(width: 8),
-              Expanded(child: Stepper2(label: 'Dakika', value: addM, step: 5, onChanged: (v) => setState(() => addM = v))),
+              Expanded(
+                child: Stepper2(label: 'Dakika', value: addM, step: 5, onChanged: (v) => setState(() => addM = v)),
+              ),
             ],
           ),
           const SizedBox(height: 8),
           Row(
             children: [
-              Expanded(child: Stepper2(label: 'Doğru', value: addC, color: p.success, max: addQ - addW, onChanged: (v) => setState(() => addC = v))),
+              Expanded(
+                child: Stepper2(
+                  label: 'Doğru',
+                  value: addC,
+                  color: p.success,
+                  max: addQ - addW,
+                  onChanged: (v) => setState(() => addC = v),
+                ),
+              ),
               const SizedBox(width: 8),
-              Expanded(child: Stepper2(label: 'Yanlış', value: addW, color: p.danger, max: addQ - addC, onChanged: (v) => setState(() => addW = v))),
+              Expanded(
+                child: Stepper2(
+                  label: 'Yanlış',
+                  value: addW,
+                  color: p.danger,
+                  max: addQ - addC,
+                  onChanged: (v) => setState(() => addW = v),
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 10),
@@ -816,16 +883,18 @@ class _TopicSheetState extends State<_TopicSheet> {
             onPressed: addQ == 0 && addM == 0
                 ? null
                 : () {
-                    s.addLog(StudyLog(
-                      id: newId(),
-                      date: DateTime.now(),
-                      topicId: t.id,
-                      subjectId: t.subject.id,
-                      minutes: addM,
-                      questions: addQ,
-                      correct: addC,
-                      wrong: addW,
-                    ));
+                    s.addLog(
+                      StudyLog(
+                        id: newId(),
+                        date: DateTime.now(),
+                        topicId: t.id,
+                        subjectId: t.subject.id,
+                        minutes: addM,
+                        questions: addQ,
+                        correct: addC,
+                        wrong: addW,
+                      ),
+                    );
                     if (s.statusOf(t.id) == TopicStatus.none) s.setStatus(t.id, TopicStatus.studying);
                     setState(() => addQ = addC = addW = addM = 0);
                     toast(context, 'Kaydedildi');
@@ -840,10 +909,14 @@ class _TopicSheetState extends State<_TopicSheet> {
                 dense: true,
                 contentPadding: EdgeInsets.zero,
                 leading: Icon(Icons.history_rounded, color: p.faint, size: 20),
-                title: Text('${l.questions} soru • ${l.minutes} dk',
-                    style: const TextStyle(fontWeight: FontWeight.w700)),
-                subtitle: Text('${fmtDateShort(l.date)} • D ${l.correct} / Y ${l.wrong}',
-                    style: TextStyle(color: p.muted)),
+                title: Text(
+                  '${l.questions} soru • ${l.minutes} dk',
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                subtitle: Text(
+                  '${fmtDateShort(l.date)} • D ${l.correct} / Y ${l.wrong}',
+                  style: TextStyle(color: p.muted),
+                ),
                 trailing: IconButton(
                   icon: Icon(Icons.close_rounded, size: 18, color: p.faint),
                   onPressed: () => s.removeLog(l.id),
@@ -855,9 +928,7 @@ class _TopicSheetState extends State<_TopicSheet> {
             controller: note,
             minLines: 2,
             maxLines: 6,
-            decoration: const InputDecoration(
-              hintText: 'Kaynak, sayfa aralığı, zorlandığın noktalar…',
-            ),
+            decoration: const InputDecoration(hintText: 'Kaynak, sayfa aralığı, zorlandığın noktalar…'),
           ),
         ],
       ),
@@ -878,26 +949,7 @@ class _GuideBlock extends StatelessWidget {
     final s = AppScope.of(context);
     final p = Palette.of(context);
     final g = s.guideOf(topic.id);
-    if (g == null) {
-      return Padding(
-        padding: const EdgeInsets.only(top: 18),
-        child: Panel(
-          padding: const EdgeInsets.all(14),
-          child: Row(
-            children: [
-              Icon(Icons.menu_book_outlined, color: p.faint),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  'Bu konunun rehberi henüz yazılmadı. Şimdilik genel çalışma adımlarını kullan.',
-                  style: TextStyle(color: p.muted, fontSize: 13, height: 1.4),
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
+    if (g == null) return const SizedBox.shrink();
     final school = s.isSchoolTopic(topic.id);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -911,7 +963,9 @@ class _GuideBlock extends StatelessWidget {
               children: [
                 Icon(Icons.lightbulb_rounded, color: p.accent, size: 20),
                 const SizedBox(width: 10),
-                Expanded(child: Text(g.summary, style: const TextStyle(height: 1.45, fontWeight: FontWeight.w600))),
+                Expanded(
+                  child: Text(g.summary, style: const TextStyle(height: 1.45, fontWeight: FontWeight.w600)),
+                ),
               ],
             ),
           ),
@@ -936,7 +990,8 @@ class _GuideBlock extends StatelessWidget {
           color: p.accent,
           items: g.ask,
           expanded: school,
-          footer: 'Ders sonunda ya da teneffüste sor. Konuya önceden çalıştığını gösterir, '
+          footer:
+              'Ders sonunda ya da teneffüste sor. Konuya önceden çalıştığını gösterir, '
               'cevabını da notlarına ekle.',
         ),
         _GuideSection(
@@ -988,7 +1043,10 @@ class _GuideSection extends StatelessWidget {
           childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
           leading: Icon(icon, color: color, size: 20),
           title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
-          trailing: Text('${items.length}', style: TextStyle(color: p.muted, fontWeight: FontWeight.w800)),
+          trailing: Text(
+            '${items.length}',
+            style: TextStyle(color: p.muted, fontWeight: FontWeight.w800),
+          ),
           expandedCrossAxisAlignment: CrossAxisAlignment.start,
           children: [
             for (final it in items)
@@ -1006,8 +1064,7 @@ class _GuideSection extends StatelessWidget {
                   ],
                 ),
               ),
-            if (footer != null)
-              Text(footer!, style: TextStyle(color: p.faint, fontSize: 12, height: 1.4)),
+            if (footer != null) Text(footer!, style: TextStyle(color: p.faint, fontSize: 12, height: 1.4)),
           ],
         ),
       ),
@@ -1091,7 +1148,10 @@ class _MiniStat extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: TextStyle(color: p.muted, fontSize: 11.5, fontWeight: FontWeight.w600)),
+          Text(
+            label,
+            style: TextStyle(color: p.muted, fontSize: 11.5, fontWeight: FontWeight.w600),
+          ),
           const SizedBox(height: 4),
           FittedBox(
             fit: BoxFit.scaleDown,

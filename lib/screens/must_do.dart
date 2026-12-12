@@ -11,6 +11,8 @@ import '../widgets/common.dart';
 import 'dershane_screen.dart' show openDershaneScreen;
 import 'goal_screen.dart' show atlasNetsFor, openGoalScreen;
 import 'school_screen.dart' show openSchoolScreen;
+import 'tablet_shell.dart' show BacklogCard;
+import 'level_scan.dart' show openLevelScan;
 
 /// Önem sırası: 0 acil (kırmızı), 1 önemli (turuncu), 2 bilgi.
 class MustItem {
@@ -88,7 +90,17 @@ List<MustItem> mustDoItems(AppState s, {DateTime? now}) {
         missed >= 5 ? 0 : 1,
         Icons.inventory_2_rounded,
         '$missed görev birikti',
-        'Biriktirdiklerin kartından günlere böl, yığılmasın.',
+        'Dokun, günlere bölüp planla; yığılmasın.',
+        onTap: (c) => showModalBottomSheet(
+          context: c,
+          isScrollControlled: true,
+          builder: (_) => AppScope(
+            state: AppScope.read(c),
+            child: const SafeArea(
+              child: SingleChildScrollView(padding: EdgeInsets.fromLTRB(16, 0, 16, 16), child: BacklogCard()),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -132,6 +144,25 @@ List<MustItem> mustDoItems(AppState s, {DateTime? now}) {
     );
   }
 
+  // Seviye tespiti yapılmadıysa
+  var measured = 0, total = 0;
+  for (final e in s.curriculum.exams) {
+    final pr = s.examProgress(e);
+    measured += pr.measured;
+    total += pr.total;
+  }
+  if (total > 0 && measured < total * 0.3) {
+    out.add(
+      MustItem(
+        1,
+        Icons.speed_rounded,
+        'Seviyeni ölç ($measured/$total konu)',
+        'Her konuya 0–4 ver; bildiklerini baştan çalışma, plan zayıflarına odaklansın.',
+        onTap: (c) => openLevelScan(c),
+      ),
+    );
+  }
+
   // Hedef temposu
   final goal = s.settings.goal;
   if (goal == null) {
@@ -163,8 +194,15 @@ List<MustItem> mustDoItems(AppState s, {DateTime? now}) {
   return out;
 }
 
-class MustDoCard extends StatelessWidget {
+class MustDoCard extends StatefulWidget {
   const MustDoCard({super.key});
+
+  @override
+  State<MustDoCard> createState() => _MustDoCardState();
+}
+
+class _MustDoCardState extends State<MustDoCard> {
+  bool all = false;
 
   @override
   Widget build(BuildContext context) {
@@ -208,7 +246,7 @@ class MustDoCard extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 6),
-          for (final it in items)
+          for (final it in (all ? items : items.take(4)))
             InkWell(
               borderRadius: BorderRadius.circular(12),
               onTap: it.onTap == null ? null : () => it.onTap!(context),
@@ -242,8 +280,16 @@ class MustDoCard extends StatelessWidget {
                 ),
               ),
             ),
+          if (items.length > 4)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                onPressed: () => setState(() => all = !all),
+                child: Text(all ? 'Daha az göster' : '+${items.length - 4} uyarı daha'),
+              ),
+            ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(0, 6, 8, 4),
+            padding: const EdgeInsets.fromLTRB(0, 2, 8, 4),
             child: Text(
               'Kilit yok; kendi irademle yapıyorum. 💪',
               style: TextStyle(color: p.faint, fontSize: 11.5, fontStyle: FontStyle.italic),

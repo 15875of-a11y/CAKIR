@@ -71,6 +71,15 @@ Map<String, dynamic> mergeBackups(Map<String, dynamic> a, Map<String, dynamic> b
       for (final v in (n['ck'] ?? const []) as List) (v as num).toInt(),
     };
     if (ck.isNotEmpty) base['ck'] = ck.toList()..sort();
+    // Seviye: en son ölçülen geçerli; kazanım işaretleri birleşir (yenisi üstün).
+    DateTime la(Map m) => DateTime.tryParse('${m['la'] ?? ''}') ?? DateTime(2000);
+    final lvFrom = la(o).isAfter(la(n)) ? o : n;
+    if (lvFrom['lv'] != null) {
+      base['lv'] = lvFrom['lv'];
+      base['la'] = lvFrom['la'];
+    }
+    final kz = {...((o['kz'] ?? const {}) as Map), ...((n['kz'] ?? const {}) as Map)};
+    if (kz.isNotEmpty) base['kz'] = kz;
     prog[k] = base;
   }
 

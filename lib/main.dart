@@ -44,8 +44,8 @@ class CakirApp extends StatelessWidget {
           return MaterialApp(
             title: 'ÇAKIR',
             debugShowCheckedModeBanner: false,
-            theme: buildTheme(Brightness.light),
-            darkTheme: buildTheme(Brightness.dark),
+            theme: buildTheme(Brightness.light, s.settings.colorScheme),
+            darkTheme: buildTheme(Brightness.dark, s.settings.colorScheme),
             themeMode: mode,
             locale: const Locale('tr', 'TR'),
             supportedLocales: const [Locale('tr', 'TR')],
