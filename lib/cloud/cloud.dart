@@ -54,6 +54,17 @@ class Cloud extends ChangeNotifier {
   bool _visible = true;
   bool _statsDirty = true, _backupDirty = false;
   Timer? _statsDebounce;
+
+  // Cihazlar arası eşitleme
+  static const _syncAtKey = 'cakir_sync_at', _localAtKey = 'cakir_local_at';
+  DateTime? _syncedAt; // buluttaki hangi sürümle aynıyız (sunucu saati)
+  DateTime? _localAt; // bu cihazda son değişiklik
+  bool _applyingRemote = false;
+  Timer? _syncDebounce;
+
+  /// Yeni cihazda ilk eşitleme bitti mi (bitmeden kurulum ekranı gösterilmez).
+  bool firstSyncDone = false;
+  DateTime? lastSync;
   int _tick = 0;
   DateTime? lastBackup;
 
@@ -95,7 +106,17 @@ class Cloud extends ChangeNotifier {
     state.onEvent = _onEvent;
     state.addListener(() {
       _statsDirty = true;
-      _backupDirty = true;
+      // Açılıştaki otomatik değişiklikler (plan yenileme vb.) diğer cihazın
+      // yeni verisini ezmesin: değişiklik ancak ilk eşitlemeden sonra sayılır.
+      if (!_applyingRemote && firstSyncDone) {
+        _backupDirty = true;
+        _localAt = DateTime.now().toUtc();
+        _prefs?.setString(_localAtKey, _localAt!.toIso8601String());
+        _syncDebounce?.cancel();
+        _syncDebounce = Timer(const Duration(seconds: 5), () {
+          if (signedIn) sync();
+        });
+      }
       // Kilit/alarm durumu Kısayollar'a birkaç saniyede ulaşsın.
       _statsDebounce?.cancel();
       _statsDebounce = Timer(const Duration(seconds: 4), () {
@@ -106,6 +127,7 @@ class Cloud extends ChangeNotifier {
       onResume: () {
         _visible = true;
         _wake();
+        sync();
       },
       onHide: () {
         _visible = false;
@@ -138,8 +160,7 @@ class Cloud extends ChangeNotifier {
   // Giriş
   // -------------------------------------------------------------------------
 
-  Future<void> signIn(String email, String password) =>
-      db!.auth.signInWithPassword(email: email.trim(), password: password);
+  Future<void> signIn(String email, String password) => db!.auth.signInWithPassword(email: email.trim(), password: password);
 
   /// Kayıt. Supabase'de e-posta onayı açıksa kullanıcı önce maildeki linke tıklamalı.
   Future<bool> signUp(String name, String email, String password) async {
@@ -164,6 +185,9 @@ class Cloud extends ChangeNotifier {
     } else if (st != null && st.settings.name.isEmpty && me!.name.isNotEmpty) {
       st.updateSettings((x) => x.name = me!.name);
     }
+    await sync();
+    firstSyncDone = true;
+    notifyListeners();
     await _startSession();
     await pullCommands();
     await pushStats();
@@ -175,6 +199,10 @@ class Cloud extends ChangeNotifier {
 
   void _onSignedOut() {
     _timer?.cancel();
+    // Başka hesapla girilirse ilk eşitleme baştan yapılsın.
+    _syncedAt = null;
+    firstSyncDone = false;
+    _prefs?.remove(_syncAtKey);
     _sessionId = null;
     me = null;
     inbox.clear();
@@ -242,7 +270,7 @@ class Cloud extends ChangeNotifier {
     if (_tick % 2 == 0) await pullCommands();
     if (_tick % 3 == 0) await fetchUsage();
     if (_tick % 5 == 0 && _statsDirty) await pushStats();
-    if (_tick % 10 == 0 && _backupDirty) await uploadBackup();
+    if (_tick % 2 == 0) await sync();
     if (_tick % 5 == 0) {
       final was = me?.role;
       final wasBlocked = blocked;
@@ -258,32 +286,36 @@ class Cloud extends ChangeNotifier {
   void _onEvent(String kind, Map<String, dynamic> d) {
     if (!signedIn || me == null) return;
     final id = d['id'] as String?;
-    _safe(() => db!.from('activity').insert({
-          'user_id': me!.id,
-          'kind': kind,
-          'title': d['title'] ?? '',
-          'minutes': d['minutes'] ?? 0,
-          'questions': d['questions'] ?? 0,
-          'correct': d['correct'] ?? 0,
-          'wrong': d['wrong'] ?? 0,
-          'subject': d['subject'],
-          'meta': {
-            for (final e in d.entries)
-              if (!const {'title', 'minutes', 'questions', 'correct', 'wrong', 'subject', 'id'}.contains(e.key)) e.key: e.value,
-          },
-        }));
+    _safe(
+      () => db!.from('activity').insert({
+        'user_id': me!.id,
+        'kind': kind,
+        'title': d['title'] ?? '',
+        'minutes': d['minutes'] ?? 0,
+        'questions': d['questions'] ?? 0,
+        'correct': d['correct'] ?? 0,
+        'wrong': d['wrong'] ?? 0,
+        'subject': d['subject'],
+        'meta': {
+          for (final e in d.entries)
+            if (!const {'title', 'minutes', 'questions', 'correct', 'wrong', 'subject', 'id'}.contains(e.key)) e.key: e.value,
+        },
+      }),
+    );
     // Yöneticiden gelen görev/ödev bitti → "yaptı" olarak işaretle.
     if (id != null && id.startsWith('cmd-')) {
       final cid = int.tryParse(id.substring(4));
       if (cid != null) {
-        _safe(() => db!.from('command_receipts').upsert({
-              'command_id': cid,
-              'user_id': me!.id,
-              'status': 'done',
-              'done_at': DateTime.now().toUtc().toIso8601String(),
-              'minutes': d['minutes'] ?? 0,
-              'questions': d['questions'] ?? 0,
-            }));
+        _safe(
+          () => db!.from('command_receipts').upsert({
+            'command_id': cid,
+            'user_id': me!.id,
+            'status': 'done',
+            'done_at': DateTime.now().toUtc().toIso8601String(),
+            'minutes': d['minutes'] ?? 0,
+            'questions': d['questions'] ?? 0,
+          }),
+        );
       }
     }
     _statsDirty = true;
@@ -293,10 +325,9 @@ class Cloud extends ChangeNotifier {
     final st = _state;
     if (st == null || me == null) return;
     _statsDirty = false;
-    await _safe(() => db!.from('profiles').update({
-          'stats': buildStats(st),
-          'stats_at': DateTime.now().toUtc().toIso8601String(),
-        }).eq('id', me!.id));
+    await _safe(
+      () => db!.from('profiles').update({'stats': buildStats(st), 'stats_at': DateTime.now().toUtc().toIso8601String()}).eq('id', me!.id),
+    );
   }
 
   // -------------------------------------------------------------------------
@@ -330,28 +361,25 @@ class Cloud extends ChangeNotifier {
     switch (c.kind) {
       case 'task':
         if (!st.tasks.any((t) => t.id == id)) {
-          st.addTask(PlanTask(
-            id: id,
-            date: c.due ?? today(),
-            kind: TaskKind.custom,
-            title: c.title,
-            subtitle: c.body.isEmpty ? 'Yöneticiden görev' : c.body,
-            subjectId: c.subject,
-            minutes: c.minutes,
-            questions: c.questions,
-            auto: false,
-          ));
+          st.addTask(
+            PlanTask(
+              id: id,
+              date: c.due ?? today(),
+              kind: TaskKind.custom,
+              title: c.title,
+              subtitle: c.body.isEmpty ? 'Yöneticiden görev' : c.body,
+              subjectId: c.subject,
+              minutes: c.minutes,
+              questions: c.questions,
+              auto: false,
+            ),
+          );
         }
       case 'homework':
         if (!st.homework.any((h) => h.id == id)) {
-          st.saveHomework(Homework(
-            id: id,
-            title: c.title,
-            due: c.due ?? addDays(today(), 3),
-            subjectId: c.subject,
-            questions: c.questions,
-            note: c.body,
-          ));
+          st.saveHomework(
+            Homework(id: id, title: c.title, due: c.due ?? addDays(today(), 3), subjectId: c.subject, questions: c.questions, note: c.body),
+          );
         }
       case 'goal':
         if (c.questions > 0) st.updateSettings((x) => x.weeklyQuestions = c.questions);
@@ -364,13 +392,15 @@ class Cloud extends ChangeNotifier {
   Future<void> dismiss(CloudCommand c, {String reply = ''}) async {
     inbox.removeWhere((x) => x.id == c.id);
     notifyListeners();
-    await _safe(() => db!.from('command_receipts').upsert({
-          'command_id': c.id,
-          'user_id': me!.id,
-          'status': 'done',
-          'done_at': DateTime.now().toUtc().toIso8601String(),
-          'reply': reply,
-        }));
+    await _safe(
+      () => db!.from('command_receipts').upsert({
+        'command_id': c.id,
+        'user_id': me!.id,
+        'status': 'done',
+        'done_at': DateTime.now().toUtc().toIso8601String(),
+        'reply': reply,
+      }),
+    );
   }
 
   // -------------------------------------------------------------------------
@@ -412,19 +442,93 @@ class Cloud extends ChangeNotifier {
     final st = _state;
     if (st == null || me == null) return false;
     _backupDirty = false;
-    final ok = await _safe(() async {
-      await db!.from('backups').upsert({
-        'user_id': me!.id,
-        'data': jsonDecode(st.exportBackup()),
-        'updated_at': DateTime.now().toUtc().toIso8601String(),
-      });
-      return true;
-    });
-    if (ok == true) {
-      lastBackup = DateTime.now();
-      notifyListeners();
+    final row = await _safe(
+      () => db!
+          .from('backups')
+          .upsert({'user_id': me!.id, 'data': jsonDecode(st.exportBackup()), 'updated_at': DateTime.now().toUtc().toIso8601String()})
+          .select('updated_at')
+          .single(),
+    );
+    if (row == null) {
+      _backupDirty = true;
+      return false;
     }
-    return ok == true;
+    _setSynced(DateTime.parse(row['updated_at'] as String).toUtc());
+    lastBackup = DateTime.now();
+    notifyListeners();
+    return true;
+  }
+
+  void _setSynced(DateTime at) {
+    _syncedAt = at;
+    lastSync = DateTime.now();
+    _prefs?.setString(_syncAtKey, at.toIso8601String());
+  }
+
+  Future<void> _loadSyncMarks() async {
+    _prefs ??= await SharedPreferences.getInstance();
+    _syncedAt ??= DateTime.tryParse(_prefs!.getString(_syncAtKey) ?? '')?.toUtc();
+    _localAt ??= DateTime.tryParse(_prefs!.getString(_localAtKey) ?? '')?.toUtc() ?? _state?.loadedSavedAt?.toUtc();
+  }
+
+  /// Cihazlar arası eşitleme: bulutta daha yeni sürüm varsa çeker, bu cihazda
+  /// yeni değişiklik varsa yükler. İkisi de değiştiyse en son değişen kazanır.
+  Future<void> sync() => _running ??= _sync().whenComplete(() => _running = null);
+  Future<void>? _running;
+
+  Future<void> _sync() async {
+    final st = _state;
+    if (st == null || me == null) return;
+    try {
+      await _loadSyncMarks();
+      final head = await _safe(() => db!.from('backups').select('updated_at').eq('user_id', me!.id).maybeSingle());
+      final remoteAt = head == null ? null : DateTime.parse(head['updated_at'] as String).toUtc();
+      final localDirty = _localAt != null && (_syncedAt == null || _localAt!.isAfter(_syncedAt!));
+      final remoteNewer = remoteAt != null && (_syncedAt == null || remoteAt.isAfter(_syncedAt!.add(const Duration(seconds: 1))));
+
+      if (remoteNewer) {
+        var pull = !localDirty || remoteAt.isAfter(_localAt!);
+        if (_syncedAt == null) {
+          // Bu cihaz ilk kez eşitleniyor: veri çoğunluğu buluttaysa onu al.
+          final j = await _safe(() => db!.from('backups').select('data').eq('user_id', me!.id).maybeSingle());
+          if (j == null) return;
+          final data = j['data'] as Map<String, dynamic>;
+          int n(String k) => ((data[k] ?? const []) as Iterable).length;
+          final remoteScore = n('tasks') + n('logs') + ((data['progress'] ?? const {}) as Map).length + n('exams') + n('hw') + n('sx');
+          pull = remoteScore > st.contentScore || remoteAt.isAfter(_localAt ?? DateTime(2000));
+          if (pull) {
+            await _applyRemote(data, remoteAt);
+            return;
+          }
+        } else if (pull) {
+          final j = await _safe(() => db!.from('backups').select('data').eq('user_id', me!.id).maybeSingle());
+          if (j == null) return;
+          await _applyRemote(j['data'] as Map<String, dynamic>, remoteAt);
+          return;
+        }
+      }
+      if (localDirty || remoteAt == null || _backupDirty) await uploadBackup();
+    } catch (e) {
+      debugPrint('ÇAKIR eşitleme: $e');
+    }
+  }
+
+  Future<void> _applyRemote(Map<String, dynamic> data, DateTime remoteAt) async {
+    final st = _state!;
+    await st.keepSnapshot();
+    _applyingRemote = true;
+    try {
+      st.importBackup(jsonEncode(data));
+    } catch (e) {
+      debugPrint('ÇAKIR eşitleme: $e');
+    } finally {
+      _applyingRemote = false;
+    }
+    _localAt = remoteAt;
+    _prefs?.setString(_localAtKey, remoteAt.toIso8601String());
+    _backupDirty = false;
+    _setSynced(remoteAt);
+    notifyListeners();
   }
 
   /// Buluttaki yedeğin tarihi (yoksa null).
@@ -434,9 +538,9 @@ class Cloud extends ChangeNotifier {
   }
 
   Future<void> restoreBackup() async {
-    final j = await db!.from('backups').select('data').eq('user_id', me!.id).maybeSingle();
+    final j = await db!.from('backups').select('data, updated_at').eq('user_id', me!.id).maybeSingle();
     if (j == null) throw const FormatException('Bulutta yedek yok.');
-    _state!.importBackup(jsonEncode(j['data']));
+    await _applyRemote(j['data'] as Map<String, dynamic>, DateTime.parse(j['updated_at'] as String).toUtc());
   }
 
   // -------------------------------------------------------------------------
@@ -467,6 +571,8 @@ String cloudError(Object e) {
   if (l.contains('email not confirmed')) return 'E-postanı onaylaman gerekiyor: gelen kutundaki linke tıkla.';
   if (l.contains('password') && l.contains('6')) return 'Şifre en az 6 karakter olmalı.';
   if (l.contains('rate limit')) return 'Çok fazla deneme yapıldı, birkaç dakika sonra tekrar dene.';
-  if (l.contains('failed host lookup') || l.contains('network') || l.contains('xmlhttprequest')) return 'İnternet bağlantısı yok ya da sunucuya ulaşılamıyor.';
+  if (l.contains('failed host lookup') || l.contains('network') || l.contains('xmlhttprequest')) {
+    return 'İnternet bağlantısı yok ya da sunucuya ulaşılamıyor.';
+  }
   return m;
 }

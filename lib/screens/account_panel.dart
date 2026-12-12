@@ -29,7 +29,10 @@ class AccountPanel extends StatelessWidget {
                 ListTile(
                   leading: const Icon(Icons.cloud_off_rounded),
                   title: const Text('Bulut bağlı değil'),
-                  subtitle: Text('Veriler sadece bu cihazda. Hesap ve admin paneli için Supabase bağla.', style: TextStyle(color: p.muted, fontSize: 12.5)),
+                  subtitle: Text(
+                    'Veriler sadece bu cihazda. Hesap ve admin paneli için Supabase bağla.',
+                    style: TextStyle(color: p.muted, fontSize: 12.5),
+                  ),
                 ),
                 ListTile(
                   leading: const Icon(Icons.link_rounded),
@@ -72,21 +75,27 @@ class AccountPanel extends StatelessWidget {
                 ListTile(
                   leading: Icon(Icons.auto_mode_rounded, color: p.success),
                   title: const Text('Otomatik çalışma takibi'),
-                  subtitle: Text('$trackedApp açılış-kapanışından süre, giriş-çıkış ve aralar', style: TextStyle(color: p.muted, fontSize: 12.5)),
+                  subtitle: Text(
+                    '$trackedApp açılış-kapanışından süre, giriş-çıkış ve aralar',
+                    style: TextStyle(color: p.muted, fontSize: 12.5),
+                  ),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => openAutoTrack(context),
                 ),
                 ListTile(
                   leading: const Icon(Icons.cloud_upload_rounded),
-                  title: const Text('Buluta yedekle'),
+                  title: const Text('Şimdi eşitle'),
                   subtitle: Text(
-                    cloud.lastBackup == null ? '10 dakikada bir kendiliğinden yedeklenir' : 'Son yedek ${fmtTime(cloud.lastBackup!)}',
+                    'Tablet ve telefon aynı hesapla otomatik eşitlenir'
+                    '${cloud.lastSync == null ? '' : ' • son ${fmtTime(cloud.lastSync!)}'}',
                     style: TextStyle(color: p.muted, fontSize: 12.5),
                   ),
                   onTap: () async {
-                    final ok = await cloud.uploadBackup();
+                    await cloud.sync();
                     if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ok ? 'Buluta yedeklendi.' : 'Yedeklenemedi, internetini kontrol et.')));
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(cloud.lastSync != null ? 'Eşitlendi.' : 'Eşitlenemedi, internetini kontrol et.')),
+                      );
                     }
                   },
                 ),
@@ -157,13 +166,24 @@ class AccountPanel extends StatelessWidget {
       builder: (c) => AlertDialog(
         title: const Text('Bulut bağlantısı'),
         content: SingleChildScrollView(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Text('Supabase → Project Settings → API (Data API) sayfasındaki bilgiler.'),
-            const SizedBox(height: 12),
-            TextField(controller: url, decoration: const InputDecoration(labelText: 'Project URL', hintText: 'https://xxxx.supabase.co')),
-            const SizedBox(height: 10),
-            TextField(controller: key, decoration: const InputDecoration(labelText: 'Publishable / anon key'), maxLines: 3, minLines: 1),
-          ]),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('Supabase → Project Settings → API (Data API) sayfasındaki bilgiler.'),
+              const SizedBox(height: 12),
+              TextField(
+                controller: url,
+                decoration: const InputDecoration(labelText: 'Project URL', hintText: 'https://xxxx.supabase.co'),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: key,
+                decoration: const InputDecoration(labelText: 'Publishable / anon key'),
+                maxLines: 3,
+                minLines: 1,
+              ),
+            ],
+          ),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Vazgeç')),

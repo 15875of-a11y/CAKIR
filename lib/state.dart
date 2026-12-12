@@ -46,6 +46,7 @@ class AppState extends ChangeNotifier {
     }
     _prefs?.setStringList('cakir_motiv', [for (final h in motivationSeen) '$h']);
   }
+
   late Curriculum curriculum;
   Curriculum? _builtin;
   bool customCurriculum = false;
@@ -106,8 +107,7 @@ class AppState extends ChangeNotifier {
     try {
       final g = jsonDecode(await rootBundle.loadString('assets/guides.json')) as Map<String, dynamic>;
       guides.addAll({
-        for (final e in (g['topics'] as Map<String, dynamic>).entries)
-          e.key: TopicGuide.fromJson(e.value as Map<String, dynamic>),
+        for (final e in (g['topics'] as Map<String, dynamic>).entries) e.key: TopicGuide.fromJson(e.value as Map<String, dynamic>),
       });
     } catch (e) {
       debugPrint('ÇAKIR: rehberler okunamadı: $e');
@@ -128,7 +128,11 @@ class AppState extends ChangeNotifier {
         }
       }
       final s = _prefs!.getString(_key);
-      if (s != null) _restore(migrateTopicIds(jsonDecode(s), curriculum) as Map<String, dynamic>);
+      if (s != null) {
+        final j = migrateTopicIds(jsonDecode(s), curriculum) as Map<String, dynamic>;
+        loadedSavedAt = DateTime.tryParse((j['savedAt'] ?? '') as String);
+        _restore(j);
+      }
     } catch (e) {
       debugPrint('ÇAKIR: kayıt okunamadı: $e');
     }
@@ -183,17 +187,14 @@ class AppState extends ChangeNotifier {
       ..addAll([for (final x in (j['sx'] ?? const [])) SchoolExam.fromJson(x)]);
     courseHours
       ..clear()
-      ..addAll({
-        for (final e in ((j['ch'] ?? <String, dynamic>{}) as Map<String, dynamic>).entries) e.key: e.value as int,
-      });
+      ..addAll({for (final e in ((j['ch'] ?? <String, dynamic>{}) as Map<String, dynamic>).entries) e.key: e.value as int});
     final dv = (j['dv'] ?? const [0, 0]) as List;
     absentExcused = (dv[0] as num).toDouble();
     absentUnexcused = (dv[1] as num).toDouble();
     yearAverages
       ..clear()
       ..addAll({
-        for (final e in ((j['ys'] ?? <String, dynamic>{}) as Map<String, dynamic>).entries)
-          int.parse(e.key): (e.value as num).toDouble(),
+        for (final e in ((j['ys'] ?? <String, dynamic>{}) as Map<String, dynamic>).entries) int.parse(e.key): (e.value as num).toDouble(),
       });
     if (j['rt'] != null) {
       routine
@@ -213,25 +214,38 @@ class AppState extends ChangeNotifier {
   }
 
   Map<String, dynamic> toJson() => {
-        'app': 'cakir',
-        'version': 1,
-        'savedAt': DateTime.now().toIso8601String(),
-        'settings': settings.toJson(),
-        'progress': {
-          for (final e in progress.entries)
-            if (!e.value.isEmpty) e.key: e.value.toJson(),
-        },
-        'logs': [for (final l in logs) l.toJson()],
-        'tasks': [for (final t in tasks) t.toJson()],
-        'exams': [for (final m in mockExams) m.toJson()],
-        'school': {for (final e in school.entries) e.key: e.value.toJson()},
-        'sx': [for (final x in schoolExams) x.toJson()],
-        if (courseHours.isNotEmpty) 'ch': courseHours,
-        'rt': [for (final b in routine) b.toJson()],
-        if (absentExcused + absentUnexcused > 0) 'dv': [absentExcused, absentUnexcused],
-        if (yearAverages.isNotEmpty) 'ys': {for (final e in yearAverages.entries) '${e.key}': e.value},
-        if (homework.isNotEmpty) 'hw': [for (final h in homework) h.toJson()],
-      };
+    'app': 'cakir',
+    'version': 1,
+    'savedAt': DateTime.now().toIso8601String(),
+    'settings': settings.toJson(),
+    'progress': {
+      for (final e in progress.entries)
+        if (!e.value.isEmpty) e.key: e.value.toJson(),
+    },
+    'logs': [for (final l in logs) l.toJson()],
+    'tasks': [for (final t in tasks) t.toJson()],
+    'exams': [for (final m in mockExams) m.toJson()],
+    'school': {for (final e in school.entries) e.key: e.value.toJson()},
+    'sx': [for (final x in schoolExams) x.toJson()],
+    if (courseHours.isNotEmpty) 'ch': courseHours,
+    'rt': [for (final b in routine) b.toJson()],
+    if (absentExcused + absentUnexcused > 0) 'dv': [absentExcused, absentUnexcused],
+    if (yearAverages.isNotEmpty) 'ys': {for (final e in yearAverages.entries) '${e.key}': e.value},
+    if (homework.isNotEmpty) 'hw': [for (final h in homework) h.toJson()],
+  };
+
+  /// Bu cihazdaki kaydın son yazılma anı (yüklemede okunur; eşitleme için).
+  DateTime? loadedSavedAt;
+
+  /// Verinin büyüklüğü: ilk eşitlemede hangi cihazın verisi "asıl" sayılacak.
+  int get contentScore => tasks.length + logs.length + progress.length + mockExams.length + homework.length + schoolExams.length;
+
+  /// Eşitlemeden önce bu cihazdaki veriyi güvenceye al.
+  Future<void> keepSnapshot() async {
+    try {
+      await _prefs?.setString('${_key}_eski', jsonEncode(toJson()));
+    } catch (_) {}
+  }
 
   void _changed() {
     _statsDirty = true;
@@ -426,12 +440,7 @@ class AppState extends ChangeNotifier {
       var exam = exams.firstWhere(
         (e) => (e['name'] as String).toUpperCase() == examName,
         orElse: () {
-          final e = <String, dynamic>{
-            'id': fold(examName),
-            'name': examName,
-            'stage': '',
-            'subjects': <dynamic>[],
-          };
+          final e = <String, dynamic>{'id': fold(examName), 'name': examName, 'stage': '', 'subjects': <dynamic>[]};
           exams.add(e);
           return e;
         },
@@ -459,12 +468,7 @@ class AppState extends ChangeNotifier {
         (u) => u['grade'] == grade && fold(u['name'] as String) == fold(cols[3]),
         orElse: () {
           final no = units.where((u) => u['grade'] == grade).length + 1;
-          final u = <String, dynamic>{
-            'grade': grade,
-            'no': no,
-            'name': cols[3],
-            'topics': <dynamic>[],
-          };
+          final u = <String, dynamic>{'grade': grade, 'no': no, 'name': cols[3], 'topics': <dynamic>[]};
           units.add(u);
           return u;
         },
@@ -491,16 +495,12 @@ class AppState extends ChangeNotifier {
   // Konu ilerlemesi
   // -------------------------------------------------------------------------
 
-  TopicProgress progressOf(String topicId) =>
-      progress.putIfAbsent(topicId, () => TopicProgress());
+  TopicProgress progressOf(String topicId) => progress.putIfAbsent(topicId, () => TopicProgress());
 
-  TopicStatus statusOf(String topicId) =>
-      progress[topicId]?.status ?? TopicStatus.none;
+  TopicStatus statusOf(String topicId) => progress[topicId]?.status ?? TopicStatus.none;
 
-  int targetMinutes(Topic t) =>
-      progress[t.id]?.targetMinutes ?? t.minutes ?? t.subject.minutes;
-  int targetQuestions(Topic t) =>
-      progress[t.id]?.targetQuestions ?? t.questions ?? t.subject.questions;
+  int targetMinutes(Topic t) => progress[t.id]?.targetMinutes ?? t.minutes ?? t.subject.minutes;
+  int targetQuestions(Topic t) => progress[t.id]?.targetQuestions ?? t.questions ?? t.subject.questions;
 
   void setStatus(String topicId, TopicStatus status) {
     final p = progressOf(topicId);
@@ -518,10 +518,7 @@ class AppState extends ChangeNotifier {
     _changed();
   }
 
-  void toggleDone(String topicId) => setStatus(
-        topicId,
-        statusOf(topicId) == TopicStatus.done ? TopicStatus.none : TopicStatus.done,
-      );
+  void toggleDone(String topicId) => setStatus(topicId, statusOf(topicId) == TopicStatus.done ? TopicStatus.none : TopicStatus.done);
 
   void setTargets(String topicId, {int? minutes, int? questions}) {
     final p = progressOf(topicId);
@@ -539,9 +536,7 @@ class AppState extends ChangeNotifier {
     final p = progressOf(topicId);
     if (p.status != TopicStatus.done) return;
     p.reviewStage++;
-    p.nextReview = p.reviewStage < reviewIntervals.length
-        ? addDays(today(), reviewIntervals[p.reviewStage])
-        : null;
+    p.nextReview = p.reviewStage < reviewIntervals.length ? addDays(today(), reviewIntervals[p.reviewStage]) : null;
   }
 
   ({int done, int total}) subjectProgress(Subject s) {
@@ -564,17 +559,15 @@ class AppState extends ChangeNotifier {
 
   /// AYT'de seçilen alana göre görünen dersler.
   List<Subject> visibleSubjects(ExamType e) => [
-        for (final s in e.subjects)
-          if (s.fields.isEmpty || s.fields.contains(settings.field)) s,
-      ];
+    for (final s in e.subjects)
+      if (s.fields.isEmpty || s.fields.contains(settings.field)) s,
+  ];
 
   List<Topic> dueReviews(DateTime day) {
     final out = <Topic>[];
     for (final e in progress.entries) {
       final nr = e.value.nextReview;
-      if (e.value.status == TopicStatus.done &&
-          nr != null &&
-          !dayOf(nr).isAfter(day)) {
+      if (e.value.status == TopicStatus.done && nr != null && !dayOf(nr).isAfter(day)) {
         final t = curriculum.topicById[e.key];
         if (t != null) out.add(t);
       }
@@ -649,7 +642,10 @@ class AppState extends ChangeNotifier {
   // -------------------------------------------------------------------------
 
   List<PlanTask> tasksOn(DateTime day) {
-    final list = [for (final t in tasks) if (sameDay(t.date, day)) t];
+    final list = [
+      for (final t in tasks)
+        if (sameDay(t.date, day)) t,
+    ];
     list.sort((a, b) {
       if (a.done != b.done) return a.done ? 1 : -1;
       return a.kind.index.compareTo(b.kind.index);
@@ -670,39 +666,36 @@ class AppState extends ChangeNotifier {
   void updateTask(PlanTask t) => _changed();
 
   /// Görevi tamamlar; isteğe bağlı olarak çalışma kaydı ekler ve konuyu günceller.
-  void completeTask(
-    PlanTask t, {
-    int minutes = 0,
-    int questions = 0,
-    int correct = 0,
-    int wrong = 0,
-    bool markTopicDone = false,
-  }) {
+  void completeTask(PlanTask t, {int minutes = 0, int questions = 0, int correct = 0, int wrong = 0, bool markTopicDone = false}) {
     t.done = true;
     if (minutes > 0 || questions > 0) {
       final perTopic = t.topicIds.isEmpty ? 1 : t.topicIds.length;
       if (t.topicIds.isEmpty) {
-        logs.add(StudyLog(
-          id: newId(),
-          date: DateTime.now(),
-          subjectId: t.subjectId,
-          minutes: minutes,
-          questions: questions,
-          correct: correct,
-          wrong: wrong,
-        ));
-      } else {
-        for (final id in t.topicIds) {
-          logs.add(StudyLog(
+        logs.add(
+          StudyLog(
             id: newId(),
             date: DateTime.now(),
-            topicId: id,
             subjectId: t.subjectId,
-            minutes: minutes ~/ perTopic,
-            questions: questions ~/ perTopic,
-            correct: correct ~/ perTopic,
-            wrong: wrong ~/ perTopic,
-          ));
+            minutes: minutes,
+            questions: questions,
+            correct: correct,
+            wrong: wrong,
+          ),
+        );
+      } else {
+        for (final id in t.topicIds) {
+          logs.add(
+            StudyLog(
+              id: newId(),
+              date: DateTime.now(),
+              topicId: id,
+              subjectId: t.subjectId,
+              minutes: minutes ~/ perTopic,
+              questions: questions ~/ perTopic,
+              correct: correct ~/ perTopic,
+              wrong: wrong ~/ perTopic,
+            ),
+          );
         }
       }
     }
@@ -781,9 +774,7 @@ class AppState extends ChangeNotifier {
 
   int get missedCount {
     final t0 = today();
-    return tasks
-        .where((t) => !t.done && t.date.isBefore(t0) && t.kind != TaskKind.exam)
-        .length;
+    return tasks.where((t) => !t.done && t.date.isBefore(t0) && t.kind != TaskKind.exam).length;
   }
 
   // -------------------------------------------------------------------------
@@ -813,15 +804,19 @@ class AppState extends ChangeNotifier {
     _changed();
   }
 
-  List<MockExam> examsOf(String kind) =>
-      [for (final m in mockExams) if (m.kind == kind) m];
+  List<MockExam> examsOf(String kind) => [
+    for (final m in mockExams)
+      if (m.kind == kind) m,
+  ];
 
   // -------------------------------------------------------------------------
   // Haftalık program, ödevler, soru kaydı
   // -------------------------------------------------------------------------
 
-  List<RoutineBlock> blocksOn(int weekday) =>
-      [for (final b in routine) if (b.weekday == weekday) b]..sort((a, b) => a.start.compareTo(b.start));
+  List<RoutineBlock> blocksOn(int weekday) => [
+    for (final b in routine)
+      if (b.weekday == weekday) b,
+  ]..sort((a, b) => a.start.compareTo(b.start));
 
   void saveBlock(RoutineBlock b) {
     if (!routine.contains(b)) routine.add(b);
@@ -856,15 +851,17 @@ class AppState extends ChangeNotifier {
   void completeHomework(Homework h, {int questions = 0, int correct = 0, int wrong = 0}) {
     h.done = true;
     if (questions > 0) {
-      logs.add(StudyLog(
-        id: newId(),
-        date: DateTime.now(),
-        subjectId: h.subjectId,
-        minutes: h.minutes,
-        questions: questions,
-        correct: correct,
-        wrong: wrong,
-      ));
+      logs.add(
+        StudyLog(
+          id: newId(),
+          date: DateTime.now(),
+          subjectId: h.subjectId,
+          minutes: h.minutes,
+          questions: questions,
+          correct: correct,
+          wrong: wrong,
+        ),
+      );
     }
     _emit('homework_done', {
       'id': h.id,
@@ -880,15 +877,17 @@ class AppState extends ChangeNotifier {
 
   /// Serbest soru kaydı (dershanenin haftalık listesi için).
   void logQuestions({String? subjectId, required int questions, int correct = 0, int wrong = 0, int minutes = 0, DateTime? date}) {
-    logs.add(StudyLog(
-      id: newId(),
-      date: date ?? DateTime.now(),
-      subjectId: subjectId,
-      questions: questions,
-      correct: correct,
-      wrong: wrong,
-      minutes: minutes,
-    ));
+    logs.add(
+      StudyLog(
+        id: newId(),
+        date: date ?? DateTime.now(),
+        subjectId: subjectId,
+        questions: questions,
+        correct: correct,
+        wrong: wrong,
+        minutes: minutes,
+      ),
+    );
     _emit('questions', {
       'title': 'Soru kaydı',
       'subject': subjectId,

@@ -61,7 +61,7 @@ class CakirApp extends StatelessWidget {
                 : cloud.blocked
                 ? const BlockedScreen()
                 : (!s.settings.onboarded
-                      ? const OnboardingScreen()
+                      ? (cloud.signedIn && !cloud.firstSyncDone ? const _Splash() : const OnboardingScreen())
                       : s.deviceMode == null
                       ? const DeviceModeScreen()
                       : const HomeShell()),
