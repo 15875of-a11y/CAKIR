@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:cakir/cloud/admin_data.dart';
 import 'package:cakir/cloud/app_usage.dart';
 import 'package:cakir/dictation.dart';
+import 'package:cakir/screens/insights.dart' show weakTopics;
 import 'package:cakir/exam_analysis.dart';
 import 'package:cakir/goal.dart';
 import 'package:cakir/lock.dart';
@@ -29,6 +30,18 @@ AppState _state() {
 }
 
 void main() {
+  test('zayıf konular: düşük seviye ve düşük başarı öne çıkar, iyi bilinen çıkmaz', () {
+    final s = _state();
+    final ts = s.curriculum.exams.first.subjects[1].topics.toList();
+    s.setLevel(ts[0].id, 0);
+    s.setLevel(ts[1].id, 4);
+    s.addLog(StudyLog(id: 'w1', date: DateTime.now(), topicId: ts[2].id, questions: 20, correct: 8, wrong: 12));
+    final w = weakTopics(s);
+    expect(w.first.topic.id, ts[0].id);
+    expect(w.any((x) => x.topic.id == ts[2].id), isTrue);
+    expect(w.any((x) => x.topic.id == ts[1].id), isFalse);
+  });
+
   test('seviye: bitmemiş konu da yüzdeyle sayılır, test seviyeyi verir, cihazlar arası birleşir', () {
     final s = _state();
     final sub = s.curriculum.exams.first.subjects[1];
