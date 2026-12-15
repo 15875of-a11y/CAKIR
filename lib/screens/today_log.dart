@@ -6,6 +6,7 @@ import '../models.dart';
 import '../theme.dart';
 import '../util.dart';
 import '../widgets/common.dart';
+import 'day_hours.dart';
 
 /// "Bugün yaptıkların": plan dışı da olsa bugün girilen tüm çalışmalar ve toplamları.
 class TodayDoneCard extends StatelessWidget {
@@ -25,6 +26,7 @@ class TodayDoneCard extends StatelessWidget {
       w += l.wrong;
     }
     final doneTasks = s.tasksOn(day).where((t) => t.done).length;
+    final target = s.hourTargets.target;
 
     Widget total(String label, String value, Color color) => Expanded(
       child: Padding(
@@ -62,7 +64,9 @@ class TodayDoneCard extends StatelessWidget {
               total('soru', fmtInt(q), p.info),
               total('çalışma', m == 0 ? '0 dk' : fmtMinutes(m), p.success),
               total('D / Y', q == 0 ? '—' : '$c / $w', p.text),
-              total('görev', '$doneTasks', p.accent),
+              s.selfPlan
+                  ? total('hedefin', target == 0 ? '—' : '%${(m * 100 / target).round()}', p.accent)
+                  : total('görev', '$doneTasks', p.accent),
             ],
           ),
           const SizedBox(height: 12),
@@ -70,8 +74,7 @@ class TodayDoneCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: 6),
               child: Text(
-                'Bugün henüz kayıt yok. Plandakini yapmak zorunda değilsin: '
-                'ne çalıştıysan aşağıdan ekle, buraya ve istatistiklere yazılır.',
+                'Henüz kayıt yok. Ne çalıştıysan söyle ya da ekle; saatine ve istatistiklere yazılır.',
                 style: TextStyle(color: p.muted, fontSize: 13, height: 1.4),
               ),
             )
@@ -165,19 +168,30 @@ class _LogRow extends StatelessWidget {
 
 /// Plandan bağımsız çalışma kaydı: ders (+ isteğe bağlı konu), soru, süre, doğru/yanlış.
 /// [edit] verilirse kayıt eklenmez; düzenlenen değerler o nesneye yazılır (dikte önizlemesi için).
-Future<void> showFreeLogSheet(BuildContext context, {required DateTime day, DictEntry? edit}) => showModalBottomSheet(
+/// Kaydedilirse true döner. [subjectId]/[topicId]/[minutes]: ön dolum (kronometre, seçim).
+Future<bool?> showFreeLogSheet(
+  BuildContext context, {
+  required DateTime day,
+  DictEntry? edit,
+  String? subjectId,
+  String? topicId,
+  int minutes = 0,
+  String? title,
+}) => showModalBottomSheet<bool>(
   context: context,
   isScrollControlled: true,
   builder: (_) => AppScope(
     state: AppScope.read(context),
-    child: _FreeLogSheet(day: day, edit: edit),
+    child: _FreeLogSheet(day: day, edit: edit, subjectId: subjectId, topicId: topicId, minutes: minutes, title: title),
   ),
 );
 
 class _FreeLogSheet extends StatefulWidget {
-  const _FreeLogSheet({required this.day, this.edit});
+  const _FreeLogSheet({required this.day, this.edit, this.subjectId, this.topicId, this.minutes = 0, this.title});
   final DateTime day;
   final DictEntry? edit;
+  final String? subjectId, topicId, title;
+  final int minutes;
 
   @override
   State<_FreeLogSheet> createState() => _FreeLogSheetState();
@@ -185,9 +199,9 @@ class _FreeLogSheet extends StatefulWidget {
 
 class _FreeLogSheetState extends State<_FreeLogSheet> {
   late final e = widget.edit;
-  late String? subjectId = e?.subjectId;
-  late String? topicId = e?.topicId;
-  late int q = e?.questions ?? 0, m = e?.minutes ?? 0, c = e?.correct ?? 0, w = e?.wrong ?? 0;
+  late String? subjectId = e?.subjectId ?? widget.subjectId;
+  late String? topicId = e?.topicId ?? widget.topicId;
+  late int q = e?.questions ?? 0, m = e?.minutes ?? widget.minutes, c = e?.correct ?? 0, w = e?.wrong ?? 0;
   late bool finished = e?.finished ?? false;
 
   @override
@@ -207,10 +221,11 @@ class _FreeLogSheetState extends State<_FreeLogSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Bugün ne çalıştın?', style: Theme.of(context).textTheme.headlineSmall),
+              Text(widget.title ?? (sameDay(widget.day, today()) ? 'Bugün ne çalıştın?' : '${relativeDay(widget.day)} ne çalıştın?'),
+                  style: Theme.of(context).textTheme.headlineSmall),
               const SizedBox(height: 4),
               Text(
-                'Plana uymak zorunda değil. Girdiğin her şey bugünün toplamına yazılır.',
+                'Kaç soru, kaç doğru/yanlış? Girdiğin her şey o günün saatine ve toplamına yazılır.',
                 style: TextStyle(color: p.muted, fontSize: 13),
               ),
               const SizedBox(height: 16),
@@ -305,7 +320,7 @@ class _FreeLogSheetState extends State<_FreeLogSheet> {
                             ..correct = c
                             ..wrong = w
                             ..finished = finished;
-                          Navigator.pop(context);
+                          Navigator.pop(context, true);
                           return;
                         }
                         final now = DateTime.now();
@@ -331,8 +346,8 @@ class _FreeLogSheetState extends State<_FreeLogSheet> {
                         } else if (topicId != null && s.statusOf(topicId!) == TopicStatus.none) {
                           s.setStatus(topicId!, TopicStatus.studying);
                         }
-                        Navigator.pop(context);
-                        toast(context, 'Bugüne eklendi');
+                        Navigator.pop(context, true);
+                        toast(context, sameDay(widget.day, now) ? 'Bugüne eklendi' : '${relativeDay(widget.day)} eklendi');
                       },
                 icon: const Icon(Icons.check_rounded),
                 label: Text(e != null ? 'Tamam' : 'Kaydet'),
@@ -349,14 +364,21 @@ class _FreeLogSheetState extends State<_FreeLogSheet> {
 // Sesle anlat (dikte)
 // ---------------------------------------------------------------------------
 
-Future<void> showDictationSheet(BuildContext context) => showModalBottomSheet(
+/// Sesle anlat. [plan]: "Sesle planla" — fiilsiz cümleler plan sayılır; [day]: gün söylenmezse bu gün.
+/// Tek ekran ikisini de anlar: "yarın 2 saat kimya çalışacağım" plan, "30 soru çözdüm" kayıt olur.
+Future<void> showDictationSheet(BuildContext context, {bool plan = false, DateTime? day}) => showModalBottomSheet(
   context: context,
   isScrollControlled: true,
-  builder: (_) => AppScope(state: AppScope.read(context), child: const _DictationSheet()),
+  builder: (_) => AppScope(
+    state: AppScope.read(context),
+    child: _DictationSheet(plan: plan, day: day),
+  ),
 );
 
 class _DictationSheet extends StatefulWidget {
-  const _DictationSheet();
+  const _DictationSheet({this.plan = false, this.day});
+  final bool plan;
+  final DateTime? day;
 
   @override
   State<_DictationSheet> createState() => _DictationSheetState();
@@ -371,7 +393,9 @@ class _DictationSheetState extends State<_DictationSheet> {
 
   void _parse() {
     final t = ctrl.text.trim();
-    setState(() => result = t.isEmpty ? null : parseDictation(t, AppScope.read(context)));
+    setState(
+      () => result = t.isEmpty ? null : parseDictation(t, AppScope.read(context), planDefault: widget.plan, day: widget.day),
+    );
   }
 
   void _toggleMic() {
@@ -425,10 +449,15 @@ class _DictationSheetState extends State<_DictationSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Bugün ne yaptın? Anlat', style: Theme.of(context).textTheme.headlineSmall),
+              Text(
+                widget.plan ? 'Ne çalışacaksın? Söyle' : 'Ne yaptın, ne yapacaksın? Anlat',
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
               const SizedBox(height: 4),
               Text(
-                'Konuş ya da yaz; soru, doğru, yanlış, süre ve konuları ben ayırırım. Kaydetmeden önce kontrol et.',
+                widget.plan
+                    ? 'Gün, ders/konu ve süre söyle; ben güne yazarım. Yaptıklarını da söyleyebilirsin ("30 soru çözdüm").'
+                    : 'Yaptıkların kayda, "çalışacağım" dediklerin plana yazılır. Kaydetmeden önce kontrol et.',
                 style: TextStyle(color: p.muted, fontSize: 13, height: 1.35),
               ),
               const SizedBox(height: 14),
@@ -476,16 +505,20 @@ class _DictationSheetState extends State<_DictationSheet> {
                 minLines: 3,
                 maxLines: 8,
                 onChanged: (_) => _parse(),
-                decoration: const InputDecoration(
-                  hintText:
-                      'Örn: Trigonometriden 30 soru çözdüm, 18 doğru 12 yanlış, 1 saat sürdü. '
-                      'Sonra limit hızı bitirdim. Saat 3te oturdum 5te kalktım.',
+                decoration: InputDecoration(
+                  hintText: widget.plan
+                      ? 'Örn: Bugün 1 saat türev, 45 dakika paragraf çalışacağım. '
+                            'Yarın 2 saat organik kimya. Cuma 1,5 saat tarih olsun.'
+                      : 'Örn: Trigonometriden 30 soru çözdüm, 18 doğru 12 yanlış, 1 saat sürdü. '
+                            'Yarın 2 saat kimya çalışacağım.',
                 ),
               ),
               const SizedBox(height: 12),
               if (r != null && r.entries.isEmpty)
                 Text(
-                  'Henüz bir şey çıkaramadım. Konu adı ve sayı söyle: "türevden 20 soru çözdüm" gibi.',
+                  widget.plan
+                      ? 'Henüz bir şey çıkaramadım. Ders/konu ve süre söyle: "yarın 2 saat kimya" gibi.'
+                      : 'Henüz bir şey çıkaramadım. Konu adı ve sayı söyle: "türevden 20 soru çözdüm" gibi.',
                   style: TextStyle(color: p.muted, fontSize: 13),
                 ),
               if (r != null && r.entries.isNotEmpty) ...[
@@ -499,7 +532,11 @@ class _DictationSheetState extends State<_DictationSheet> {
                   _DictRow(
                     entry: e,
                     onEdit: () async {
-                      await showFreeLogSheet(context, day: today(), edit: e);
+                      if (e.plan) {
+                        await showPickSheet(context, day: e.day ?? today(), edit: e);
+                      } else {
+                        await showFreeLogSheet(context, day: e.day ?? today(), edit: e);
+                      }
                       if (mounted) setState(() {});
                     },
                     onRemove: () => setState(() => r.entries.remove(e)),
@@ -513,10 +550,21 @@ class _DictationSheetState extends State<_DictationSheet> {
                         speechStop();
                         applyDictation(s, r);
                         Navigator.pop(context);
-                        toast(context, 'Bugüne yazıldı: ${r.questions} soru • ${fmtMinutes(r.minutes)}');
+                        final pl = r.plans.length, dn = r.done.length;
+                        toast(
+                          context,
+                          '${[
+                            if (pl > 0) '$pl çalışma plana (${fmtMinutes(r.plannedMinutes)})',
+                            if (dn > 0) '${r.questions} soru • ${fmtMinutes(r.minutes)} kayda',
+                          ].join(', ')} yazıldı',
+                        );
                       },
                 icon: const Icon(Icons.check_rounded),
-                label: Text(r == null || r.entries.isEmpty ? 'Kaydet' : 'Kaydet (${r.entries.length} kayıt)'),
+                label: Text(
+                  r == null || r.entries.isEmpty
+                      ? 'Kaydet'
+                      : 'Kaydet (${[if (r.plans.isNotEmpty) '${r.plans.length} plan', if (r.done.isNotEmpty) '${r.done.length} kayıt'].join(' + ')})',
+                ),
               ),
             ],
           ),
@@ -538,12 +586,18 @@ class _DictRow extends StatelessWidget {
     final e = entry;
     final topic = e.topicId == null ? null : s.curriculum.topicById[e.topicId];
     final subject = topic?.unit.subject ?? (e.subjectId == null ? null : s.curriculum.subjectById[e.subjectId]);
-    final parts = [
-      if (e.questions > 0) '${e.questions} soru',
-      if (e.correct > 0 || e.wrong > 0) 'D ${e.correct} / Y ${e.wrong}',
-      if (e.minutes > 0) fmtMinutes(e.minutes),
-      if (e.finished) '✓ konu bitti' else if (topic != null && !e.hasNumbers) 'çalışılıyor',
-    ];
+    final parts = e.plan
+        ? [
+            '📅 ${relativeDay(e.day ?? today())}',
+            '${fmtMinutes(e.minutes)}${e.minutesGiven ? '' : ' (boş saatten)'}',
+          ]
+        : [
+            if (e.day != null && !sameDay(e.day!, today())) relativeDay(e.day!),
+            if (e.questions > 0) '${e.questions} soru',
+            if (e.correct > 0 || e.wrong > 0) 'D ${e.correct} / Y ${e.wrong}',
+            if (e.minutes > 0) fmtMinutes(e.minutes),
+            if (e.finished) '✓ konu bitti' else if (topic != null && !e.hasNumbers) 'çalışılıyor',
+          ];
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Panel(
@@ -562,16 +616,44 @@ class _DictRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    topic?.name ?? subject?.fullName ?? 'Ders seçilmedi (dokun)',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 14,
-                      color: subject == null ? p.danger : p.text,
-                    ),
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                        margin: const EdgeInsets.only(right: 6),
+                        decoration: BoxDecoration(
+                          color: (e.plan ? p.accent : p.success).withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          e.plan ? 'PLAN' : 'YAPTIM',
+                          style: TextStyle(
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w800,
+                            color: e.plan ? p.accent : p.success,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: Text(
+                          topic?.name ??
+                              (e.note.isNotEmpty ? e.note : null) ??
+                              subject?.fullName ??
+                              (e.plan ? 'Serbest çalışma' : 'Ders seçilmedi (dokun)'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 14,
+                            color: subject == null && !e.plan ? p.danger : p.text,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                   Text(
-                    [if (topic != null && subject != null) subject.fullName, ...parts].join(' • '),
+                    [if ((topic != null || e.note.isNotEmpty) && subject != null) subject.fullName, ...parts].join(' • '),
                     style: TextStyle(color: p.muted, fontSize: 12),
                   ),
                 ],

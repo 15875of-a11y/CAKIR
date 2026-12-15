@@ -15,10 +15,14 @@ class DayGate {
 DayGate gateOf(AppState s) {
   final t0 = today();
   final tasks = s.tasksOn(t0);
-  final done = tasks.where((t) => t.done).length;
+  final picks = s.picksOn(t0);
+  final st = s.pickStats(t0);
+  final pdone = picks.where((x) => s.pickDone(x, st)).length;
+  final done = tasks.where((t) => t.done).length + pdone;
   final hw = s.homework.where((h) => !h.done && !dayOf(h.due).isAfter(t0)).length;
-  final mins = tasks.where((t) => !t.done).fold(0, (a, t) => a + t.minutes);
-  return DayGate(tasks.length, done, hw, mins);
+  final mins = tasks.where((t) => !t.done).fold(0, (a, t) => a + t.minutes) +
+      picks.where((x) => !s.pickDone(x, st)).fold<int>(0, (a, x) => a + (x.minutes - st.of(x).minutes).clamp(0, x.minutes).toInt());
+  return DayGate(tasks.length + picks.length, done, hw, mins);
 }
 
 /// Bugünün alarm saati (gece yarısından dakika): elle ayarlanan ya da rutindeki ilk çalışma bloğu.

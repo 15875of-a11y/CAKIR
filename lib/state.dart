@@ -56,6 +56,9 @@ class AppState extends ChangeNotifier {
   final Map<String, TopicProgress> progress = {};
   final List<StudyLog> logs = [];
   final List<PlanTask> tasks = [];
+
+  /// Kendi seçtiğin çalışmalar (saat hedefi modu).
+  final List<StudyPick> picks = [];
   final List<MockExam> mockExams = [];
 
   /// Konu rehberleri (assets/guides.json).
@@ -179,6 +182,9 @@ class AppState extends ChangeNotifier {
     tasks
       ..clear()
       ..addAll([for (final t in (j['tasks'] ?? const [])) PlanTask.fromJson(t)]);
+    picks
+      ..clear()
+      ..addAll([for (final x in (j['in'] ?? const [])) StudyPick.fromJson(x as Map<String, dynamic>)]);
     mockExams
       ..clear()
       ..addAll([for (final m in (j['exams'] ?? const [])) MockExam.fromJson(m)]);
@@ -227,6 +233,7 @@ class AppState extends ChangeNotifier {
     },
     'logs': [for (final l in logs) l.toJson()],
     'tasks': [for (final t in tasks) t.toJson()],
+    if (picks.isNotEmpty) 'in': [for (final x in picks) x.toJson()],
     'exams': [for (final m in mockExams) m.toJson()],
     'school': {for (final e in school.entries) e.key: e.value.toJson()},
     'sx': [for (final x in schoolExams) x.toJson()],
@@ -255,7 +262,7 @@ class AppState extends ChangeNotifier {
   DateTime? loadedSavedAt;
 
   /// Verinin büyüklüğü: ilk eşitlemede hangi cihazın verisi "asıl" sayılacak.
-  int get contentScore => tasks.length + logs.length + progress.length + mockExams.length + homework.length + schoolExams.length;
+  int get contentScore => tasks.length + picks.length + logs.length + progress.length + mockExams.length + homework.length + schoolExams.length;
 
   void _changed() {
     _statsDirty = true;
@@ -295,6 +302,7 @@ class AppState extends ChangeNotifier {
   void resetAll() {
     _forget([
       for (final x in tasks) x.id,
+      for (final x in picks) x.id,
       for (final x in logs) x.id,
       for (final x in mockExams) x.id,
       for (final x in homework) x.id,
@@ -304,6 +312,7 @@ class AppState extends ChangeNotifier {
     progress.clear();
     logs.clear();
     tasks.clear();
+    picks.clear();
     mockExams.clear();
     school.clear();
     schoolExams.clear();
@@ -742,10 +751,16 @@ class AppState extends ChangeNotifier {
   // Plan / ajanda
   // -------------------------------------------------------------------------
 
+  /// Saat hedefi modu: ne çalışacağını sen seçersin; otomatik görevler gizlenir.
+  bool get selfPlan => settings.planMode == 0;
+
+  /// Bu modda görünen görev mi (saat hedefi modunda otomatik görevler gizli).
+  bool taskVisible(PlanTask t) => !(selfPlan && t.auto);
+
   List<PlanTask> tasksOn(DateTime day) {
     final list = [
       for (final t in tasks)
-        if (sameDay(t.date, day)) t,
+        if (sameDay(t.date, day) && taskVisible(t)) t,
     ];
     list.sort((a, b) {
       if (a.done != b.done) return a.done ? 1 : -1;
@@ -856,7 +871,7 @@ class AppState extends ChangeNotifier {
     final t0 = today();
     var n = 0;
     for (final t in tasks) {
-      if (!t.done && t.date.isBefore(t0) && t.kind != TaskKind.exam) {
+      if (!t.done && t.date.isBefore(t0) && t.kind != TaskKind.exam && taskVisible(t)) {
         t.date = t0;
         n++;
       }
@@ -880,7 +895,151 @@ class AppState extends ChangeNotifier {
 
   int get missedCount {
     final t0 = today();
-    return tasks.where((t) => !t.done && t.date.isBefore(t0) && t.kind != TaskKind.exam).length;
+    return tasks.where((t) => !t.done && t.date.isBefore(t0) && t.kind != TaskKind.exam && taskVisible(t)).length;
+  }
+
+  // -------------------------------------------------------------------------
+  // Saat hedefi: kendi seçtiğin çalışmalar
+  // -------------------------------------------------------------------------
+
+  /// Bir günün seçimleri (eklenme sırasıyla).
+  List<StudyPick> picksOn(DateTime day) => [
+    for (final x in picks)
+      if (sameDay(x.date, day)) x,
+  ];
+
+  void addPick(StudyPick x) {
+    x.date = dayOf(x.date);
+    picks.add(x);
+    _changed();
+  }
+
+  void updatePick(StudyPick x) => _changed();
+
+  void removePick(String id) {
+    picks.removeWhere((x) => x.id == id);
+    _forget([id]);
+    _changed();
+  }
+
+  void movePick(StudyPick x, DateTime day) {
+    x.date = dayOf(day);
+    x.runStart = null;
+    _changed();
+  }
+
+  /// Kronometreyi başlatır (diğer çalışanları durdurmadan önce süreleri kaydedilir).
+  void startPick(StudyPick x) {
+    for (final o in picks) {
+      if (o.running && o.id != x.id) stopPick(o, save: true, notify: false);
+    }
+    x.runStart = DateTime.now();
+    _changed();
+  }
+
+  /// Kronometreyi durdurur; geçen dakikayı döner. [save]: süre kayda yazılır.
+  int stopPick(StudyPick x, {bool save = false, bool notify = true}) {
+    final st = x.runStart;
+    x.runStart = null;
+    final mins = st == null ? 0 : DateTime.now().difference(st).inMinutes;
+    if (save && mins > 0) {
+      logs.add(
+        StudyLog(
+          id: newId(),
+          date: DateTime.now(),
+          topicId: x.topicId,
+          subjectId: x.subjectId ?? (x.topicId == null ? null : curriculum.topicById[x.topicId]?.unit.subject.id),
+          minutes: mins,
+        ),
+      );
+      if (x.topicId != null && statusOf(x.topicId!) == TopicStatus.none) progressOf(x.topicId!).status = TopicStatus.studying;
+    }
+    if (notify) _changed();
+    return mins;
+  }
+
+  static String _subjKey(String? sid) => sid == null ? '' : sid.split('-').last;
+
+  /// Günün kayıtlarını seçimlere dağıtır: önce aynı konu, sonra aynı ders, sonra serbest seçim.
+  /// Hiçbirine uymayan kayıt "plan dışı" sayılır (yine de günün toplamına yazılır).
+  DayPickStats pickStats(DateTime day) {
+    final list = picksOn(day);
+    final by = <String, PickDone>{for (final x in list) x.id: PickDone()};
+    final extra = PickDone();
+    for (final l in logsOn(day)) {
+      final topic = l.topicId == null ? null : curriculum.topicById[l.topicId];
+      final sid = topic?.unit.subject.id ?? l.subjectId;
+      StudyPick? hit;
+      for (final x in list) {
+        if (x.topicId != null && x.topicId == l.topicId) {
+          hit = x;
+          break;
+        }
+      }
+      if (hit == null) {
+        for (final x in list) {
+          if (x.topicId == null && x.subjectId != null && x.subjectId == sid) {
+            hit = x;
+            break;
+          }
+        }
+      }
+      if (hit == null && sid != null) {
+        for (final x in list) {
+          if (x.topicId == null && x.subjectId != null && _subjKey(x.subjectId) == _subjKey(sid)) {
+            hit = x;
+            break;
+          }
+        }
+      }
+      hit ??= list.where((x) => x.free).firstOrNull;
+      (hit == null ? extra : by[hit.id]!).add(l);
+    }
+    final studied = logsOn(day).fold<int>(0, (a, l) => a + l.minutes);
+    final planned = list.fold<int>(0, (a, x) => a + x.minutes);
+    return DayPickStats(by, extra, studied, planned);
+  }
+
+  /// Çalışan kronometrelerin (henüz kayda geçmemiş) dakikası.
+  int liveMinutes(DateTime day) => picksOn(day)
+      .where((x) => x.running)
+      .fold<int>(0, (a, x) => a + DateTime.now().difference(x.runStart!).inMinutes);
+
+  /// Seçim bitti mi: ayrılan süre doldu ya da elle "tamam" dendi.
+  bool pickDone(StudyPick x, [DayPickStats? st]) {
+    if (x.closed) return true;
+    final d = (st ?? pickStats(x.date)).of(x);
+    return x.minutes > 0 && d.minutes >= x.minutes;
+  }
+
+  Subject? pickSubject(StudyPick x) {
+    final t = x.topicId == null ? null : curriculum.topicById[x.topicId];
+    return t?.unit.subject ?? (x.subjectId == null ? null : curriculum.subjectById[x.subjectId]);
+  }
+
+  /// Seçimin adı: konu, not ("Türev"), ders ya da "Serbest çalışma".
+  String pickTitle(StudyPick x) {
+    final t = x.topicId == null ? null : curriculum.topicById[x.topicId];
+    if (t != null) return t.name;
+    if (x.note.isNotEmpty) return x.note;
+    return pickSubject(x)?.fullName ?? 'Serbest çalışma';
+  }
+
+  /// Başlık ders adı değilse altına yazılacak ders adı.
+  String pickSubtitle(StudyPick x) {
+    final sb = pickSubject(x);
+    if (sb == null) return x.topicId == null && x.note.isEmpty ? 'Hangi ders olursa' : '';
+    final title = pickTitle(x);
+    return title == sb.fullName ? '' : sb.fullName;
+  }
+
+  /// Günün hedef üçlüsü (dakika).
+  ({int min, int target, int max}) get hourTargets {
+    final st = settings;
+    final target = st.dailyMinutes;
+    final mn = st.minMinutes.clamp(0, target);
+    final mx = st.maxMinutes < target ? target : st.maxMinutes;
+    return (min: mn, target: target, max: mx);
   }
 
   // -------------------------------------------------------------------------
@@ -1015,4 +1174,33 @@ class AppState extends ChangeNotifier {
     fn(settings);
     _changed();
   }
+}
+
+/// Bir seçime düşen kayıtların toplamı.
+class PickDone {
+  int minutes = 0, questions = 0, correct = 0, wrong = 0, count = 0;
+
+  void add(StudyLog l) {
+    minutes += l.minutes;
+    questions += l.questions;
+    correct += l.correct;
+    wrong += l.wrong;
+    count++;
+  }
+}
+
+class DayPickStats {
+  DayPickStats(this.byPick, this.unplanned, this.studied, this.planned);
+  final Map<String, PickDone> byPick;
+
+  /// Hiçbir seçime uymayan kayıtlar.
+  final PickDone unplanned;
+
+  /// Günün toplam çalışma süresi (tüm kayıtlar).
+  final int studied;
+
+  /// Seçimlere ayrılan toplam süre.
+  final int planned;
+
+  PickDone of(StudyPick x) => byPick[x.id] ?? PickDone();
 }

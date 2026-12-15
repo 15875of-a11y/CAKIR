@@ -105,6 +105,7 @@ Map<String, dynamic> mergeBackups(Map<String, dynamic> a, Map<String, dynamic> b
     'settings': settings,
     'progress': prog,
     'tasks': byId('tasks', doneWins),
+    'in': byId('in', (n, o) => n),
     'logs': byId('logs', (n, o) => n),
     'exams': byId('exams', (n, o) => n),
     'sx': byId('sx', (n, o) => n),

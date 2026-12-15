@@ -85,6 +85,9 @@ DayFlow buildDayFlow(AppState s, DateTime day) {
         ),
     for (final t in s.tasksOn(day))
       FlowTask(title: t.title, subtitle: t.subtitle, minutes: realisticMinutes(t, pace), task: t, done: t.done),
+    if (s.selfPlan)
+      for (final x in s.picksOn(day))
+        FlowTask(title: s.pickTitle(x), subtitle: s.pickSubtitle(x), minutes: x.minutes, done: s.pickDone(x)),
   ];
   // Yapılmamışlar önce yerleşsin, yapılanlar sona.
   queue.sort((a, b) => (a.done ? 1 : 0).compareTo(b.done ? 1 : 0));

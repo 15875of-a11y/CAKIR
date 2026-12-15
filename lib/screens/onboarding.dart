@@ -139,7 +139,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         ..dailyMinutes = daily
                         ..onboarded = true;
                     });
-                    s.generatePlan();
+                    if (!s.selfPlan) s.generatePlan();
                   },
                   child: const Text('Planımı oluştur'),
                 ),

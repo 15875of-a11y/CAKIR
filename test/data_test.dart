@@ -106,6 +106,77 @@ void main() {
     expect(s.statusOf(b.topicId!), TopicStatus.done);
   });
 
+  test('saat hedefi: sesle plan, günler, süre dağıtımı ve kayıtların seçimlere düşmesi', () {
+    final s = _state();
+    final now = DateTime(2026, 12, 15, 16); // Salı
+    final t0 = dayOf(now);
+    s.settings
+      ..dailyMinutes = 240
+      ..minMinutes = 120
+      ..maxMinutes = 360;
+
+    // Fiil cümle sonunda; gün sonraki cümleye taşınmaz; listede olmayan konu (türev) dersiyle tanınır.
+    final r = parseDictation(
+      'Bugün 1 saat türev, 30 dakika paragraf çalışacağım. Yarın 2 saat organik kimya yapacağım. '
+      'Perşembe 1,5 saat tarih olsun. Haftaya pazartesi edebiyat. Dün 40 soru çözdüm.',
+      s,
+      now: now,
+    );
+    final plans = r.plans;
+    expect(plans.map((e) => (daysBetween(t0, e.day!), e.subjectId, e.minutes)).toList(), [
+      (0, 'ayt-mat', 60),
+      (0, 'tyt-tur', 30),
+      (1, 'ayt-kim', 120),
+      (2, 'tyt-tar', 90),
+      (6, 'ayt-edb', 120), // süre söylenmedi: o günün boş saatinden (en çok 2 sa)
+    ]);
+    expect(plans.first.note, 'Türev');
+    expect(r.done.single.questions, 40);
+    expect(daysBetween(t0, r.done.single.day!), -1);
+
+    // Geçmiş anlatım plan sayılmaz; "Sesle planla"da fiilsiz cümle plandır.
+    expect(parseDictation('Trigonometriden 30 soru çözdüm', s, now: now).plans, isEmpty);
+    final pd = parseDictation('türev 1 saat, paragraf yarım saat', s, planDefault: true, now: now);
+    expect(pd.plans.map((e) => e.minutes), [60, 30]);
+
+    // Kaydedilen planlar güne yazılır, kayıtlar seçimlere dağılır.
+    applyDictation(s, parseDictation('Bugün 1 saat türev, 30 dakika paragraf çalışacağım. Bir de 1 saat serbest çalışacağım', s));
+    final today0 = today();
+    final picks = s.picksOn(today0);
+    expect(picks, hasLength(3));
+    expect(picks.last.free, true);
+    final mat = s.curriculum.subjectById['ayt-mat']!.topics.first;
+    s.addLog(StudyLog(id: 'a', date: DateTime.now(), topicId: mat.id, minutes: 40, questions: 20)); // ders eşleşir
+    s.addLog(StudyLog(id: 'b', date: DateTime.now(), subjectId: 'tyt-tur', minutes: 30, questions: 25)); // paragraf
+    s.addLog(StudyLog(id: 'c', date: DateTime.now(), subjectId: 'tyt-biy', minutes: 25)); // serbest seçime düşer
+    final st = s.pickStats(today0);
+    expect(st.of(picks[0]).minutes, 40);
+    expect(st.of(picks[1]).questions, 25);
+    expect(s.pickDone(picks[1], st), true);
+    expect(st.of(picks[2]).minutes, 25);
+    expect(st.unplanned.minutes, 0);
+    expect(st.studied, 95);
+    expect(st.planned, 150);
+    expect(gateOf(s).total, 3);
+    expect(gateOf(s).done, 1);
+
+    // Saat hedefi modunda otomatik görevler gizlenir, birikmez.
+    s.tasks.add(PlanTask(id: 'auto1', date: addDays(today0, -2), kind: TaskKind.study, title: 'x', minutes: 40));
+    expect(s.missedCount, 0);
+    s.settings.planMode = 1;
+    expect(s.missedCount, 1);
+    s.settings.planMode = 0;
+
+    // Seçimler yedeğe girer ve cihazlar arası birleşir.
+    final a = jsonDecode(jsonEncode(s.backupJson())) as Map<String, dynamic>;
+    final s2 = _state()..importBackup(jsonEncode(a));
+    expect(s2.picksOn(today0), hasLength(3));
+    final b = jsonDecode(jsonEncode(a)) as Map<String, dynamic>;
+    (b['in'] as List).add(StudyPick(id: 'diger', date: addDays(today0, 1), subjectId: 'tyt-fiz', minutes: 45).toJson());
+    final m = mergeBackups(a, b);
+    expect((m['in'] as List).length, 4);
+  });
+
   test('bugün yaptıkların: plan dışı kayıt bugüne yazılır, görev bitmeden ilerleme sayılır', () {
     final s = _state();
     final topic = s.curriculum.topicById.values.first;
@@ -500,6 +571,7 @@ Felsefe | Performans 1 | 15.01.2027 | -''')) {
 
   test('biriken görevler günlere bölünür', () {
     final s = _state();
+    s.settings.planMode = 1; // otomatik plan modu
     final t0 = today();
     for (var i = 0; i < 6; i++) {
       s.tasks.add(PlanTask(id: 'm$i', date: addDays(t0, -1 - i), kind: TaskKind.study, title: 'g$i', subjectId: 'ayt-mat', minutes: 40));

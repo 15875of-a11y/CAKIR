@@ -48,7 +48,7 @@ Backlog backlogOf(AppState s) {
   final t0 = today();
   final missed = [
     for (final t in s.tasks)
-      if (!t.done && t.date.isBefore(t0) && t.kind != TaskKind.exam) t,
+      if (!t.done && t.date.isBefore(t0) && t.kind != TaskKind.exam && s.taskVisible(t)) t,
   ]..sort((a, b) => a.date.compareTo(b.date));
   return Backlog(
     missed: missed,

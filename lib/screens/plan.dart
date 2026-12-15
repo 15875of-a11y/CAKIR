@@ -6,6 +6,7 @@ import '../theme.dart';
 import '../util.dart';
 import '../widgets/common.dart';
 import '../widgets/task_tile.dart';
+import 'day_hours.dart';
 
 class PlanScreen extends StatefulWidget {
   const PlanScreen({super.key});
@@ -27,12 +28,14 @@ class _PlanScreenState extends State<PlanScreen> {
     final dayTasks = s.tasksOn(selected);
     final total = dayTasks.fold<int>(0, (a, t) => a + t.minutes);
     final done = dayTasks.where((t) => t.done).length;
+    final self = s.selfPlan;
+    final h = s.hourTargets;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
       floatingActionButton: FloatingActionButton(
-        onPressed: () => showAddTaskSheet(context, selected),
-        tooltip: 'Görev ekle',
+        onPressed: () => self ? showPickSheet(context, day: selected) : showAddTaskSheet(context, selected),
+        tooltip: self ? 'Çalışma ekle' : 'Görev ekle',
         child: const Icon(Icons.add_rounded, size: 28),
       ),
       body: SafeArea(
@@ -46,17 +49,27 @@ class _PlanScreenState extends State<PlanScreen> {
                 Row(
                   children: [
                     Expanded(child: Text('Ajanda', style: Theme.of(context).textTheme.headlineMedium)),
-                    TextButton.icon(
-                      onPressed: () => _regenerate(context),
-                      icon: const Icon(Icons.auto_awesome_rounded, size: 18),
-                      label: const Text('Planı yenile'),
-                    ),
+                    if (self)
+                      TextButton.icon(
+                        onPressed: () => showHourTargetsSheet(context),
+                        icon: const Icon(Icons.timer_outlined, size: 18),
+                        label: Text('Günde ${fmtMinutes(h.target)}'),
+                      )
+                    else
+                      TextButton.icon(
+                        onPressed: () => _regenerate(context),
+                        icon: const Icon(Icons.auto_awesome_rounded, size: 18),
+                        label: const Text('Planı yenile'),
+                      ),
                   ],
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Karma plan: her gün farklı dersler, sıralı konular, araya karma çalışmalar ve tekrarlar.',
-                  style: TextStyle(color: p.muted, fontSize: 13),
+                  self
+                      ? 'Hangi gün ne çalışacağına sen karar ver: güne dokun, söyle ya da ekle. '
+                            'Yapılmayan birikmez; istersen başka güne taşırsın.'
+                      : 'Karma plan: her gün farklı dersler, sıralı konular, araya karma çalışmalar ve tekrarlar.',
+                  style: TextStyle(color: p.muted, fontSize: 13, height: 1.35),
                 ),
                 const SizedBox(height: 16),
                 _WeekStrip(
@@ -79,13 +92,19 @@ class _PlanScreenState extends State<PlanScreen> {
                         style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
                       ),
                     ),
-                    if (dayTasks.isNotEmpty)
+                    if (dayTasks.isNotEmpty && !self)
                       Text('$done/${dayTasks.length} • ${fmtMinutes(total)}',
                           style: TextStyle(color: p.muted, fontWeight: FontWeight.w700, fontSize: 12.5)),
                   ],
                 ),
-                const SizedBox(height: 4),
-                if (dayTasks.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                if (self) ...[
+                  DayHoursCard(key: ValueKey(selected), day: selected),
+                  if (dayTasks.isNotEmpty) ...[
+                    const SectionTitle('Görevler'),
+                    for (final t in dayTasks) TaskTile(task: t),
+                  ],
+                ] else if (dayTasks.isNotEmpty) ...[
                   _LoadBar(minutes: total, budget: s.settings.dailyMinutes),
                   const SizedBox(height: 14),
                   for (final t in dayTasks) TaskTile(task: t),
@@ -209,6 +228,13 @@ class _WeekStrip extends StatelessWidget {
                     final ts = s.tasksOn(d);
                     final allDone = ts.isNotEmpty && ts.every((t) => t.done);
                     final hasExam = ts.any((t) => t.kind == TaskKind.exam);
+                    final self = s.selfPlan;
+                    final target = s.hourTargets.target;
+                    final past = !d.isAfter(t0);
+                    final st = self ? s.pickStats(d) : null;
+                    final fill = st == null || target == 0
+                        ? 0.0
+                        : ((past ? st.studied : st.planned) / target).clamp(0.0, 1.0);
                     return GestureDetector(
                       onTap: () {
                         HapticFeedback.selectionClick();
@@ -242,6 +268,30 @@ class _WeekStrip extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 5),
+                            if (self)
+                              Container(
+                                width: 22,
+                                height: 4,
+                                decoration: BoxDecoration(
+                                  color: sel ? p.accentInk.withValues(alpha: 0.25) : p.border,
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                                alignment: Alignment.centerLeft,
+                                child: FractionallySizedBox(
+                                  widthFactor: fill,
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      color: sel
+                                          ? p.accentInk
+                                          : past
+                                          ? (fill >= 1 ? p.success : p.accent)
+                                          : p.accent.withValues(alpha: 0.55),
+                                      borderRadius: BorderRadius.circular(4),
+                                    ),
+                                  ),
+                                ),
+                              )
+                            else
                             Container(
                               width: 6,
                               height: 6,

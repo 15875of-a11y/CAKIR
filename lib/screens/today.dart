@@ -18,6 +18,7 @@ import '../widgets/level.dart';
 import 'level_scan.dart';
 import 'must_do.dart';
 import 'today_log.dart';
+import 'day_hours.dart';
 
 class TodayScreen extends StatelessWidget {
   const TodayScreen({super.key});
@@ -98,11 +99,22 @@ class TodayScreen extends StatelessWidget {
                   const SliverToBoxAdapter(child: AutoTrackCard()),
                   pad(top: 16, const TodayHero()),
                   pad(const MustDoCard()),
+                  if (s.selfPlan) ...[
+                    const SliverPadding(
+                      padding: EdgeInsets.symmetric(horizontal: 18),
+                      sliver: SliverToBoxAdapter(child: SectionTitle('Bugünün saati')),
+                    ),
+                    SliverPadding(
+                      padding: const EdgeInsets.symmetric(horizontal: 18),
+                      sliver: SliverToBoxAdapter(child: DayHoursCard(day: t0)),
+                    ),
+                  ],
+                  if (!s.selfPlan || todays.isNotEmpty)
                   SliverPadding(
                     padding: const EdgeInsets.symmetric(horizontal: 18),
                     sliver: SliverToBoxAdapter(
                       child: SectionTitle(
-                        'Bugünün planı',
+                        s.selfPlan ? 'Görevler' : 'Bugünün planı',
                         trailing: todays.isEmpty
                             ? null
                             : Text(
@@ -112,7 +124,7 @@ class TodayScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (todays.isEmpty)
+                  if (todays.isEmpty && !s.selfPlan)
                     SliverPadding(
                       padding: const EdgeInsets.symmetric(horizontal: 18),
                       sliver: SliverToBoxAdapter(
@@ -189,8 +201,21 @@ class TodayHero extends StatelessWidget {
     final t0 = today();
     final todays = s.tasksOn(t0);
     final done = todays.where((t) => t.done).length;
-    final v = todays.isEmpty ? 0.0 : done / todays.length;
-    final tt = s.totalsBetween(t0, t0);
+    final tt0 = s.totalsBetween(t0, t0);
+    final tt = (minutes: tt0.minutes + s.liveMinutes(t0), questions: tt0.questions);
+    final self = s.selfPlan;
+    final h = s.hourTargets;
+    final v = self ? (h.target == 0 ? 0.0 : tt.minutes / h.target) : (todays.isEmpty ? 0.0 : done / todays.length);
+    final ringColor = self
+        ? (tt.minutes >= h.max
+              ? p.danger
+              : tt.minutes >= h.target
+              ? p.success
+              : tt.minutes >= h.min
+              ? p.accent
+              : const Color(0xFFF59E0B))
+        : (v >= 1 ? p.success : p.accent);
+    final left = h.target - tt.minutes;
     final wq = weekQuestions(s);
     final days = daysBetween(t0, dayOf(s.settings.examDate));
 
@@ -248,16 +273,16 @@ class TodayHero extends StatelessWidget {
                 value: v,
                 size: 74,
                 stroke: 7,
-                color: v >= 1 ? p.success : p.accent,
+                color: ringColor,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      todays.isEmpty ? '—' : '$done/${todays.length}',
+                      self ? '${tt.minutes ~/ 60}:${(tt.minutes % 60).toString().padLeft(2, '0')}' : (todays.isEmpty ? '—' : '$done/${todays.length}'),
                       style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
                     ),
                     Text(
-                      'görev',
+                      self ? '/ ${fmtMinutes(h.target)}' : 'görev',
                       style: TextStyle(color: p.muted, fontSize: 10.5, fontWeight: FontWeight.w600),
                     ),
                   ],
@@ -266,7 +291,9 @@ class TodayHero extends StatelessWidget {
               const SizedBox(width: 16),
               stat(fmtInt(tt.questions), 'bugün soru', p.info),
               const SizedBox(width: 8),
-              stat(tt.minutes == 0 ? '0 dk' : fmtMinutes(tt.minutes), 'bugün süre', p.success),
+              self
+                  ? stat(left > 0 ? fmtMinutes(left) : '✓', left > 0 ? 'hedefe kalan' : 'hedef tamam', left > 0 ? p.text : p.success)
+                  : stat(tt.minutes == 0 ? '0 dk' : fmtMinutes(tt.minutes), 'bugün süre', p.success),
               const SizedBox(width: 8),
               stat('${fmtInt(wq.total)}/${fmtInt(wq.target)}', 'hafta soru', p.text),
             ],

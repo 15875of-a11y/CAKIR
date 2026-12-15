@@ -12,6 +12,7 @@ import 'routine_screen.dart';
 import '../goal.dart' show fmtRank;
 import 'goal_screen.dart' show openGoalScreen;
 import 'lock_screen.dart' show lockSummary, openLockScreen;
+import 'day_hours.dart' show showHourTargetsSheet;
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -110,20 +111,36 @@ class SettingsScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              const SectionTitle('Plan kuralları'),
+              const SectionTitle('Çalışma saati'),
               Panel(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Column(
+                  children: [
+                    _Item(
+                      icon: Icons.timer_outlined,
+                      title: 'Günlük saat hedefi',
+                      value: '${fmtMinutes(st.dailyMinutes)} • min ${fmtMinutes(s.hourTargets.min)} • max ${fmtMinutes(s.hourTargets.max)}',
+                      onTap: () => showHourTargetsSheet(context),
+                    ),
+                    SwitchListTile(
+                      secondary: const Icon(Icons.record_voice_over_rounded),
+                      title: const Text('Ne çalışacağımı ben seçerim'),
+                      subtitle: Text(
+                        st.planMode == 0
+                            ? 'Uygulama konu atamaz; gün gün sen seçersin (sesle de). Biriken iş yok.'
+                            : 'Kapalı: ÇAKIR otomatik plan dağıtır.',
+                      ),
+                      value: st.planMode == 0,
+                      onChanged: (v) => s.updateSettings((x) => x.planMode = v ? 0 : 1),
+                    ),
+                  ],
+                ),
+              ),
+              if (st.planMode == 1) const SectionTitle('Otomatik plan kuralları'),
+              if (st.planMode == 1) Panel(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _SliderRow(
-                      label: 'Günlük çalışma (program boşsa)',
-                      value: st.dailyMinutes,
-                      min: 60,
-                      max: 600,
-                      step: 30,
-                      format: fmtMinutes,
-                      onChanged: (v) => s.updateSettings((x) => x.dailyMinutes = v),
-                    ),
                     _SliderRow(
                       label: 'Karma çalışma sıklığı',
                       value: st.mixEvery,

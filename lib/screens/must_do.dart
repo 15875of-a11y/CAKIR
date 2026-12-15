@@ -13,6 +13,7 @@ import 'goal_screen.dart' show atlasNetsFor, openGoalScreen;
 import 'school_screen.dart' show openSchoolScreen;
 import 'tablet_shell.dart' show BacklogCard;
 import 'level_scan.dart' show openLevelScan;
+import 'today_log.dart' show showDictationSheet;
 
 /// Önem sırası: 0 acil (kırmızı), 1 önemli (turuncu), 2 bilgi.
 class MustItem {
@@ -29,9 +30,52 @@ List<MustItem> mustDoItems(AppState s, {DateTime? now}) {
   final t0 = dayOf(n);
   final out = <MustItem>[];
 
+  // Saat hedefi: bugün ne kadar çalıştın, plan yaptın mı.
+  if (s.selfPlan) {
+    final h = s.hourTargets;
+    final st = s.pickStats(t0);
+    final done = st.studied + s.liveMinutes(t0);
+    if (st.planned == 0 && done < h.target) {
+      out.add(
+        MustItem(
+          1,
+          Icons.record_voice_over_rounded,
+          'Bugün ne çalışacağını seçmedin',
+          'Hedefin ${fmtMinutes(h.target)}. Söyle yeter: "bugün 1 saat türev, 1 saat paragraf…"',
+          onTap: (c) => showDictationSheet(c, plan: true),
+        ),
+      );
+    } else if (st.planned > h.max) {
+      out.add(
+        MustItem(
+          1,
+          Icons.warning_amber_rounded,
+          'Planın max\'ı aşıyor',
+          'Planladığın ${fmtMinutes(st.planned)} > max ${fmtMinutes(h.max)}. Birini başka güne taşı.',
+        ),
+      );
+    }
+    if (done >= h.max) {
+      out.add(MustItem(2, Icons.bedtime_rounded, 'Maksimuma ulaştın', 'Bugünlük yeter; dinlen, yarın taze başla.'));
+    } else if (done >= h.target) {
+      out.add(MustItem(2, Icons.check_circle_rounded, 'Bugünün hedefi tamam 🎉', '${fmtMinutes(done)} çalıştın. Helal.'));
+    } else if (done < h.min) {
+      out.add(
+        MustItem(
+          n.hour >= 19 ? 0 : 1,
+          Icons.hourglass_bottom_rounded,
+          'Minimuma ${fmtMinutes(h.min - done)} kaldı',
+          done == 0
+              ? 'Bugün en az ${fmtMinutes(h.min)} demiştin. Kronometreyi başlat, gerisi gelir.'
+              : '${fmtMinutes(done)} çalıştın; en az ${fmtMinutes(h.min)} demiştin.',
+        ),
+      );
+    }
+  }
+
   // Bugünün görevleri ve ödevleri
   final g = gateOf(s);
-  if (g.total > 0 || g.homeworkLeft > 0) {
+  if (!s.selfPlan && (g.total > 0 || g.homeworkLeft > 0)) {
     out.add(
       g.open
           ? MustItem(
@@ -211,6 +255,9 @@ class _MustDoCardState extends State<MustDoCard> {
     final items = mustDoItems(s);
     final g = gateOf(s);
     if (items.isEmpty) return const SizedBox.shrink();
+    final self = s.selfPlan;
+    final h = s.hourTargets;
+    final studied = s.totalsBetween(today(), today()).minutes + s.liveMinutes(today());
     Color col(int l) => switch (l) {
       0 => p.danger,
       1 => const Color(0xFFF59E0B),
@@ -230,7 +277,7 @@ class _MustDoCardState extends State<MustDoCard> {
                 const Expanded(
                   child: Text('Yapman gerekenler', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5)),
                 ),
-                if (g.total > 0)
+                if (!self && g.total > 0)
                   Text(
                     '${g.done}/${g.total}',
                     style: TextStyle(color: p.muted, fontWeight: FontWeight.w700, fontSize: 12.5),
@@ -238,11 +285,18 @@ class _MustDoCardState extends State<MustDoCard> {
               ],
             ),
           ),
-          if (g.total > 0) ...[
+          if (!self && g.total > 0) ...[
             const SizedBox(height: 8),
             Padding(
               padding: const EdgeInsets.only(right: 8),
               child: Bar(value: g.progress, color: g.open ? p.success : p.accent),
+            ),
+          ],
+          if (self && h.target > 0) ...[
+            const SizedBox(height: 8),
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: Bar(value: studied / h.target, color: studied >= h.target ? p.success : p.accent),
             ),
           ],
           const SizedBox(height: 6),

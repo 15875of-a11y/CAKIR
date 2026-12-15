@@ -233,7 +233,8 @@ class WeakTopicsCard extends StatelessWidget {
                         ],
                       ),
                     ),
-                    s.tasksOn(t0).any((x) => x.topicIds.contains(w.topic.id))
+                    (s.tasksOn(t0).any((x) => x.topicIds.contains(w.topic.id)) ||
+                            s.picksOn(t0).any((x) => x.topicId == w.topic.id))
                         ? Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 12),
                             child: Icon(Icons.check_rounded, color: p.success, size: 20),
@@ -241,6 +242,11 @@ class WeakTopicsCard extends StatelessWidget {
                         : TextButton(
                             onPressed: () {
                               HapticFeedback.lightImpact();
+                              if (s.selfPlan) {
+                                s.addPick(StudyPick(id: newId(), date: t0, subjectId: w.topic.subject.id, topicId: w.topic.id, minutes: 45));
+                                toast(context, 'Bugüne 45 dk eklendi');
+                                return;
+                              }
                               s.addTask(
                                 PlanTask(
                                   id: newId(),

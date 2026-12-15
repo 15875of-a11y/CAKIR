@@ -489,6 +489,63 @@ class PlanTask {
       };
 }
 
+/// Senin seçtiğin çalışma: "bugün 1 saat türev", "cuma 2 saat organik kimya".
+/// Uygulama atamaz; sen koyarsın. O günün kayıtları (sesle/elle/kronometre) bunu doldurur.
+class StudyPick {
+  StudyPick({
+    required this.id,
+    required this.date,
+    this.subjectId,
+    this.topicId,
+    this.minutes = 60,
+    this.note = '',
+    this.runStart,
+    this.closed = false,
+  });
+
+  final String id;
+  DateTime date;
+  String? subjectId;
+  String? topicId;
+
+  /// Ayırmak istediğin süre (dakika).
+  int minutes;
+
+  /// Kitap/sayfa gibi kısa not.
+  String note;
+
+  /// Çalışan kronometrenin başlangıcı (null: durdu).
+  DateTime? runStart;
+
+  /// Elle "tamam" dendi.
+  bool closed;
+
+  bool get running => runStart != null;
+  bool get free => subjectId == null && topicId == null;
+
+  factory StudyPick.fromJson(Map<String, dynamic> j) => StudyPick(
+        id: j['id'] as String,
+        date: DateTime.parse(j['d'] as String),
+        subjectId: j['sb'] as String?,
+        topicId: j['t'] as String?,
+        minutes: (j['m'] ?? 60) as int,
+        note: (j['n'] ?? '') as String,
+        runStart: j['rs'] == null ? null : DateTime.tryParse(j['rs'] as String),
+        closed: (j['ok'] ?? false) as bool,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'd': date.toIso8601String(),
+        if (subjectId != null) 'sb': subjectId,
+        if (topicId != null) 't': topicId,
+        'm': minutes,
+        if (note.isNotEmpty) 'n': note,
+        if (runStart != null) 'rs': runStart!.toIso8601String(),
+        if (closed) 'ok': true,
+      };
+}
+
 /// Denemedeki bir bölüm (ör. TYT Türkçe 40 soru).
 class ExamSection {
   const ExamSection(this.key, this.name, this.count);
@@ -630,6 +687,9 @@ class Settings {
     this.field = 'SAY',
     DateTime? examDate,
     this.dailyMinutes = 240,
+    this.minMinutes = 120,
+    this.maxMinutes = 360,
+    this.planMode = 0,
     this.examWeekday = DateTime.sunday,
     this.mixEvery = 3,
     this.planDays = 7,
@@ -651,7 +711,18 @@ class Settings {
   String name;
   String field; // SAY | EA | SÖZ | DİL
   DateTime examDate;
+
+  /// Günlük çalışma hedefi (optimum, dakika).
   int dailyMinutes;
+
+  /// Günlük alt sınır: bunun altı "eksik gün".
+  int minMinutes;
+
+  /// Günlük üst sınır: bundan fazlası verimsiz, dinlen.
+  int maxMinutes;
+
+  /// 0: saat hedefi — ne çalışacağını sen seçersin. 1: otomatik plan (ÇAKIR görev dağıtır).
+  int planMode;
   int examWeekday;
   int mixEvery;
   int planDays;
@@ -690,6 +761,9 @@ class Settings {
         field: (j['field'] ?? 'SAY') as String,
         examDate: _date(j['examDate']),
         dailyMinutes: (j['dailyMinutes'] ?? 240) as int,
+        minMinutes: (j['mn'] ?? 120) as int,
+        maxMinutes: (j['mx'] ?? 360) as int,
+        planMode: (j['pm'] ?? 0) as int,
         examWeekday: (j['examWeekday'] ?? DateTime.sunday) as int,
         mixEvery: (j['mixEvery'] ?? 3) as int,
         planDays: (j['planDays'] ?? 7) as int,
@@ -714,6 +788,9 @@ class Settings {
         'field': field,
         'examDate': examDate.toIso8601String(),
         'dailyMinutes': dailyMinutes,
+        'mn': minMinutes,
+        'mx': maxMinutes,
+        'pm': planMode,
         'examWeekday': examWeekday,
         'mixEvery': mixEvery,
         'planDays': planDays,
