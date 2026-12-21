@@ -137,6 +137,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         ..field = field
                         ..examDate = examDate
                         ..dailyMinutes = daily
+                        ..startDate = today()
                         ..onboarded = true;
                     });
                     if (!s.selfPlan) s.generatePlan();

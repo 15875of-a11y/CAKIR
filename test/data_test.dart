@@ -679,4 +679,55 @@ Felsefe | Performans 1 | 15.01.2027 | -''')) {
     final m3 = mergeBackups(phone.backupJson(), a);
     expect((m3['logs'] as List).any((l) => l['id'] == 'log-tablet'), isFalse);
   });
+
+  test('yeni başlangıç: veriler kalır, biriken görevler silinir, program bugünden kurulur', () {
+    final s = _state();
+    final t0 = today();
+    final topic = s.curriculum.exams.first.subjects[1].topics.first;
+    s.setLevel(topic.id, 2);
+    s.addLog(StudyLog(id: 'eski', date: addDays(t0, -3), subjectId: 'tyt-mat', minutes: 50, questions: 30));
+    s.addLog(StudyLog(id: 'dun', date: addDays(t0, -1), subjectId: 'tyt-mat', minutes: 30));
+    s.tasks.addAll([
+      PlanTask(id: 'bitti', date: addDays(t0, -2), kind: TaskKind.study, title: 'a', minutes: 40, done: true),
+      PlanTask(id: 'kaldi', date: addDays(t0, -2), kind: TaskKind.study, title: 'b', minutes: 40),
+      PlanTask(id: 'elle', date: addDays(t0, -1), kind: TaskKind.custom, title: 'c', minutes: 20, auto: false),
+      PlanTask(id: 'ileri', date: addDays(t0, 2), kind: TaskKind.custom, title: 'd', minutes: 20, auto: false),
+      PlanTask(id: 'oto', date: addDays(t0, 1), kind: TaskKind.study, title: 'e', minutes: 40),
+    ]);
+    expect(s.streak, 3);
+    expect(s.programDay, 0);
+
+    final n = s.freshStart();
+    expect(n, greaterThan(0));
+    expect(s.selfPlan, isFalse);
+    expect(s.programDay, 1);
+    final ids = s.tasks.map((t) => t.id).toSet();
+    expect(ids.containsAll(['bitti', 'ileri']), isTrue);
+    expect(ids.intersection({'kaldi', 'elle', 'oto'}), isEmpty);
+    expect(s.deleted.containsKey('kaldi'), isTrue);
+    expect(s.missedCount, 0);
+    expect(s.tasksOn(t0), isNotEmpty);
+    // Veriler yerinde; seri bugünden sayılır.
+    expect(s.logs, hasLength(2));
+    expect(s.progress[topic.id]!.level, 2);
+    expect(s.streak, 0);
+
+    // Başlangıçtan önceki bir görev (örneğin başka cihazdan) birikmiş sayılmaz.
+    s.tasks.add(PlanTask(id: 'eskicihaz', date: addDays(t0, -4), kind: TaskKind.study, title: 'x', minutes: 30));
+    expect(s.missedCount, 0);
+
+    // Günlük saat hedefi küçülünce plan da küçülür.
+    int planned(AppState x) => x.tasks.where((t) => t.auto && !t.done && t.kind != TaskKind.exam).fold(0, (a, t) => a + t.minutes);
+    final big = planned(s);
+    s.settings.dailyMinutes = 60;
+    s.freshStart();
+    expect(planned(s), lessThan(big));
+
+    // Başlangıç günü yedekte saklanır ve cihazlar arasında kaybolmaz.
+    final a = s.backupJson();
+    final s2 = _state()..importBackup(jsonEncode(a));
+    expect(s2.settings.startDate, t0);
+    final old = _state().backupJson()..['savedAt'] = DateTime.now().add(const Duration(minutes: 1)).toIso8601String();
+    expect((mergeBackups(old, a)['settings'] as Map)['sd'], isNotNull);
+  });
 }

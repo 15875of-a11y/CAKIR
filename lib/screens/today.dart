@@ -19,6 +19,7 @@ import 'level_scan.dart';
 import 'must_do.dart';
 import 'today_log.dart';
 import 'day_hours.dart';
+import 'fresh_start.dart';
 
 class TodayScreen extends StatelessWidget {
   const TodayScreen({super.key});
@@ -65,7 +66,9 @@ class TodayScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                fmtDayLong(t0).toUpperCase(),
+                                s.programDay > 0
+                                    ? '${fmtDayLong(t0).toUpperCase()} • ${s.programDay}. GÜN'
+                                    : fmtDayLong(t0).toUpperCase(),
                                 style: TextStyle(
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.w800,
@@ -97,6 +100,7 @@ class TodayScreen extends StatelessWidget {
                   ),
                   const SliverToBoxAdapter(child: InboxCard()),
                   const SliverToBoxAdapter(child: AutoTrackCard()),
+                  if (s.settings.startDate == null) pad(top: 16, const FreshStartCard()),
                   pad(top: 16, const TodayHero()),
                   pad(const MustDoCard()),
                   if (s.selfPlan) ...[

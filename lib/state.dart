@@ -731,7 +731,9 @@ class AppState extends ChangeNotifier {
   }
 
   /// Arka arkaya çalışma yapılan gün sayısı (bugün veya dünden geriye).
+  /// Program başlangıcı varsa ondan önceki günler sayılmaz.
   int get streak {
+    final sd = settings.startDate;
     final days = <DateTime>{
       for (final l in logs) dayOf(l.date),
       for (final t in tasks)
@@ -740,7 +742,7 @@ class AppState extends ChangeNotifier {
     var d = today();
     if (!days.contains(d)) d = addDays(d, -1);
     var n = 0;
-    while (days.contains(d)) {
+    while (days.contains(d) && (sd == null || !d.isBefore(dayOf(sd)))) {
       n++;
       d = addDays(d, -1);
     }
@@ -756,6 +758,46 @@ class AppState extends ChangeNotifier {
 
   /// Bu modda görünen görev mi (saat hedefi modunda otomatik görevler gizli).
   bool taskVisible(PlanTask t) => !(selfPlan && t.auto);
+
+  /// Programın kaçıncı günü (başlangıç günü 1). Başlangıç yoksa 0.
+  int get programDay {
+    final sd = settings.startDate;
+    if (sd == null) return 0;
+    final d = daysBetween(dayOf(sd), today());
+    return d < 0 ? 0 : d + 1;
+  }
+
+  /// Geçmiş bir günden kalmış, yapılmamış görev mi. Program başlangıcından önceki görevler sayılmaz.
+  bool isMissed(PlanTask t, [DateTime? day]) {
+    final t0 = day ?? today();
+    final sd = settings.startDate;
+    return !t.done &&
+        t.date.isBefore(t0) &&
+        t.kind != TaskKind.exam &&
+        taskVisible(t) &&
+        (sd == null || !t.date.isBefore(dayOf(sd)));
+  }
+
+  /// "Her şeye bugün başla": çalışma kayıtları, konu seviyeleri, denemeler, okul notları,
+  /// ödevler ve haftalık program kalır. Bitmemiş otomatik görevler ve geçmişten biriken
+  /// görevler silinir; program bugünden başlar ve ÇAKIR her güne ne yapacağını dağıtır.
+  /// Oluşturulan görev sayısını döner.
+  int freshStart({bool program = true}) {
+    final t0 = today();
+    final drop = <String>{
+      for (final t in tasks)
+        if (!t.done && (t.auto || t.date.isBefore(t0))) t.id,
+    };
+    _forget(drop);
+    tasks.removeWhere((t) => drop.contains(t.id));
+    settings.startDate = t0;
+    if (program) settings.planMode = 1;
+    final created = settings.planMode == 1 ? Planner(this).build(t0, settings.planDays) : <PlanTask>[];
+    tasks.addAll(created);
+    _emit('fresh_start', {'removed': drop.length, 'created': created.length});
+    _changed();
+    return created.length;
+  }
 
   List<PlanTask> tasksOn(DateTime day) {
     final list = [
@@ -871,7 +913,7 @@ class AppState extends ChangeNotifier {
     final t0 = today();
     var n = 0;
     for (final t in tasks) {
-      if (!t.done && t.date.isBefore(t0) && t.kind != TaskKind.exam && taskVisible(t)) {
+      if (isMissed(t, t0)) {
         t.date = t0;
         n++;
       }
@@ -895,7 +937,7 @@ class AppState extends ChangeNotifier {
 
   int get missedCount {
     final t0 = today();
-    return tasks.where((t) => !t.done && t.date.isBefore(t0) && t.kind != TaskKind.exam && taskVisible(t)).length;
+    return tasks.where((t) => isMissed(t, t0)).length;
   }
 
   // -------------------------------------------------------------------------

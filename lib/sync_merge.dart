@@ -98,6 +98,9 @@ Map<String, dynamic> mergeBackups(Map<String, dynamic> a, Map<String, dynamic> b
   final sa = DateTime.tryParse('${settings['sitAt'] ?? ''}'), sb = DateTime.tryParse('${os['sitAt'] ?? ''}');
   if (sb != null && (sa == null || sb.isAfter(sa))) settings['sitAt'] = os['sitAt'];
   if (os['onboarded'] == true) settings['onboarded'] = true;
+  // Program başlangıcı: en son "bugün başla" denilen gün geçerli.
+  final da = DateTime.tryParse('${settings['sd'] ?? ''}'), db = DateTime.tryParse('${os['sd'] ?? ''}');
+  if (db != null && (da == null || db.isAfter(da))) settings['sd'] = os['sd'];
 
   final out = <String, dynamic>{
     ...older,

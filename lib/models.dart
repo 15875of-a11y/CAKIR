@@ -704,6 +704,7 @@ class Settings {
     this.alarmOn = false,
     Map<int, int>? alarmTimes,
     this.sitAt,
+    this.startDate,
   })  : life = life ?? LifeHabits(),
         alarmTimes = alarmTimes ?? {},
         examDate = examDate ?? DateTime(2028, 6, 17, 10, 15);
@@ -756,6 +757,9 @@ class Settings {
   /// En son "oturdum" denilen an.
   DateTime? sitAt;
 
+  /// Programın başladığı gün ("Her şeye bugün başla"). Seri ve biriken işler bu günden sayılır.
+  DateTime? startDate;
+
   factory Settings.fromJson(Map<String, dynamic> j) => Settings(
         name: (j['name'] ?? '') as String,
         field: (j['field'] ?? 'SAY') as String,
@@ -781,6 +785,7 @@ class Settings {
             int.parse(e.key): e.value as int,
         },
         sitAt: _date(j['sitAt']),
+        startDate: _date(j['sd']),
       );
 
   Map<String, dynamic> toJson() => {
@@ -805,6 +810,7 @@ class Settings {
         'alarmOn': alarmOn,
         if (alarmTimes.isNotEmpty) 'alarms': {for (final e in alarmTimes.entries) '${e.key}': e.value},
         if (sitAt != null) 'sitAt': sitAt!.toIso8601String(),
+        if (startDate != null) 'sd': startDate!.toIso8601String(),
       };
 }
 

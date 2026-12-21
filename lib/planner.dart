@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'models.dart';
 import 'pace.dart';
 import 'routine.dart';
@@ -89,7 +91,9 @@ class Planner {
       final day = addDays(from, i);
       // Haftalık programdaki kütüphane/ev blokları; ödevlerin günlük payı düşülür.
       // Kişisel hız: görevler genelde planın %20 fazlası sürüyorsa güne %20 az iş koy.
-      var budget = ((studyBudgetOn(state, day) - homeworkMinutesOn(state, day)) / pace).round();
+      // Günlük saat hedefinden (optimum) fazlası planlanmaz.
+      final room = math.min(studyBudgetOn(state, day), s.dailyMinutes);
+      var budget = ((room - homeworkMinutesOn(state, day)) / pace).round();
       final existing = state.tasks.where((t) => sameDay(t.date, day)).toList();
       budget -= existing.fold<int>(0, (a, t) => a + t.minutes);
 

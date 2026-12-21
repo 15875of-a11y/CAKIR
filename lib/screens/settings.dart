@@ -13,6 +13,7 @@ import '../goal.dart' show fmtRank;
 import 'goal_screen.dart' show openGoalScreen;
 import 'lock_screen.dart' show lockSummary, openLockScreen;
 import 'day_hours.dart' show showHourTargetsSheet;
+import 'fresh_start.dart' show confirmFreshStart;
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -132,6 +133,14 @@ class SettingsScreen extends StatelessWidget {
                       ),
                       value: st.planMode == 0,
                       onChanged: (v) => s.updateSettings((x) => x.planMode = v ? 0 : 1),
+                    ),
+                    _Item(
+                      icon: Icons.rocket_launch_rounded,
+                      title: 'Bugünden yeniden başla',
+                      value: st.startDate == null
+                          ? 'Başlangıç günü yok • verilerin kalır, biriken görevler silinir'
+                          : 'Başlangıç ${fmtDate(st.startDate!)} • bugün ${s.programDay}. gün',
+                      onTap: () => confirmFreshStart(context),
                     ),
                   ],
                 ),
