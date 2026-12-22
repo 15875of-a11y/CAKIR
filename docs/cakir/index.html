@@ -107,36 +107,125 @@
   </script>
   <script>
     // Dikte: tarayıcının konuşma tanıması (Safari/Chrome). Desteklenmezse klavyedeki mikrofon kullanılır.
+    // iPhone'da tanıma susunca kendiliğinden kapanır: sen durdurana kadar sessizce yeniden başlar,
+    // söylediklerin birikir. Safari'nin aynı cümleyi iki kez vermesi ayıklanır.
     (function () {
       var R = window.SpeechRecognition || window.webkitSpeechRecognition;
-      var rec = null, finalText = '';
+      var rec = null, want = false, kept = '', silent = 0, onText = null, onEnd = null;
+      function low(t) { return t.toLocaleLowerCase('tr-TR'); }
+      function join(a, b) { a = a.trim(); b = b.trim(); return !a ? b : !b ? a : a + ' ' + b; }
+      // Oturumdaki tüm sonuçlar baştan okunur (resultIndex'e güvenilmez); tekrar edenler atılır.
+      function textOf(results) {
+        var segs = [];
+        for (var i = 0; i < results.length; i++) {
+          var t = ((results[i][0] && results[i][0].transcript) || '').trim();
+          if (!t) continue;
+          var last = segs.length ? segs[segs.length - 1] : null;
+          if (last !== null && low(t).indexOf(low(last)) === 0) segs[segs.length - 1] = t;
+          else if (last !== null && low(last).indexOf(low(t)) >= 0) continue;
+          else segs.push(t);
+        }
+        return segs.join(' ');
+      }
+      function finish(err) {
+        want = false;
+        var cb = onEnd; onEnd = null;
+        if (cb) cb(err || '');
+      }
+      function begin() {
+        var r = new R();
+        rec = r;
+        var cur = '';
+        r.lang = 'tr-TR';
+        r.continuous = true;
+        r.interimResults = true;
+        r.maxAlternatives = 1;
+        r.onresult = function (ev) {
+          cur = textOf(ev.results);
+          if (cur) silent = 0;
+          if (onText) onText(join(kept, cur));
+        };
+        r.onerror = function (ev) {
+          var e = String(ev.error || 'hata');
+          if (e === 'not-allowed' || e === 'service-not-allowed' || e === 'audio-capture') { want = false; finish(e); }
+        };
+        r.onend = function () {
+          if (rec !== r) return;
+          rec = null;
+          kept = join(kept, cur);
+          if (want && silent < 4) {
+            silent++;
+            setTimeout(function () {
+              if (!want) return;
+              try { begin(); } catch (e) { finish(''); }
+            }, 200);
+          } else {
+            finish('');
+          }
+        };
+        r.start();
+      }
       window.cakirSpeech = {
         supported: function () { return !!R; },
-        start: function (onText, onEnd) {
+        start: function (text, end) {
           if (!R) return false;
+          want = false;
           try { if (rec) rec.abort(); } catch (e) {}
-          rec = new R();
-          rec.lang = 'tr-TR';
-          rec.continuous = true;
-          rec.interimResults = true;
-          finalText = '';
-          rec.onresult = function (ev) {
-            var interim = '';
-            for (var i = ev.resultIndex; i < ev.results.length; i++) {
-              var r = ev.results[i];
-              if (r.isFinal) finalText += r[0].transcript + ' ';
-              else interim += r[0].transcript;
-            }
-            onText((finalText + interim).trim());
-          };
-          rec.onerror = function (ev) { onEnd(String(ev.error || 'hata')); };
-          rec.onend = function () { rec = null; onEnd(''); };
-          try { rec.start(); return true; } catch (e) { return false; }
+          rec = null; kept = ''; silent = 0; onText = text; onEnd = end; want = true;
+          try { begin(); return true; } catch (e) { want = false; return false; }
         },
-        stop: function () { try { if (rec) rec.stop(); } catch (e) {} }
+        stop: function () {
+          want = false;
+          try { if (rec) rec.stop(); else finish(''); } catch (e) { finish(''); }
+        }
       };
     })();
   </script>
-  <script src="flutter_bootstrap.js?v=092d47961e" async></script>
+  <script>
+    // Deneme dosyaları (sınav PDF'i, fotoğraf): bu cihazın tarayıcısında (IndexedDB) saklanır.
+    (function () {
+      var DB = 'cakir-files', ST = 'files';
+      function db() {
+        return new Promise(function (res, rej) {
+          var r = indexedDB.open(DB, 1);
+          r.onupgradeneeded = function () { r.result.createObjectStore(ST); };
+          r.onsuccess = function () { res(r.result); };
+          r.onerror = function () { rej(r.error); };
+        });
+      }
+      function run(mode, fn) {
+        return db().then(function (d) {
+          return new Promise(function (res, rej) {
+            var t = d.transaction(ST, mode), req = fn(t.objectStore(ST));
+            t.oncomplete = function () { res(req ? req.result : null); };
+            t.onerror = function () { rej(t.error); };
+          });
+        });
+      }
+      window.cakirFiles = {
+        put: function (key, bytes, name, type) {
+          var blob = new Blob([bytes], { type: type || 'application/pdf' });
+          return run('readwrite', function (st) { return st.put({ blob: blob, name: name }, key); })
+            .then(function () { return true; }, function () { return false; });
+        },
+        remove: function (key) {
+          return run('readwrite', function (st) { return st.delete(key); })
+            .then(function () { return true; }, function () { return false; });
+        },
+        open: function (key) {
+          // Sekme hemen açılır (Safari açılır pencere engeline takılmasın), dosya okununca içine yüklenir.
+          var w = null;
+          try { w = window.open('', '_blank'); } catch (e) {}
+          return run('readonly', function (st) { return st.get(key); }).then(function (v) {
+            if (!v) { if (w) w.close(); return false; }
+            var u = URL.createObjectURL(v.blob);
+            if (w) w.location.href = u; else window.location.href = u;
+            return true;
+          }, function () { if (w) w.close(); return false; });
+        }
+      };
+    })();
+  </script>
+  <script src="flutter_bootstrap.js?v=a28cac20a3" async></script>
 </body>
 </html>

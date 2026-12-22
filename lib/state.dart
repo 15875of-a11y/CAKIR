@@ -1000,6 +1000,58 @@ class AppState extends ChangeNotifier {
     return mins;
   }
 
+  /// Tik: seçim yapıldı sayılır; ayrılan sürenin kayda geçmemiş kısmı kayıt olarak yazılır.
+  /// Tik kaldırılırsa o kayıt silinir. [minutes]: süreyi elle ver (dikteyle "yaptım" denince).
+  void setPickDone(StudyPick x, bool done, {int? minutes}) {
+    if (x.running) stopPick(x, save: true, notify: false);
+    if (done) {
+      x.closed = true;
+      final rest = minutes ?? x.minutes - pickStats(x.date).of(x).minutes;
+      if (rest > 0 && x.logId == null) {
+        final now = DateTime.now();
+        final l = StudyLog(
+          id: newId(),
+          date: sameDay(x.date, now) ? now : DateTime(x.date.year, x.date.month, x.date.day, 20),
+          topicId: x.topicId,
+          subjectId: pickSubject(x)?.id,
+          minutes: rest,
+        );
+        logs.add(l);
+        x.logId = l.id;
+        final t = x.topicId;
+        if (t != null && statusOf(t) == TopicStatus.none) progressOf(t).status = TopicStatus.studying;
+      }
+    } else {
+      x.closed = false;
+      final id = x.logId;
+      if (id != null) {
+        logs.removeWhere((l) => l.id == id);
+        _forget([id]);
+        x.logId = null;
+      }
+    }
+    _changed();
+  }
+
+  /// Söylenen/girilen çalışmaya uyan seçim: önce aynı konu, sonra aynı ders.
+  StudyPick? pickFor(DateTime day, {String? topicId, String? subjectId}) {
+    final list = picksOn(day).where((x) => !x.closed).toList();
+    final sid = subjectId ?? (topicId == null ? null : curriculum.topicById[topicId]?.unit.subject.id);
+    if (topicId != null) {
+      for (final x in list) {
+        if (x.topicId == topicId) return x;
+      }
+    }
+    if (sid == null) return null;
+    for (final x in list) {
+      if (pickSubject(x)?.id == sid && (topicId == null || x.topicId == null)) return x;
+    }
+    for (final x in list) {
+      if (_subjKey(pickSubject(x)?.id) == _subjKey(sid) && (topicId == null || x.topicId == null)) return x;
+    }
+    return null;
+  }
+
   static String _subjKey(String? sid) => sid == null ? '' : sid.split('-').last;
 
   /// Günün kayıtlarını seçimlere dağıtır: önce aynı konu, sonra aynı ders, sonra serbest seçim.
@@ -1088,7 +1140,11 @@ class AppState extends ChangeNotifier {
   // Denemeler
   // -------------------------------------------------------------------------
 
+  /// Denemeler ekranında açık sekme (TYT/AYT); kaydedilmez.
+  String examTab = '';
+
   void saveMockExam(MockExam m) {
+    examTab = m.kind;
     final isNew = !mockExams.any((x) => x.id == m.id);
     if (isNew) {
       _emit('exam', {
@@ -1100,11 +1156,28 @@ class AppState extends ChangeNotifier {
         'kind': m.kind,
       });
     }
+    final old = mockExams.where((x) => x.id == m.id).firstOrNull;
+    m.addedAt ??= old?.addedAt ?? (isNew ? DateTime.now() : null);
+    if (!isNew) m.editedAt = DateTime.now();
+    m.pdfUrl = m.pdfUrl.isEmpty ? old?.pdfUrl ?? '' : m.pdfUrl;
+    m.videoUrl = m.videoUrl.isEmpty ? old?.videoUrl ?? '' : m.videoUrl;
+    m.fileName ??= old?.fileName;
+    m.fileKey ??= old?.fileKey;
     mockExams.removeWhere((x) => x.id == m.id);
     mockExams.add(m);
     mockExams.sort((a, b) => a.date.compareTo(b.date));
     _changed();
   }
+
+  /// Silinen denemeyi geri getirir ("Geri al").
+  void restoreMockExam(MockExam m) {
+    mockExams.add(m);
+    mockExams.sort((a, b) => a.date.compareTo(b.date));
+    _changed();
+  }
+
+  /// Sınavın dosyası / bağlantıları değişti.
+  void updateMockExam(MockExam m) => _changed();
 
   void removeMockExam(String id) {
     mockExams.removeWhere((m) => m.id == id);

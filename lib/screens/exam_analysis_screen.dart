@@ -5,6 +5,7 @@ import '../exam_analysis.dart';
 import '../theme.dart';
 import '../util.dart';
 import '../widgets/common.dart';
+import 'exam_files.dart';
 import 'exams.dart';
 import 'topics.dart';
 
@@ -46,6 +47,11 @@ class ExamAnalysisScreen extends StatelessWidget {
             icon: const Icon(Icons.edit_rounded, size: 18),
             label: const Text('Düzenle'),
           ),
+          IconButton(
+            tooltip: 'Sil',
+            icon: Icon(Icons.delete_outline_rounded, color: p.danger),
+            onPressed: () => confirmDeleteExam(context, exam, pop: true),
+          ),
         ],
       ),
       body: Center(
@@ -84,6 +90,11 @@ class ExamAnalysisScreen extends StatelessWidget {
                   ],
                 ),
               ),
+
+              const SizedBox(height: 12),
+              ExamWarningsPanel(exam: exam),
+              const SizedBox(height: 12),
+              ExamFilesPanel(exam: exam),
 
               // Genel yorum
               const SectionTitle('Genel yorum'),

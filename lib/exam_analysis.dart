@@ -362,3 +362,119 @@ DateTime? _trDate(String v) {
   if (m == null) return null;
   return DateTime(int.parse(m.group(3)!), int.parse(m.group(2)!), int.parse(m.group(1)!));
 }
+
+// ---------------------------------------------------------------------------
+// Denemeleri kıyasla: sert uyarılar
+// ---------------------------------------------------------------------------
+
+enum WarnLevel { harsh, warn, good }
+
+class ExamWarning {
+  const ExamWarning(this.level, this.text, {this.topicId});
+  final WarnLevel level;
+  final String text;
+  final String? topicId;
+}
+
+/// [a, b) arasında bir konuya yapılan çalışma.
+({int minutes, int questions}) studyBetween(AppState s, String topicId, DateTime a, DateTime b) {
+  var m = 0, q = 0;
+  for (final l in s.logs) {
+    if (l.topicId != topicId || l.date.isBefore(a) || !l.date.isBefore(b)) continue;
+    m += l.minutes;
+    q += l.questions;
+  }
+  return (minutes: m, questions: q);
+}
+
+/// Bu denemeyi öncesi ve sonrasıyla kıyaslar: aynı konuyu yine kaçırdıysan, arada
+/// çalışmadıysan, analizi yapmadıysan açık açık söyler. Sert olanlar önce.
+List<ExamWarning> examWarnings(AppState s, MockExam exam, {DateTime? now}) {
+  final t0 = now ?? DateTime.now();
+  final all = [...s.mockExams]..sort((a, b) => a.date.compareTo(b.date));
+  final before = [for (final m in all) if (m.id != exam.id && m.date.isBefore(exam.date)) m];
+  final after = [for (final m in all) if (m.id != exam.id && m.date.isAfter(exam.date)) m];
+  final next = after.isEmpty ? null : after.first;
+  final out = <ExamWarning>[];
+  String name(String id) => s.curriculum.topicById[id]?.name ?? id;
+  final examDay = DateTime(exam.date.year, exam.date.month, exam.date.day);
+  final afterExam = examDay.add(const Duration(days: 1));
+
+  final asked = exam.scores.entries.fold<int>(0, (a, e) {
+    final sec = (exam.kind == 'TYT' ? tytSections : aytSections).where((x) => x.key == e.key).firstOrNull;
+    return a + (e.value.total ?? sec?.count ?? 0);
+  });
+  final lost = asked - exam.correct;
+  if (exam.missed.isEmpty && lost > 0) {
+    out.add(ExamWarning(
+      WarnLevel.harsh,
+      'Bu denemenin analizini yapmamışsın. $lost soru kaçmış ama hangi konulardan olduğunu işaretlememişsin. '
+      'Analizsiz deneme boşa çözülmüş denemedir: Düzenle\'ye gir, yanlış ve boşlarının konularını işaretle.',
+    ));
+  }
+
+  final ids = exam.missed.keys.toList()..sort((a, b) => exam.missed[b]!.compareTo(exam.missed[a]!));
+  for (final t in ids) {
+    final n = exam.missed[t]!;
+    final done = s.statusOf(t) == TopicStatus.done;
+    final earlier = before.reversed.where((m) => m.missed.containsKey(t)).toList();
+    final later = after.where((m) => m.missed.containsKey(t)).toList();
+    final since = studyBetween(s, t, afterExam, next?.date ?? t0);
+    final days = t0.difference(examDay).inDays;
+    final tail = [
+      if (later.isNotEmpty) 'Sonraki denemede (${fmtDateShort(later.first.date)}) de yapamadın.',
+      if (!done) 'Konuyu hâlâ tamamlamamışsın.',
+    ].join(' ');
+
+    if (earlier.isNotEmpty) {
+      final p = earlier.first;
+      final mid = studyBetween(s, t, p.date.add(const Duration(days: 1)), exam.date);
+      final times = earlier.length + 1 + later.length;
+      if (mid.minutes == 0 && mid.questions == 0) {
+        out.add(ExamWarning(
+          WarnLevel.harsh,
+          '${name(t)}: ${fmtDateShort(p.date)} denemesinde yapamadın, burada da yapamadın ($n soru). '
+          'İki deneme arasında bu konuya bir dakika bile çalışmamışsın. $times. kez kaçıyor, bu tesadüf değil. $tail',
+          topicId: t,
+        ));
+      } else {
+        out.add(ExamWarning(
+          WarnLevel.warn,
+          '${name(t)}: arada ${[if (mid.minutes > 0) fmtMinutes(mid.minutes), if (mid.questions > 0) '${mid.questions} soru'].join(', ')} '
+          'çalışmışsın ama yine $n soru kaçtı. Yetmemiş: konuyu tekrar et, en az 40 soru çöz. $tail',
+          topicId: t,
+        ));
+      }
+      continue;
+    }
+    if (since.minutes == 0 && since.questions == 0 && days >= 3) {
+      out.add(ExamWarning(
+        WarnLevel.harsh,
+        '${name(t)}: bu denemede $n soru kaçırdın ve $days gündür bu konuya hiç dokunmamışsın. Eksik hâlâ duruyor. $tail',
+        topicId: t,
+      ));
+    } else if (since.minutes == 0 && since.questions == 0) {
+      out.add(ExamWarning(WarnLevel.warn, '${name(t)}: $n soru kaçtı. Bu hafta kapatmazsan bir sonraki denemede yine gider. $tail', topicId: t));
+    } else if (!done || later.isNotEmpty) {
+      out.add(ExamWarning(
+        later.isNotEmpty ? WarnLevel.harsh : WarnLevel.warn,
+        '${name(t)}: denemeden sonra ${[if (since.minutes > 0) fmtMinutes(since.minutes), if (since.questions > 0) '${since.questions} soru'].join(', ')} '
+        'çalıştın, iyi. $tail',
+        topicId: t,
+      ));
+    } else {
+      out.add(ExamWarning(WarnLevel.good, '${name(t)}: denemeden sonra çalışıp bitirmişsin. Böyle devam.', topicId: t));
+    }
+  }
+
+  // Önceki aynı tür denemede kaçıp bu sefer kaçmayanlar.
+  final prevSame = before.reversed.where((m) => m.kind == exam.kind && m.missed.isNotEmpty).firstOrNull;
+  if (prevSame != null && exam.missed.isNotEmpty) {
+    for (final t in prevSame.missed.keys) {
+      if (exam.missed.containsKey(t)) continue;
+      out.add(ExamWarning(WarnLevel.good, '${name(t)}: ${fmtDateShort(prevSame.date)} denemesinde kaçmıştı, bu sefer kaçmadı. Toparlamışsın.', topicId: t));
+    }
+  }
+  out.sort((a, b) => a.level.index.compareTo(b.level.index));
+  return out;
+}

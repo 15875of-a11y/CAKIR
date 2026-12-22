@@ -103,22 +103,22 @@ class TodayScreen extends StatelessWidget {
                   if (s.settings.startDate == null) pad(top: 16, const FreshStartCard()),
                   pad(top: 16, const TodayHero()),
                   pad(const MustDoCard()),
-                  if (s.selfPlan) ...[
-                    const SliverPadding(
-                      padding: EdgeInsets.symmetric(horizontal: 18),
-                      sliver: SliverToBoxAdapter(child: SectionTitle('Bugünün saati')),
+                  SliverPadding(
+                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                    sliver: SliverToBoxAdapter(
+                      child: SectionTitle(s.picksOn(t0).isEmpty ? 'Bugün ne yapmayı planlıyorsun?' : 'Bugünkü planın'),
                     ),
-                    SliverPadding(
-                      padding: const EdgeInsets.symmetric(horizontal: 18),
-                      sliver: SliverToBoxAdapter(child: DayHoursCard(day: t0)),
-                    ),
-                  ],
+                  ),
+                  SliverPadding(
+                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                    sliver: SliverToBoxAdapter(child: DayHoursCard(day: t0)),
+                  ),
                   if (!s.selfPlan || todays.isNotEmpty)
                   SliverPadding(
                     padding: const EdgeInsets.symmetric(horizontal: 18),
                     sliver: SliverToBoxAdapter(
                       child: SectionTitle(
-                        s.selfPlan ? 'Görevler' : 'Bugünün planı',
+                        s.selfPlan ? 'Görevler' : 'ÇAKIR\'ın önerisi',
                         trailing: todays.isEmpty
                             ? null
                             : Text(

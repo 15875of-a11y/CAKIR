@@ -501,6 +501,8 @@ class StudyPick {
     this.note = '',
     this.runStart,
     this.closed = false,
+    this.detail = '',
+    this.logId,
   });
 
   final String id;
@@ -520,6 +522,12 @@ class StudyPick {
   /// Elle "tamam" dendi.
   bool closed;
 
+  /// Söylediğin ayrıntı: "üçgenler konusunda şu videoyu izle".
+  String detail;
+
+  /// Tik atılınca yazılan kayıt (tik geri alınırsa silinir).
+  String? logId;
+
   bool get running => runStart != null;
   bool get free => subjectId == null && topicId == null;
 
@@ -532,6 +540,8 @@ class StudyPick {
         note: (j['n'] ?? '') as String,
         runStart: j['rs'] == null ? null : DateTime.tryParse(j['rs'] as String),
         closed: (j['ok'] ?? false) as bool,
+        detail: (j['dt'] ?? '') as String,
+        logId: j['lg'] as String?,
       );
 
   Map<String, dynamic> toJson() => {
@@ -543,6 +553,8 @@ class StudyPick {
         if (note.isNotEmpty) 'n': note,
         if (runStart != null) 'rs': runStart!.toIso8601String(),
         if (closed) 'ok': true,
+        if (detail.isNotEmpty) 'dt': detail,
+        if (logId != null) 'lg': logId,
       };
 }
 
@@ -632,11 +644,35 @@ class MockExam {
     required this.scores,
     this.minutes,
     Map<String, int>? missed,
+    this.addedAt,
+    this.editedAt,
+    this.pdfUrl = '',
+    this.videoUrl = '',
+    this.fileName,
+    this.fileKey,
   }) : missed = missed ?? {};
 
   final String id;
   DateTime date;
   String kind; // 'TYT' | 'AYT'
+
+  /// Uygulamaya ilk girildiği an (tarihçe).
+  DateTime? addedAt;
+
+  /// Son düzenlendiği an.
+  DateTime? editedAt;
+
+  /// Sınav kitapçığının bağlantısı (Drive, kurum sitesi…).
+  String pdfUrl;
+
+  /// Video çözümün bağlantısı (YouTube…).
+  String videoUrl;
+
+  /// Bu cihaza kaydedilen sınav dosyasının adı (dosya cihazda, id ile saklanır).
+  String? fileName;
+
+  /// Cihazdaki dosyanın anahtarı.
+  String? fileKey;
   String name;
   Map<String, Score> scores;
   int? minutes;
@@ -665,6 +701,12 @@ class MockExam {
         missed: {
           for (final e in ((j['x'] ?? <String, dynamic>{}) as Map<String, dynamic>).entries) e.key: e.value as int,
         },
+        addedAt: j['a'] == null ? null : DateTime.tryParse(j['a'] as String),
+        editedAt: j['e'] == null ? null : DateTime.tryParse(j['e'] as String),
+        pdfUrl: (j['pu'] ?? '') as String,
+        videoUrl: (j['vu'] ?? '') as String,
+        fileName: j['pf'] as String?,
+        fileKey: j['pk'] as String?,
       );
 
   Map<String, dynamic> toJson() => {
@@ -678,6 +720,12 @@ class MockExam {
             e.key: [e.value.correct, e.value.wrong, if (e.value.total != null) e.value.total],
         },
         if (missed.isNotEmpty) 'x': missed,
+        if (addedAt != null) 'a': addedAt!.toIso8601String(),
+        if (editedAt != null) 'e': editedAt!.toIso8601String(),
+        if (pdfUrl.isNotEmpty) 'pu': pdfUrl,
+        if (videoUrl.isNotEmpty) 'vu': videoUrl,
+        if (fileName != null) 'pf': fileName,
+        if (fileKey != null) 'pk': fileKey,
       };
 }
 

@@ -1,0 +1,47 @@
+import 'dart:js_interop';
+import 'dart:typed_data';
+
+@JS('cakirFiles')
+external _Files? get _files;
+
+extension type _Files(JSObject _) implements JSObject {
+  external JSPromise<JSBoolean> put(JSString key, JSUint8Array bytes, JSString name, JSString type);
+  external JSPromise<JSBoolean> remove(JSString key);
+  external JSPromise<JSBoolean> open(JSString key);
+}
+
+bool filesSupported() => _files != null;
+
+String _typeOf(String name) {
+  final n = name.toLowerCase();
+  if (n.endsWith('.png')) return 'image/png';
+  if (n.endsWith('.jpg') || n.endsWith('.jpeg')) return 'image/jpeg';
+  if (n.endsWith('.heic')) return 'image/heic';
+  return 'application/pdf';
+}
+
+/// Dosyayı bu cihazın tarayıcısına kaydeder.
+Future<bool> filePut(String key, Uint8List bytes, String name) async {
+  try {
+    return (await _files!.put(key.toJS, bytes.toJS, name.toJS, _typeOf(name).toJS).toDart).toDart;
+  } catch (_) {
+    return false;
+  }
+}
+
+Future<bool> fileRemove(String key) async {
+  try {
+    return (await _files!.remove(key.toJS).toDart).toDart;
+  } catch (_) {
+    return false;
+  }
+}
+
+/// Kayıtlı dosyayı yeni sekmede açar.
+Future<bool> fileOpen(String key) async {
+  try {
+    return (await _files!.open(key.toJS).toDart).toDart;
+  } catch (_) {
+    return false;
+  }
+}

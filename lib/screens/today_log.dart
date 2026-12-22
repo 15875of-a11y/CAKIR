@@ -366,18 +366,20 @@ class _FreeLogSheetState extends State<_FreeLogSheet> {
 
 /// Sesle anlat. [plan]: "Sesle planla" — fiilsiz cümleler plan sayılır; [day]: gün söylenmezse bu gün.
 /// Tek ekran ikisini de anlar: "yarın 2 saat kimya çalışacağım" plan, "30 soru çözdüm" kayıt olur.
-Future<void> showDictationSheet(BuildContext context, {bool plan = false, DateTime? day}) => showModalBottomSheet(
+/// [done]: "Neler yaptın?" — anlattıkların kayda geçer, plandaki uyan maddelere tik atılır.
+Future<void> showDictationSheet(BuildContext context, {bool plan = false, DateTime? day, bool done = false}) => showModalBottomSheet(
   context: context,
   isScrollControlled: true,
   builder: (_) => AppScope(
     state: AppScope.read(context),
-    child: _DictationSheet(plan: plan, day: day),
+    child: _DictationSheet(plan: plan, day: day, done: done),
   ),
 );
 
 class _DictationSheet extends StatefulWidget {
-  const _DictationSheet({this.plan = false, this.day});
+  const _DictationSheet({this.plan = false, this.day, this.done = false});
   final bool plan;
+  final bool done;
   final DateTime? day;
 
   @override
@@ -450,13 +452,19 @@ class _DictationSheetState extends State<_DictationSheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                widget.plan ? 'Ne çalışacaksın? Söyle' : 'Ne yaptın, ne yapacaksın? Anlat',
+                widget.done
+                    ? 'Neler yaptın? Anlat'
+                    : widget.plan
+                    ? 'Bugün ne yapmayı planlıyorsun?'
+                    : 'Ne yaptın, ne yapacaksın? Anlat',
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
               const SizedBox(height: 4),
               Text(
-                widget.plan
-                    ? 'Gün, ders/konu ve süre söyle; ben güne yazarım. Yaptıklarını da söyleyebilirsin ("30 soru çözdüm").'
+                widget.done
+                    ? 'Ne yaptığını, kaç soru çözdüğünü söyle. Planındaki uyan maddelere tik atarım, hepsi kayda geçer.'
+                    : widget.plan
+                    ? 'Rahat rahat konuş: süre, ders, konu, ne izleyeceğin, kaç soru çözeceğin. Her şeyi maddelere ayırıp not alırım.'
                     : 'Yaptıkların kayda, "çalışacağım" dediklerin plana yazılır. Kaydetmeden önce kontrol et.',
                 style: TextStyle(color: p.muted, fontSize: 13, height: 1.35),
               ),
@@ -506,9 +514,11 @@ class _DictationSheetState extends State<_DictationSheet> {
                 maxLines: 8,
                 onChanged: (_) => _parse(),
                 decoration: InputDecoration(
-                  hintText: widget.plan
-                      ? 'Örn: Bugün 1 saat türev, 45 dakika paragraf çalışacağım. '
-                            'Yarın 2 saat organik kimya. Cuma 1,5 saat tarih olsun.'
+                  hintText: widget.done
+                      ? 'Örn: Üçgenler videosunu izledim. Paragraftan 30 soru çözdüm, 24 doğru 6 yanlış. Kimyaya vakit kalmadı, yapamadım.'
+                      : widget.plan
+                      ? 'Örn: 25 dakika geometri, üçgenler konusunda hocanın videosunu izleyeceğim. '
+                            'Sonra 40 dakika paragraf, 30 soru çözeceğim. Yarın 2 saat organik kimya.'
                       : 'Örn: Trigonometriden 30 soru çözdüm, 18 doğru 12 yanlış, 1 saat sürdü. '
                             'Yarın 2 saat kimya çalışacağım.',
                 ),
@@ -556,6 +566,7 @@ class _DictationSheetState extends State<_DictationSheet> {
                           '${[
                             if (pl > 0) '$pl çalışma plana (${fmtMinutes(r.plannedMinutes)})',
                             if (dn > 0) '${r.questions} soru • ${fmtMinutes(r.minutes)} kayda',
+                            if (r.done.any((e) => e.pickId != null)) '${r.done.where((e) => e.pickId != null).length} maddeye tik',
                           ].join(', ')} yazıldı',
                         );
                       },
@@ -597,6 +608,7 @@ class _DictRow extends StatelessWidget {
             if (e.correct > 0 || e.wrong > 0) 'D ${e.correct} / Y ${e.wrong}',
             if (e.minutes > 0) fmtMinutes(e.minutes),
             if (e.finished) '✓ konu bitti' else if (topic != null && !e.hasNumbers) 'çalışılıyor',
+            if (e.pickId != null) '☑ planına tik',
           ];
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
@@ -656,6 +668,14 @@ class _DictRow extends StatelessWidget {
                     [if ((topic != null || e.note.isNotEmpty) && subject != null) subject.fullName, ...parts].join(' • '),
                     style: TextStyle(color: p.muted, fontSize: 12),
                   ),
+                  if (e.plan && e.detail.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 3),
+                      child: Text(
+                        '${activityOf(e.detail)?.icon ?? '📌'} ${e.detail}',
+                        style: TextStyle(color: p.text.withValues(alpha: 0.85), fontSize: 12.5, height: 1.3),
+                      ),
+                    ),
                 ],
               ),
             ),

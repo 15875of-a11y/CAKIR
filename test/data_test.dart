@@ -730,4 +730,113 @@ Felsefe | Performans 1 | 15.01.2027 | -''')) {
     final old = _state().backupJson()..['savedAt'] = DateTime.now().add(const Duration(minutes: 1)).toIso8601String();
     expect((mergeBackups(old, a)['settings'] as Map)['sd'], isNotNull);
   });
+
+  test('sesle plan: söylenen her şey maddelere ayrılır, "yaptım" deyince tik atılır', () {
+    final s = _state();
+    final t0 = today();
+    final r = parseDictation(
+      'Kanka bugün 25 dakika geometri, üçgenler konusunda şu videoyu izleyeceğim. Hatta Rehber Matematik kanalından izlicem. '
+      'Ondan sonra 40 dakika paragraf çalışacağım, 30 soru çözeceğim. Bir de yarım saat kimya tepkime hızı tekrar edeceğim anladın mı',
+      s,
+      planDefault: true,
+    );
+    expect(r.plans.length, 3);
+    final geo = r.plans[0];
+    expect(geo.minutes, 25);
+    expect(geo.note, 'Üçgenler');
+    expect(geo.detail, 'Üçgenler konusunda şu videoyu izle, Rehber Matematik kanalından izle');
+    expect(activityOf(geo.detail)?.label, 'Video');
+    expect(r.plans[1].minutes, 40);
+    expect(r.plans[1].detail, 'Paragraf çalış, 30 soru çöz');
+    expect(r.plans[2].minutes, 30);
+    expect(r.plans[2].detail, contains('tekrar et'));
+    expect(r.plans.every((e) => !fold(e.detail).contains('kanka') && !fold(e.detail).contains('anladin')), isTrue);
+    expect(cleanSpoken('yirmi beş dakika video izlicem'), 'video izle');
+    expect(cleanSpoken('fizik'), '');
+    applyDictation(s, r);
+    final picks = s.picksOn(t0);
+    expect(picks.length, 3);
+    expect(picks.first.detail, geo.detail);
+
+    // Yaptıklarını anlat: uyan maddelere tik, yapamadığına dokunma.
+    final d = parseDictation(
+      'Üçgenler videosunu izledim. Paragraftan 30 soru çözdüm 24 doğru 6 yanlış. Kimya yapamadım.',
+      s,
+    );
+    expect(d.done.where((e) => e.pickId != null).length, 2);
+    applyDictation(s, d);
+    expect(picks[0].closed, isTrue);
+    expect(picks[1].closed, isTrue);
+    expect(picks[2].closed, isFalse);
+    final st = s.pickStats(t0);
+    expect(st.of(picks[0]).minutes, 25); // süre söylenmedi: plandaki 25 dk
+    expect(st.of(picks[1]).questions, 30);
+
+    // Elle tik: kalan süre kayda geçer; tik kaldırılınca kayıt silinir.
+    final before = s.logs.length;
+    s.setPickDone(picks[2], true);
+    expect(s.logs.length, before + 1);
+    expect(s.pickStats(t0).of(picks[2]).minutes, 30);
+    s.setPickDone(picks[2], false);
+    expect(s.logs.length, before);
+    expect(picks[2].closed, isFalse);
+
+    // Ayrıntı yedekte kalır.
+    final back = StudyPick.fromJson(picks[0].toJson());
+    expect(back.detail, geo.detail);
+    expect(back.logId, picks[0].logId);
+  });
+
+  test('denemeler: tarihçe, dosya/link, silip geri alma, AYT sekmesi ve kıyaslamalı sert uyarı', () {
+    final s = _state();
+    const fiz = 'ayt-fiz-11-newton-hareket-yasalari';
+    const biy = 'ayt-biy-11-duyu-reseptorleri-ve-duyu-organlari';
+    final a = MockExam(id: 'a', date: DateTime(2026, 12, 5), kind: 'AYT', name: 'A', scores: {'fiz': const Score(3, 4, 10)}, missed: {fiz: 2, biy: 1});
+    final b = MockExam(id: 'b', date: DateTime(2026, 12, 19), kind: 'AYT', name: 'B', scores: {'fiz': const Score(3, 4, 10)}, missed: {fiz: 3});
+    s.saveMockExam(a);
+    expect(s.examTab, 'AYT');
+    s.saveMockExam(b);
+    expect(a.addedAt, isNotNull);
+    expect(b.editedAt, isNull);
+
+    // Arada Newton'a hiç çalışılmadı: sert uyarı.
+    final w = examWarnings(s, b, now: DateTime(2026, 12, 22));
+    expect(w.first.level, WarnLevel.harsh);
+    expect(w.first.topicId, fiz);
+    expect(w.first.text, contains('bir dakika bile çalışmamışsın'));
+    expect(w.any((x) => x.level == WarnLevel.good && x.topicId == biy), isTrue);
+    // Eski denemede: sonraki denemede de kaçtığı söylenir.
+    expect(examWarnings(s, a, now: DateTime(2026, 12, 22)).first.text, contains('Sonraki denemede'));
+    // Analizi yapılmamış deneme.
+    final c = MockExam(id: 'c', date: DateTime(2026, 12, 20), kind: 'TYT', name: 'C', scores: {'mat': const Score(10, 5)});
+    s.saveMockExam(c);
+    expect(examWarnings(s, c).first.text, contains('analizini yapmamışsın'));
+
+    // Arada çalışınca ton yumuşar.
+    s.addLog(StudyLog(id: 'l1', date: DateTime(2026, 12, 10, 18), topicId: fiz, minutes: 45, questions: 20, correct: 12, wrong: 8));
+    expect(examWarnings(s, b).firstWhere((x) => x.topicId == fiz).level, WarnLevel.warn);
+
+    // Link ve dosya bilgisi düzenlemede kaybolmaz, yedekte kalır.
+    b
+      ..pdfUrl = 'https://example.com/sinav.pdf'
+      ..videoUrl = 'https://youtube.com/watch?v=x'
+      ..fileKey = 'exam-1'
+      ..fileName = 'kitapcik.pdf';
+    s.updateMockExam(b);
+    s.saveMockExam(MockExam(id: 'b', date: b.date, kind: 'AYT', name: 'B2', scores: b.scores, missed: b.missed));
+    final b2 = s.mockExams.firstWhere((m) => m.id == 'b');
+    expect(b2.pdfUrl, 'https://example.com/sinav.pdf');
+    expect(b2.fileName, 'kitapcik.pdf');
+    expect(b2.editedAt, isNotNull);
+    final back = MockExam.fromJson(b2.toJson());
+    expect(back.videoUrl, b2.videoUrl);
+    expect(back.addedAt, b2.addedAt);
+
+    // Sil, geri al.
+    final copy = MockExam.fromJson(b2.toJson()..['id'] = 'b-geri');
+    s.removeMockExam('b');
+    expect(s.mockExams.any((m) => m.id == 'b'), isFalse);
+    s.restoreMockExam(copy);
+    expect(s.mockExams.where((m) => m.kind == 'AYT').length, 2);
+  });
 }

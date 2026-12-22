@@ -253,7 +253,8 @@ class _DayHoursCardState extends State<DayHoursCard> {
                 future
                     ? 'Bu güne bir şey seçmedin. İstersen şimdiden söyle: "cuma 2 saat organik kimya".'
                     : isToday
-                    ? 'Bugün ne çalışacağına sen karar ver. Örn: "Bugün 1 saat türev, 45 dakika paragraf çalışacağım."'
+                    ? 'Mikrofona bas, bugün ne yapacağını anlat; ben maddelere ayırırım. Örn: "25 dakika geometri, '
+                          'üçgenler konusunda hocanın videosunu izleyeceğim. Sonra 40 dakika paragraf, 30 soru çözeceğim."'
                     : 'Bu güne bir şey seçilmemişti.',
                 style: TextStyle(color: p.muted, fontSize: 13, height: 1.4),
               ),
@@ -274,6 +275,38 @@ class _DayHoursCardState extends State<DayHoursCard> {
                     ),
                   ),
                 ],
+              ),
+            ),
+          if (!widget.compact && !future && picks.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(right: 4, top: 4, bottom: 10),
+              child: Panel(
+                padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
+                radius: 16,
+                color: p.success.withValues(alpha: 0.08),
+                borderColor: p.success.withValues(alpha: 0.35),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(isToday ? 'Neler yaptın?' : 'O gün neler yaptın?', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5)),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${picks.where((x) => s.pickDone(x, st)).length}/${picks.length} madde tamam • söyle, uyanlara tik atayım',
+                            style: TextStyle(color: p.muted, fontSize: 12),
+                          ),
+                        ],
+                      ),
+                    ),
+                    FilledButton.tonalIcon(
+                      onPressed: () => showDictationSheet(context, day: day, done: true),
+                      icon: const Icon(Icons.mic_rounded, size: 18),
+                      label: const Text('Söyle'),
+                    ),
+                  ],
+                ),
               ),
             ),
           if (!widget.compact && !day.isBefore(t0))
@@ -344,12 +377,37 @@ class _PickTile extends StatelessWidget {
           children: [
             Row(
               children: [
-                Container(
-                  width: 4,
-                  height: 34,
-                  decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(4)),
-                ),
-                const SizedBox(width: 10),
+                if (dayOf(x.date).isAfter(dayOf(DateTime.now())))
+                  Container(
+                    width: 4,
+                    height: 34,
+                    margin: const EdgeInsets.only(right: 10),
+                    decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(4)),
+                  )
+                else
+                  InkResponse(
+                    radius: 22,
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      final was = x.closed;
+                      s.setPickDone(x, !was);
+                      if (!was) toast(context, '✓ ${s.pickTitle(x)} yapıldı • kayda geçti');
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: 10),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 180),
+                        width: 28,
+                        height: 28,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: x.closed ? p.success : Colors.transparent,
+                          border: Border.all(color: x.closed ? p.success : color, width: 2.2),
+                        ),
+                        child: x.closed ? Icon(Icons.check_rounded, size: 18, color: p.bg) : null,
+                      ),
+                    ),
+                  ),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -371,6 +429,21 @@ class _PickTile extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(color: p.muted, fontSize: 12),
                       ),
+                      if (x.detail.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 3),
+                          child: Text(
+                            '${activityOf(x.detail)?.icon ?? '📌'} ${x.detail}',
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: x.closed ? p.faint : p.text.withValues(alpha: 0.85),
+                              fontSize: 12.5,
+                              height: 1.3,
+                              decoration: x.closed ? TextDecoration.lineThrough : null,
+                            ),
+                          ),
+                        ),
                     ],
                   ),
                 ),
@@ -385,10 +458,7 @@ class _PickTile extends StatelessWidget {
                     onPressed: () => stopPickAndLog(context, x),
                   ),
                 ] else if (finished)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    child: Icon(Icons.check_circle_rounded, color: p.success, size: 24),
-                  )
+                  const SizedBox(width: 8)
                 else if (today)
                   IconButton(
                     tooltip: 'Kronometreyi başlat',
@@ -474,10 +544,12 @@ class _PickSheetState extends State<_PickSheet> {
   late int minutes = x?.minutes ?? (e != null && e!.minutes > 0 ? e!.minutes : 60);
   late DateTime day = dayOf(x?.date ?? e?.day ?? widget.day);
   late final note = TextEditingController(text: x?.note ?? e?.note ?? '');
+  late final detail = TextEditingController(text: x?.detail ?? e?.detail ?? '');
 
   @override
   void dispose() {
     note.dispose();
+    detail.dispose();
     super.dispose();
   }
 
@@ -489,7 +561,8 @@ class _PickSheetState extends State<_PickSheet> {
         ..minutes = minutes
         ..minutesGiven = true
         ..day = day
-        ..note = note.text.trim();
+        ..note = note.text.trim()
+        ..detail = detail.text.trim();
       Navigator.pop(context);
       return;
     }
@@ -498,7 +571,8 @@ class _PickSheetState extends State<_PickSheet> {
         ..subjectId = subjectId
         ..topicId = topicId
         ..minutes = minutes
-        ..note = note.text.trim();
+        ..note = note.text.trim()
+        ..detail = detail.text.trim();
       if (!sameDay(x!.date, day)) {
         s.movePick(x!, day);
       } else {
@@ -507,7 +581,17 @@ class _PickSheetState extends State<_PickSheet> {
       Navigator.pop(context);
       return;
     }
-    s.addPick(StudyPick(id: newId(), date: day, subjectId: subjectId, topicId: topicId, minutes: minutes, note: note.text.trim()));
+    s.addPick(
+      StudyPick(
+        id: newId(),
+        date: day,
+        subjectId: subjectId,
+        topicId: topicId,
+        minutes: minutes,
+        note: note.text.trim(),
+        detail: detail.text.trim(),
+      ),
+    );
     Navigator.pop(context);
     toast(context, '${relativeDay(day)}: ${fmtMinutes(minutes)} eklendi');
   }
@@ -615,6 +699,16 @@ class _PickSheetState extends State<_PickSheet> {
                   hintText: 'ör. Türev, 345 Fasikül 3 s. 40-52',
                 ),
               ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: detail,
+                minLines: 1,
+                maxLines: 4,
+                decoration: const InputDecoration(
+                  labelText: 'Ne yapacaksın? (isteğe bağlı)',
+                  hintText: 'ör. Üçgenler videosunu izle, 30 soru çöz',
+                ),
+              ),
               const SizedBox(height: 14),
               Row(
                 children: [
@@ -668,8 +762,7 @@ class _PickSheetState extends State<_PickSheet> {
                     ),
                     OutlinedButton.icon(
                       onPressed: () {
-                        x!.closed = !x!.closed;
-                        s.updatePick(x!);
+                        s.setPickDone(x!, !x!.closed);
                         Navigator.pop(context);
                       },
                       icon: Icon(x!.closed ? Icons.undo_rounded : Icons.check_rounded, size: 18),

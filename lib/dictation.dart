@@ -25,9 +25,29 @@ class DictEntry {
   /// Listede olmayan başlık ("Türev").
   String note = '';
 
+  /// Söylenenin derli toplu hâli: "Üçgenler konusunda hocanın videosunu izle".
+  String detail = '';
+
+  /// "Yaptım" denen çalışmanın düştüğü seçim (tik atılır).
+  String? pickId;
+
+  /// "yapamadım", "çalışmadım": kayıt değil.
+  bool notDone = false;
+
+  void addDetail(String d) {
+    if (d.isEmpty) return;
+    if (detail.isEmpty) {
+      detail = _cap(d);
+    } else if (!fold(detail).contains(fold(d))) {
+      detail = '$detail, $d';
+    }
+  }
+
   bool get hasNumbers => questions > 0 || correct > 0 || wrong > 0 || minutes > 0;
   bool get hasTarget => topicId != null || subjectId != null;
-  bool get useful => plan ? (hasTarget || minutes > 0) : (hasNumbers || (topicId != null && (finished || studying)));
+  bool get useful => plan
+      ? (hasTarget || minutes > 0)
+      : !notDone && (hasNumbers || (topicId != null && (finished || studying)) || (pickId != null && (finished || studying)));
 }
 
 class DictResult {
@@ -260,11 +280,12 @@ class _TopicIndex {
 
   Topic? find(List<String> words, {String? subjectKey, String? exam}) => findScored(words, subjectKey: subjectKey, exam: exam)?.topic;
 
-  ({Topic topic, int hit})? findScored(List<String> words0, {String? subjectKey, String? exam}) {
+  ({Topic topic, int hit, double ratio})? findScored(List<String> words0, {String? subjectKey, String? exam}) {
     final words = [for (final w in words0) if (!_noiseRe.hasMatch(w)) w];
     Topic? best;
     var bestHit = 0;
     var bestScore = 0.0;
+    var bestRatio = 0.0;
     for (final (t, toks) in items) {
       final sid = t.unit.subject.id;
       if (subjectKey != null && !sid.endsWith('-$subjectKey')) continue;
@@ -281,10 +302,11 @@ class _TopicIndex {
       if (score > bestScore) {
         bestScore = score;
         bestHit = hit;
+        bestRatio = ratio;
         best = t;
       }
     }
-    return best == null ? null : (topic: best, hit: bestHit);
+    return best == null ? null : (topic: best, hit: bestHit, ratio: bestRatio);
   }
 }
 
@@ -364,7 +386,9 @@ int _minutesIn(String c) {
   if (hint != null && (subjectKey == null || subjectKey == hint.$1.split('-').last)) {
     final (hsid, label) = hint;
     final key = _hints.entries.firstWhere((e) => e.value == hint).key;
-    var topic = idx.find([for (final w in words) if (w.startsWith(key)) w], subjectKey: hsid.split('-').last, exam: exam);
+    // Yalnız genel başlık söylendiyse ("üçgenler") dar bir konuya ("Benzer Üçgenler Oluşturma") bağlama.
+    final hm = idx.findScored([for (final w in words) if (w.startsWith(key)) w], subjectKey: hsid.split('-').last, exam: exam);
+    var topic = hm != null && hm.ratio >= 0.5 ? hm.topic : null;
     if (topic == null) {
       final any = idx.findScored(words, exam: exam);
       if (any != null && any.hit >= 2) topic = any.topic;
@@ -397,10 +421,14 @@ DictResult parseDictation(String text, AppState s, {bool planDefault = false, Da
   var mode = planDefault;
   DateTime? planDay = day == null ? null : dayOf(day);
   // "1,5 saat" / "2.5 saat" → dakika (virgül ve nokta cümleyi bölmesin).
-  final f0 = fold(text.replaceAll('’', "'")).replaceAllMapped(
-    RegExp(r'(\d+)[,.](\d+)\s*saat'),
+  final o0 = text.replaceAll('’', "'").replaceAllMapped(
+    RegExp(r'(\d+)[,.](\d+)\s*saat', caseSensitive: false),
     (m) => '${(double.parse('${m[1]}.${m[2]}') * 60).round()} dakika',
   );
+  final f0 = fold(o0);
+  // Katlama harf harf olduğu için konumlar aynı: ayrıntı, söylenen asıl metinden (Türkçe harfleriyle) alınır.
+  final aligned = f0.length == o0.length;
+  String origOf(int a, int b) => (aligned ? o0 : f0).substring(a, b).trim();
   final f = digitize(f0);
 
   // Oturma / kalkma saatleri (tüm metin)
@@ -424,9 +452,10 @@ DictResult parseDictation(String text, AppState s, {bool planDefault = false, Da
   }
 
   // Cümleler → parçalar. Fiil çoğu zaman cümle sonunda: "bugün 1 saat türev, 30 dk paragraf çalışacağım".
-  final clauses = <(String, bool?, DateTime?)>[];
-  for (final sent0 in f0.split(RegExp(r'[.!?;\n]+'))) {
-    final sent = digitize(sent0.trim());
+  final clauses = <(String, String, bool?, DateTime?)>[];
+  final clauseRe = RegExp(r',|\b(?:ondan sonra|daha sonra|sonra|ardindan|bir de|bide|en son|son olarak)\b');
+  for (final (a, b) in _spans(f0, RegExp(r'[.!?;\n]+'))) {
+    final sent = digitize(f0.substring(a, b).trim());
     if (sent.isEmpty) continue;
     final sMode = _futureRe.hasMatch(sent)
         ? true
@@ -434,14 +463,14 @@ DictResult parseDictation(String text, AppState s, {bool planDefault = false, Da
         ? false
         : null;
     final sDay = dayIn(sent, t0);
-    for (final c0 in sent.split(RegExp(r',|\b(?:ondan sonra|daha sonra|sonra|ardindan|bir de|bide)\b'))) {
-      final c = c0.trim();
-      if (c.isNotEmpty) clauses.add((c, sMode, sDay));
+    for (final (ca, cb) in _spans(f0, clauseRe, a, b)) {
+      final c = digitize(f0.substring(ca, cb).trim());
+      if (c.isNotEmpty) clauses.add((c, origOf(ca, cb), sMode, sDay));
     }
   }
 
   final entries = <DictEntry>[];
-  for (final (c, sMode, sDay) in clauses) {
+  for (final (c, orig, sMode, sDay) in clauses) {
     final day = dayIn(c, t0) ?? sDay;
     final own = _futureRe.hasMatch(c)
         ? true
@@ -458,7 +487,7 @@ DictResult parseDictation(String text, AppState s, {bool planDefault = false, Da
     mode = isPlan;
     if (isPlan) {
       planDay = day ?? planDay ?? t0;
-      _planClause(c, planDay, t0, plans, idx, s);
+      _planClause(c, orig, planDay, t0, plans, idx, s);
       continue;
     }
 
@@ -478,7 +507,12 @@ DictResult parseDictation(String text, AppState s, {bool planDefault = false, Da
         !endTime &&
         RegExp(r'\b(bitirdim|bitti|tamamladim|hallettim|tamamen\s+ogrendim)').hasMatch(c) &&
         !RegExp(r'(soru\w*|test\w*|kitab\w*)\s+bitirdim').hasMatch(c);
-    e.studying = RegExp(r'(calistim|basladim|kaldim|buradayim|devam|ugrastim|tekrar)').hasMatch(c);
+    e.studying = RegExp(
+      r'(calistim|basladim|kaldim|buradayim|devam|ugrastim|tekrar|izledim|izledik|cozdum|yaptim|okudum|dinledim|baktim|tamamladim|hallettim|ettim|ogrendim)',
+    ).hasMatch(c);
+    e.notDone = _notDoneRe.hasMatch(c);
+    if (e.notDone) e.finished = e.studying = false;
+    e.addDetail(cleanSpoken(orig));
 
     // Bağlam: konusuz sayı → önceki kayda; sayısız konu → önceki konusuz kayda.
     final prev = entries.isEmpty ? null : entries.last;
@@ -500,6 +534,18 @@ DictResult parseDictation(String text, AppState s, {bool planDefault = false, Da
     }
     if (e.hasTarget || e.hasNumbers) entries.add(e);
   }
+  // "Yaptım" dediklerin, o günün planındaki uyan maddeye tik atar.
+  final ticked = <String>{};
+  for (final e in entries) {
+    if (e.notDone || !e.hasTarget) continue;
+    final d = e.day ?? t0;
+    final x = s.picksOn(d).where((x) => !x.closed && !ticked.contains(x.id)).toList();
+    final hit = s.pickFor(d, topicId: e.topicId, subjectId: e.subjectId);
+    if (hit != null && x.contains(hit)) {
+      e.pickId = hit.id;
+      ticked.add(hit.id);
+    }
+  }
 
   final useful = entries.where((e) => e.useful).toList();
   // Oturma-kalkma süresi: hiç süre söylenmediyse kayıtlara dağıt.
@@ -518,42 +564,83 @@ DictResult parseDictation(String text, AppState s, {bool planDefault = false, Da
 }
 
 /// Plan cümlesi: virgülle (ve sayı varsa "ve" ile) ayrılan her parça bir seçim olur.
-void _planClause(String c, DateTime day, DateTime t0, List<DictEntry> plans, _TopicIndex idx, AppState s) {
+/// [orig]: aynı parçanın söylendiği hâli; her maddeye ayrıntı olarak yazılır.
+/// "25 dakika geometri, üçgenler konusunda şu videoyu izleyeceğim" tek madde olur.
+void _planClause(String c, String orig, DateTime day, DateTime t0, List<DictEntry> plans, _TopicIndex idx, AppState s) {
   final parts = <String>[];
-  for (final piece in c.split(',')) {
-    final ve = piece.split(RegExp(r'\s+ve\s+'));
-    if (ve.length > 1 && ve.any((x) => RegExp(r'\d').hasMatch(x))) {
-      parts.addAll(ve);
-    } else {
-      parts.add(piece);
-    }
+  final origParts = <String>[];
+  final veRe = RegExp(r'\s+ve\s+');
+  final oVeRe = RegExp(r'\s+ve\s+', caseSensitive: false);
+  final ve = c.split(veRe);
+  final oVe = orig.split(oVeRe);
+  if (ve.length > 1 && ve.any((x) => RegExp(r'\d').hasMatch(x))) {
+    parts.addAll(ve);
+    origParts.addAll(oVe.length == ve.length ? oVe : [orig]);
+  } else {
+    parts.add(c);
+    origParts.add(orig);
   }
-  for (final raw in parts) {
-    final part = raw.trim();
+  for (var i = 0; i < parts.length; i++) {
+    final part = parts[i].trim();
     if (part.isEmpty) continue;
+    final det = i < origParts.length ? cleanSpoken(origParts[i]) : '';
     final d = dayIn(part, t0) ?? day;
     final tg = _targetIn(part, idx, s);
     final mins = _minutesIn(part);
     final prev = plans.isEmpty ? null : plans.last;
+    final near = prev != null && sameDay(prev.day!, d);
     if (tg.topic == null && tg.subjectId == null) {
-      if (mins == 0) continue;
+      if (mins == 0) {
+        // "hatta şunları izleyeceğim": önceki maddeye ayrıntı olur.
+        if (near) prev.addDetail(det);
+        continue;
+      }
       // "kimya çalışacağım, 2 saat": süre önceki süresiz plana gider.
-      if (prev != null && !prev.minutesGiven && sameDay(prev.day!, d)) {
+      if (near && !prev.minutesGiven) {
         prev
           ..minutes = mins
-          ..minutesGiven = true;
+          ..minutesGiven = true
+          ..addDetail(det);
         continue;
       }
       plans.add(DictEntry(plan: true, day: d)
         ..minutes = mins
-        ..minutesGiven = true);
+        ..minutesGiven = true
+        ..addDetail(det));
       continue;
     }
     // Aynı konu art arda geldiyse ("kuvvet ve hareket") birleştir.
-    if (prev != null && sameDay(prev.day!, d) && prev.topicId == tg.topic?.id && prev.subjectId == tg.subjectId && prev.note == (tg.note ?? '')) {
+    if (near && prev.topicId == tg.topic?.id && prev.subjectId == tg.subjectId && prev.note == (tg.note ?? '')) {
       if (mins > 0) {
         prev
           ..minutes = (prev.minutesGiven ? prev.minutes : 0) + mins
+          ..minutesGiven = true;
+      }
+      prev.addDetail(det);
+      continue;
+    }
+    // "Hatta Rehber Matematik kanalından izleyeceğim": aynı derse ek ayrıntı.
+    if (near && mins == 0 && tg.topic == null && tg.note == null && prev.subjectId != null &&
+        tg.subjectId!.split('-').last == prev.subjectId!.split('-').last && prev.minutesGiven) {
+      prev.addDetail(det);
+      continue;
+    }
+    // "25 dakika geometri, üçgenler konusunda…" / "45 dakika, paragraf": önceki madde inceliyor.
+    final refines = near &&
+        prev.topicId == null &&
+        (mins == 0 || !prev.minutesGiven) &&
+        (prev.subjectId == null
+            ? prev.minutesGiven && prev.note.isEmpty
+            : tg.subjectId != null && prev.subjectId!.split('-').last == tg.subjectId!.split('-').last);
+    if (refines) {
+      prev
+        ..topicId = tg.topic?.id
+        ..subjectId = tg.subjectId
+        ..note = tg.note ?? prev.note
+        ..addDetail(det);
+      if (mins > 0) {
+        prev
+          ..minutes = mins
           ..minutesGiven = true;
       }
       continue;
@@ -561,7 +648,8 @@ void _planClause(String c, DateTime day, DateTime t0, List<DictEntry> plans, _To
     plans.add(DictEntry(topicId: tg.topic?.id, subjectId: tg.subjectId, plan: true, day: d)
       ..note = tg.note ?? ''
       ..minutes = mins
-      ..minutesGiven = mins > 0);
+      ..minutesGiven = mins > 0
+      ..addDetail(det));
   }
 }
 
@@ -582,7 +670,8 @@ void _fillPlanMinutes(List<DictEntry> plans, AppState s) {
   }
 }
 
-/// Ayrıştırılan kayıtları uygulamaya yazar; konu durumlarını günceller.
+/// Ayrıştırılan kayıtları uygulamaya yazar; konu durumlarını günceller,
+/// "yaptım" denen plan maddelerine tik atar.
 int applyDictation(AppState s, DictResult r, {DateTime? at}) {
   final now = at ?? DateTime.now();
   var n = 0;
@@ -596,26 +685,36 @@ int applyDictation(AppState s, DictResult r, {DateTime? at}) {
           topicId: e.topicId,
           minutes: e.minutes <= 0 ? 60 : e.minutes,
           note: e.note,
+          detail: e.detail,
         ),
       );
       n++;
       continue;
     }
+    if (e.notDone) continue;
     final d = e.day;
     final when = d != null && !sameDay(d, now) ? DateTime(d.year, d.month, d.day, 20) : now;
+    final pick = e.pickId == null ? null : s.picks.where((x) => x.id == e.pickId).firstOrNull;
     if (e.hasNumbers) {
+      // Süre söylenmediyse planda ayırdığın süre sayılır.
+      var mins = e.minutes;
+      if (mins == 0 && pick != null) mins = (pick.minutes - s.pickStats(pick.date).of(pick).minutes).clamp(0, 600);
       s.addLog(
         StudyLog(
           id: newId(),
           date: when,
           topicId: e.topicId,
           subjectId: e.subjectId,
-          minutes: e.minutes,
+          minutes: mins,
           questions: e.questions,
           correct: e.correct.clamp(0, e.questions == 0 ? e.correct : e.questions),
           wrong: e.wrong.clamp(0, e.questions == 0 ? e.wrong : e.questions),
         ),
       );
+      n++;
+      if (pick != null) s.setPickDone(pick, true, minutes: 0);
+    } else if (pick != null) {
+      s.setPickDone(pick, true);
       n++;
     }
     final t = e.topicId;
@@ -628,4 +727,138 @@ int applyDictation(AppState s, DictResult r, {DateTime? at}) {
     }
   }
   return n;
+}
+
+// ---------------------------------------------------------------------------
+// Söylenen cümleyi not hâline getirme
+// ---------------------------------------------------------------------------
+
+/// "yapamadım", "çalışmadım", "izlemedik".
+final _notDoneRe = RegExp(r'\w(?:m[ae]d[iu][mk])\b|\b(?:yapamad|bitiremed|yetistiremed|olmadi|firsat\w* olmadi)');
+
+/// [s] içinde [re] ile ayrılan parçaların (başlangıç, bitiş) konumları.
+List<(int, int)> _spans(String s, RegExp re, [int from = 0, int? to]) {
+  final end = to ?? s.length;
+  final out = <(int, int)>[];
+  var a = from;
+  for (final m in re.allMatches(s.substring(from, end))) {
+    out.add((a, from + m.start));
+    a = from + m.end;
+  }
+  out.add((a, end));
+  return out;
+}
+
+String _cap(String s) {
+  if (s.isEmpty) return s;
+  final c = s[0];
+  final up = c == 'i' ? 'İ' : c == 'ı' ? 'I' : c.toUpperCase();
+  return up + s.substring(1);
+}
+
+/// Büyük/küçük harf ve İ/ı farkı gözetmeyen kalıp.
+String _ci(String w) => w
+    .replaceAll('i', '[iİ]')
+    .replaceAll('ı', '[ıI]')
+    .replaceAll('ş', '[şŞ]')
+    .replaceAll('ç', '[çÇ]')
+    .replaceAll('ğ', '[ğĞ]')
+    .replaceAll('ö', '[öÖ]')
+    .replaceAll('ü', '[üÜ]');
+
+RegExp _wordsRe(List<String> words) =>
+    RegExp('(?<![\\p{L}\\d])(?:${words.map(_ci).join('|')})(?![\\p{L}\\d])', caseSensitive: false, unicode: true);
+
+/// Konuşmadaki dolgu sözler ve zaman sözleri (gün/süre ayrıca gösteriliyor).
+final _fillerRe = _wordsRe([
+  'anladın mı', 'anladin mi', 'tamam mı', 'değil mi', 'biliyor musun', 'diyorum ki', 'diyelim ki', 'ne bileyim',
+  'kanka', 'kanki', 'kardeşim', 'abi', 'abla', 'hocam', 'şey', 'şeyi', 'yani', 'hani', 'işte', 'mesela', 'hatta',
+  'falan', 'filan', 'felan', 'böyle', 'şöyle', 'şimdi', 'bak', 'ee+', 'ı+h*', 'hı+m*', 'hmm+', 'eh', 'öhm', 'aa+', 'evet', 'tamam',
+  'bugün', 'yarın', 'bu akşam', 'akşam', 'sabah', 'öğlen', 'öğleden sonra', 'gece', 'ilk önce', 'önce', 'ilk olarak',
+  'ondan sonra', 'daha sonra', 'sonra', 'ardından', 'en son', 'son olarak', 'bir de', 'bide',
+  'pazartesi', 'salı', 'çarşamba', 'perşembe', 'cuma', 'cumartesi', 'pazar',
+  'olsun', 'planlıyorum', 'düşünüyorum', 'kadar', 'yaklaşık', 'aşağı yukarı', 'tahminen',
+]);
+
+const _numWords =
+    'bir|iki|üç|dört|beş|altı|yedi|sekiz|dokuz|on|yirmi|otuz|kırk|elli|altmış|yetmiş|seksen|doksan|yüz';
+
+/// "25 dakika", "bir buçuk saat", "yarım saat", "kırk beş dakikalık".
+final _durationRe = RegExp(
+  '(?<![\\p{L}\\d])(?:(?:\\d+|(?:${_ci(_numWords)})(?:\\s+(?:${_ci(_numWords)}))*)\\s*(?:${_ci('buçuk')}\\s*)?|${_ci('yarım')}\\s*)'
+  '(?:${_ci('saat')}|${_ci('dakika')}|${_ci('dakka')}|dk)\\p{L}*(?:\\s+${_ci('buçuk')})?',
+  caseSensitive: false,
+  unicode: true,
+);
+
+/// Gelecek zaman 1. tekil/çoğul → emir: "izleyeceğim" → "izle", "çözcem" → "çöz".
+const _futureSuffixes = [
+  'yacağım', 'yeceğim', 'yacağız', 'yeceğiz', 'acağım', 'eceğim', 'acağız', 'eceğiz',
+  'yacaz', 'yecez', 'yacam', 'yecem', 'acam', 'ecem', 'ıcam', 'icem', 'ucam', 'ücem', 'cam', 'cem', 'caz', 'cez',
+];
+
+String _imperative(String w) {
+  final lw = w.replaceAll('I', 'ı').replaceAll('İ', 'i').toLowerCase();
+  for (final suf in _futureSuffixes) {
+    if (lw.length < suf.length + 2 || !lw.endsWith(suf)) continue;
+    var st = lw.substring(0, lw.length - suf.length);
+    final colloquial = !suf.contains('ğ') && !suf.startsWith(RegExp('[aey]'));
+    if (st.length > 2 && st.endsWith('y') && 'aeıioöuü'.contains(st[st.length - 2])) st = st.substring(0, st.length - 1);
+    final vowels = RegExp('[aeıioöuü]').allMatches(st).toList();
+    if (vowels.isEmpty) return w;
+    if (colloquial) {
+      // "izlicem" → izl → izle; "izliycem" → izli → izle; "bekliycem" → bekle; "toplicam" → topla.
+      final raised = st.length > 3 && RegExp('[lnr][ıi]\$').hasMatch(st);
+      final ref = raised && vowels.length > 1 ? vowels[vowels.length - 2] : vowels.last;
+      final harmony = 'aıou'.contains(st[ref.start]) ? 'a' : 'e';
+      if (raised) {
+        st = '${st.substring(0, st.length - 1)}$harmony';
+      } else if (RegExp('[^aeıioöuü][lnr]\$').hasMatch(st)) {
+        st = '$st$harmony';
+      }
+    }
+    if (st == 'ed') st = 'et';
+    if (st == 'gid') st = 'git';
+    if (st.endsWith(' ed')) st = '${st.substring(0, st.length - 2)}et';
+    return st;
+  }
+  return w;
+}
+
+/// Söylenen bir parçayı not hâline getirir: dolgu sözleri, gün ve süreyi atar,
+/// "izleyeceğim" → "izle" yapar. Tek kelime kalırsa (yalnız ders adı) boş döner.
+String cleanSpoken(String text) {
+  var t = text.replaceAll(RegExp(r'\s+'), ' ').trim();
+  if (t.isEmpty) return '';
+  t = t.replaceAll(_durationRe, ' ');
+  // "çalışmak istiyorum" → "çalış", "izlemeyi düşünüyorum" → "izle".
+  t = t.replaceAllMapped(
+    RegExp('(\\p{L}{2,}?)(?:mak|mek|mayı|meyi)\\s+(?:${_ci('istiyorum')}|${_ci('isterim')}|${_ci('düşünüyorum')}|${_ci('planlıyorum')})',
+        caseSensitive: false, unicode: true),
+    (m) => m[1]!,
+  );
+  t = t.replaceAll(_fillerRe, ' ');
+  t = t.replaceAllMapped(RegExp(r'\p{L}+', unicode: true), (m) => _imperative(m[0]!));
+  t = t
+      .replaceAll(RegExp(r'\s+([,.;:!?])'), r'$1')
+      .replaceAll(RegExp(r'([,;:])\1+'), r'$1')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim()
+      .replaceAll(RegExp(r'^[\s,.;:!?\-–]+|[\s,;:\-–]+$'), '')
+      .replaceAll(RegExp('^(?:${_ci('ve')}|${_ci('ile')}|${_ci('de')}|${_ci('da')}|ya)\\s+', caseSensitive: false), '')
+      .replaceAll(RegExp('\\s+(?:${_ci('ve')}|ya|${_ci('de')}|${_ci('da')})\$', caseSensitive: false), '')
+      .trim();
+  if (t.split(' ').where((w) => RegExp(r'\p{L}{2,}|\d', unicode: true).hasMatch(w)).length < 2) return '';
+  return t;
+}
+
+/// Maddenin türü: söylenene göre video / soru / tekrar / konu / deneme.
+({String icon, String label})? activityOf(String text) {
+  final f = fold(text);
+  if (RegExp(r'deneme').hasMatch(f)) return (icon: '📝', label: 'Deneme');
+  if (RegExp(r'video|izle|youtube|kanal|dinle').hasMatch(f)) return (icon: '🎬', label: 'Video');
+  if (RegExp(r'soru|test|coz|fasikul').hasMatch(f)) return (icon: '✍️', label: 'Soru');
+  if (RegExp(r'tekrar|gozden gecir|hatirla').hasMatch(f)) return (icon: '🔁', label: 'Tekrar');
+  if (RegExp(r'\boku|not cikar|ozet|konu anlatim|defter|ezber').hasMatch(f)) return (icon: '📖', label: 'Konu');
+  return null;
 }

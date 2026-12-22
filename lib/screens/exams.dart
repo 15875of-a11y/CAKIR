@@ -7,6 +7,8 @@ import '../util.dart';
 import '../widgets/common.dart';
 import '../widgets/line_chart.dart';
 import 'exam_analysis_screen.dart';
+import 'exam_files.dart';
+import 'topic_stats.dart';
 
 class ExamsScreen extends StatefulWidget {
   const ExamsScreen({super.key});
@@ -16,13 +18,18 @@ class ExamsScreen extends StatefulWidget {
 }
 
 class _ExamsScreenState extends State<ExamsScreen> {
-  String kind = 'TYT';
-
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context);
     final p = Palette.of(context);
     final showAyt = s.settings.field != 'DİL';
+    // Son açık sekme; yoksa en son girilen denemenin türü (AYT girdiysen AYT açılır).
+    var kind = s.examTab;
+    if (kind.isEmpty) {
+      DateTime at(MockExam m) => m.addedAt ?? m.date;
+      final last = s.mockExams.isEmpty ? null : (s.mockExams.toList()..sort((a, b) => at(a).compareTo(at(b)))).last;
+      kind = last?.kind ?? 'TYT';
+    }
     if (!showAyt) kind = 'TYT';
     final list = s.examsOf(kind);
     final sections = sectionsFor(kind, s.settings.field);
@@ -63,7 +70,7 @@ class _ExamsScreenState extends State<ExamsScreen> {
                         ButtonSegment(value: 'AYT', label: Text('AYT')),
                       ],
                       selected: {kind},
-                      onSelectionChanged: (v) => setState(() => kind = v.first),
+                      onSelectionChanged: (v) => setState(() => s.examTab = v.first),
                     ),
                   ),
                 const SizedBox(height: 14),
@@ -129,7 +136,18 @@ class _ExamsScreenState extends State<ExamsScreen> {
                     ],
                   ),
                 ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: () => openTopicStats(context),
+                  icon: const Icon(Icons.bar_chart_rounded, size: 18),
+                  label: const Text('Konu konu soru, doğru, yanlış'),
+                ),
                 if (list.isNotEmpty) ...[
+                  const SectionTitle('Son deneme: ne durumdasın'),
+                  GestureDetector(
+                    onTap: () => openExamAnalysis(context, list.last.id),
+                    child: ExamWarningsPanel(exam: list.last, limit: 3),
+                  ),
                   const GapMapCard(),
                   const SectionTitle('Ders ortalamaları (son 5)'),
                   Panel(
@@ -145,7 +163,14 @@ class _ExamsScreenState extends State<ExamsScreen> {
                       ],
                     ),
                   ),
-                  const SectionTitle('Tüm denemeler'),
+                  SectionTitle(
+                    'Tüm denemeler',
+                    trailing: TextButton.icon(
+                      onPressed: () => showExamHistory(context),
+                      icon: const Icon(Icons.history_rounded, size: 18),
+                      label: const Text('Tarihçe'),
+                    ),
+                  ),
                   for (final m in list.reversed) _ExamCard(exam: m, color: color),
                 ] else ...[
                   const SizedBox(height: 12),
@@ -243,7 +268,13 @@ class _ExamCard extends StatelessWidget {
                     children: [
                       Text(exam.name.isEmpty ? '${exam.kind} Denemesi' : exam.name,
                           style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
-                      Text(fmtDate(exam.date), style: TextStyle(color: p.muted, fontSize: 12.5)),
+                      Text(
+                        [
+                          fmtDate(exam.date),
+                          if (exam.addedAt != null) 'girildi ${fmtStamp(exam.addedAt!)}',
+                        ].join(' • '),
+                        style: TextStyle(color: p.muted, fontSize: 12.5),
+                      ),
                     ],
                   ),
                 ),
@@ -254,6 +285,10 @@ class _ExamCard extends StatelessWidget {
                         style: TextStyle(fontWeight: FontWeight.w800, fontSize: 24, color: color, letterSpacing: -0.5)),
                     Text('net', style: TextStyle(color: p.muted, fontSize: 11.5, fontWeight: FontWeight.w600)),
                   ],
+                ),
+                ExamMenuButton(
+                  exam: exam,
+                  onEdit: () => openExamEditor(context, kind: exam.kind, existing: exam),
                 ),
               ],
             ),
@@ -267,6 +302,8 @@ class _ExamCard extends StatelessWidget {
                     Tag('${sec.name.split(' ').first} ${fmtNet(exam.scores[sec.key]!.net)}'),
                 if (exam.missed.isNotEmpty)
                   Tag('${exam.missed.length} eksik konu', color: p.danger, icon: Icons.flag_rounded),
+                if (exam.fileKey != null || exam.pdfUrl.isNotEmpty) Tag('PDF', icon: Icons.picture_as_pdf_rounded),
+                if (exam.videoUrl.isNotEmpty) Tag('Video çözüm', icon: Icons.play_circle_rounded),
               ],
             ),
           ],
@@ -297,6 +334,7 @@ class ExamEditor extends StatefulWidget {
 }
 
 class _ExamEditorState extends State<ExamEditor> {
+  late String kind = widget.kind;
   late final name = TextEditingController(text: widget.existing?.name ?? '');
   late DateTime date = widget.existing?.date ?? DateTime.now();
   final Map<String, (int, int)> scores = {};
@@ -319,7 +357,7 @@ class _ExamEditorState extends State<ExamEditor> {
   Widget build(BuildContext context) {
     final s = AppScope.of(context);
     final p = Palette.of(context);
-    final sections = sectionsFor(widget.kind, s.settings.field);
+    final sections = sectionsFor(kind, s.settings.field);
     var total = 0.0, c = 0, w = 0, qCount = 0;
     for (final sec in sections) {
       final v = scores[sec.key] ?? (0, 0);
@@ -331,15 +369,13 @@ class _ExamEditorState extends State<ExamEditor> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.existing == null ? '${widget.kind} denemesi ekle' : 'Denemeyi düzenle'),
+        title: Text(widget.existing == null ? '$kind denemesi ekle' : 'Denemeyi düzenle'),
         actions: [
           if (widget.existing != null)
             IconButton(
               icon: Icon(Icons.delete_outline_rounded, color: p.danger),
-              onPressed: () {
-                s.removeMockExam(widget.existing!.id);
-                Navigator.pop(context);
-              },
+              tooltip: 'Sil',
+              onPressed: () => confirmDeleteExam(context, widget.existing!, pop: true),
             ),
         ],
       ),
@@ -349,6 +385,22 @@ class _ExamEditorState extends State<ExamEditor> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(18, 4, 18, 120),
             children: [
+              if (s.settings.field != 'DİL') ...[
+                SegmentedButton<String>(
+                  segments: const [
+                    ButtonSegment(value: 'TYT', label: Text('TYT denemesi')),
+                    ButtonSegment(value: 'AYT', label: Text('AYT denemesi')),
+                  ],
+                  selected: {kind},
+                  onSelectionChanged: (v) => setState(() {
+                    kind = v.first;
+                    final keys = {for (final x in sectionsFor(kind, s.settings.field)) x.key};
+                    scores.removeWhere((k, _) => !keys.contains(k));
+                    totals.removeWhere((k, _) => !keys.contains(k));
+                  }),
+                ),
+                const SizedBox(height: 12),
+              ],
               Panel(
                 gradient: LinearGradient(
                   colors: [p.accent.withValues(alpha: 0.18), p.card],
@@ -419,7 +471,7 @@ class _ExamEditorState extends State<ExamEditor> {
               ),
               for (final sec in sections)
                 _SectionInput(
-                  kind: widget.kind,
+                  kind: kind,
                   section: sec,
                   count: _count(sec),
                   value: scores[sec.key] ?? (0, 0),
@@ -455,7 +507,7 @@ class _ExamEditorState extends State<ExamEditor> {
               final exam = MockExam(
                 id: widget.existing?.id ?? newId(),
                 date: date,
-                kind: widget.kind,
+                kind: kind,
                 name: name.text.trim(),
                 scores: {
                   for (final sec in sections)
