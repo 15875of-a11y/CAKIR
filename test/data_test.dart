@@ -871,4 +871,20 @@ Felsefe | Performans 1 | 15.01.2027 | -''')) {
     expect(pr.steps.last.rank, pr.after.rank);
     expect(pr.steps.first.hours, lessThanOrEqualTo(pr.steps.last.hours));
   });
+
+  test('sonuç metni: AYT bölümünden yapıştırılan, metinde TYT yazsa da AYT\'ye girer', () {
+    final s = _state();
+    const text = '#ÇAKIR-DENEME\nad: OBA Deneme-1\nsinav: TYT\ntarih: 2026-12-05\n'
+        'Temel Matematik: 30 soru 11 D 6 Y\nFen Bilimleri: 30 soru 11 D 9 Y\nFizik: 10 soru 3 D 4 Y\n'
+        'eksik: ayt-fiz-11-newton-hareket-yasalari x2';
+    final skipped = <String>[];
+    final m = parseExamText(s, text, kind: 'AYT', skipped: skipped);
+    expect(m.kind, 'AYT');
+    expect(m.scores['mat']!.correct, 11); // Temel Matematik → Matematik
+    expect(m.scores['fiz']!.wrong, 4);
+    expect(skipped, contains('fen bilimleri'));
+    // Sekme verilmezse metindeki tür geçerli; "AYT (Sayısal)" da AYT okunur.
+    expect(parseExamText(s, text).kind, 'TYT');
+    expect(parseExamText(s, text.replaceFirst('sinav: TYT', 'Sınav: AYT (Sayısal)')).kind, 'AYT');
+  });
 }

@@ -297,8 +297,11 @@ int scheduleGaps(AppState s, List<Topic> topics, {int perDay = 2}) {
 ///   Türkçe: 40 soru 28 D 7 Y
 ///   Temel Matematik: 40 soru 18 D 9 Y
 ///   eksik: tyt-mat-9-1-1 x2; tyt-tur-t-1-3
-MockExam parseExamText(AppState s, String text) {
-  String? name, kind;
+/// [kind]: denemenin ekleneceği bölüm (TYT/AYT). Verilirse metindeki "sinav:" satırının önüne geçer.
+/// Okunamayan bölüm satırları [skipped] listesine yazılır.
+MockExam parseExamText(AppState s, String text, {String? kind, List<String>? skipped}) {
+  final forced = kind;
+  String? name;
   DateTime? date;
   final scores = <String, Score>{};
   final missed = <String, int>{};
@@ -314,7 +317,7 @@ MockExam parseExamText(AppState s, String text) {
     if (key == 'ad') {
       name = val;
     } else if (key == 'sinav' || key == 'tur' && (val.toUpperCase() == 'TYT' || val.toUpperCase() == 'AYT')) {
-      kind = val.toUpperCase();
+      kind = RegExp('AYT|TYT').firstMatch(val.toUpperCase())?.group(0) ?? kind;
     } else if (key == 'tarih') {
       date = DateTime.tryParse(val) ?? _trDate(val);
     } else if (key == 'eksik') {
@@ -334,10 +337,13 @@ MockExam parseExamText(AppState s, String text) {
           q == null ? null : int.parse(q.group(1)!)));
     }
   }
+  if (forced != null) kind = forced;
   if (kind == null) throw const FormatException('"sinav: TYT" ya da "sinav: AYT" satırı bulunamadı.');
   final secs = kind == 'TYT' ? tytSections : aytSections;
-  for (final (key, c, w, q) in pending) {
+  for (final (key0, c, w, q) in pending) {
     ExamSection? sec;
+    // "Temel Matematik" AYT'de "Matematik"; "AYT-Matematik" → "matematik".
+    final key = key0.replaceFirst(RegExp(r'^(?:tyt|ayt)[\s\-]*'), '').replaceFirst(kind == 'AYT' ? RegExp(r'^temel\s+') : RegExp(r'^$'), '');
     for (final x in secs) {
       final fn = fold(x.name);
       if (x.key == key || fn == key || fn.startsWith(key) || key.startsWith(fn.split(' ').first)) {
@@ -345,10 +351,19 @@ MockExam parseExamText(AppState s, String text) {
         break;
       }
     }
-    if (sec == null) continue;
+    if (sec == null) {
+      skipped?.add(key0);
+      continue;
+    }
     scores[sec.key] = Score(c, w, q == null || q == sec.count ? null : q);
   }
-  if (scores.isEmpty) throw const FormatException('Hiçbir bölüm sonucu okunamadı.');
+  if (scores.isEmpty) {
+    throw FormatException(
+      kind == 'AYT'
+          ? 'AYT için hiçbir ders okunamadı. AYT\'de dersleri ayrı yaz: "Matematik: …", "Fizik: …", "Kimya: …", "Biyoloji: …".'
+          : 'TYT için hiçbir bölüm okunamadı. "Türkçe", "Sosyal Bilimler", "Temel Matematik", "Fen Bilimleri" yaz.',
+    );
+  }
   return MockExam(
     id: newId(),
     date: date ?? DateTime.now(),

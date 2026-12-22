@@ -882,11 +882,11 @@ void _addMenu(BuildContext context, String kind) {
             ),
             ListTile(
               leading: const Icon(Icons.content_paste_rounded),
-              title: const Text('Sonuç metnini yapıştır'),
+              title: Text('$kind sonuç metnini yapıştır'),
               subtitle: const Text('PDF karnesinden hazırlanan metin'),
               onTap: () {
                 Navigator.pop(c);
-                showImportExamDialog(context);
+                showImportExamDialog(context, kind: kind);
               },
             ),
           ],

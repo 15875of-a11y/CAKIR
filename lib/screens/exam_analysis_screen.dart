@@ -401,55 +401,94 @@ Sosyal Bilimler: 20 soru 11 D 4 Y
 Temel Matematik: 40 soru 18 D 9 Y
 Fen Bilimleri: 20 soru 7 D 5 Y
 eksik: tyt-mat-9-1-1 x2; tyt-tur-t-1-3''';
+const _sampleAyt = '''#ÇAKIR-DENEME
+ad: 345 AYT-3
+sinav: AYT
+tarih: 2026-12-19
+Matematik: 40 soru 18 D 9 Y
+Fizik: 14 soru 6 D 4 Y
+Kimya: 13 soru 7 D 3 Y
+Biyoloji: 13 soru 5 D 4 Y
+eksik: ayt-fiz-11-newton-hareket-yasalari x2''';
 
-Future<void> showImportExamDialog(BuildContext context) async {
+
+/// Sonuç metnini yapıştır. [kind]: hangi bölümden açıldıysa (TYT/AYT) deneme oraya eklenir;
+/// metinde başka tür yazsa da sekme geçerli, istersen pencerede değiştirirsin.
+Future<void> showImportExamDialog(BuildContext context, {String kind = 'TYT'}) async {
   final ctrl = TextEditingController();
   String? error;
+  var target = kind;
   await showDialog(
     context: context,
     builder: (c) => StatefulBuilder(
-      builder: (c, set) => AlertDialog(
-        title: const Text('Sonuç metnini yapıştır'),
-        content: SizedBox(
-          width: 520,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Deneme sonuç PDF\'ini yapay zekâya gönder, sana bu biçimde bir metin hazırlasın. '
-                'Metni buraya yapıştırınca deneme, soru sayıları ve eksik konular birlikte eklenir.',
-                style: TextStyle(fontSize: 13, height: 1.45),
+      builder: (c, set) {
+        final said = RegExp(r'^\s*s[ıi]nav\s*:\s*(TYT|AYT)', multiLine: true, caseSensitive: false).firstMatch(ctrl.text)?.group(1)?.toUpperCase();
+        return AlertDialog(
+          title: const Text('Sonuç metnini yapıştır'),
+          content: SizedBox(
+            width: 520,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SegmentedButton<String>(
+                    segments: const [
+                      ButtonSegment(value: 'TYT', label: Text('TYT\'ye ekle')),
+                      ButtonSegment(value: 'AYT', label: Text('AYT\'ye ekle')),
+                    ],
+                    selected: {target},
+                    onSelectionChanged: (v) => set(() => target = v.first),
+                  ),
+                  const SizedBox(height: 10),
+                  const Text(
+                    'Deneme sonuç PDF\'ini yapay zekâya gönder, sana bu biçimde bir metin hazırlasın. '
+                    'Metni buraya yapıştırınca deneme, soru sayıları ve eksik konular birlikte eklenir.',
+                    style: TextStyle(fontSize: 13, height: 1.45),
+                  ),
+                  if (said != null && said != target)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Text(
+                        'Metinde "$said" yazıyor ama deneme $target bölümüne eklenecek.'
+                        '${target == 'AYT' ? ' AYT\'de dersleri ayrı yaz (Matematik, Fizik, Kimya, Biyoloji); "Fen Bilimleri" satırı okunmaz.' : ''}',
+                        style: TextStyle(fontSize: 12.5, height: 1.4, color: const Color(0xFFF59E0B), fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: ctrl,
+                    minLines: 6,
+                    maxLines: 12,
+                    onChanged: (_) => set(() {}),
+                    style: const TextStyle(fontFamily: 'monospace', fontSize: 12.5),
+                    decoration: InputDecoration(hintText: target == 'AYT' ? _sampleAyt : _sample, errorText: error, errorMaxLines: 4),
+                  ),
+                ],
               ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: ctrl,
-                minLines: 6,
-                maxLines: 12,
-                style: const TextStyle(fontFamily: 'monospace', fontSize: 12.5),
-                decoration: InputDecoration(hintText: _sample, errorText: error, errorMaxLines: 3),
-              ),
-            ],
+            ),
           ),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c), child: const Text('Vazgeç')),
-          FilledButton(
-            onPressed: () {
-              final s = AppScope.read(context);
-              try {
-                final exam = parseExamText(s, ctrl.text);
-                s.saveMockExam(exam);
-                Navigator.pop(c);
-                openExamAnalysis(context, exam.id);
-              } on FormatException catch (e) {
-                set(() => error = e.message);
-              }
-            },
-            child: const Text('Ekle ve analiz et'),
-          ),
-        ],
-      ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c), child: const Text('Vazgeç')),
+            FilledButton(
+              onPressed: () {
+                final s = AppScope.read(context);
+                final skipped = <String>[];
+                try {
+                  final exam = parseExamText(s, ctrl.text, kind: target, skipped: skipped);
+                  s.saveMockExam(exam);
+                  Navigator.pop(c);
+                  openExamAnalysis(context, exam.id);
+                  if (skipped.isNotEmpty) toast(context, '$target\'de okunmayan satır: ${skipped.join(', ')}');
+                } on FormatException catch (e) {
+                  set(() => error = e.message);
+                }
+              },
+              child: Text('$target\'ye ekle ve analiz et'),
+            ),
+          ],
+        );
+      },
     ),
   );
 }
