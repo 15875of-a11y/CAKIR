@@ -1274,52 +1274,17 @@ List<pw.Widget> _roadSection(_Kit k, AppState s, Roadmap r) {
   return _keep(out);
 }
 
-/// Konunun altına: tıklanabilir video, şimdiye kadar çözdüğün, iPad'de dolduracağın kutular.
+/// Konunun altına sadece tıklanabilir video linki.
 pw.Widget _studyBox(_Kit k, AppState s, Topic t) {
   final v = s.videoFor(t);
-  final st = s.statsOf(t.id);
-  pw.Widget box(String label, {double w = 34}) => pw.Row(
-    mainAxisSize: pw.MainAxisSize.min,
-    children: [
-      pw.Text(label, style: k.t(7.3, color: _grey)),
-      pw.SizedBox(width: 3),
-      pw.Container(
-        width: w,
-        height: 12,
-        decoration: pw.BoxDecoration(
-          border: pw.Border.all(color: const PdfColor.fromInt(0xFFB8C0D6), width: 0.7),
-          borderRadius: const pw.BorderRadius.all(pw.Radius.circular(3)),
-        ),
+  return pw.Padding(
+    padding: const pw.EdgeInsets.only(top: 2),
+    child: pw.UrlLink(
+      destination: v.url,
+      child: pw.Text(
+        v.pinned ? '${v.label}${v.minutes == null ? '' : ' · ${v.minutes} dk'}' : v.label,
+        style: pw.TextStyle(font: k.f.regular, fontSize: 7.4, color: _blue, decoration: pw.TextDecoration.underline),
       ),
-      pw.SizedBox(width: 8),
-    ],
-  );
-  return pw.Container(
-    margin: const pw.EdgeInsets.only(top: 3),
-    padding: const pw.EdgeInsets.fromLTRB(7, 4, 7, 4),
-    decoration: const pw.BoxDecoration(color: _paleBlue, borderRadius: pw.BorderRadius.all(pw.Radius.circular(6))),
-    child: pw.Column(
-      crossAxisAlignment: pw.CrossAxisAlignment.start,
-      children: [
-        pw.UrlLink(
-          destination: v.url,
-          child: pw.Text(
-            v.pinned ? 'VİDEO: ${v.label}${v.minutes == null ? '' : ' · ${v.minutes} dk'}  (dokun, aç)' : 'VİDEO: ${v.label}  (dokun, ara)',
-            style: pw.TextStyle(font: k.f.bold, fontSize: 7.6, color: _blue, decoration: pw.TextDecoration.underline),
-          ),
-        ),
-        pw.SizedBox(height: 2),
-        pw.Text(
-          st.questions == 0 && st.minutes == 0
-              ? 'Şimdiye kadar: bu konuya soru ya da süre girmedin.'
-              : 'Şimdiye kadar: ${st.questions} soru · ${st.correct} D · ${st.wrong} Y'
-                    '${st.correct + st.wrong == 0 ? '' : ' · başarı %${(100 * st.correct / (st.correct + st.wrong)).round()}'}'
-                    '${st.minutes == 0 ? '' : ' · ${fmtMinutes(st.minutes)}'}',
-          style: k.t(7.3, color: _ink),
-        ),
-        pw.SizedBox(height: 3),
-        pw.Row(children: [box('İzledim (dk)'), box('Soru'), box('D', w: 26), box('Y', w: 26), box('Tarih', w: 40)]),
-      ],
     ),
   );
 }
