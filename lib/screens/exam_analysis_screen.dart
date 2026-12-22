@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../exam_analysis.dart';
+import '../goal.dart';
 import '../theme.dart';
 import '../util.dart';
 import '../widgets/common.dart';
@@ -146,7 +147,7 @@ class ExamAnalysisScreen extends StatelessWidget {
                     const SizedBox(width: 10),
                     Expanded(
                       child: StatTile(
-                        label: 'Net kazancı',
+                        label: 'Denemede net',
                         value: '+${fmtNet(a.totalGain)}',
                         icon: Icons.trending_up_rounded,
                         color: p.success,
@@ -154,6 +155,12 @@ class ExamAnalysisScreen extends StatelessWidget {
                     ),
                   ],
                 ),
+                if (projectGaps(s, a) case final pr?) ...[
+                  const SizedBox(height: 12),
+                  _ProjectionPanel(a: a, pr: pr),
+                  const SizedBox(height: 12),
+                  _StepsPanel(a: a, pr: pr),
+                ],
               ],
 
               // Bölümler
@@ -446,3 +453,159 @@ Future<void> showImportExamDialog(BuildContext context) async {
     ),
   );
 }
+
+// ---------------------------------------------------------------------------
+// Eksikleri kapatınca nereye gelirsin
+// ---------------------------------------------------------------------------
+
+class _ProjectionPanel extends StatelessWidget {
+  const _ProjectionPanel({required this.a, required this.pr});
+  final ExamAnalysis a;
+  final GapProjection pr;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    final passed = pr.now.rank - pr.after.rank;
+    Widget col(String title, double tyt, double ayt, ({int rank, double score}) r, Color c) => Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: TextStyle(color: p.muted, fontSize: 12, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 4),
+          Text('~${fmtRank(r.rank)}.', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: c, letterSpacing: -0.5)),
+          Text('${pr.type} sıralama', style: TextStyle(color: p.muted, fontSize: 11.5)),
+          const SizedBox(height: 6),
+          Text('${r.score.round()} puan', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+          Text('TYT ${fmtNet(tyt)} • AYT ${fmtNet(ayt)}', style: TextStyle(color: p.muted, fontSize: 12)),
+        ],
+      ),
+    );
+    return Panel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text('Nereye gelirsin?', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+          const SizedBox(height: 2),
+          Text('Bu deneme tam YKS olsaydı (yaklaşık)', style: TextStyle(color: p.muted, fontSize: 12)),
+          const SizedBox(height: 12),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              col('ŞİMDİ', pr.tytNow, pr.aytNow, pr.now, p.text),
+              Padding(
+                padding: const EdgeInsets.only(top: 22, left: 4, right: 10),
+                child: Icon(Icons.arrow_forward_rounded, color: p.success),
+              ),
+              col('EKSİKLER KAPANINCA', pr.tytAfter, pr.aytAfter, pr.after, p.success),
+            ],
+          ),
+          if (passed > 0) ...[
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(color: p.success.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(12)),
+              child: Text(
+                '${fmtH(a.totalHours)} çalışmayla yaklaşık ${fmtRank(passed)} kişinin önüne geçersin '
+                '(+${(pr.after.score - pr.now.score).round()} puan).',
+                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5, height: 1.4),
+              ),
+            ),
+          ],
+          if (pr.goalRank != null && pr.goalNeed != null) ...[
+            const SizedBox(height: 10),
+            Text(
+              pr.goalNeed!.$1 + pr.goalNeed!.$2 <= 0
+                  ? 'Hedefin ${fmtRank(pr.goalRank!)}. sıralama: bu netlerle hedef aralığındasın. 🎯'
+                  : 'Hedefin ${fmtRank(pr.goalRank!)}. sıralama için bunlar kapandıktan sonra da '
+                        '${[if (pr.goalNeed!.$1 > 0) 'TYT +${fmtNet(pr.goalNeed!.$1)}', if (pr.goalNeed!.$2 > 0) 'AYT +${fmtNet(pr.goalNeed!.$2)}'].join(', ')} net lazım.',
+              style: TextStyle(fontSize: 13, height: 1.4, color: p.text),
+            ),
+          ],
+          const SizedBox(height: 10),
+          Text(
+            [
+              if ((pr.scale - 1).abs() > 0.01) 'Deneme ${a.total} soruluk; tam sınava (×${pr.scale.toStringAsFixed(2).replaceAll('.', ',')}) oranlandı.',
+              '${pr.otherNote}.',
+              'Sıralama ve puanlar YKS 2024–2025 sonuçlarına göre yaklaşık; her yıl biraz oynar.',
+            ].join(' '),
+            style: TextStyle(color: p.faint, fontSize: 11.5, height: 1.4),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StepsPanel extends StatelessWidget {
+  const _StepsPanel({required this.a, required this.pr});
+  final ExamAnalysis a;
+  final GapProjection pr;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    final focus = a.dailyFocusMinutes;
+    var dayCursor = 0.0;
+    return Panel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text('Hangi konuyu çalışırsan ne olur?', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+          const SizedBox(height: 2),
+          Text(
+            'YKS\'de en az sürede en çok net getirenden başlayarak, üst üste eklenmiş hâli. '
+            'Bir konudan YKS\'de genelde 1–2 soru çıkar; okul denemesindeki kadar değil. Günde $focus dakika ayırırsan:',
+            style: TextStyle(color: p.muted, fontSize: 12, height: 1.35),
+          ),
+          const SizedBox(height: 10),
+          for (var i = 0; i < pr.steps.length; i++)
+            Builder(
+              builder: (context) {
+                final st = pr.steps[i];
+                final from = dayCursor;
+                dayCursor += st.gap.hours * 60 / focus;
+                final d1 = from.floor() + 1, d2 = dayCursor.ceil();
+                final color = st.gap.topic.unit.subject.color;
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 26,
+                        height: 26,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(color: color.withValues(alpha: 0.18), shape: BoxShape.circle),
+                        child: Text('${i + 1}', style: TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: 12.5)),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(st.gap.topic.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5)),
+                            Text(
+                              '${st.gap.topic.unit.subject.fullName} • ${fmtH(st.gap.hours)} • ${st.gap.count} soru kaçmıştı'
+                              '${st.gap.done ? ' • bitmiş, tekrar yeter' : ''}',
+                              style: TextStyle(color: p.muted, fontSize: 12),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              '${d1 == d2 ? '$d1. gün' : '$d1–$d2. gün'} • YKS\'de toplam +${fmtNet(st.gain)} net → ~${fmtRank(st.rank)}. (${st.score.round()} puan)',
+                              style: TextStyle(color: p.success, fontSize: 12.5, fontWeight: FontWeight.w700),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+        ],
+      ),
+    );
+  }
+}
+

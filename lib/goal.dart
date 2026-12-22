@@ -546,3 +546,23 @@ String fmtRank(int r) {
   }
   return b.toString();
 }
+
+/// Netlerden yaklaşık sıralama ve puan (sıralama→net eğrisinin tersi).
+/// AYT neti puanda TYT netinden ağır bastığı için 1,5 katı sayılır.
+({int rank, double score}) rankForNets(String type, double tyt, double ayt) {
+  final c = _curves[type] ?? _curves['SAY']!;
+  double v(double t, double a) => t + 1.5 * a;
+  final x = v(tyt, ayt);
+  ({int rank, double score}) lerp(_Anchor a, _Anchor b) {
+    final va = v(a.tyt, a.ayt), vb = v(b.tyt, b.ayt);
+    final t = va == vb ? 0.0 : (va - x) / (va - vb);
+    final r = math.exp(math.log(a.rank) + (math.log(b.rank) - math.log(a.rank)) * t);
+    return (rank: r.round().clamp(50, 2000000), score: (a.score + (b.score - a.score) * t).clamp(100, 560).toDouble());
+  }
+
+  if (x >= v(c.first.tyt, c.first.ayt)) return lerp(c[0], c[1]);
+  for (var i = 0; i < c.length - 1; i++) {
+    if (x <= v(c[i].tyt, c[i].ayt) && x >= v(c[i + 1].tyt, c[i + 1].ayt)) return lerp(c[i], c[i + 1]);
+  }
+  return lerp(c[c.length - 2], c.last);
+}

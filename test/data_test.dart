@@ -839,4 +839,36 @@ Felsefe | Performans 1 | 15.01.2027 | -''')) {
     s.restoreMockExam(copy);
     expect(s.mockExams.where((m) => m.kind == 'AYT').length, 2);
   });
+
+  test('eksikleri kapatınca: tam sınava oranlanır, sıralama iyileşir, adımlar birikir', () {
+    final s = _state();
+    // Eğrinin tersi: daha çok net → daha iyi sıralama ve puan.
+    final lo = rankForNets('SAY', 40, 10), hi = rankForNets('SAY', 95, 57);
+    expect(hi.rank, lessThan(lo.rank));
+    expect(hi.score, greaterThan(lo.score));
+    expect((hi.rank - 10000).abs(), lessThan(1500));
+
+    s.saveMockExam(MockExam(id: 't', date: DateTime(2026, 12, 5), kind: 'TYT', name: 'T', scores: {'mat': const Score(11, 6, 30), 'fen': const Score(11, 9, 30)}));
+    final ayt = MockExam(
+      id: 'a',
+      date: DateTime(2026, 12, 19),
+      kind: 'AYT',
+      name: 'A',
+      scores: {'mat': const Score(7, 2, 30), 'fiz': const Score(3, 4, 10), 'kim': const Score(5, 3, 10), 'biy': const Score(2, 6, 10)},
+      missed: {'ayt-fiz-11-surtunme-kuvveti': 2, 'ayt-mat-11-iki-nicel-degiskenli-veriler': 17},
+    );
+    s.saveMockExam(ayt);
+    final a = analyzeExam(s, ayt);
+    final pr = projectGaps(s, a)!;
+    expect(pr.scale, closeTo(80 / 60, 0.001));
+    expect(pr.aytNow, closeTo(13.25 * 80 / 60, 0.01));
+    expect(pr.tytNow, closeTo(18.25 * 120 / 60, 0.01)); // son TYT denemesinden
+    expect(pr.after.rank, lessThan(pr.now.rank));
+    expect(pr.steps.length, 2);
+    // YKS'de bir konudan en fazla ~2 soru: 17 soru kaçsa da kazanç sınırlı.
+    expect(pr.steps.last.gain, lessThanOrEqualTo(4));
+    expect(pr.aytAfter - pr.aytNow, closeTo(pr.steps.last.gain, 0.001));
+    expect(pr.steps.last.rank, pr.after.rank);
+    expect(pr.steps.first.hours, lessThanOrEqualTo(pr.steps.last.hours));
+  });
 }
