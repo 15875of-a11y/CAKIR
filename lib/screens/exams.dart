@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'report_actions.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../util.dart';
@@ -142,6 +143,8 @@ class _ExamsScreenState extends State<ExamsScreen> {
                   icon: const Icon(Icons.bar_chart_rounded, size: 18),
                   label: const Text('Konu konu soru, doğru, yanlış'),
                 ),
+                const SizedBox(height: 8),
+                const ReportButtons(),
                 if (list.isNotEmpty) ...[
                   const SectionTitle('Son deneme: ne durumdasın'),
                   GestureDetector(

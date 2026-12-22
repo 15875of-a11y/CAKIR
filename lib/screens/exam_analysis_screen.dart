@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'report_actions.dart';
 import '../exam_analysis.dart';
 import '../goal.dart';
 import '../theme.dart';
@@ -92,6 +93,8 @@ class ExamAnalysisScreen extends StatelessWidget {
                 ),
               ),
 
+              const SizedBox(height: 12),
+              ReportButtons(exam: exam),
               const SizedBox(height: 12),
               ExamWarningsPanel(exam: exam),
               const SizedBox(height: 12),

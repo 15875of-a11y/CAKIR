@@ -8,6 +8,7 @@ extension type _Files(JSObject _) implements JSObject {
   external JSPromise<JSBoolean> put(JSString key, JSUint8Array bytes, JSString name, JSString type);
   external JSPromise<JSBoolean> remove(JSString key);
   external JSPromise<JSBoolean> open(JSString key);
+  external JSPromise<JSBoolean> download(JSUint8Array bytes, JSString name, JSString type);
 }
 
 bool filesSupported() => _files != null;
@@ -32,6 +33,15 @@ Future<bool> filePut(String key, Uint8List bytes, String name) async {
 Future<bool> fileRemove(String key) async {
   try {
     return (await _files!.remove(key.toJS).toDart).toDart;
+  } catch (_) {
+    return false;
+  }
+}
+
+/// Dosyayı paylaşır (iPhone'da "Dosyalara Kaydet") ya da indirir.
+Future<bool> fileDownload(Uint8List bytes, String name) async {
+  try {
+    return (await _files!.download(bytes.toJS, name.toJS, _typeOf(name).toJS).toDart).toDart;
   } catch (_) {
     return false;
   }

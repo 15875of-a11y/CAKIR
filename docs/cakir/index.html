@@ -212,6 +212,29 @@
           return run('readwrite', function (st) { return st.delete(key); })
             .then(function () { return true; }, function () { return false; });
         },
+        // PDF'i paylaş (iPhone'da "Dosyalara Kaydet") ya da indir.
+        download: function (bytes, name, type) {
+          var blob = new Blob([bytes], { type: type || 'application/pdf' });
+          function save() {
+            try {
+              var u = URL.createObjectURL(blob);
+              var a = document.createElement('a');
+              a.href = u; a.download = name; a.rel = 'noopener';
+              document.body.appendChild(a); a.click(); a.remove();
+              setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+              return true;
+            } catch (e) { return false; }
+          }
+          try {
+            var file = new File([blob], name, { type: blob.type });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              return navigator.share({ files: [file], title: name }).then(function () { return true; }, function (e) {
+                return e && e.name === 'AbortError' ? true : save();
+              });
+            }
+          } catch (e) {}
+          return Promise.resolve(save());
+        },
         open: function (key) {
           // Sekme hemen açılır (Safari açılır pencere engeline takılmasın), dosya okununca içine yüklenir.
           var w = null;
@@ -226,6 +249,6 @@
       };
     })();
   </script>
-  <script src="flutter_bootstrap.js?v=9e3c0e9330" async></script>
+  <script src="flutter_bootstrap.js?v=ec94bf5359" async></script>
 </body>
 </html>

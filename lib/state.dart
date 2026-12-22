@@ -1163,6 +1163,16 @@ class AppState extends ChangeNotifier {
     m.videoUrl = m.videoUrl.isEmpty ? old?.videoUrl ?? '' : m.videoUrl;
     m.fileName ??= old?.fileName;
     m.fileKey ??= old?.fileKey;
+    // Düzenleyici alt testleri bilmez: bölümün sonucu değişmediyse eski alt testler kalır.
+    if (m.sub.isEmpty && old != null && old.sub.isNotEmpty && old.kind == m.kind) {
+      for (final e in (sectionSubjects[m.kind] ?? const <String, List<String>>{}).entries) {
+        final a = old.scores[e.key], b = m.scores[e.key];
+        if (a == null || b == null || a.correct != b.correct || a.wrong != b.wrong || a.total != b.total) continue;
+        for (final id in e.value) {
+          if (old.sub[id] != null) m.sub[id] = old.sub[id]!;
+        }
+      }
+    }
     mockExams.removeWhere((x) => x.id == m.id);
     mockExams.add(m);
     mockExams.sort((a, b) => a.date.compareTo(b.date));

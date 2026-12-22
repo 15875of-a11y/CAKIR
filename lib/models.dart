@@ -644,13 +644,15 @@ class MockExam {
     required this.scores,
     this.minutes,
     Map<String, int>? missed,
+    Map<String, Score>? sub,
     this.addedAt,
     this.editedAt,
     this.pdfUrl = '',
     this.videoUrl = '',
     this.fileName,
     this.fileKey,
-  }) : missed = missed ?? {};
+  })  : missed = missed ?? {},
+        sub = sub ?? {};
 
   final String id;
   DateTime date;
@@ -680,6 +682,9 @@ class MockExam {
   /// Yanlış/boş yapılan konular: konu id → soru sayısı.
   final Map<String, int> missed;
 
+  /// Alt testler (ders id → sonuç), ör. TYT Fen içinde 'tyt-fiz'. Toplam soru [Score.total]'da.
+  final Map<String, Score> sub;
+
   /// Bölümün bu denemedeki soru sayısı.
   int countOf(ExamSection sec) => scores[sec.key]?.totalOr(sec.count) ?? sec.count;
 
@@ -707,6 +712,11 @@ class MockExam {
         videoUrl: (j['vu'] ?? '') as String,
         fileName: j['pf'] as String?,
         fileKey: j['pk'] as String?,
+        sub: {
+          for (final e in ((j['ss'] ?? <String, dynamic>{}) as Map<String, dynamic>).entries)
+            e.key: Score((e.value[0]) as int, (e.value[1]) as int,
+                (e.value as List).length > 2 ? e.value[2] as int : null),
+        },
       );
 
   Map<String, dynamic> toJson() => {
@@ -726,6 +736,11 @@ class MockExam {
         if (videoUrl.isNotEmpty) 'vu': videoUrl,
         if (fileName != null) 'pf': fileName,
         if (fileKey != null) 'pk': fileKey,
+        if (sub.isNotEmpty)
+          'ss': {
+            for (final e in sub.entries)
+              e.key: [e.value.correct, e.value.wrong, if (e.value.total != null) e.value.total],
+          },
       };
 }
 

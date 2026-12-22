@@ -11,6 +11,7 @@ import '../theme.dart';
 import '../util.dart';
 import '../widgets/common.dart';
 import 'exam_analysis_screen.dart';
+import 'report_actions.dart';
 
 /// "22 Ara 14:05"
 String fmtStamp(DateTime d) =>
@@ -80,6 +81,8 @@ class ExamMenuButton extends StatelessWidget {
             onEdit();
           case 'files':
             showExamFilesSheet(context, exam);
+          case 'pdf':
+            shareExamReport(context, exam: exam);
           case 'del':
             confirmDeleteExam(context, exam);
         }
@@ -89,6 +92,10 @@ class ExamMenuButton extends StatelessWidget {
         const PopupMenuItem(
           value: 'files',
           child: ListTile(leading: Icon(Icons.attach_file_rounded), title: Text('PDF / video çözüm')),
+        ),
+        const PopupMenuItem(
+          value: 'pdf',
+          child: ListTile(leading: Icon(Icons.picture_as_pdf_rounded), title: Text('Analiz kâğıdı (PDF)')),
         ),
         PopupMenuItem(
           value: 'del',

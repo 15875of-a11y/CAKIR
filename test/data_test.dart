@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'dart:math';
 import 'dart:convert';
 import 'dart:io';
@@ -8,6 +9,7 @@ import 'package:cakir/dictation.dart';
 import 'package:cakir/screens/insights.dart' show weakTopics;
 import 'package:cakir/exam_analysis.dart';
 import 'package:cakir/goal.dart';
+import 'package:cakir/report_pdf.dart';
 import 'package:cakir/lock.dart';
 import 'package:cakir/backlog.dart';
 import 'package:cakir/models.dart';
@@ -886,5 +888,34 @@ Felsefe | Performans 1 | 15.01.2027 | -''')) {
     // Sekme verilmezse metindeki tür geçerli; "AYT (Sayısal)" da AYT okunur.
     expect(parseExamText(s, text).kind, 'TYT');
     expect(parseExamText(s, text.replaceFirst('sinav: TYT', 'Sınav: AYT (Sayısal)')).kind, 'AYT');
+  });
+
+  test('analiz kâğıdı: alt testler okunur, deneme ve bugüne kadar PDF\'i üretilir', () async {
+    final s = _state();
+    const text = '#ÇAKIR-DENEME\nad: Deniz TYT-1\nsinav: TYT\ntarih: 2026-12-10\n'
+        'Türkçe: 40 soru 26 D 11 Y\nTemel Matematik: 40 soru 2 D 5 Y\n'
+        'Tarih: 5 soru 2 D 3 Y\nCoğrafya: 5 soru 1 D 2 Y\nFelsefe: 5 soru 2 D 2 Y\nDin Kültürü: 5 soru 5 D 0 Y\n'
+        'Fizik: 7 soru 0 D 7 Y\nKimya: 7 soru 3 D 0 Y\nBiyoloji: 6 soru 2 D 2 Y\n'
+        'eksik: tyt-mat-9-deneysel-olasilik x2';
+    final m = parseExamText(s, text);
+    expect(m.date, DateTime(2026, 12, 10)); // "Tarih:" alt testi tarihi bozmaz
+    expect(m.sub.length, 7);
+    expect(m.scores['sos']!.correct, 10);
+    expect(m.scores['fen']!.wrong, 9);
+    expect(m.scores['fen']!.total, isNull); // 7+7+6 = 20, standart
+    expect(m.net, 35);
+    s.saveMockExam(m);
+    // Düzenleyici alt testleri bilmez; bölüm aynıysa alt testler korunur.
+    s.saveMockExam(MockExam(id: m.id, date: m.date, kind: 'TYT', name: m.name, scores: Map.of(m.scores), missed: Map.of(m.missed)));
+    expect(s.mockExams.single.sub.length, 7);
+    expect(MockExam.fromJson(s.mockExams.single.toJson()).sub['tyt-fiz']!.wrong, 7);
+
+    ByteData font(String w) => ByteData.sublistView(File('assets/fonts/Jakarta-$w.ttf').readAsBytesSync());
+    final f = ReportFonts(font('400'), font('700'), font('800'));
+    final one = await examReportPdf(s, s.mockExams.single, f);
+    final all = await allExamsReportPdf(s, f);
+    expect(String.fromCharCodes(one.take(4)), '%PDF');
+    expect(String.fromCharCodes(all.take(4)), '%PDF');
+    expect(reportFileName(m), 'CAKIR_Analiz_deniz-tyt-1_2026-12-10.pdf');
   });
 }

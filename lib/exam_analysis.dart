@@ -304,6 +304,7 @@ MockExam parseExamText(AppState s, String text, {String? kind, List<String>? ski
   String? name;
   DateTime? date;
   final scores = <String, Score>{};
+  final sub = <String, Score>{};
   final missed = <String, int>{};
   final pending = <(String, int, int, int?)>[];
 
@@ -318,8 +319,9 @@ MockExam parseExamText(AppState s, String text, {String? kind, List<String>? ski
       name = val;
     } else if (key == 'sinav' || key == 'tur' && (val.toUpperCase() == 'TYT' || val.toUpperCase() == 'AYT')) {
       kind = RegExp('AYT|TYT').firstMatch(val.toUpperCase())?.group(0) ?? kind;
-    } else if (key == 'tarih') {
-      date = DateTime.tryParse(val) ?? _trDate(val);
+    } else if (key == 'tarih' && !RegExp(r'\d+\s*[DY]\b', caseSensitive: false).hasMatch(val)) {
+      // "Tarih: 5 soru 2 D 3 Y" sınav tarihi değil, Tarih alt testi.
+      date = DateTime.tryParse(val) ?? _trDate(val) ?? date;
     } else if (key == 'eksik') {
       for (final part in val.split(RegExp(r'[;,]'))) {
         final m = RegExp(r'^\s*([\w\-]+)(?:\s*x\s*(\d+))?\s*$').firstMatch(part);
@@ -352,10 +354,26 @@ MockExam parseExamText(AppState s, String text, {String? kind, List<String>? ski
       }
     }
     if (sec == null) {
-      skipped?.add(key0);
+      final sb = kind == 'TYT' ? _tytSub(key) : null;
+      if (sb != null) {
+        sub[sb] = Score(c, w, q ?? _tytSubCount[sb]);
+      } else {
+        skipped?.add(key0);
+      }
       continue;
     }
     scores[sec.key] = Score(c, w, q == null || q == sec.count ? null : q);
+  }
+  // Bölüm satırı yoksa alt testlerden toplanır (Fizik+Kimya+Biyoloji → Fen).
+  if (kind == 'TYT') {
+    for (final x in secs) {
+      final ids = sectionSubjects['TYT']![x.key]!;
+      final parts = [for (final id in ids) if (sub[id] != null) sub[id]!];
+      if (scores[x.key] != null || parts.isEmpty) continue;
+      final t = parts.fold(0, (a, p) => a + (p.total ?? 0));
+      scores[x.key] = Score(parts.fold(0, (a, p) => a + p.correct), parts.fold(0, (a, p) => a + p.wrong),
+          parts.length == ids.length && t != x.count ? t : null);
+    }
   }
   if (scores.isEmpty) {
     throw FormatException(
@@ -371,7 +389,22 @@ MockExam parseExamText(AppState s, String text, {String? kind, List<String>? ski
     name: name ?? '',
     scores: scores,
     missed: missed,
+    sub: sub,
   );
+}
+
+const _tytSubCount = {'tyt-tar': 5, 'tyt-cog': 5, 'tyt-fel': 5, 'tyt-din': 5, 'tyt-fiz': 7, 'tyt-kim': 7, 'tyt-biy': 6};
+
+/// TYT alt test adı → ders id ("Din Kültürü", "Coğrafya", "Fizik"…).
+String? _tytSub(String key) {
+  const names = {
+    'tarih': 'tyt-tar', 'cografya': 'tyt-cog', 'felsefe': 'tyt-fel', 'din': 'tyt-din',
+    'fizik': 'tyt-fiz', 'kimya': 'tyt-kim', 'biyoloji': 'tyt-biy',
+  };
+  for (final e in names.entries) {
+    if (key.startsWith(e.key)) return e.value;
+  }
+  return null;
 }
 
 DateTime? _trDate(String v) {
