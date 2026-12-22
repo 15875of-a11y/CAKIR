@@ -6,6 +6,7 @@ import '../state.dart';
 import '../theme.dart';
 import '../util.dart';
 import '../widgets/common.dart';
+import '../widgets/topic_video.dart';
 import '../widgets/level.dart';
 import 'coach.dart';
 import 'level_scan.dart';
@@ -627,6 +628,10 @@ class TopicRow extends StatelessWidget {
                           color: masteryColor(mastery),
                         ),
                         const SizedBox(width: 6),
+                        if (s.examHit(topic.id).penalty >= 0.01 && s.baseMasteryOf(topic) > 0) ...[
+                          Tag('deneme −%${((s.baseMasteryOf(topic) - mastery) * 100).round()}', color: p.danger),
+                          const SizedBox(width: 6),
+                        ],
                       ] else if (st == TopicStatus.studying) ...[
                         Tag('Çalışılıyor', color: p.info),
                         const SizedBox(width: 6),
@@ -734,6 +739,8 @@ class _TopicSheetState extends State<_TopicSheet> {
           Text(t.unit.name, style: TextStyle(color: p.muted)),
           const SizedBox(height: 14),
           KnowPanel(topic: t),
+          const SizedBox(height: 10),
+          TopicVideoRow(topic: t),
           const SizedBox(height: 16),
           SegmentedButton<TopicStatus>(
             showSelectedIcon: false,

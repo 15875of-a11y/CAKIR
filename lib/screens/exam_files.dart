@@ -562,3 +562,93 @@ class ExamWarningsPanel extends StatelessWidget {
     );
   }
 }
+
+/// Bu denemenin konu yüzdelerine etkisi: kaçan konular ne kadar düştü, TYT/AYT geneli ne oldu.
+class ExamMasteryImpact extends StatelessWidget {
+  const ExamMasteryImpact({super.key, required this.exam});
+  final MockExam exam;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context);
+    final p = Palette.of(context);
+    final rows = <(Topic, double, double, double)>[];
+    for (final id in exam.missed.keys) {
+      final t = s.curriculum.topicById[id];
+      if (t == null) continue;
+      final hit = s.examHit(id);
+      rows.add((t, s.baseMasteryOf(t), s.masteryOf(t), hit.byExam[exam.id] ?? 0));
+    }
+    if (rows.isEmpty) return const SizedBox.shrink();
+    rows.sort((a, b) => (b.$2 - b.$3).compareTo(a.$2 - a.$3));
+    final et = s.curriculum.exams.where((e) => e.id.toUpperCase() == exam.kind).firstOrNull;
+    double? base, now;
+    if (et != null) {
+      var b = 0.0, n = 0.0, c = 0;
+      for (final sb in s.visibleSubjects(et)) {
+        for (final t in sb.topics) {
+          b += s.baseMasteryOf(t);
+          n += s.masteryOf(t);
+          c++;
+        }
+      }
+      if (c > 0) {
+        base = b / c;
+        now = n / c;
+      }
+    }
+    final zero = rows.where((r) => r.$2 == 0).length;
+    return Panel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(children: [
+            Icon(Icons.trending_down_rounded, color: p.danger, size: 20),
+            const SizedBox(width: 8),
+            const Expanded(child: Text('Konu yüzdelerin güncellendi', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5))),
+          ]),
+          const SizedBox(height: 4),
+          Text(
+            'Kendini iyi saydığın konu denemede kaçınca yüzdesi kademeli düşer. Konuya soru ve süre girdikçe geri yükselir.',
+            style: TextStyle(color: p.muted, fontSize: 12.5, height: 1.35),
+          ),
+          if (base != null && now != null && base - now >= 0.001) ...[
+            const SizedBox(height: 10),
+            Text(
+              '${exam.kind} geneli: %${(base * 100).toStringAsFixed(1).replaceAll('.', ',')} → %${(now * 100).toStringAsFixed(1).replaceAll('.', ',')}',
+              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: p.danger),
+            ),
+          ],
+          const SizedBox(height: 8),
+          for (final (t, b, n, pen) in rows)
+            if (b > 0)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Row(children: [
+                  Expanded(child: Text(t.name, style: const TextStyle(fontSize: 13.5))),
+                  Text('%${(b * 100).round()}', style: TextStyle(color: p.muted, fontSize: 13, decoration: TextDecoration.lineThrough)),
+                  const SizedBox(width: 6),
+                  Text('%${(n * 100).round()}', style: TextStyle(color: masteryColorOf(n, p), fontWeight: FontWeight.w800, fontSize: 13.5)),
+                  if (pen > 0)
+                    SizedBox(
+                      width: 54,
+                      child: Text('bu: −%${(pen * 100).round()}', textAlign: TextAlign.right, style: TextStyle(color: p.danger, fontSize: 11.5)),
+                    ),
+                ]),
+              ),
+          if (zero > 0)
+            Text(
+              '$zero konu zaten %0\'dı (hiç çalışılmamış): düşecek yüzde yok, önce konuyu çalış.',
+              style: TextStyle(color: p.faint, fontSize: 12, height: 1.35),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+Color masteryColorOf(double m, Palette p) => m >= 0.7
+    ? p.success
+    : m >= 0.4
+        ? const Color(0xFFF59E0B)
+        : p.danger;

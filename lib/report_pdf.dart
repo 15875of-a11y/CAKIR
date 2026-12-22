@@ -9,6 +9,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'exam_analysis.dart';
 import 'goal.dart';
 import 'models.dart';
+import 'roadmap.dart';
 import 'screens/topic_stats.dart' show topicTotals;
 import 'state.dart';
 import 'util.dart';
@@ -744,6 +745,7 @@ Future<Uint8List> examReportPdf(AppState s, MockExam m, ReportFonts f, {DateTime
                               'Buraya kadar toplam ${fmtH(st.hours)} » YKS\'de +${fmtNet(st.gain)} net, ~${fmtRank(st.rank)}. sıra (${st.score.round()} puan)',
                               style: k.b(7.8, color: _green),
                             ),
+                            _studyBox(k, s, st.gap.topic),
                           ],
                         ),
                       ),
@@ -864,6 +866,7 @@ Future<Uint8List> allExamsReportPdf(AppState s, ReportFonts f, {DateTime? now}) 
       if (x.questions > 0 || x.minutes > 0) x,
   ]..sort((a, b) => b.questions.compareTo(a.questions));
   final last = exams.lastOrNull;
+  final road = roadmap(s, now: when);
   final maxRatio = rows.fold(0.05, (a, r) => math.max(a, r.total == 0 ? 0.0 : r.m.net / r.total));
   final lastWarnings = last == null ? const <ExamWarning>[] : examWarnings(s, last, now: when);
 
@@ -983,6 +986,8 @@ Future<Uint8List> allExamsReportPdf(AppState s, ReportFonts f, {DateTime? now}) 
             ),
           ),
         ],
+
+        if (road != null) ..._roadSection(k, s, road),
 
         if (secAgg.isNotEmpty) ...[
           k.h('DERSLERE GÖRE TOPLAM', trailing: 'ilk » son: o dersteki başarı oranı'),
@@ -1122,4 +1127,199 @@ String reportFileName(MockExam? m, {DateTime? now}) {
   if (m == null) return 'CAKIR_Bugune_Kadar_${ymd(now ?? DateTime.now())}.pdf';
   final n = slug(_examTitle(m));
   return 'CAKIR_Analiz_${n.isEmpty ? m.kind : n}_${ymd(m.date)}.pdf';
+}
+
+/// Yol haritası: şimdi » eksikler kapanınca, denemeden denemeye sıralama, konu konu takvim.
+List<pw.Widget> _roadSection(_Kit k, AppState s, Roadmap r) {
+  final f = k.f;
+  pw.Widget col(String title, ({int rank, double score}) x, double tyt, double ayt, PdfColor c) => pw.Expanded(
+    child: pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        pw.Text(title, style: k.b(8, color: _grey)),
+        pw.Text(
+          '~${fmtRank(x.rank)}.',
+          style: k.t(22, font: f.heavy, color: c),
+        ),
+        pw.Text('${r.type} sıralama · ${x.score.round()} puan', style: k.t(8, color: _grey)),
+        pw.Text('TYT ${fmtNet(tyt)} · AYT ${fmtNet(ayt)}', style: k.t(8, color: _grey)),
+      ],
+    ),
+  );
+  final out = <pw.Widget>[
+    k.h('YOL HARİTASI: NEREYE GİDİYORSUN?', trailing: 'tüm denemeler, tam sınava oranlı'),
+    k.card(
+      pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+        children: [
+          pw.Row(
+            children: [
+              col('ŞİMDİ', r.now, r.tytNow, r.aytNow, _ink),
+              pw.Text('»', style: k.b(22, color: _green)),
+              pw.SizedBox(width: 16),
+              col('EKSİKLER KAPANINCA', r.after, r.tytAfter, r.aytAfter, _green),
+            ],
+          ),
+          if (r.now.rank > r.after.rank) ...[
+            pw.SizedBox(height: 6),
+            pw.Text(
+              '${fmtH(r.openHours)} çalışmayla yaklaşık ${fmtRank(r.now.rank - r.after.rank)} kişinin önüne geçersin '
+              '(+${(r.after.score - r.now.score).round()} puan)${r.finish == null ? '' : '; günde ${r.focusMinutes} dakikayla ${fmtDate(r.finish!)}\'e kadar biter'}.',
+              style: k.b(9),
+            ),
+          ],
+          if (r.banked > 0)
+            pw.Text(
+              'Kapattığın ${r.closed.length} konu YKS\'de ~+${fmtNet(r.banked)} net: sonraki denemede ~${fmtRank(r.withBanked.rank)}. sıraya yakın görmelisin.',
+              style: k.b(8.5, color: _green),
+            ),
+          if (r.goal != null && r.goalNeed != null)
+            pw.Text(
+              r.goalStep == 0
+                  ? 'Hedef (${fmtRank(r.goal!.rank)}. sıra): şu an hedef aralığındasın.'
+                  : r.goalStep != null
+                  ? 'Hedef (${fmtRank(r.goal!.rank)}. sıra): listedeki ${r.goalStep}. konu bitince hedef aralığına girersin.'
+                  : 'Hedef (${fmtRank(r.goal!.rank)}. sıra): eksikler kapandıktan sonra da '
+                        '${[if (r.goalNeed!.tyt > 0) 'TYT +${fmtNet(r.goalNeed!.tyt)}', if (r.goalNeed!.ayt > 0) 'AYT +${fmtNet(r.goalNeed!.ayt)}'].join(', ')} net lazım.',
+              style: k.b(8.5, color: _purple),
+            ),
+        ],
+      ),
+      color: _paleGreen,
+    ),
+  ];
+  if (r.history.length > 1) {
+    out.add(pw.SizedBox(height: 8));
+    out.add(
+      pw.Wrap(
+        spacing: 8,
+        runSpacing: 6,
+        children: [
+          for (var i = 0; i < r.history.length; i++)
+            () {
+              final h = r.history[i];
+              final d = i == 0 ? 0 : r.history[i - 1].rank - h.rank;
+              return pw.Container(
+                padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                decoration: const pw.BoxDecoration(color: _paleBlue, borderRadius: pw.BorderRadius.all(pw.Radius.circular(8))),
+                child: pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    pw.Text('${fmtDateShort(h.exam.date)} · ${h.exam.kind} · ${fmtNet(h.exam.net)} net', style: k.t(7.3, color: _grey)),
+                    pw.Row(
+                      mainAxisSize: pw.MainAxisSize.min,
+                      children: [
+                        pw.Text('~${fmtRank(h.rank)}.', style: k.b(9.5)),
+                        if (i > 0) pw.Text('  ${d >= 0 ? '+' : '-'}${fmtRank(d.abs())}', style: k.b(7.5, color: d >= 0 ? _green : _red)),
+                      ],
+                    ),
+                  ],
+                ),
+              );
+            }(),
+        ],
+      ),
+    );
+  }
+  if (r.steps.isNotEmpty) {
+    out.add(pw.SizedBox(height: 8));
+    out.add(pw.Text('Hangi konuyu çalışırsan ne olur? (birden çok denemede kaçanlar öne alındı)', style: k.b(9)));
+    out.add(pw.SizedBox(height: 4));
+    final colors = [_blue, _purple, _red, _green, _orange];
+    for (var i = 0; i < math.min(10, r.steps.length); i++) {
+      final st = r.steps[i];
+      final hit = r.goalStep == i + 1;
+      out.add(
+        pw.Padding(
+          padding: const pw.EdgeInsets.only(bottom: 5),
+          child: pw.Row(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              pw.Container(
+                width: 16,
+                height: 16,
+                alignment: pw.Alignment.center,
+                decoration: pw.BoxDecoration(color: colors[i % colors.length], shape: pw.BoxShape.circle),
+                child: pw.Text('${i + 1}', style: k.b(7.5, color: PdfColors.white)),
+              ),
+              pw.SizedBox(width: 7),
+              pw.Expanded(
+                child: pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    pw.Text('${st.gap.topic.name}  ·  ${_subjectLabel(st.gap.topic.subject)}', style: k.b(8.8)),
+                    pw.Text(
+                      '${fmtH(st.gap.hours)} · ${st.gap.count} soru kaçtı${st.gap.exams > 1 ? ' · ${st.gap.exams} denemede' : ''} · '
+                      '${fmtDateShort(st.finish)}\'a kadar » YKS\'de toplam +${fmtNet(st.gain)} net, ~${fmtRank(st.rank)}. sıra (${st.score.round()} puan)'
+                      '${hit ? '  · HEDEF ARALIĞI' : ''}',
+                      style: k.b(7.6, color: hit ? _purple : _green),
+                    ),
+                    _studyBox(k, s, st.gap.topic),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    if (r.steps.length > 10) out.add(pw.Text('… ve ${r.steps.length - 10} konu daha (uygulamada Yol haritası).', style: k.t(7.5, color: _grey)));
+  }
+  out.add(
+    pw.Text(
+      '${r.notes.join(' · ')}. Bir konudan YKS\'de genelde 1–2 soru çıkar; kazançlar buna göre. Sıralama ve puanlar YKS 2024–2025 sonuçlarına göre yaklaşık.',
+      style: k.t(7.2, color: _grey),
+    ),
+  );
+  return _keep(out);
+}
+
+/// Konunun altına: tıklanabilir video, şimdiye kadar çözdüğün, iPad'de dolduracağın kutular.
+pw.Widget _studyBox(_Kit k, AppState s, Topic t) {
+  final v = s.videoFor(t);
+  final st = s.statsOf(t.id);
+  pw.Widget box(String label, {double w = 34}) => pw.Row(
+    mainAxisSize: pw.MainAxisSize.min,
+    children: [
+      pw.Text(label, style: k.t(7.3, color: _grey)),
+      pw.SizedBox(width: 3),
+      pw.Container(
+        width: w,
+        height: 12,
+        decoration: pw.BoxDecoration(
+          border: pw.Border.all(color: const PdfColor.fromInt(0xFFB8C0D6), width: 0.7),
+          borderRadius: const pw.BorderRadius.all(pw.Radius.circular(3)),
+        ),
+      ),
+      pw.SizedBox(width: 8),
+    ],
+  );
+  return pw.Container(
+    margin: const pw.EdgeInsets.only(top: 3),
+    padding: const pw.EdgeInsets.fromLTRB(7, 4, 7, 4),
+    decoration: const pw.BoxDecoration(color: _paleBlue, borderRadius: pw.BorderRadius.all(pw.Radius.circular(6))),
+    child: pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        pw.UrlLink(
+          destination: v.url,
+          child: pw.Text(
+            v.pinned ? 'VİDEO: ${v.label}${v.minutes == null ? '' : ' · ${v.minutes} dk'}  (dokun, aç)' : 'VİDEO: ${v.label}  (dokun, ara)',
+            style: pw.TextStyle(font: k.f.bold, fontSize: 7.6, color: _blue, decoration: pw.TextDecoration.underline),
+          ),
+        ),
+        pw.SizedBox(height: 2),
+        pw.Text(
+          st.questions == 0 && st.minutes == 0
+              ? 'Şimdiye kadar: bu konuya soru ya da süre girmedin.'
+              : 'Şimdiye kadar: ${st.questions} soru · ${st.correct} D · ${st.wrong} Y'
+                    '${st.correct + st.wrong == 0 ? '' : ' · başarı %${(100 * st.correct / (st.correct + st.wrong)).round()}'}'
+                    '${st.minutes == 0 ? '' : ' · ${fmtMinutes(st.minutes)}'}',
+          style: k.t(7.3, color: _ink),
+        ),
+        pw.SizedBox(height: 3),
+        pw.Row(children: [box('İzledim (dk)'), box('Soru'), box('D', w: 26), box('Y', w: 26), box('Tarih', w: 40)]),
+      ],
+    ),
+  );
 }

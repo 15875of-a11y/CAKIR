@@ -20,6 +20,7 @@ import 'must_do.dart';
 import 'today_log.dart';
 import 'day_hours.dart';
 import 'fresh_start.dart';
+import 'roadmap_screen.dart';
 
 class TodayScreen extends StatelessWidget {
   const TodayScreen({super.key});
@@ -113,6 +114,11 @@ class TodayScreen extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 18),
                     sliver: SliverToBoxAdapter(child: DayHoursCard(day: t0)),
                   ),
+                  if (s.mockExams.isNotEmpty)
+                    const SliverPadding(
+                      padding: EdgeInsets.fromLTRB(18, 14, 18, 0),
+                      sliver: SliverToBoxAdapter(child: RoadmapCard()),
+                    ),
                   if (!s.selfPlan || todays.isNotEmpty)
                   SliverPadding(
                     padding: const EdgeInsets.symmetric(horizontal: 18),

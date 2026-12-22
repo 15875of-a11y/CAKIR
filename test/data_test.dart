@@ -10,6 +10,7 @@ import 'package:cakir/screens/insights.dart' show weakTopics;
 import 'package:cakir/exam_analysis.dart';
 import 'package:cakir/goal.dart';
 import 'package:cakir/report_pdf.dart';
+import 'package:cakir/roadmap.dart';
 import 'package:cakir/lock.dart';
 import 'package:cakir/backlog.dart';
 import 'package:cakir/models.dart';
@@ -917,5 +918,93 @@ Felsefe | Performans 1 | 15.01.2027 | -''')) {
     expect(String.fromCharCodes(one.take(4)), '%PDF');
     expect(String.fromCharCodes(all.take(4)), '%PDF');
     expect(reportFileName(m), 'CAKIR_Analiz_deniz-tyt-1_2026-12-10.pdf');
+  });
+
+  test('yol haritası: tüm denemeler birleşir, kapatılan konu kazanca yazılır, sıralama adım adım iner', () {
+    final s = _state();
+    expect(roadmap(s), isNull);
+    s.saveMockExam(MockExam(id: 't', date: DateTime(2026, 10, 23), kind: 'TYT', name: 'T', scores: {
+      'tur': const Score(26, 11), 'sos': const Score(10, 7), 'mat': const Score(2, 5), 'fen': const Score(5, 9),
+    }, missed: {'tyt-mat-9-deneysel-olasilik': 2, 'tyt-mat-9-algoritma-temelli-problemler': 3}));
+    s.saveMockExam(MockExam(id: 'a1', date: DateTime(2026, 12, 5), kind: 'AYT', name: 'A1', scores: {
+      'mat': const Score(11, 6, 30), 'fiz': const Score(3, 4, 10), 'kim': const Score(3, 2, 10), 'biy': const Score(5, 3, 10),
+    }, missed: {'ayt-fiz-11-newton-hareket-yasalari': 2, 'ayt-mat-11-dortgenlerin-ozellikleri': 11}));
+    s.saveMockExam(MockExam(id: 'a2', date: DateTime(2026, 12, 19), kind: 'AYT', name: 'A2', scores: {
+      'mat': const Score(7, 2, 30), 'fiz': const Score(3, 4, 10), 'kim': const Score(5, 3, 10), 'biy': const Score(2, 6, 10),
+    }, missed: {'ayt-fiz-11-newton-hareket-yasalari': 3}));
+
+    final now = DateTime(2026, 12, 22, 20);
+    final r = roadmap(s, now: now)!;
+    expect(r.history.length, 3);
+    expect(r.tytNow, 35); // TYT tam sınav
+    expect(r.aytNow, closeTo(13.25 * 80 / 60, 0.01)); // son AYT
+    expect(r.closed, isEmpty);
+    expect(r.steps.length, 4);
+    // İki denemede kaçan Newton öne alınır; sıralama her adımda iyileşir.
+    final newton = r.steps.firstWhere((x) => x.gap.topic.id == 'ayt-fiz-11-newton-hareket-yasalari');
+    expect(newton.gap.exams, 2);
+    for (var i = 1; i < r.steps.length; i++) {
+      expect(r.steps[i].rank, lessThanOrEqualTo(r.steps[i - 1].rank));
+      expect(r.steps[i].finish.isBefore(r.steps[i - 1].finish), isFalse);
+    }
+    expect(r.after.rank, lessThan(r.now.rank));
+
+    // Newton'u son denemeden sonra çalışıp bitirince "kapattıkların"a geçer.
+    s.addLog(StudyLog(id: 'l', date: DateTime(2026, 12, 21), topicId: 'ayt-fiz-11-newton-hareket-yasalari', minutes: 60, questions: 30, correct: 25, wrong: 5));
+    s.setStatus('ayt-fiz-11-newton-hareket-yasalari', TopicStatus.done);
+    final r2 = roadmap(s, now: now)!;
+    expect(r2.closed.single.topic.id, 'ayt-fiz-11-newton-hareket-yasalari');
+    expect(r2.steps.length, 3);
+    expect(r2.banked, greaterThan(0));
+    expect(r2.withBanked.rank, lessThan(r2.now.rank));
+    expect(r2.after.rank, r.after.rank); // toplam hedef aynı, sadece bir kısmı cepte
+  });
+
+  test('konu yüzdesi: denemede kaçınca kademeli düşer, çalıştıkça geri gelir', () {
+    final s = _state();
+    final t = s.curriculum.topicById['tyt-mat-9-deneysel-olasilik']!;
+    final other = s.curriculum.topicById['tyt-mat-9-algoritma-temelli-problemler']!;
+    s.setLevel(t.id, 3); // %75
+    s.setLevel(other.id, 3);
+    expect(s.masteryOf(t), 0.75);
+    final before = s.subjectProgress(t.subject).mastery;
+
+    // Seviyeyi girdikten sonra eklenen deneme: 3 soru kaçtı → %31 düşüş.
+    s.saveMockExam(MockExam(id: 'e1', date: DateTime(2026, 12, 1), kind: 'TYT', name: 'A', scores: {'mat': const Score(10, 5)}, missed: {t.id: 3}));
+    expect(s.examHit(t.id).penalty, closeTo(0.31, 0.001));
+    expect(s.masteryOf(t), closeTo(0.75 * 0.69, 0.001));
+    expect(s.baseMasteryOf(t), 0.75);
+    expect(s.masteryOf(other), 0.75); // kaçmayan konu düşmez
+    expect(s.subjectProgress(t.subject).mastery, lessThan(before));
+
+    // İkinci denemede de kaçınca katlanır.
+    s.saveMockExam(MockExam(id: 'e2', date: DateTime(2026, 12, 8), kind: 'TYT', name: 'B', scores: {'mat': const Score(12, 5)}, missed: {t.id: 1}));
+    final two = s.masteryOf(t);
+    expect(two, lessThan(0.75 * 0.69));
+    expect(s.examHit(t.id).exams, 2);
+
+    // Son denemeden sonra 30 soru + 2 saat: düşüşler büyük ölçüde kalkar.
+    s.addLog(StudyLog(id: 'l1', date: DateTime(2026, 12, 10), topicId: t.id, minutes: 120, questions: 30, correct: 24, wrong: 6));
+    expect(s.masteryOf(t), greaterThan(two));
+    expect(s.examHit(t.id).penalty, lessThan(0.15));
+  });
+
+  test('konu videosu: Gemini cevabı yapıştırılınca konulara sabitlenir, yoksa YouTube araması', () {
+    final s = _state();
+    final t = s.curriculum.topicById['ayt-mat-11-dortgenlerin-ozellikleri']!;
+    expect(s.videoFor(t).pinned, isFalse);
+    expect(s.videoFor(t).url, startsWith('https://www.youtube.com/results?search_query='));
+    const reply = '#ÇAKIR-VİDEO\n'
+        '1. ayt-mat-11-dortgenlerin-ozellikleri | https://example.com/v1 | 34 dk | Kanal – Dörtgenler\n'
+        'yok-boyle-konu | https://example.com/v2 | 10 | X\n'
+        'ayt-fiz-11-newton-hareket-yasalari | linksiz | 20 | Y';
+    expect(importVideos(s, reply), 1);
+    final v = s.videoFor(t);
+    expect(v.pinned, isTrue);
+    expect(v.url, 'https://example.com/v1');
+    expect(v.minutes, 34);
+    expect(v.label, 'Kanal – Dörtgenler');
+    // Senkron/yedek için JSON'a yazılır.
+    expect(TopicProgress.fromJson(s.progressOf(t.id).toJson()).videoMin, 34);
   });
 }

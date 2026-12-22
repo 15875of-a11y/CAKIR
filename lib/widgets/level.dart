@@ -125,6 +125,16 @@ class _KnowPanelState extends State<KnowPanel> {
                 : 'Kitabı bitirmesen de sayılır. Seviyeni seç, ya da 10 soruluk testle ölç.',
             style: TextStyle(color: p.muted, fontSize: 12.5),
           ),
+          if (s.examHit(t.id).penalty >= 0.01 && s.baseMasteryOf(t) > 0)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                'Denemelerde ${s.examHit(t.id).missed} soru kaçtı${s.examHit(t.id).exams > 1 ? ' (${s.examHit(t.id).exams} denemede)' : ''}: '
+                'yüzden %${((s.baseMasteryOf(t) - m) * 100).round()} düştü (%${(s.baseMasteryOf(t) * 100).round()} → %${(m * 100).round()}). '
+                'Bu konuya soru ve süre girdikçe ya da seviyeni yeniden ölçünce geri gelir.',
+                style: TextStyle(color: p.danger, fontSize: 12.5, fontWeight: FontWeight.w600, height: 1.35),
+              ),
+            ),
           const SizedBox(height: 10),
           LevelPicker(topic: t),
           const SizedBox(height: 8),

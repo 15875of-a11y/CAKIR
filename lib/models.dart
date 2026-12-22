@@ -251,6 +251,9 @@ class TopicProgress {
     this.levelAt,
     Set<int>? checks,
     Map<String, int>? kz,
+    this.video = '',
+    this.videoTitle = '',
+    this.videoMin,
   })  : checks = checks ?? {},
         kz = kz ?? {};
 
@@ -260,6 +263,11 @@ class TopicProgress {
 
   /// Kazanım kodu → 0 bilmiyorum, 1 emin değilim, 2 biliyorum.
   final Map<String, int> kz;
+
+  /// Bu konu için seçtiğin anlatım videosu (link, ad, dakika).
+  String video;
+  String videoTitle;
+  int? videoMin;
 
   TopicStatus status;
   int? targetMinutes;
@@ -279,7 +287,8 @@ class TopicProgress {
       note.isEmpty &&
       checks.isEmpty &&
       level == null &&
-      kz.isEmpty;
+      kz.isEmpty &&
+      video.isEmpty;
 
   factory TopicProgress.fromJson(Map<String, dynamic> j) => TopicProgress(
         status: TopicStatus.values[(j['s'] ?? 0) as int],
@@ -293,6 +302,9 @@ class TopicProgress {
         level: j['lv'] as int?,
         levelAt: _date(j['la']),
         kz: {for (final e in ((j['kz'] ?? const {}) as Map).entries) e.key as String: (e.value as num).toInt()},
+        video: (j['v'] ?? '') as String,
+        videoTitle: (j['vt'] ?? '') as String,
+        videoMin: j['vm'] as int?,
       );
 
   Map<String, dynamic> toJson() => {
@@ -307,6 +319,9 @@ class TopicProgress {
         if (level != null) 'lv': level,
         if (levelAt != null) 'la': levelAt!.toIso8601String(),
         if (kz.isNotEmpty) 'kz': kz,
+        if (video.isNotEmpty) 'v': video,
+        if (videoTitle.isNotEmpty) 'vt': videoTitle,
+        if (videoMin != null) 'vm': videoMin,
       };
 }
 
@@ -1182,4 +1197,10 @@ class Homework {
 
   /// Tahmini süre: soru başı 1,5 dk, en az 20 dk.
   int get minutes => questions > 0 ? (questions * 1.5).round().clamp(20, 600) : 30;
+}
+
+/// Konunun YouTube'da anlatım araması (sabitlenmiş video yoksa).
+String youtubeSearchUrl(Topic t) {
+  final exam = t.subject.id.startsWith('tyt') ? 'TYT' : 'AYT';
+  return 'https://www.youtube.com/results?search_query=${Uri.encodeQueryComponent('$exam ${t.subject.name} ${t.name} konu anlatımı')}';
 }

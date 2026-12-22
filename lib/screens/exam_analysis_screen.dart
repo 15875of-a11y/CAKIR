@@ -98,6 +98,8 @@ class ExamAnalysisScreen extends StatelessWidget {
               const SizedBox(height: 12),
               ExamWarningsPanel(exam: exam),
               const SizedBox(height: 12),
+              ExamMasteryImpact(exam: exam),
+              const SizedBox(height: 12),
               ExamFilesPanel(exam: exam),
 
               // Genel yorum

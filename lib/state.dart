@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
@@ -568,7 +569,67 @@ class AppState extends ChangeNotifier {
 
   /// Konuya hakimiyet 0–1. "Bitti" ya da "bitmedi" değil: kitapta yer kalsa da bildiğin kadar sayılır.
   /// Öncelik: ölçtüğün seviye → kazanım işaretleri → bitti → kontrol listesi/soru ilerlemesi.
+  /// Denemelerin düşürdüğüyle birlikte: yüzde denemede kaçtıkça kademeli iner, çalıştıkça geri gelir.
   double masteryOf(Topic t) {
+    final b = baseMasteryOf(t);
+    if (b == 0) return 0;
+    return b * (1 - examHit(t.id).penalty);
+  }
+
+  @override
+  void notifyListeners() {
+    _examHits = null;
+    super.notifyListeners();
+  }
+
+  Map<String, ExamHit>? _examHits;
+
+  /// Konunun denemelerden yediği düşüş (0–0,7): kaçan soru arttıkça büyür, birden çok denemede
+  /// kaçınca katlanır. Denemeden sonra konuya soru/süre girdikçe ya da seviyeyi yeniden ölçünce azalır.
+  ExamHit examHit(String topicId) => (_examHits ??= _buildExamHits())[topicId] ?? const ExamHit(0, 0, 0, {});
+
+  Map<String, ExamHit> _buildExamHits() {
+    final byTopic = <String, List<StudyLog>>{};
+    for (final l in logs) {
+      if (l.topicId != null) byTopic.putIfAbsent(l.topicId!, () => []).add(l);
+    }
+    final pens = <String, Map<String, double>>{};
+    final missed = <String, int>{}, count = <String, int>{};
+    for (final m in mockExams) {
+      final d0 = dayOf(m.date);
+      for (final e in m.missed.entries) {
+        missed[e.key] = (missed[e.key] ?? 0) + e.value;
+        count[e.key] = (count[e.key] ?? 0) + 1;
+        // 1 soru %17, 3 soru %31, 5+ soru %45.
+        var pen = math.min(0.45, 0.10 + 0.07 * e.value);
+        var q = 0, mins = 0;
+        for (final l in byTopic[e.key] ?? const <StudyLog>[]) {
+          if (l.date.isBefore(d0)) continue;
+          q += l.questions;
+          mins += l.minutes;
+        }
+        final r = (q / 30 + mins / 120).clamp(0.0, 1.0);
+        pen *= 1 - 0.8 * r;
+        // Deneme sonucunu girdikten sonra seviyesini yeniden ölçtüyse düşüşün yarısı kalkar.
+        final la = progress[e.key]?.levelAt;
+        final entered = m.addedAt ?? d0;
+        if (la != null && la.isAfter(entered)) pen *= 0.5;
+        pens.putIfAbsent(e.key, () => {})[m.id] = pen;
+      }
+    }
+    return {
+      for (final e in pens.entries)
+        e.key: ExamHit(
+          math.min(0.7, 1 - e.value.values.fold(1.0, (a, v) => a * (1 - v))),
+          missed[e.key]!,
+          count[e.key]!,
+          e.value,
+        ),
+    };
+  }
+
+  /// Denemeler hesaba katılmadan hakimiyet 0–1.
+  double baseMasteryOf(Topic t) {
     final p = progress[t.id];
     if (p == null) return 0;
     if (p.level != null) {
@@ -598,6 +659,24 @@ class AppState extends ChangeNotifier {
     p.levelAt = DateTime.now();
     if (level != null && level >= 1 && p.status == TopicStatus.none) p.status = TopicStatus.studying;
     _changed();
+  }
+
+  /// Konuya anlatım videosu sabitler (boş link → kaldırır).
+  void setTopicVideo(String topicId, String url, {String title = '', int? minutes}) {
+    final p = progressOf(topicId);
+    p.video = url.trim();
+    p.videoTitle = p.video.isEmpty ? '' : title.trim();
+    p.videoMin = p.video.isEmpty ? null : minutes;
+    _changed();
+  }
+
+  /// Konunun videosu: sabitlediğin, yoksa YouTube araması.
+  ({String url, String label, int? minutes, bool pinned}) videoFor(Topic t) {
+    final p = progress[t.id];
+    if (p != null && p.video.isNotEmpty) {
+      return (url: p.video, label: p.videoTitle.isEmpty ? 'Seçtiğin video' : p.videoTitle, minutes: p.videoMin, pinned: true);
+    }
+    return (url: youtubeSearchUrl(t), label: 'YouTube\'da "${t.name}" konu anlatımı', minutes: null, pinned: false);
   }
 
   void setKazanim(String topicId, String code, int? v) {
@@ -1328,4 +1407,18 @@ class DayPickStats {
   final int planned;
 
   PickDone of(StudyPick x) => byPick[x.id] ?? PickDone();
+}
+
+/// Konunun denemelerden yediği düşüş.
+class ExamHit {
+  const ExamHit(this.penalty, this.missed, this.exams, this.byExam);
+
+  /// Yüzdeden düşülen pay (0–0,7).
+  final double penalty;
+
+  /// Denemelerde toplam kaçan soru ve kaç denemede kaçtığı.
+  final int missed, exams;
+
+  /// Deneme id → o denemenin payı (çalıştıkça azalır).
+  final Map<String, double> byExam;
 }
