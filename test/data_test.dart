@@ -1053,4 +1053,22 @@ Felsefe | Performans 1 | 15.01.2027 | -''')) {
     expect(WeekPlan.fromJson((s.toJson()['wk'] as List).first as Map<String, dynamic>).goals.length, 3);
     expect(back.weekPlans, isEmpty);
   });
+
+  test('kronometre: duraklat, ileri-geri al, bölüm ayır; kayıt alanları JSON\'a yazılır', () {
+    final s = _state();
+    s.swAdjust(30 * 60);
+    expect(s.swSeconds, 1800);
+    s.swLap();
+    s.swAdjust(20 * 60);
+    expect(s.swLaps, [1800]);
+    s.swAdjust(-25 * 60); // bölümün gerisine düşünce bölüm silinir
+    expect(s.swSeconds, 1500);
+    expect(s.swLaps, isEmpty);
+    expect(s.toJson()['sw'], isNotNull);
+    s.swReset();
+    expect(s.swActive, isFalse);
+    final l = StudyLog(id: 'x', date: DateTime(2026, 12, 23), topicId: 't', minutes: 30, questions: 20, correct: 15, wrong: 5, kind: 'kitap', kazanim: 'K1', mood: 4, rating: 3);
+    final b = StudyLog.fromJson(l.toJson());
+    expect((b.kind, b.kazanim, b.mood, b.rating), ('kitap', 'K1', 4, 3));
+  });
 }

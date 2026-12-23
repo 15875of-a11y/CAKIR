@@ -64,6 +64,48 @@ class AppState extends ChangeNotifier {
   final List<StudyPick> picks = [];
   final List<MockExam> mockExams = [];
 
+  /// Kronometre: çalışıyorsa başlangıç anı; durdurulmuş süre (sn); bölüm sınırları (sn).
+  DateTime? swStart;
+  int swAcc = 0;
+  final List<int> swLaps = [];
+
+  int get swSeconds => swAcc + (swStart == null ? 0 : DateTime.now().difference(swStart!).inSeconds);
+  bool get swRunning => swStart != null;
+  bool get swActive => swRunning || swAcc > 0;
+
+  void swToggle() {
+    if (swStart == null) {
+      swStart = DateTime.now();
+    } else {
+      swAcc = swSeconds;
+      swStart = null;
+    }
+    _changed();
+  }
+
+  /// Bölüm ayır: şu ana kadarki süre bir bölüm olur.
+  void swLap() {
+    final now = swSeconds;
+    if (now > (swLaps.isEmpty ? 0 : swLaps.last) + 5) swLaps.add(now);
+    _changed();
+  }
+
+  /// Süreyi ileri/geri al (sn).
+  void swAdjust(int sec) {
+    final total = (swSeconds + sec).clamp(0, 24 * 3600);
+    swAcc = total;
+    if (swStart != null) swStart = DateTime.now();
+    swLaps.removeWhere((x) => x >= total);
+    _changed();
+  }
+
+  void swReset() {
+    swStart = null;
+    swAcc = 0;
+    swLaps.clear();
+    _changed();
+  }
+
   /// Haftalık planlar (planlama gününde yapılır).
   final List<WeekPlan> weekPlans = [];
 
@@ -198,6 +240,12 @@ class AppState extends ChangeNotifier {
     mockExams
       ..clear()
       ..addAll([for (final m in (j['exams'] ?? const [])) MockExam.fromJson(m)]);
+    final sw = j['sw'] as Map<String, dynamic>?;
+    swStart = sw == null ? null : DateTime.tryParse((sw['s'] ?? '') as String);
+    swAcc = sw == null ? 0 : (sw['a'] ?? 0) as int;
+    swLaps
+      ..clear()
+      ..addAll([for (final x in (sw?['l'] ?? const [])) x as int]);
     weekPlans
       ..clear()
       ..addAll([for (final w in (j['wk'] ?? const [])) WeekPlan.fromJson(w as Map<String, dynamic>)]);
@@ -241,6 +289,7 @@ class AppState extends ChangeNotifier {
     'savedAt': DateTime.now().toIso8601String(),
     'settings': settings.toJson(),
     if (weekPlans.isNotEmpty) 'wk': [for (final w in weekPlans) w.toJson()],
+    if (swActive) 'sw': {if (swStart != null) 's': swStart!.toIso8601String(), 'a': swAcc, if (swLaps.isNotEmpty) 'l': swLaps},
     'progress': {
       for (final e in progress.entries)
         if (!e.value.isEmpty) e.key: e.value.toJson(),

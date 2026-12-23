@@ -22,6 +22,7 @@ import 'day_hours.dart';
 import 'fresh_start.dart';
 import 'roadmap_screen.dart';
 import 'week_screen.dart';
+import 'stopwatch.dart';
 
 class TodayScreen extends StatelessWidget {
   const TodayScreen({super.key});
@@ -92,6 +93,12 @@ class TodayScreen extends StatelessWidget {
                           ),
                         ),
                         const AdminButton(),
+                        if (phone)
+                          IconButton(
+                            tooltip: 'Kronometre',
+                            onPressed: () => showStopwatchSheet(context),
+                            icon: Icon(Icons.timer_rounded, color: s.swRunning ? p.success : p.text),
+                          ),
                         IconButton.filledTonal(
                           style: IconButton.styleFrom(
                             backgroundColor: p.card,

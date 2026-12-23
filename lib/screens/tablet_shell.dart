@@ -11,6 +11,7 @@ import '../theme.dart';
 import '../util.dart';
 import '../widgets/common.dart';
 import 'week_screen.dart';
+import 'stopwatch.dart';
 import 'goal_screen.dart' show GoalCard;
 
 /// Alt menü / yan menü sekmeleri.
@@ -279,6 +280,7 @@ class _SideNav extends StatelessWidget {
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, letterSpacing: 6, color: p.accent),
             ),
           ),
+          StopwatchNav(extended: extended),
           for (var i = 0; i < shellTabs.length; i++)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),

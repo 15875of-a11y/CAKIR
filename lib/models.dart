@@ -388,6 +388,10 @@ class StudyLog {
     this.questions = 0,
     this.correct = 0,
     this.wrong = 0,
+    this.kind = '',
+    this.kazanim,
+    this.mood,
+    this.rating,
   });
 
   final String id;
@@ -399,6 +403,15 @@ class StudyLog {
   final int correct;
   final int wrong;
 
+  /// Kronometre bölümü: 'video' konu videosu, 'vsoru' videodan soru, 'kitap' kendi kitabım/PDF, '' diğer.
+  final String kind;
+
+  /// Seçilen kazanım kodu.
+  final String? kazanim;
+
+  /// Nasıl hissediyorum (1–5) ve süreyi iyi değerlendirdim mi (1–4).
+  final int? mood, rating;
+
   factory StudyLog.fromJson(Map<String, dynamic> j) => StudyLog(
         id: j['id'],
         date: DateTime.parse(j['d']),
@@ -408,6 +421,10 @@ class StudyLog {
         questions: (j['q'] ?? 0) as int,
         correct: (j['c'] ?? 0) as int,
         wrong: (j['w'] ?? 0) as int,
+        kind: (j['k'] ?? '') as String,
+        kazanim: j['kz'] as String?,
+        mood: j['mo'] as int?,
+        rating: j['ev'] as int?,
       );
 
   Map<String, dynamic> toJson() => {
@@ -419,6 +436,10 @@ class StudyLog {
         'q': questions,
         'c': correct,
         'w': wrong,
+        if (kind.isNotEmpty) 'k': kind,
+        if (kazanim != null) 'kz': kazanim,
+        if (mood != null) 'mo': mood,
+        if (rating != null) 'ev': rating,
       };
 }
 
