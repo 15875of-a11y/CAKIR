@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'goal.dart';
 import 'models.dart';
+import 'rank_model.dart';
+import 'rank_sim.dart';
 import 'state.dart';
 import 'util.dart';
 
@@ -65,9 +67,9 @@ class GapTopic {
   final double hours;
   final bool done;
 
-  /// Konu kapanınca benzer bir denemede tahmini net kazancı: kaçanların çoğu (~%80) düzelir,
-  /// yanlıştan doğruya geçiş D−Y/4 etkisiyle biraz daha fazla getirir.
-  double get netGain => count * 0.9;
+  /// Konu kapanınca benzer bir denemede tahmini net kazancı: kaçanların öğrenme katsayısı
+  /// (0,5) kadarı düzelir; yanlış→doğru 1,25, boş→doğru 1 net (ortalama ~1,125).
+  double get netGain => count * learnK * 1.125;
 }
 
 class ExamAnalysis {
@@ -565,24 +567,6 @@ List<ExamWarning> examWarnings(AppState s, MockExam exam, {DateTime? now}) {
 // Eksikleri kapatınca: tam sınav ölçeğinde net, puan, sıralama
 // ---------------------------------------------------------------------------
 
-/// YKS'de dersin soru sayısı.
-const _yksQuestions = {
-  'tyt-tur': 40, 'tyt-mat': 40, 'tyt-fiz': 7, 'tyt-kim': 7, 'tyt-biy': 6,
-  'tyt-tar': 5, 'tyt-cog': 5, 'tyt-fel': 5, 'tyt-din': 5,
-  'ayt-mat': 40, 'ayt-fiz': 14, 'ayt-kim': 13, 'ayt-biy': 13, 'ayt-edb': 24,
-  'ayt-tar': 21, 'ayt-cog': 17, 'ayt-fel': 12, 'ayt-din': 6,
-};
-
-/// Konu kapanınca gerçek YKS'de beklenen net: o dersten konu başına düşen soru
-/// (en fazla 2), kaçırdığın kadarıyla sınırlı, ~%90'ı düzelir.
-double yksGainOf(AppState s, GapTopic g) {
-  final sb = g.topic.unit.subject;
-  final q = _yksQuestions[sb.id] ?? 0;
-  final n = math.max(1, sb.topics.length);
-  final per = math.min(2.0, q / n);
-  return math.min(g.count.toDouble(), per) * 0.9;
-}
-
 class GapStep {
   GapStep(this.gap, this.hours, this.gain, this.rank, this.score);
   final GapTopic gap;
@@ -624,68 +608,69 @@ class GapProjection {
   final (double, double)? goalNeed;
 }
 
-/// Denemeyi tam sınava oranlar, diğer oturumu son denemenden alır,
-/// eksikleri verimli sırayla (net/saat) kapattıkça puan ve sıralamanın nereye gideceğini hesaplar.
+/// Denemeyi tam sınava oranlar (bölüm bölüm), diğer oturumu son denemenden alır,
+/// eksikleri verimli sırayla (net/saat) kapattıkça puan ve sıralamanın nereye gideceğini GERÇEK veriyle hesaplar.
+/// Konu kazancı: soru sıklığı × hata oranın × öğrenme katsayısı (rank_sim.dart).
 GapProjection? projectGaps(AppState s, ExamAnalysis a) {
   final exam = a.exam;
-  if (a.sections.isEmpty || a.total == 0) return null;
+  final tm = modelOf(s);
+  if (a.sections.isEmpty || a.total == 0 || tm == null) return null;
   final field = s.settings.field;
-  final type = field == 'TYT' ? 'SAY' : field;
+  final type = rankType(s);
   final fullOf = <String, int>{
     for (final k in ['TYT', 'AYT']) k: sectionsFor(k, field).fold<int>(0, (x, sec) => x + sec.count),
   };
   final full = fullOf[exam.kind]!;
   final scale = full / a.total;
-  final mine = exam.net * scale;
+  final mine = examSectionNets(s, exam);
 
   final otherKind = exam.kind == 'TYT' ? 'AYT' : 'TYT';
   final others = [...s.examsOf(otherKind)]..sort((x, y) => x.date.compareTo(y.date));
-  double other;
+  final nets = <String, double>{...mine};
   String note;
   if (others.isNotEmpty) {
-    final o = others.last;
-    final oAsked = analyzeExam(s, o).total;
-    other = oAsked == 0 ? 0 : o.net * fullOf[otherKind]! / oAsked;
-    note = '$otherKind için son $otherKind denemen (${fmtDateShort(o.date)}) alındı';
+    nets.addAll(examSectionNets(s, others.last));
+    note = '$otherKind için son $otherKind denemen (${fmtDateShort(others.last.date)}) alındı';
   } else {
-    other = mine / full * fullOf[otherKind]!;
-    note = '$otherKind denemen olmadığı için $otherKind\'yi de aynı başarı oranıyla yaptığın varsayıldı';
+    final ratio = mine.values.fold(0.0, (x, y) => x + y) / full;
+    for (final sec in sectionsFor(otherKind, field)) {
+      nets['${otherKind == 'TYT' ? 'tyt' : 'ayt'}-${sec.key}'] = ratio * sec.count;
+    }
+    note = '$otherKind denemen olmadığı için $otherKind\'yi de aynı başarı oranıyla yaptığın varsayıldı (tahmin)';
   }
-  double cap(double v, String k) => v.clamp(0, fullOf[k]!.toDouble()).toDouble();
-  final tytNow = exam.kind == 'TYT' ? mine : other, aytNow = exam.kind == 'AYT' ? mine : other;
+  final obp = obpOrBand(s, tm, nets);
+  final broken = s.settings.obpBroken;
+  double sum(Map<String, double> n, bool tyt) => n.entries.where((e) => e.key.startsWith('tyt') == tyt).fold(0.0, (x, e) => x + e.value);
 
-  // Kazanç, konunun YKS'deki ağırlığıyla ve kendi oturumuna (TYT/AYT) yazılır.
-  final order = [...a.gaps]..sort((x, y) => (yksGainOf(s, y) / y.hours).compareTo(yksGainOf(s, x) / x.hours));
+  final gains = {for (final gp in a.gaps) gp.topic.id: topicGain(s, gp.topic)};
+  final order = [...a.gaps]..sort((x, y) => (gains[y.topic.id]!.mean / y.hours).compareTo(gains[x.topic.id]!.mean / x.hours));
   final steps = <GapStep>[];
-  var h = 0.0, gT = 0.0, gA = 0.0;
+  final items = <GainItem>[];
+  var h = 0.0;
   for (final gp in order) {
     h += gp.hours;
-    final g = yksGainOf(s, gp);
-    if (gp.topic.unit.subject.id.startsWith('tyt')) {
-      gT += g;
-    } else {
-      gA += g;
-    }
-    final r = rankForNets(type, cap(tytNow + gT, 'TYT'), cap(aytNow + gA, 'AYT'));
-    steps.add(GapStep(gp, h, gT + gA, r.rank, r.score));
+    items.add(gains[gp.topic.id]!.item);
+    final n = addGains(nets, items);
+    final r = quickRank(tm, n, obp, broken: broken);
+    steps.add(GapStep(gp, h, sum(n, true) + sum(n, false) - sum(nets, true) - sum(nets, false), r.rank, r.score));
   }
-  final tytAfter = cap(tytNow + gT, 'TYT'), aytAfter = cap(aytNow + gA, 'AYT');
+  final after = addGains(nets, items);
 
   final goal = s.settings.goal;
   (double, double)? need;
   if (goal != null) {
     final t = netsForRank(goal.type, goal.rank);
-    need = (math.max(0, t.tyt - tytAfter).toDouble(), math.max(0, t.ayt - aytAfter).toDouble());
+    need = (math.max(0, t.tyt - sum(after, true)).toDouble(), math.max(0, t.ayt - sum(after, false)).toDouble());
   }
   return GapProjection(
     type: type,
     scale: scale,
-    tytNow: tytNow,
-    aytNow: aytNow,
-    tytAfter: tytAfter,
-    aytAfter: aytAfter,
-    now: rankForNets(type, tytNow, aytNow),
-    after: rankForNets(type, tytAfter, aytAfter),
+    tytNow: sum(nets, true),
+    aytNow: sum(nets, false),
+    tytAfter: sum(after, true),
+    aytAfter: sum(after, false),
+    now: quickRank(tm, nets, obp, broken: broken),
+    after: quickRank(tm, after, obp, broken: broken),
     steps: steps,
     otherNote: note,
     goalRank: goal?.rank,

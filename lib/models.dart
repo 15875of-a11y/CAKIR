@@ -392,6 +392,7 @@ class StudyLog {
     this.kazanim,
     this.mood,
     this.rating,
+    this.note = '',
   });
 
   final String id;
@@ -412,6 +413,9 @@ class StudyLog {
   /// Nasıl hissediyorum (1–5) ve süreyi iyi değerlendirdim mi (1–4).
   final int? mood, rating;
 
+  /// Kısa not (kronometre kaydı).
+  final String note;
+
   factory StudyLog.fromJson(Map<String, dynamic> j) => StudyLog(
         id: j['id'],
         date: DateTime.parse(j['d']),
@@ -425,6 +429,7 @@ class StudyLog {
         kazanim: j['kz'] as String?,
         mood: j['mo'] as int?,
         rating: j['ev'] as int?,
+        note: (j['no'] ?? '') as String,
       );
 
   Map<String, dynamic> toJson() => {
@@ -440,6 +445,7 @@ class StudyLog {
         if (kazanim != null) 'kz': kazanim,
         if (mood != null) 'mo': mood,
         if (rating != null) 'ev': rating,
+        if (note.isNotEmpty) 'no': note,
       };
 }
 
@@ -806,8 +812,14 @@ class Settings {
     Map<int, int>? alarmTimes,
     this.sitAt,
     this.startDate,
+    Map<int, double>? grades,
+    this.diploma,
+    this.obpBroken = false,
+    Map<String, double>? targetNets,
   })  : life = life ?? LifeHabits(),
         alarmTimes = alarmTimes ?? {},
+        grades = grades ?? {},
+        targetNets = targetNets ?? {},
         examDate = examDate ?? DateTime(2028, 6, 17, 10, 15);
 
   String name;
@@ -867,6 +879,47 @@ class Settings {
   /// Programın başladığı gün ("Her şeye bugün başla"). Seri ve biriken işler bu günden sayılır.
   DateTime? startDate;
 
+  /// Sınıf yıl sonu ortalamaları (9–12 → 0–100). Diploma notu tahmini buradan.
+  final Map<int, double> grades;
+
+  /// Diploma notu (0–100); boşsa [grades]'ten tahmin edilir.
+  double? diploma;
+
+  /// Geçen yıl bir programa yerleştin mi? Evet ise OBP katsayısı 0,12 yerine 0,06 (kırık OBP).
+  bool obpBroken;
+
+  /// Simülatörde C senaryosu için kendi hedef netlerin (bölüm anahtarı → net, ör. 'ayt-mat').
+  final Map<String, double> targetNets;
+
+  /// Diploma notu: girildiyse o, yoksa sınıf ortalamalarından (eksik yıllar son bilinen ortalamayla).
+  /// İkinci değer: tahmin mi.
+  (double, bool)? get diplomaEstimate {
+    if (diploma != null) return (diploma!, false);
+    if (grades.isEmpty) return null;
+    final ys = [9, 10, 11, 12];
+    double? last;
+    var sum = 0.0;
+    var guessed = false;
+    for (final y in ys) {
+      final g = grades[y] ?? last;
+      if (g == null) continue;
+      if (grades[y] == null) guessed = true;
+      last = g;
+      sum += g;
+    }
+    // Baştaki eksik yıllar: ilk bilinenle.
+    final first = grades[ys.firstWhere((y) => grades[y] != null)]!;
+    for (final y in ys) {
+      if (grades[y] != null) break;
+      sum += first;
+      guessed = true;
+    }
+    return (sum / 4, guessed);
+  }
+
+  /// OBP (250–500) = diploma × 5.
+  double? get obp => diplomaEstimate == null ? null : (diplomaEstimate!.$1 * 5).clamp(250, 500).toDouble();
+
   factory Settings.fromJson(Map<String, dynamic> j) => Settings(
         name: (j['name'] ?? '') as String,
         field: (j['field'] ?? 'SAY') as String,
@@ -895,6 +948,15 @@ class Settings {
         },
         sitAt: _date(j['sitAt']),
         startDate: _date(j['sd']),
+        grades: {
+          for (final e in ((j['gr'] ?? <String, dynamic>{}) as Map<String, dynamic>).entries)
+            int.parse(e.key): (e.value as num).toDouble(),
+        },
+        diploma: (j['dp'] as num?)?.toDouble(),
+        obpBroken: (j['ob'] ?? false) as bool,
+        targetNets: {
+          for (final e in ((j['tn'] ?? <String, dynamic>{}) as Map<String, dynamic>).entries) e.key: (e.value as num).toDouble(),
+        },
       );
 
   Map<String, dynamic> toJson() => {
@@ -922,6 +984,10 @@ class Settings {
         if (alarmTimes.isNotEmpty) 'alarms': {for (final e in alarmTimes.entries) '${e.key}': e.value},
         if (sitAt != null) 'sitAt': sitAt!.toIso8601String(),
         if (startDate != null) 'sd': startDate!.toIso8601String(),
+        if (grades.isNotEmpty) 'gr': {for (final e in grades.entries) '${e.key}': e.value},
+        if (diploma != null) 'dp': diploma,
+        if (obpBroken) 'ob': true,
+        if (targetNets.isNotEmpty) 'tn': targetNets,
       };
 }
 

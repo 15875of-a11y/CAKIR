@@ -10,6 +10,7 @@ import '../widgets/line_chart.dart';
 import 'exam_analysis_screen.dart';
 import 'exam_files.dart';
 import 'roadmap_screen.dart';
+import 'rank_sim_screen.dart';
 import 'topic_stats.dart';
 
 class ExamsScreen extends StatefulWidget {
@@ -163,7 +164,7 @@ class _ExamsScreenState extends State<ExamsScreen> {
                       ],
                     ),
                   ),
-                  if (s.mockExams.isNotEmpty) ...[const SizedBox(height: 12), const RoadmapCard()],
+                  if (s.mockExams.isNotEmpty) ...[const SizedBox(height: 12), const RoadmapCard(), const SizedBox(height: 12), const RankSimCard()],
                   if (list.isNotEmpty) ...[
                     SectionTitle(
                       'Son deneme',

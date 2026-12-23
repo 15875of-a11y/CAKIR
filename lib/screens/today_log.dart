@@ -117,10 +117,15 @@ class _LogRow extends StatelessWidget {
     final topic = log.topicId == null ? null : s.curriculum.topicById[log.topicId];
     final subject = topic?.unit.subject ?? (log.subjectId == null ? null : s.curriculum.subjectById[log.subjectId]);
     final color = subject?.color ?? p.muted;
+    const kinds = {'video': 'Video', 'vsoru': 'Videodan soru', 'kitap': 'Kitap/PDF'};
+    const moodIcons = ['😫', '😕', '😐', '🙂', '🔥'];
     final parts = [
+      if (kinds[log.kind] != null) kinds[log.kind]!,
       if (log.questions > 0) '${log.questions} soru',
       if (log.minutes > 0) fmtMinutes(log.minutes),
       if (log.correct > 0 || log.wrong > 0) 'D ${log.correct} / Y ${log.wrong}',
+      if (log.kazanim != null) log.kazanim!,
+      if (log.mood != null && log.mood! >= 1 && log.mood! <= 5) moodIcons[log.mood! - 1],
     ];
     final time = fmtHm(log.date.hour * 60 + log.date.minute);
     return Padding(
@@ -145,10 +150,12 @@ class _LogRow extends StatelessWidget {
                 ),
                 Text(
                   [if (topic != null && subject != null) subject.fullName, ...parts, time].join(' • '),
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(color: p.muted, fontSize: 12),
                 ),
+                if (log.note.isNotEmpty)
+                  Text('“${log.note}”', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.faint, fontSize: 11.5, fontStyle: FontStyle.italic)),
               ],
             ),
           ),

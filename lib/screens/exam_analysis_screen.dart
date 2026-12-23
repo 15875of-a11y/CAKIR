@@ -531,7 +531,7 @@ class _ProjectionPanel extends StatelessWidget {
         children: [
           const Text('Nereye gelirsin?', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
           const SizedBox(height: 2),
-          Text('Bu deneme tam YKS olsaydı (yaklaşık)', style: TextStyle(color: p.muted, fontSize: 12)),
+          Text('Bu deneme tam YKS olsaydı (en olası sıra)', style: TextStyle(color: p.muted, fontSize: 12)),
           const SizedBox(height: 12),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -571,7 +571,7 @@ class _ProjectionPanel extends StatelessWidget {
             [
               if ((pr.scale - 1).abs() > 0.01) 'Deneme ${a.total} soruluk; tam sınava (×${pr.scale.toStringAsFixed(2).replaceAll('.', ',')}) oranlandı.',
               '${pr.otherNote}.',
-              'Sıralama ve puanlar YKS 2024–2025 sonuçlarına göre yaklaşık; her yıl biraz oynar.',
+              'Sıralama ve puanlar YÖK Atlas 2024–2025 gerçek verisiyle, OBP dahil (tahmin aralığı simülatörde). Konu kazancı: soru sıklığı × hata oranın × öğrenme katsayısı.',
             ].join(' '),
             style: TextStyle(color: p.faint, fontSize: 11.5, height: 1.4),
           ),

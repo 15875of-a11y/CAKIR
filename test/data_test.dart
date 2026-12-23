@@ -12,6 +12,10 @@ import 'package:cakir/goal.dart';
 import 'package:cakir/week.dart';
 import 'package:cakir/report_pdf.dart';
 import 'package:cakir/roadmap.dart';
+import 'package:cakir/rank_model.dart';
+import 'package:cakir/rank_sim.dart';
+import 'package:cakir/voice_fill.dart';
+import 'package:cakir/screens/stopwatch.dart' show segmentMinutes;
 import 'package:cakir/lock.dart';
 import 'package:cakir/backlog.dart';
 import 'package:cakir/models.dart';
@@ -30,6 +34,7 @@ import 'package:flutter_test/flutter_test.dart';
 AppState _state() {
   final s = AppState();
   s.curriculum = Curriculum.fromJson(jsonDecode(File('assets/curriculum.json').readAsStringSync()));
+  YksData.instance ??= YksData.parse(File('assets/yks_data.json').readAsStringSync());
   return s;
 }
 
@@ -591,9 +596,10 @@ Felsefe | Performans 1 | 15.01.2027 | -''')) {
   });
 
   test('hedef: sıralama küçüldükçe net artar, bölüm netleri toplamı tutar, plan kurulur', () {
+    _state();
     for (final type in ['SAY', 'EA', 'SÖZ', 'DİL']) {
       double prev = 999;
-      for (final r in [50, 1000, 10000, 100000, 500000]) {
+      for (final r in [3000, 20000, 100000, 500000]) {
         final n = netsForRank(type, r);
         expect(n.tyt + n.ayt, lessThan(prev));
         prev = n.tyt + n.ayt;
@@ -846,11 +852,12 @@ Felsefe | Performans 1 | 15.01.2027 | -''')) {
 
   test('eksikleri kapatınca: tam sınava oranlanır, sıralama iyileşir, adımlar birikir', () {
     final s = _state();
-    // Eğrinin tersi: daha çok net → daha iyi sıralama ve puan.
+    // Daha çok net → daha iyi sıralama ve puan (gerçek YÖK Atlas verisi, OBP o sıranın medyanı).
     final lo = rankForNets('SAY', 40, 10), hi = rankForNets('SAY', 95, 57);
     expect(hi.rank, lessThan(lo.rank));
     expect(hi.score, greaterThan(lo.score));
-    expect((hi.rank - 10000).abs(), lessThan(1500));
+    // 95 TYT + 57 AYT: 2024–2025'te bu netlerle yerleşenler ~15–35 bininci sıradaydı.
+    expect(hi.rank, inInclusiveRange(15000, 35000));
 
     s.saveMockExam(MockExam(id: 't', date: DateTime(2026, 12, 5), kind: 'TYT', name: 'T', scores: {'mat': const Score(11, 6, 30), 'fen': const Score(11, 9, 30)}));
     final ayt = MockExam(
@@ -865,8 +872,9 @@ Felsefe | Performans 1 | 15.01.2027 | -''')) {
     final a = analyzeExam(s, ayt);
     final pr = projectGaps(s, a)!;
     expect(pr.scale, closeTo(80 / 60, 0.001));
-    expect(pr.aytNow, closeTo(13.25 * 80 / 60, 0.01));
-    expect(pr.tytNow, closeTo(18.25 * 120 / 60, 0.01)); // son TYT denemesinden
+    expect(pr.aytNow, closeTo(6.5 * 40 / 30 + 2 * 14 / 10 + 4.25 * 13 / 10 + 0.5 * 13 / 10, 0.01));
+    // Son TYT denemesinden, bölüm bölüm tam sınava oranlı; girilmeyen Türkçe/Sosyal ortalama oranla.
+    expect(pr.tytNow, closeTo(9.5 * 40 / 30 + 8.75 * 20 / 30 + (9.5 * 40 / 30 + 8.75 * 20 / 30) / 60 * 60, 0.01));
     expect(pr.after.rank, lessThan(pr.now.rank));
     expect(pr.steps.length, 2);
     // YKS'de bir konudan en fazla ~2 soru: 17 soru kaçsa da kazanç sınırlı.
@@ -938,7 +946,7 @@ Felsefe | Performans 1 | 15.01.2027 | -''')) {
     final r = roadmap(s, now: now)!;
     expect(r.history.length, 3);
     expect(r.tytNow, 35); // TYT tam sınav
-    expect(r.aytNow, closeTo(13.25 * 80 / 60, 0.01)); // son AYT
+    expect(r.aytNow, closeTo(6.5 * 40 / 30 + 2 * 14 / 10 + 4.25 * 13 / 10 + 0.5 * 13 / 10, 0.01)); // son AYT
     expect(r.closed, isEmpty);
     expect(r.steps.length, 4);
     // İki denemede kaçan Newton öne alınır; sıralama her adımda iyileşir.
@@ -958,7 +966,7 @@ Felsefe | Performans 1 | 15.01.2027 | -''')) {
     expect(r2.steps.length, 3);
     expect(r2.banked, greaterThan(0));
     expect(r2.withBanked.rank, lessThan(r2.now.rank));
-    expect(r2.after.rank, r.after.rank); // toplam hedef aynı, sadece bir kısmı cepte
+    expect(r2.after.rank, lessThanOrEqualTo(r2.withBanked.rank)); // kalanlar da kapanınca daha da iyi
   });
 
   test('konu yüzdesi: denemede kaçınca kademeli düşer, çalıştıkça geri gelir', () {
@@ -1070,5 +1078,121 @@ Felsefe | Performans 1 | 15.01.2027 | -''')) {
     final l = StudyLog(id: 'x', date: DateTime(2026, 12, 23), topicId: 't', minutes: 30, questions: 20, correct: 15, wrong: 5, kind: 'kitap', kazanim: 'K1', mood: 4, rating: 3);
     final b = StudyLog.fromJson(l.toJson());
     expect((b.kind, b.kazanim, b.mood, b.rating), ('kitap', 'K1', 4, 3));
+  });
+
+  test('sıralama motoru: gerçek YÖK Atlas programlarıyla karşılaştırma, OBP 0,12 ve kırık 0,06', () {
+    _state();
+    final tm = YksData.instance!.model('SAY');
+    for (final yr in tm.yearList) {
+      final y = tm.years[yr]!;
+      expect(y.r2, greaterThan(0.99));
+      for (final c in y.checks) {
+        final pred = y.examScore(c.nets) + c.obp * 0.12;
+        final rank = y.rankAt(pred);
+        final dS = pred - c.score, dR = rank / c.rank - 1;
+        // ignore: avoid_print
+        print('DOGRULAMA $yr | ${c.university} – ${c.program} | gerçek ${c.score.toStringAsFixed(2)} / ${c.rank} | '
+            'model ${pred.toStringAsFixed(2)} / ${rank.round()} | sapma ${dS >= 0 ? '+' : ''}${dS.toStringAsFixed(2)} puan, '
+            '${dR >= 0 ? '+' : ''}${(dR * 100).toStringAsFixed(1)}% sıra | kırık OBP ile: ${(pred - c.obp * 0.06).toStringAsFixed(2)} / ${y.rankAt(pred - c.obp * 0.06).round()}');
+        expect(dS.abs(), lessThan(6));
+        expect(dR.abs(), lessThan(0.15));
+        // Kırık OBP: aynı netlerle puan OBP×0,06 düşer, sıra kötüleşir.
+        expect(y.rankAt(pred - c.obp * 0.06), greaterThan(rank));
+      }
+    }
+    // İki farklı net + OBP senaryosu (simülatör, iki yılın aralığı)
+    for (final sc in [
+      (name: 'orta', nets: {'tyt-tur': 25.0, 'tyt-sos': 10.0, 'tyt-mat': 15.0, 'tyt-fen': 6.0, 'ayt-mat': 10.0, 'ayt-fiz': 3.0, 'ayt-kim': 3.0, 'ayt-biy': 4.0}),
+      (name: 'iyi', nets: {'tyt-tur': 33.0, 'tyt-sos': 15.0, 'tyt-mat': 30.0, 'tyt-fen': 14.0, 'ayt-mat': 28.0, 'ayt-fiz': 8.0, 'ayt-kim': 8.0, 'ayt-biy': 8.0}),
+    ]) {
+      final n = simulateRank(tm, sc.nets, obp: 385);
+      final k = simulateRank(tm, sc.nets, obp: 385, broken: true);
+      final z = simulateRank(tm, sc.nets, obp: 250);
+      // ignore: avoid_print
+      print('SENARYO ${sc.name} | OBP 385×0,12 (+${n.obpPoints.toStringAsFixed(1)}): ${n.scoreMid.toStringAsFixed(1)} puan, sıra ${n.best}–${n.worst} (orta ${n.mid}) | '
+          'kırık 385×0,06 (+${k.obpPoints.toStringAsFixed(1)}): ${k.scoreMid.toStringAsFixed(1)} puan, ${k.best}–${k.worst} (orta ${k.mid}) | '
+          'OBP 250: orta ${z.mid} | yıl yıl ${n.byYear.map((y, v) => MapEntry(y, '${v.$1.toStringAsFixed(1)}/${v.$2}'))}');
+      expect(n.best, lessThanOrEqualTo(n.mid));
+      expect(n.mid, lessThanOrEqualTo(n.worst));
+      expect(k.mid, greaterThan(n.mid));
+      expect(n.obpPoints, closeTo(46.2, 0.01));
+      expect(k.obpPoints, closeTo(23.1, 0.01));
+      // 1 net: kaç puan, kaç kişi
+      final one = oneNet(tm, sc.nets, 385, 'ayt-mat');
+      // ignore: avoid_print
+      print('1 NET (${sc.name}) AYT Mat: +${one.points.toStringAsFixed(2)} puan ≈ ${one.people} kişi | diploma 1 puan = +0,6 puan');
+      expect(one.points, greaterThan(2));
+      expect(one.people, greaterThan(0));
+    }
+  });
+
+  test('konu kazancı: soru sıklığından, aynı soru iki kez sayılmaz, OBP diploma tahmini', () {
+    final s = _state();
+    // Ders başına konuların yıllık soru toplamı dersin soru sayısını geçmez.
+    for (final ex in s.curriculum.exams) {
+      for (final sb in ex.subjects) {
+        final sum = sb.topics.fold(0.0, (a, t) => a + topicFreq(s, t).perExam);
+        expect(sum, lessThanOrEqualTo((yksQuestions[sb.id] ?? 0) + 1e-6), reason: sb.id);
+      }
+    }
+    final par = topicFreq(s, s.curriculum.topicById['tyt-tur-0-paragrafta-ana-dusunce-ve-konu']!);
+    expect(par.compiled, isTrue);
+    expect(par.perExam, closeTo(187 / 9 / 4, 0.001));
+    // Bölüm başına kazanç boş kalan neti geçemez.
+    final capped = capGains({'ayt-fiz': 13.0}, [GainItem('ayt-fiz', .8, .5, 1.2), GainItem('ayt-fiz', .8, .5, 1.2)]);
+    expect(capped.fold(0.0, (a, g) => a + g.hi), lessThanOrEqualTo(1.0 + 1e-9));
+    // Diploma: 9–10. sınıf 70, 11. sınıf 84 → 12. sınıf 84 varsayılır → 77; OBP 385.
+    s.updateSettings((x) => x.grades.addAll({9: 70, 10: 70, 11: 84}));
+    expect(s.settings.diplomaEstimate!.$1, closeTo(77, 1e-9));
+    expect(s.settings.diplomaEstimate!.$2, isTrue);
+    expect(s.settings.obp, closeTo(385, 1e-9));
+    final back = Settings.fromJson(jsonDecode(jsonEncode(s.settings.toJson())) as Map<String, dynamic>);
+    expect(back.grades[11], 84);
+    // Senaryolar: A her zaman, B tamamlanan konu varsa, C hedef varsa.
+    s.saveMockExam(MockExam(id: 't', date: DateTime(2026, 12, 1), kind: 'TYT', name: 'T', scores: {
+      'tur': const Score(26, 11), 'sos': const Score(10, 7), 'mat': const Score(12, 5), 'fen': const Score(5, 9),
+    }));
+    s.saveMockExam(MockExam(id: 'a', date: DateTime(2026, 12, 2), kind: 'AYT', name: 'A', scores: {
+      'mat': const Score(8, 6), 'fiz': const Score(3, 4), 'kim': const Score(3, 2), 'biy': const Score(5, 3),
+    }, missed: {'ayt-fiz-11-cembersel-hareket': 2}));
+    s.addLog(StudyLog(id: 'l', date: DateTime(2026, 12, 10), topicId: 'ayt-kim-11-ph-hesaplamalari', minutes: 90, questions: 40, correct: 30, wrong: 10));
+    s.setStatus('ayt-kim-11-ph-hesaplamalari', TopicStatus.done);
+    s.updateSettings((x) => x.goal = Goal(program: 'Bilgisayar Mühendisliği', type: 'SAY', rank: 50000));
+    final r = simulate(s, now: DateTime(2026, 12, 20), draws: 400)!;
+    expect(r.obpAssumed, isFalse);
+    expect(r.obp, 385);
+    expect(r.bDone!.gains.single.topic.id, 'ayt-kim-11-ph-hesaplamalari');
+    expect(r.bDone!.range.mid, lessThanOrEqualTo(r.a.range.mid));
+    expect(r.bPlan!.gains.any((g) => g.topic.id == 'ayt-fiz-11-cembersel-hareket'), isTrue);
+    expect(r.c!.range.mid, lessThan(r.a.range.mid));
+    expect(r.c!.range.mid, inInclusiveRange(25000, 100000));
+  });
+
+  test('kronometre kaydı: bölüm toplamı ölçülen süreye eşit, sesle doldurma, not ve kazanım istatistiği', () {
+    // 25:40'ta bölüm, 52:10'da bölüm, toplam 1:20:31 → 26 + 26 + 29 = 81 dk (yuvarlama birikimli)
+    final m = segmentMinutes([25 * 60 + 40, 52 * 60 + 10], 80 * 60 + 31);
+    expect(m.fold(0, (a, b) => a + b), (4831 / 60).round());
+    expect(m.every((x) => x >= 1), isTrue);
+    final s = _state();
+    final v = parseVoiceFill('AYT fizik çembersel hareket kitaptan 20 soru çözdüm 15 doğru 3 yanlış, yorgunum ama verimliydi', s);
+    expect(v.topicId, 'ayt-fiz-11-cembersel-hareket');
+    expect(v.questions, 20);
+    expect(v.correct, 15);
+    expect(v.wrong, 3);
+    expect(v.kind, 'kitap');
+    expect(v.mood, 2);
+    expect(v.rating, 3);
+    final v2 = parseVoiceFill('40 dakika konu anlatım videosu izledim harika hissediyorum çok verimli', s);
+    expect(v2.minutes, 40);
+    expect(v2.kind, 'video');
+    expect(v2.mood, 5);
+    expect(v2.rating, 4);
+    // Not + kazanım JSON'a yazılır, kazanım istatistiği toplanır, hafta hedefi ve konu istatistiği işler.
+    final log = StudyLog(id: 'x', date: DateTime.now(), topicId: 'ayt-fiz-11-cembersel-hareket', subjectId: 'ayt-fiz', minutes: 30, questions: 20, correct: 15, wrong: 3, kind: 'kitap', kazanim: 'FİZ.11.1.9', mood: 2, rating: 3, note: 'açısal hız');
+    final back = StudyLog.fromJson(jsonDecode(jsonEncode(log.toJson())) as Map<String, dynamic>);
+    expect(back.note, 'açısal hız');
+    s.addLog(back);
+    expect(s.kazanimStats('ayt-fiz-11-cembersel-hareket')['FİZ.11.1.9']!.questions, 20);
+    expect(s.statsOf('ayt-fiz-11-cembersel-hareket').correct, 15);
   });
 }

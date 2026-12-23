@@ -741,6 +741,7 @@ class _TopicSheetState extends State<_TopicSheet> {
           KnowPanel(topic: t),
           const SizedBox(height: 10),
           TopicVideoRow(topic: t),
+          _KazanimStats(topic: t),
           const SizedBox(height: 16),
           SegmentedButton<TopicStatus>(
             showSelectedIcon: false,
@@ -1166,6 +1167,52 @@ class _MiniStat extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Bar(value: progress, color: color, height: 4),
+        ],
+      ),
+    );
+  }
+}
+
+
+/// Kazanım (öğrenme çıktısı) bazında kronometre kayıtları: soru, doğruluk, süre.
+class _KazanimStats extends StatelessWidget {
+  const _KazanimStats({required this.topic});
+  final Topic topic;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context);
+    final p = Palette.of(context);
+    final st = s.kazanimStats(topic.id);
+    final names = {for (final k in [...topic.outcomes, ...topic.unit.outcomes]) k.code: k.text};
+    if (st.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Kazanım bazında', style: TextStyle(fontWeight: FontWeight.w800, color: p.muted, fontSize: 12.5)),
+          const SizedBox(height: 6),
+          for (final e in st.entries)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text('${e.key} ${names[e.key] ?? ''}', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5)),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    [
+                      if (e.value.questions > 0) '${e.value.questions} soru',
+                      if (e.value.correct + e.value.wrong > 0) '%${(e.value.correct * 100 / (e.value.correct + e.value.wrong)).round()} başarı',
+                      if (e.value.minutes > 0) fmtMinutes(e.value.minutes),
+                    ].join(' • '),
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                  ),
+                ],
+              ),
+            ),
         ],
       ),
     );

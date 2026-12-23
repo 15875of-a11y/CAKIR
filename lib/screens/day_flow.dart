@@ -19,6 +19,11 @@ class DayFlowCard extends StatelessWidget {
     final flow = buildDayFlow(s, day);
     final now = DateTime.now();
     final nowMin = sameDay(now, day) ? now.hour * 60 + now.minute : -1;
+    // Yapılan çalışmalar (kronometre / elle kayıt) kaydedildikleri saate göre bloğa düşer.
+    final dayLogs = [for (final l in s.logs) if (sameDay(l.date, day)) l];
+    final blocks = [for (final it in flow.items) it.block];
+    int minOf(StudyLog l) => l.date.hour * 60 + l.date.minute;
+    final outside = [for (final l in dayLogs) if (!blocks.any((b) => minOf(l) >= b.start && minOf(l) < b.end)) l];
 
     if (flow.items.isEmpty) {
       return Panel(
@@ -40,7 +45,15 @@ class DayFlowCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (final it in flow.items) _FlowBlock(item: it, nowMin: nowMin),
+          for (final it in flow.items)
+            _FlowBlock(item: it, nowMin: nowMin, logs: [for (final l in dayLogs) if (minOf(l) >= it.block.start && minOf(l) < it.block.end) l]),
+          if (outside.isNotEmpty) ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+              child: Text('Program dışında yaptıkların', style: TextStyle(color: p.muted, fontSize: 12, fontWeight: FontWeight.w800)),
+            ),
+            Padding(padding: const EdgeInsets.only(left: 8), child: _DoneLines(logs: outside)),
+          ],
           if (flow.overflow.isNotEmpty)
             Container(
               margin: const EdgeInsets.only(top: 8),
@@ -80,9 +93,10 @@ class DayFlowCard extends StatelessWidget {
 }
 
 class _FlowBlock extends StatelessWidget {
-  const _FlowBlock({required this.item, required this.nowMin});
+  const _FlowBlock({required this.item, required this.nowMin, this.logs = const []});
   final FlowItem item;
   final int nowMin;
+  final List<StudyLog> logs;
 
   @override
   Widget build(BuildContext context) {
@@ -92,7 +106,8 @@ class _FlowBlock extends StatelessWidget {
     final active = nowMin >= b.start && nowMin < b.end;
     final past = nowMin >= b.end;
     final study = isStudyBlock(b.kind);
-    final free = study ? (b.length * studyEfficiency).round() - item.used : 0;
+    final logged = logs.fold<int>(0, (a, l) => a + l.minutes);
+    final free = study ? (b.length * studyEfficiency).round() - item.used - logged : 0;
 
     return Opacity(
       opacity: past ? 0.5 : 1,
@@ -125,6 +140,7 @@ class _FlowBlock extends StatelessWidget {
                 if (!active) Text(fmtHm(b.end), style: TextStyle(color: p.muted, fontSize: 12)),
               ],
             ),
+            if (logs.isNotEmpty) Padding(padding: const EdgeInsets.only(left: 46), child: _DoneLines(logs: logs)),
             if (study) ...[
               for (final t in item.tasks)
                 Padding(
@@ -173,5 +189,47 @@ class _FlowBlock extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+
+/// Bir bloğa düşen yapılmış çalışmalar: konu başına toplam süre, soru, doğru/yanlış.
+class _DoneLines extends StatelessWidget {
+  const _DoneLines({required this.logs});
+  final List<StudyLog> logs;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context);
+    final p = Palette.of(context);
+    final groups = <String, List<StudyLog>>{};
+    for (final l in logs) {
+      groups.putIfAbsent(l.topicId ?? l.subjectId ?? '-', () => []).add(l);
+    }
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      for (final e in groups.entries)
+        Builder(builder: (_) {
+          final ls = e.value;
+          final t = s.curriculum.topicById[e.key];
+          final name = t?.name ?? s.curriculum.subjectById[e.key]?.fullName ?? 'Serbest çalışma';
+          final m = ls.fold<int>(0, (a, l) => a + l.minutes);
+          final q = ls.fold<int>(0, (a, l) => a + l.questions);
+          final c = ls.fold<int>(0, (a, l) => a + l.correct);
+          final w = ls.fold<int>(0, (a, l) => a + l.wrong);
+          return Padding(
+            padding: const EdgeInsets.only(top: 5),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Icon(Icons.check_circle_rounded, size: 15, color: p.success),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  ['Yaptın: $name', if (m > 0) fmtMinutes(m), if (q > 0) '$q soru', if (c + w > 0) 'D $c / Y $w'].join(' • '),
+                  style: TextStyle(fontSize: 12.5, height: 1.3, color: p.success, fontWeight: FontWeight.w600),
+                ),
+              ),
+            ]),
+          );
+        }),
+    ]);
   }
 }

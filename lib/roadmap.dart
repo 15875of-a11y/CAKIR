@@ -5,12 +5,17 @@ import 'dart:math' as math;
 import 'exam_analysis.dart';
 import 'goal.dart';
 import 'models.dart';
+import 'rank_model.dart';
+import 'rank_sim.dart';
 import 'state.dart';
 import 'util.dart';
 
 class RoadGap {
-  RoadGap(this.topic, this.count, this.exams, this.lastMissed, this.hours, this.gain, this.closed);
+  RoadGap(this.topic, this.count, this.exams, this.lastMissed, this.hours, this.gain, this.closed, this.info);
   final Topic topic;
+
+  /// Kazancın nereden geldiği: soru sıklığı (kaynağıyla), hata oranın, öğrenme katsayısı.
+  final TopicGain info;
 
   /// Denemelerde toplam kaçan soru ve kaç denemede kaçtığı.
   final int count, exams;
@@ -63,8 +68,14 @@ class Roadmap {
     required this.notes,
     this.goal,
     this.goalNets,
+    this.obp = 0,
+    this.obpAssumed = true,
   });
   final String type;
+
+  /// Hesapta kullanılan OBP ve tahmin mi (girilmediyse o sıradakilerin medyanı).
+  final double obp;
+  final bool obpAssumed;
   final double tytNow, aytNow, tytAfter, aytAfter;
   final ({int rank, double score}) now, after;
 
@@ -101,52 +112,24 @@ class Roadmap {
   }
 }
 
-/// Denemenin tam sınava oranlanmış neti.
-double _fullNet(AppState s, MockExam m, Map<String, int> fullOf) {
-  final asked = analyzeExam(s, m).total;
-  return asked == 0 ? 0 : m.net * fullOf[m.kind]! / asked;
-}
-
 Roadmap? roadmap(AppState s, {DateTime? now}) {
   final exams = [...s.mockExams]..sort((a, b) => a.date.compareTo(b.date));
-  if (exams.isEmpty) return null;
+  final tm = modelOf(s);
+  if (exams.isEmpty || tm == null) return null;
   final when = now ?? DateTime.now();
-  final field = s.settings.field;
-  final type = field == 'TYT' ? 'SAY' : field;
-  final fullOf = <String, int>{
-    for (final k in ['TYT', 'AYT']) k: sectionsFor(k, field).fold<int>(0, (x, sec) => x + sec.count),
-  };
-  double cap(double v, String k) => v.clamp(0, fullOf[k]!.toDouble()).toDouble();
+  final type = rankType(s);
+  final broken = s.settings.obpBroken;
 
-  // Bir ana kadar son TYT ve son AYT: yoksa diğerinin başarı oranı.
-  ({double tyt, double ayt, List<String> notes}) netsAt(int upto) {
-    MockExam? t, a;
-    for (var i = 0; i <= upto; i++) {
-      if (exams[i].kind == 'TYT') t = exams[i];
-      if (exams[i].kind == 'AYT') a = exams[i];
-    }
-    final notes = <String>[];
-    double? tyt = t == null ? null : _fullNet(s, t, fullOf), ayt = a == null ? null : _fullNet(s, a, fullOf);
-    if (tyt == null && ayt != null) {
-      tyt = ayt / fullOf['AYT']! * fullOf['TYT']!;
-      notes.add('TYT denemen olmadığı için TYT\'yi AYT\'deki başarı oranınla yaptığın varsayıldı');
-    }
-    if (ayt == null && tyt != null) {
-      ayt = tyt / fullOf['TYT']! * fullOf['AYT']!;
-      notes.add('AYT denemen olmadığı için AYT\'yi TYT\'deki başarı oranınla yaptığın varsayıldı');
-    }
-    if (t != null) notes.add('TYT: ${fmtDateShort(t.date)} denemen');
-    if (a != null) notes.add('AYT: ${fmtDateShort(a.date)} denemen');
-    return (tyt: cap(tyt ?? 0, 'TYT'), ayt: cap(ayt ?? 0, 'AYT'), notes: notes);
-  }
+  final cur = netProfile(s);
+  final obp = obpOrBand(s, tm, cur.nets);
+  ({int rank, double score}) rankOf(Map<String, double> n) => quickRank(tm, n, obp, broken: broken);
 
   final history = <RoadPoint>[];
   for (var i = 0; i < exams.length; i++) {
-    final n = netsAt(i);
-    final r = rankForNets(type, n.tyt, n.ayt);
+    final n = netProfile(s, upto: i);
+    final r = rankOf(n.nets);
     history.add(RoadPoint(exams[i], r.rank, r.score, n.tyt, n.ayt));
   }
-  final cur = netsAt(exams.length - 1);
 
   // Tüm denemelerde kaçan konular.
   final count = <String, int>{}, seen = <String, int>{}, last = <String, DateTime>{};
@@ -161,10 +144,15 @@ Roadmap? roadmap(AppState s, {DateTime? now}) {
   for (final id in count.keys) {
     final t = s.curriculum.topicById[id];
     if (t == null) continue;
-    final since = studyBetween(s, id, dayOf(last[id]!), addDays(dayOf(when), 1));
+    // Kazanç yalnızca netlerin alındığı son denemeden SONRA kapandıysa "kazanılmış" sayılır;
+    // daha önce kapandıysa zaten o denemenin netinde var (iki kez sayılmaz).
+    final kindExam = t.subject.id.startsWith('tyt') ? cur.lastTyt : cur.lastAyt;
+    var from = dayOf(last[id]!);
+    if (kindExam != null && kindExam.date.isAfter(from)) from = dayOf(kindExam.date);
+    final since = studyBetween(s, id, addDays(from, 1), addDays(dayOf(when), 1));
     final closed = s.statusOf(id) == TopicStatus.done && (since.minutes > 0 || since.questions > 0);
-    final g = yksGainOf(s, GapTopic(t, count[id]!, 0, false));
-    gaps.add(RoadGap(t, count[id]!, seen[id]!, last[id]!, hoursToClose(s, t), g, closed));
+    final g = topicGain(s, t);
+    gaps.add(RoadGap(t, count[id]!, seen[id]!, last[id]!, hoursToClose(s, t), g.mean, closed, g));
   }
   final closed = [
     for (final g in gaps)
@@ -178,31 +166,25 @@ Roadmap? roadmap(AppState s, {DateTime? now}) {
         // Önce birden çok denemede kaçanlar biraz öne, sonra saat başına en çok net.
         ..sort((a, b) => (b.gain * (b.exams > 1 ? 1.25 : 1) / b.hours).compareTo(a.gain * (a.exams > 1 ? 1.25 : 1) / a.hours));
 
-  var bT = 0.0, bA = 0.0;
-  for (final g in closed) {
-    if (g.isTyt) {
-      bT += g.gain;
-    } else {
-      bA += g.gain;
-    }
-  }
-  final tyt0 = cap(cur.tyt + bT, 'TYT'), ayt0 = cap(cur.ayt + bA, 'AYT');
+  final bankedItems = [for (final g in closed) g.info.item];
+  final nets0 = addGains(cur.nets, bankedItems);
+  final banked = closed.fold(0.0, (a, g) => a + g.gain);
 
   final focus = math.max(30, (s.settings.dailyMinutes * gapShare).round());
   final steps = <RoadStep>[];
-  var h = 0.0, gT = 0.0, gA = 0.0;
+  final items = <GainItem>[];
+  var h = 0.0;
   for (final g in open) {
     h += g.hours;
-    if (g.isTyt) {
-      gT += g.gain;
-    } else {
-      gA += g.gain;
-    }
-    final r = rankForNets(type, cap(tyt0 + gT, 'TYT'), cap(ayt0 + gA, 'AYT'));
+    items.add(g.info.item);
+    final n = addGains(cur.nets, [...bankedItems, ...items]);
+    final r = rankOf(n);
     final days = math.max(1, (h * 60 / focus).ceil());
-    steps.add(RoadStep(g, h, bT + bA + gT + gA, r.rank, r.score, addDays(dayOf(when), days - 1)));
+    final tot = n.values.fold(0.0, (a, b) => a + b) - cur.nets.values.fold(0.0, (a, b) => a + b);
+    steps.add(RoadStep(g, h, tot, r.rank, r.score, addDays(dayOf(when), days - 1)));
   }
-  final tytAfter = cap(tyt0 + gT, 'TYT'), aytAfter = cap(ayt0 + gA, 'AYT');
+  final after = addGains(cur.nets, [...bankedItems, ...items]);
+  double sum(Map<String, double> n, bool tyt) => n.entries.where((e) => e.key.startsWith('tyt') == tyt).fold(0.0, (a, e) => a + e.value);
 
   final goal = s.settings.goal;
   final gn = goal == null ? null : netsForRank(goal.type, goal.rank);
@@ -210,12 +192,12 @@ Roadmap? roadmap(AppState s, {DateTime? now}) {
     type: type,
     tytNow: cur.tyt,
     aytNow: cur.ayt,
-    now: rankForNets(type, cur.tyt, cur.ayt),
-    banked: bT + bA,
-    withBanked: rankForNets(type, tyt0, ayt0),
-    tytAfter: tytAfter,
-    aytAfter: aytAfter,
-    after: rankForNets(type, tytAfter, aytAfter),
+    now: rankOf(cur.nets),
+    banked: banked,
+    withBanked: rankOf(nets0),
+    tytAfter: sum(after, true),
+    aytAfter: sum(after, false),
+    after: rankOf(after),
     steps: steps,
     closed: closed,
     history: history,
@@ -223,6 +205,8 @@ Roadmap? roadmap(AppState s, {DateTime? now}) {
     notes: cur.notes,
     goal: goal,
     goalNets: gn == null ? null : (tyt: gn.tyt.toDouble(), ayt: gn.ayt.toDouble()),
+    obp: obp,
+    obpAssumed: obpOf(s).$1 == null,
   );
 }
 

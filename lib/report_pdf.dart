@@ -792,7 +792,7 @@ Future<Uint8List> examReportPdf(AppState s, MockExam m, ReportFonts f, {DateTime
           pw.SizedBox(height: 4),
           pw.Text(
             'Toplam ${fmtH(a.totalHours)}; günde ${a.dailyFocusMinutes} dakika ayırırsan ${a.daysToClose} günde biter. '
-            'Deneme $total soruluk; tam sınava oranlandı. ${pr.otherNote}. Sıralama ve puanlar YKS 2024–2025 sonuçlarına göre yaklaşıktır.',
+            'Deneme $total soruluk; tam sınava oranlandı. ${pr.otherNote}. Sıralama ve puanlar YÖK Atlas 2024–2025 gerçek verisiyle, OBP dahil (tahmin aralığı simülatörde).',
             style: k.t(7.3, color: _grey),
           ),
         ],
@@ -1267,7 +1267,7 @@ List<pw.Widget> _roadSection(_Kit k, AppState s, Roadmap r) {
   }
   out.add(
     pw.Text(
-      '${r.notes.join(' · ')}. Bir konudan YKS\'de genelde 1–2 soru çıkar; kazançlar buna göre. Sıralama ve puanlar YKS 2024–2025 sonuçlarına göre yaklaşık.',
+      '${r.notes.join(' · ')}. Konu kazancı = yılda gelen soru × hata oranın × öğrenme katsayısı (sabit net yok). Sıralama ve puanlar YÖK Atlas 2024–2025 gerçek verisiyle, OBP dahil (tahmin aralığı simülatörde).',
       style: k.t(7.2, color: _grey),
     ),
   );

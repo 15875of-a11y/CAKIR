@@ -700,7 +700,7 @@ class _SourceNote extends StatelessWidget {
       plan.nets.fromAtlas
           ? 'Netler: YÖK Atlas, bu programa ${db?.year ?? ''} yılında yerleşenlerin net ortalamaları. '
                 'Çalışma ve yaşam önerileri hedef seviyene göre rehber değerlerdir.'
-          : 'Netler, YKS 2024-2025 sonuçlarına göre bu sıralamaya yerleşenlerin yaklaşık ortalamasıdır; '
+          : 'Netler, YÖK Atlas 2024–2025\'te bu sıraya yerleşen son adayların gerçek medyan netleridir; '
                 'soru zorluğu yıldan yıla değişir. Çalışma ve yaşam önerileri hedef seviyene göre rehber değerlerdir.',
       style: TextStyle(color: p.faint, fontSize: 11.5, height: 1.4),
     );
@@ -940,7 +940,7 @@ class _GoalPickerState extends State<_GoalPicker> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Bu sıralama için yaklaşık TYT ${preview.tyt.round()} + ${_type == 'DİL' ? 'YDT' : 'AYT'} ${preview.ayt.round()} net (~${preview.score.round()} puan)',
+                    'Bu sıraya yerleşenler (gerçek medyan): TYT ${preview.tyt.round()} + ${_type == 'DİL' ? 'YDT' : 'AYT'} ${preview.ayt.round()} net (~${preview.score.round()} puan)',
                     style: TextStyle(color: p.muted, fontSize: 12.5),
                   ),
                   if (db == null) ...[

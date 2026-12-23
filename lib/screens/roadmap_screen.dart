@@ -10,6 +10,7 @@ import '../theme.dart';
 import '../util.dart';
 import '../widgets/common.dart';
 import '../widgets/topic_video.dart';
+import 'rank_sim_screen.dart';
 import 'report_actions.dart';
 import 'today_log.dart' show showFreeLogSheet;
 
@@ -149,13 +150,15 @@ class RoadmapScreen extends StatelessWidget {
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
               children: [
+                const RankSimCard(),
+                const SizedBox(height: 12),
                 Panel(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       const Text('Nereye gelirsin?', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
                       const SizedBox(height: 2),
-                      Text('Tüm denemelerin tam YKS olsaydı (yaklaşık)', style: TextStyle(color: p.muted, fontSize: 12)),
+                      Text('Tüm denemelerin tam YKS olsaydı (en olası sıra; aralık simülatörde)', style: TextStyle(color: p.muted, fontSize: 12)),
                       const SizedBox(height: 12),
                       _NowAfter(r: r),
                       if (r.now.rank > r.after.rank) ...[
@@ -181,7 +184,7 @@ class RoadmapScreen extends StatelessWidget {
                       if (r.goal != null) ...[const SizedBox(height: 10), _GoalLine(r: r)],
                       const SizedBox(height: 10),
                       Text(
-                        '${r.notes.join(' • ')}. Denemeler tam sınava oranlandı. Sıralama ve puanlar YKS 2024–2025 sonuçlarına göre yaklaşık.',
+                        '${r.notes.join(' • ')}. Denemeler bölüm bölüm tam sınava oranlandı. Sıralama ve puanlar YÖK Atlas 2024–2025 gerçek verisiyle, OBP dahil (tahmin aralığı simülatörde). OBP ${r.obp.toStringAsFixed(0)}${r.obpAssumed ? ' (girilmedi, o sıradakilerin medyanı)' : ''}.',
                         style: TextStyle(color: p.faint, fontSize: 11.5, height: 1.4),
                       ),
                     ],

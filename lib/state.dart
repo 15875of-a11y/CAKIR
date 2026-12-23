@@ -10,6 +10,7 @@ import 'models.dart';
 import 'planner.dart';
 import 'util.dart';
 import 'week.dart';
+import 'rank_model.dart';
 
 /// Tekrar aralıkları (gün): konu bittikten sonra 1, 3, 7, 21 ve 45 gün.
 const reviewIntervals = [1, 3, 7, 21, 45];
@@ -158,6 +159,11 @@ class AppState extends ChangeNotifier {
     final raw = await rootBundle.loadString('assets/curriculum.json');
     _builtin = Curriculum.fromJson(jsonDecode(raw));
     curriculum = _builtin!;
+    try {
+      YksData.instance ??= YksData.parse(await rootBundle.loadString('assets/yks_data.json'));
+    } catch (e) {
+      debugPrint('ÇAKIR: sıralama verisi okunamadı: $e');
+    }
     try {
       final g = jsonDecode(await rootBundle.loadString('assets/guides.json')) as Map<String, dynamic>;
       guides.addAll({
@@ -834,6 +840,20 @@ class AppState extends ChangeNotifier {
   TopicStats statsOf(String topicId) {
     if (_statsDirty) _rebuildStats();
     return _stats[topicId] ?? TopicStats();
+  }
+
+  /// Konunun kazanım (öğrenme çıktısı) bazında kayıtları: kod → toplamlar. Kronometre kayıtlarından.
+  Map<String, TopicStats> kazanimStats(String topicId) {
+    final out = <String, TopicStats>{};
+    for (final l in logs) {
+      if (l.topicId != topicId || l.kazanim == null) continue;
+      final st = out.putIfAbsent(l.kazanim!, TopicStats.new);
+      st.minutes += l.minutes;
+      st.questions += l.questions;
+      st.correct += l.correct;
+      st.wrong += l.wrong;
+    }
+    return out;
   }
 
   ({int minutes, int questions}) totalsBetween(DateTime from, DateTime to) {

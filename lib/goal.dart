@@ -1,65 +1,13 @@
 import 'dart:math' as math;
 
 import 'models.dart';
+import 'rank_model.dart';
 import 'state.dart';
 import 'util.dart';
 
 /// Hedef motoru: hedef sıralamadan netlere, konulara, günlük tempoya ve yaşam
-/// dengesine giden yol. Sıralama→net eğrileri YKS 2024-2025 sonuçlarının
-/// yaklaşık değerleridir; YÖK Atlas program verisi yüklendiğinde programın
-/// gerçek "yerleşenlerin net ortalaması" bunların yerine geçer.
-
-class _Anchor {
-  const _Anchor(this.rank, this.tyt, this.ayt, this.score);
-  final int rank;
-  final double tyt, ayt, score;
-}
-
-const _curves = <String, List<_Anchor>>{
-  'SAY': [
-    _Anchor(100, 115, 78, 555),
-    _Anchor(1000, 108, 71, 525),
-    _Anchor(5000, 100, 62, 495),
-    _Anchor(10000, 95, 57, 478),
-    _Anchor(25000, 87, 48, 450),
-    _Anchor(50000, 79, 39, 420),
-    _Anchor(100000, 69, 29, 385),
-    _Anchor(200000, 57, 18, 340),
-    _Anchor(300000, 48, 12, 305),
-    _Anchor(450000, 38, 7, 275),
-  ],
-  'EA': [
-    _Anchor(100, 112, 74, 530),
-    _Anchor(1000, 104, 66, 500),
-    _Anchor(5000, 96, 58, 470),
-    _Anchor(10000, 91, 53, 455),
-    _Anchor(25000, 84, 45, 430),
-    _Anchor(50000, 77, 38, 405),
-    _Anchor(100000, 68, 30, 375),
-    _Anchor(200000, 57, 21, 335),
-    _Anchor(450000, 40, 11, 280),
-  ],
-  'SÖZ': [
-    _Anchor(100, 105, 72, 510),
-    _Anchor(1000, 97, 66, 480),
-    _Anchor(5000, 90, 59, 455),
-    _Anchor(10000, 86, 55, 440),
-    _Anchor(25000, 80, 49, 420),
-    _Anchor(50000, 74, 43, 400),
-    _Anchor(100000, 66, 36, 370),
-    _Anchor(200000, 55, 27, 335),
-    _Anchor(450000, 39, 15, 280),
-  ],
-  'DİL': [
-    _Anchor(100, 95, 78, 520),
-    _Anchor(1000, 88, 75, 495),
-    _Anchor(5000, 80, 70, 465),
-    _Anchor(10000, 75, 66, 445),
-    _Anchor(25000, 68, 60, 415),
-    _Anchor(50000, 60, 52, 385),
-    _Anchor(100000, 50, 40, 340),
-  ],
-};
+/// dengesine giden yol. Sıra → net: YÖK Atlas'ta o sıraya yerleşen son adayların GERÇEK medyan
+/// netleri (2024 ve 2025, assets/yks_data.json). Elle girilmiş eğri yoktur.
 
 /// Bir alt test: TYT/AYT bölümü, soru sayısı ve bağlı dersler.
 class SectionNeed {
@@ -82,35 +30,12 @@ class NetTarget {
   final bool fromAtlas;
 }
 
-/// Sıralamaya göre ortalama yerleşen netleri (log-doğrusal ara değer).
+/// Sıralamaya yerleşen son adayların gerçek medyan netleri (YÖK Atlas 2024–2025 ortalaması).
 NetTarget netsForRank(String type, int rank) {
-  final c = _curves[type] ?? _curves['SAY']!;
-  final r = rank.clamp(1, 2000000).toDouble();
-  late double tyt, ayt, score;
-  if (r <= c.first.rank) {
-    final k = (math.log(c.first.rank / r) / math.ln10).clamp(0, 2);
-    tyt = math.min(119.5, c.first.tyt + 2.5 * k);
-    ayt = math.min(79.5, c.first.ayt + 1.0 * k);
-    score = c.first.score + 15 * k;
-  } else if (r >= c.last.rank) {
-    final a = c[c.length - 2], b = c.last;
-    final t = (math.log(r / a.rank) / math.log(b.rank / a.rank));
-    tyt = math.max(10, a.tyt + (b.tyt - a.tyt) * t);
-    ayt = math.max(0, a.ayt + (b.ayt - a.ayt) * t);
-    score = math.max(150, a.score + (b.score - a.score) * t);
-  } else {
-    for (var i = 0; i < c.length - 1; i++) {
-      final a = c[i], b = c[i + 1];
-      if (r >= a.rank && r <= b.rank) {
-        final t = math.log(r / a.rank) / math.log(b.rank / a.rank);
-        tyt = a.tyt + (b.tyt - a.tyt) * t;
-        ayt = a.ayt + (b.ayt - a.ayt) * t;
-        score = a.score + (b.score - a.score) * t;
-        break;
-      }
-    }
-  }
-  return NetTarget(tyt, ayt, score, splitNets(type, tyt, ayt));
+  final tm = YksData.instance!.model(type);
+  final (nets, _, score) = netsAtRank(tm, rank);
+  // Gerçek medyan net eksi olabilir (çok yanlış); hedef olarak 0'ın altı gösterilmez.
+  return netsFromAtlas(type, {for (final e in nets.entries) e.key.replaceFirst('ydt-ydt', 'ayt-ydt'): math.max(0.0, e.value)}, score);
 }
 
 /// Gerçek net ortalamaları (YÖK Atlas) ile hedef.
@@ -157,52 +82,6 @@ const _aytLayout = <String, List<(String, String, int, List<String>)>>{
   ],
   'DİL': [('ydt', 'Yabancı Dil (YDT)', 80, <String>[])],
 };
-
-// Kayıp ağırlıkları: toplam eksik netin bölümlere tipik dağılımı.
-const _tytLoss = {
-  'SAY': {'tur': .28, 'sos': .20, 'mat': .32, 'fen': .20},
-  'EA': {'tur': .25, 'sos': .18, 'mat': .33, 'fen': .24},
-  'SÖZ': {'tur': .20, 'sos': .12, 'mat': .40, 'fen': .28},
-  'DİL': {'tur': .20, 'sos': .15, 'mat': .37, 'fen': .28},
-};
-const _aytLoss = {
-  'SAY': {'mat': .45, 'fiz': .22, 'kim': .16, 'biy': .17},
-  'EA': {'mat': .55, 'edb': .25, 'tar1': .12, 'cog1': .08},
-  'SÖZ': {'edb': .28, 'tar1': .12, 'cog1': .07, 'tar2': .15, 'cog2': .13, 'fel': .17, 'din': .08},
-  'DİL': {'ydt': 1.0},
-};
-
-Map<String, double> _distribute(Map<String, int> size, Map<String, double> w, double loss) {
-  final out = {for (final k in size.keys) k: 0.0};
-  var left = loss;
-  var open = size.keys.toSet();
-  for (var it = 0; it < 6 && left > 0.01 && open.isNotEmpty; it++) {
-    final ws = open.fold(0.0, (a, k) => a + (w[k] ?? .1));
-    var used = 0.0;
-    for (final k in open.toList()) {
-      final add = left * (w[k] ?? .1) / ws;
-      final cap = size[k]! - out[k]!;
-      final v = math.min(add, cap);
-      out[k] = out[k]! + v;
-      used += v;
-      if (out[k]! >= size[k]! - 1e-6) open.remove(k);
-    }
-    left -= used;
-  }
-  return out;
-}
-
-List<SectionNeed> splitNets(String type, double tyt, double ayt) {
-  final tl = _distribute({for (final s in _tytLayout) s.$1: s.$3}, _tytLoss[type]!, 120 - tyt);
-  final al = _aytLayout[type]!;
-  final aMax = al.fold(0, (a, s) => a + s.$3);
-  final aLoss = _distribute({for (final s in al) s.$1: s.$3}, _aytLoss[type]!, aMax - ayt);
-  double r1(double v) => (v * 2).round() / 2;
-  return [
-    for (final s in _tytLayout) SectionNeed('TYT', s.$1, s.$2, s.$3, r1(s.$3 - tl[s.$1]!), s.$4),
-    for (final s in al) SectionNeed(type == 'DİL' ? 'YDT' : 'AYT', s.$1, s.$2, s.$3, r1(s.$3 - aLoss[s.$1]!), s.$4),
-  ];
-}
 
 /// Hedefin seviyesi: tempo, çalışma ve yaşam önerileri buradan gelir.
 class Tier {
@@ -547,22 +426,33 @@ String fmtRank(int r) {
   return b.toString();
 }
 
-/// Netlerden yaklaşık sıralama ve puan (sıralama→net eğrisinin tersi).
-/// AYT neti puanda TYT netinden ağır bastığı için 1,5 katı sayılır.
-({int rank, double score}) rankForNets(String type, double tyt, double ayt) {
-  final c = _curves[type] ?? _curves['SAY']!;
-  double v(double t, double a) => t + 1.5 * a;
-  final x = v(tyt, ayt);
-  ({int rank, double score}) lerp(_Anchor a, _Anchor b) {
-    final va = v(a.tyt, a.ayt), vb = v(b.tyt, b.ayt);
-    final t = va == vb ? 0.0 : (va - x) / (va - vb);
-    final r = math.exp(math.log(a.rank) + (math.log(b.rank) - math.log(a.rank)) * t);
-    return (rank: r.round().clamp(50, 2000000), score: (a.score + (b.score - a.score) * t).clamp(100, 560).toDouble());
+/// Toplam TYT/AYT netinden sıra: bölümlere, o seviyede yerleşenlerin gerçek net dağılımıyla bölünür
+/// (bölüm netleri bilinmiyorsa). OBP verilmezse o sıradaki yerleşenlerin medyan OBP'si kullanılır.
+({int rank, double score}) rankForNets(String type, double tyt, double ayt, {double? obp, bool broken = false}) {
+  final tm = YksData.instance!.model(type);
+  // Toplamı en yakın olan sıra bandını bul, bölüm paylarını oradan al.
+  var best = 1e18;
+  Map<String, double> shape = {};
+  for (final r in [for (var e = 2.0; e <= 6.1; e += 0.1) math.pow(10, e)]) {
+    final (n, _, _) = netsAtRank(tm, r);
+    final t = n.entries.where((x) => x.key.startsWith('tyt')).fold(0.0, (a, x) => a + x.value);
+    final a = n.entries.where((x) => !x.key.startsWith('tyt')).fold(0.0, (a, x) => a + x.value);
+    final d = (t - tyt).abs() + (a - ayt).abs();
+    if (d < best) {
+      best = d;
+      shape = n;
+    }
   }
-
-  if (x >= v(c.first.tyt, c.first.ayt)) return lerp(c[0], c[1]);
-  for (var i = 0; i < c.length - 1; i++) {
-    if (x <= v(c[i].tyt, c[i].ayt) && x >= v(c[i + 1].tyt, c[i + 1].ayt)) return lerp(c[i], c[i + 1]);
+  final st = shape.entries.where((x) => x.key.startsWith('tyt')).fold(0.0, (a, x) => a + x.value);
+  final sa = shape.entries.where((x) => !x.key.startsWith('tyt')).fold(0.0, (a, x) => a + x.value);
+  final nets = {
+    for (final e in shape.entries)
+      e.key: e.key.startsWith('tyt') ? (st == 0 ? 0.0 : e.value * tyt / st) : (sa == 0 ? 0.0 : e.value * ayt / sa),
+  };
+  var o = obp;
+  if (o == null) {
+    final r0 = quickRank(tm, nets, 380).rank;
+    o = netsAtRank(tm, r0).$2;
   }
-  return lerp(c[c.length - 2], c.last);
+  return quickRank(tm, nets, o, broken: broken);
 }
