@@ -768,6 +768,7 @@ class Settings {
     this.minMinutes = 120,
     this.maxMinutes = 360,
     this.planMode = 0,
+    this.uiVersion = 0,
     this.examWeekday = DateTime.sunday,
     this.mixEvery = 3,
     this.planDays = 7,
@@ -802,6 +803,9 @@ class Settings {
 
   /// 0: saat hedefi — ne çalışacağını sen seçersin. 1: otomatik plan (ÇAKIR görev dağıtır).
   int planMode;
+
+  /// Tek seferlik düzenlemelerin sürümü.
+  int uiVersion;
   int examWeekday;
   int mixEvery;
   int planDays;
@@ -846,6 +850,7 @@ class Settings {
         minMinutes: (j['mn'] ?? 120) as int,
         maxMinutes: (j['mx'] ?? 360) as int,
         planMode: (j['pm'] ?? 0) as int,
+        uiVersion: (j['uv'] ?? 0) as int,
         examWeekday: (j['examWeekday'] ?? DateTime.sunday) as int,
         mixEvery: (j['mixEvery'] ?? 3) as int,
         planDays: (j['planDays'] ?? 7) as int,
@@ -874,6 +879,7 @@ class Settings {
         'mn': minMinutes,
         'mx': maxMinutes,
         'pm': planMode,
+        'uv': uiVersion,
         'examWeekday': examWeekday,
         'mixEvery': mixEvery,
         'planDays': planDays,

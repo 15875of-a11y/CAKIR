@@ -20,6 +20,9 @@ class ExamsScreen extends StatefulWidget {
 }
 
 class _ExamsScreenState extends State<ExamsScreen> {
+  /// 0 özet, 1 konular, 2 denemeler.
+  static int view = 0;
+
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context);
@@ -75,85 +78,114 @@ class _ExamsScreenState extends State<ExamsScreen> {
                       onSelectionChanged: (v) => setState(() => s.examTab = v.first),
                     ),
                   ),
-                const SizedBox(height: 14),
-                Row(
-                  children: [
-                    Expanded(
-                      child: StatTile(
-                        label: 'Son net',
-                        value: list.isEmpty ? '—' : fmtNet(list.last.net),
-                        icon: Icons.flag_rounded,
-                        color: color,
-                      ),
+                if (list.isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    width: double.infinity,
+                    child: SegmentedButton<int>(
+                      showSelectedIcon: false,
+                      style: const ButtonStyle(visualDensity: VisualDensity.compact),
+                      segments: const [
+                        ButtonSegment(value: 0, label: Text('Özet')),
+                        ButtonSegment(value: 1, label: Text('Eksikler')),
+                        ButtonSegment(value: 2, label: Text('Liste')),
+                      ],
+                      selected: {view},
+                      onSelectionChanged: (v) => setState(() => view = v.first),
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: StatTile(
-                        label: 'Ortalama',
-                        value: list.isEmpty ? '—' : fmtNet(avg),
-                        icon: Icons.functions_rounded,
-                        color: p.accent,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: StatTile(
-                        label: 'En iyi',
-                        value: list.isEmpty ? '—' : fmtNet(best),
-                        icon: Icons.emoji_events_rounded,
-                        color: p.success,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Panel(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  ),
+                ],
+                if (list.isEmpty || view == 0) ...[
+                  const SizedBox(height: 14),
+                  Row(
                     children: [
-                      Row(
-                        children: [
-                          Text('Net gelişimi', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
-                          const Spacer(),
-                          Text('${list.length} deneme',
-                              style: TextStyle(color: p.muted, fontWeight: FontWeight.w600, fontSize: 12.5)),
-                        ],
-                      ),
-                      const SizedBox(height: 14),
-                      if (list.isEmpty)
-                        SizedBox(
-                          height: 120,
-                          child: Center(
-                            child: Text('İlk denemeni ekleyince grafik burada çıkacak',
-                                style: TextStyle(color: p.faint)),
-                          ),
-                        )
-                      else
-                        NetLineChart(
-                          values: nets,
-                          labels: [for (final m in list) fmtDateShort(m.date)],
+                      Expanded(
+                        child: StatTile(
+                          label: 'Son net',
+                          value: list.isEmpty ? '—' : fmtNet(list.last.net),
+                          icon: Icons.flag_rounded,
                           color: color,
-                          maxY: maxNet,
                         ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: StatTile(
+                          label: 'Ortalama',
+                          value: list.isEmpty ? '—' : fmtNet(avg),
+                          icon: Icons.functions_rounded,
+                          color: p.accent,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: StatTile(
+                          label: 'En iyi',
+                          value: list.isEmpty ? '—' : fmtNet(best),
+                          icon: Icons.emoji_events_rounded,
+                          color: p.success,
+                        ),
+                      ),
                     ],
                   ),
-                ),
-                if (s.mockExams.isNotEmpty) ...[const SizedBox(height: 12), const RoadmapCard()],
-                const SizedBox(height: 12),
-                OutlinedButton.icon(
-                  onPressed: () => openTopicStats(context),
-                  icon: const Icon(Icons.bar_chart_rounded, size: 18),
-                  label: const Text('Konu konu soru, doğru, yanlış'),
-                ),
-                const SizedBox(height: 8),
-                const ReportButtons(),
-                if (list.isNotEmpty) ...[
-                  const SectionTitle('Son deneme: ne durumdasın'),
-                  GestureDetector(
-                    onTap: () => openExamAnalysis(context, list.last.id),
-                    child: ExamWarningsPanel(exam: list.last, limit: 3),
+                  const SizedBox(height: 12),
+                  Panel(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Text('Net gelişimi', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                            const Spacer(),
+                            Text(
+                              '${list.length} deneme',
+                              style: TextStyle(color: p.muted, fontWeight: FontWeight.w600, fontSize: 12.5),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+                        if (list.isEmpty)
+                          SizedBox(
+                            height: 120,
+                            child: Center(
+                              child: Text(
+                                'İlk denemeni ekleyince grafik burada çıkacak',
+                                style: TextStyle(color: p.faint),
+                              ),
+                            ),
+                          )
+                        else
+                          NetLineChart(
+                            values: nets,
+                            labels: [for (final m in list) fmtDateShort(m.date)],
+                            color: color,
+                            maxY: maxNet,
+                          ),
+                      ],
+                    ),
                   ),
+                  if (s.mockExams.isNotEmpty) ...[const SizedBox(height: 12), const RoadmapCard()],
+                  if (list.isNotEmpty) ...[
+                    SectionTitle(
+                      'Son deneme',
+                      trailing: TextButton(
+                        onPressed: () => openExamAnalysis(context, list.last.id),
+                        child: const Text('Analizi aç'),
+                      ),
+                    ),
+                    ExamWarningsPanel(exam: list.last, limit: 5),
+                  ],
+                  const SizedBox(height: 12),
+                  const ReportButtons(),
+                ],
+                if (list.isNotEmpty && view == 1) ...[
+                  const SizedBox(height: 4),
                   const GapMapCard(),
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    onPressed: () => openTopicStats(context),
+                    icon: const Icon(Icons.bar_chart_rounded, size: 18),
+                    label: const Text('Konu konu soru, doğru, yanlış'),
+                  ),
                   const SectionTitle('Ders ortalamaları (son 5)'),
                   Panel(
                     child: Column(
@@ -168,6 +200,8 @@ class _ExamsScreenState extends State<ExamsScreen> {
                       ],
                     ),
                   ),
+                ],
+                if (list.isNotEmpty && view == 2) ...[
                   SectionTitle(
                     'Tüm denemeler',
                     trailing: TextButton.icon(
@@ -177,13 +211,15 @@ class _ExamsScreenState extends State<ExamsScreen> {
                     ),
                   ),
                   for (final m in list.reversed) _ExamCard(exam: m, color: color),
-                ] else ...[
+                ],
+                if (list.isEmpty) ...[
                   const SizedBox(height: 12),
                   Panel(
                     child: EmptyState(
                       icon: Icons.insights_rounded,
                       title: 'Henüz deneme yok',
-                      message: 'Çözdüğün denemenin her dersi için doğru ve yanlış sayılarını gir; '
+                      message:
+                          'Çözdüğün denemenin her dersi için doğru ve yanlış sayılarını gir; '
                           'ÇAKIR netini hesaplasın ve gelişimini çizsin.',
                     ),
                   ),
@@ -197,13 +233,19 @@ class _ExamsScreenState extends State<ExamsScreen> {
   }
 
   int _avgCount(List<MockExam> list, ExamSection sec) {
-    final xs = [for (final m in list) if (m.scores[sec.key] != null) m.countOf(sec)];
+    final xs = [
+      for (final m in list)
+        if (m.scores[sec.key] != null) m.countOf(sec),
+    ];
     if (xs.isEmpty) return sec.count;
     return (xs.reduce((a, b) => a + b) / xs.length).round();
   }
 
   double? _avg(List<MockExam> list, String key) {
-    final xs = [for (final m in list) if (m.scores[key] != null) m.scores[key]!.net];
+    final xs = [
+      for (final m in list)
+        if (m.scores[key] != null) m.scores[key]!.net,
+    ];
     if (xs.isEmpty) return null;
     return xs.reduce((a, b) => a + b) / xs.length;
   }
@@ -226,13 +268,17 @@ class _SectionAvgRow extends StatelessWidget {
         children: [
           SizedBox(
             width: 124,
-            child: Text(section.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5)),
+            child: Text(
+              section.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5),
+            ),
           ),
           const SizedBox(width: 6),
-          Expanded(child: Bar(value: v, color: color, height: 7)),
+          Expanded(
+            child: Bar(value: v, color: color, height: 7),
+          ),
           const SizedBox(width: 12),
           SizedBox(
             width: 64,
@@ -271,8 +317,10 @@ class _ExamCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(exam.name.isEmpty ? '${exam.kind} Denemesi' : exam.name,
-                          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                      Text(
+                        exam.name.isEmpty ? '${exam.kind} Denemesi' : exam.name,
+                        style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                      ),
                       Text(
                         [
                           fmtDate(exam.date),
@@ -286,9 +334,14 @@ class _ExamCard extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text(fmtNet(exam.net),
-                        style: TextStyle(fontWeight: FontWeight.w800, fontSize: 24, color: color, letterSpacing: -0.5)),
-                    Text('net', style: TextStyle(color: p.muted, fontSize: 11.5, fontWeight: FontWeight.w600)),
+                    Text(
+                      fmtNet(exam.net),
+                      style: TextStyle(fontWeight: FontWeight.w800, fontSize: 24, color: color, letterSpacing: -0.5),
+                    ),
+                    Text(
+                      'net',
+                      style: TextStyle(color: p.muted, fontSize: 11.5, fontWeight: FontWeight.w600),
+                    ),
                   ],
                 ),
                 ExamMenuButton(
@@ -323,10 +376,12 @@ class _ExamCard extends StatelessWidget {
 // ---------------------------------------------------------------------------
 
 void openExamEditor(BuildContext context, {required String kind, MockExam? existing}) {
-  Navigator.of(context).push(MaterialPageRoute(
-    fullscreenDialog: true,
-    builder: (_) => ExamEditor(kind: kind, existing: existing),
-  ));
+  Navigator.of(context).push(
+    MaterialPageRoute(
+      fullscreenDialog: true,
+      builder: (_) => ExamEditor(kind: kind, existing: existing),
+    ),
+  );
 }
 
 class ExamEditor extends StatefulWidget {
@@ -418,19 +473,36 @@ class _ExamEditorState extends State<ExamEditor> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Toplam net', style: TextStyle(color: p.muted, fontWeight: FontWeight.w600)),
-                          Text(fmtNet(total),
-                              style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w800, letterSpacing: -1.5)),
+                          Text(
+                            'Toplam net',
+                            style: TextStyle(color: p.muted, fontWeight: FontWeight.w600),
+                          ),
+                          Text(
+                            fmtNet(total),
+                            style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w800, letterSpacing: -1.5),
+                          ),
                         ],
                       ),
                     ),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        Text('D $c', style: TextStyle(color: p.success, fontWeight: FontWeight.w800)),
-                        Text('Y $w', style: TextStyle(color: p.danger, fontWeight: FontWeight.w800)),
-                        Text('B ${qCount - c - w}', style: TextStyle(color: p.muted, fontWeight: FontWeight.w800)),
-                        Text('$qCount soru', style: TextStyle(color: p.faint, fontSize: 11.5, fontWeight: FontWeight.w600)),
+                        Text(
+                          'D $c',
+                          style: TextStyle(color: p.success, fontWeight: FontWeight.w800),
+                        ),
+                        Text(
+                          'Y $w',
+                          style: TextStyle(color: p.danger, fontWeight: FontWeight.w800),
+                        ),
+                        Text(
+                          'B ${qCount - c - w}',
+                          style: TextStyle(color: p.muted, fontWeight: FontWeight.w800),
+                        ),
+                        Text(
+                          '$qCount soru',
+                          style: TextStyle(color: p.faint, fontSize: 11.5, fontWeight: FontWeight.w600),
+                        ),
                       ],
                     ),
                   ],
@@ -439,7 +511,10 @@ class _ExamEditorState extends State<ExamEditor> {
               const SizedBox(height: 14),
               TextField(
                 controller: name,
-                decoration: const InputDecoration(labelText: 'Deneme adı', hintText: 'ör. 345 TYT-3, Özdebir Türkiye Geneli'),
+                decoration: const InputDecoration(
+                  labelText: 'Deneme adı',
+                  hintText: 'ör. 345 TYT-3, Özdebir Türkiye Geneli',
+                ),
               ),
               const SizedBox(height: 10),
               Panel(
@@ -461,7 +536,10 @@ class _ExamEditorState extends State<ExamEditor> {
                     const SizedBox(width: 10),
                     Text(fmtDate(date), style: const TextStyle(fontWeight: FontWeight.w700)),
                     const Spacer(),
-                    Text('Değiştir', style: TextStyle(color: p.accent, fontWeight: FontWeight.w700)),
+                    Text(
+                      'Değiştir',
+                      style: TextStyle(color: p.accent, fontWeight: FontWeight.w700),
+                    ),
                   ],
                 ),
               ),
@@ -576,7 +654,10 @@ class _SectionInputState extends State<_SectionInput> {
       for (final id in sectionSubjects[widget.kind]?[sec.key] ?? const <String>[])
         if (s.curriculum.subjectById[id] != null) s.curriculum.subjectById[id]!,
     ];
-    final topicIds = {for (final sub in subjects) for (final t in sub.topics) t.id};
+    final topicIds = {
+      for (final sub in subjects)
+        for (final t in sub.topics) t.id,
+    };
     final marked = widget.missed.entries.where((e) => topicIds.contains(e.key)).fold(0, (a, e) => a + e.value);
 
     return Padding(
@@ -598,8 +679,10 @@ class _SectionInputState extends State<_SectionInput> {
                     color: p.accent.withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: Text('${fmtNet(net)} net',
-                      style: TextStyle(color: p.accent, fontWeight: FontWeight.w800, fontSize: 12.5)),
+                  child: Text(
+                    '${fmtNet(net)} net',
+                    style: TextStyle(color: p.accent, fontWeight: FontWeight.w800, fontSize: 12.5),
+                  ),
                 ),
               ],
             ),
@@ -615,7 +698,10 @@ class _SectionInputState extends State<_SectionInput> {
                   onChanged: widget.onCount,
                 ),
                 const SizedBox(width: 10),
-                Text('boş $blank', style: TextStyle(color: p.faint, fontSize: 12.5, fontWeight: FontWeight.w700)),
+                Text(
+                  'boş $blank',
+                  style: TextStyle(color: p.faint, fontSize: 12.5, fontWeight: FontWeight.w700),
+                ),
                 if (n != sec.count) ...[
                   const Spacer(),
                   Text('standart ${sec.count}', style: TextStyle(color: p.faint, fontSize: 11.5)),
@@ -659,7 +745,13 @@ class _SectionInputState extends State<_SectionInput> {
                 ),
               ),
               if (open)
-                for (final sub in subjects) _TopicPicker(subject: sub, multi: subjects.length > 1, missed: widget.missed, onMissed: widget.onMissed),
+                for (final sub in subjects)
+                  _TopicPicker(
+                    subject: sub,
+                    multi: subjects.length > 1,
+                    missed: widget.missed,
+                    onMissed: widget.onMissed,
+                  ),
             ],
           ],
         ),
@@ -685,13 +777,18 @@ class _TopicPicker extends StatelessWidget {
         if (multi)
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 10, 0, 2),
-            child: Text(subject.name, style: TextStyle(color: subject.color, fontWeight: FontWeight.w800)),
+            child: Text(
+              subject.name,
+              style: TextStyle(color: subject.color, fontWeight: FontWeight.w800),
+            ),
           ),
         for (final u in subject.units) ...[
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 10, 0, 4),
-            child: Text('${u.gradeLabel} • ${u.name}'.toUpperCase(),
-                style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, letterSpacing: 1, color: p.faint)),
+            child: Text(
+              '${u.gradeLabel} • ${u.name}'.toUpperCase(),
+              style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, letterSpacing: 1, color: p.faint),
+            ),
           ),
           for (final t in u.topics)
             InkWell(
@@ -711,11 +808,13 @@ class _TopicPicker extends StatelessWidget {
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: Text(t.name,
-                          style: TextStyle(
-                            fontSize: 13.5,
-                            fontWeight: (missed[t.id] ?? 0) > 0 ? FontWeight.w700 : FontWeight.w500,
-                          )),
+                      child: Text(
+                        t.name,
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: (missed[t.id] ?? 0) > 0 ? FontWeight.w700 : FontWeight.w500,
+                        ),
+                      ),
                     ),
                     if ((missed[t.id] ?? 0) > 0)
                       _MiniCounter(
@@ -756,10 +855,13 @@ class _MiniCounter extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = Palette.of(context);
     Widget btn(IconData i, int v) => InkWell(
-          borderRadius: BorderRadius.circular(8),
-          onTap: v < min || v > max ? null : () => onChanged(v),
-          child: Padding(padding: const EdgeInsets.all(5), child: Icon(i, size: 16, color: p.muted)),
-        );
+      borderRadius: BorderRadius.circular(8),
+      onTap: v < min || v > max ? null : () => onChanged(v),
+      child: Padding(
+        padding: const EdgeInsets.all(5),
+        child: Icon(i, size: 16, color: p.muted),
+      ),
+    );
     return Container(
       decoration: BoxDecoration(
         color: highlight ? p.accent.withValues(alpha: 0.12) : p.cardHi,
@@ -770,7 +872,10 @@ class _MiniCounter extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           btn(Icons.remove_rounded, value - 1),
-          Text('$value $suffix', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5, color: highlight ? p.accent : p.text)),
+          Text(
+            '$value $suffix',
+            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5, color: highlight ? p.accent : p.text),
+          ),
           btn(Icons.add_rounded, value + 1),
         ],
       ),

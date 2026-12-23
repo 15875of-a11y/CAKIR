@@ -115,9 +115,9 @@ class TodayScreen extends StatelessWidget {
                     sliver: SliverToBoxAdapter(child: DayHoursCard(day: t0)),
                   ),
                   if (s.mockExams.isNotEmpty)
-                    const SliverPadding(
-                      padding: EdgeInsets.fromLTRB(18, 14, 18, 0),
-                      sliver: SliverToBoxAdapter(child: RoadmapCard()),
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(18, 14, 18, 0),
+                      sliver: SliverToBoxAdapter(child: s.selfPlan ? const TodayFocusCard() : const RoadmapCard()),
                     ),
                   if (!s.selfPlan || todays.isNotEmpty)
                   SliverPadding(
@@ -162,21 +162,25 @@ class TodayScreen extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 18),
                       sliver: SliverList.list(children: [for (final t in todays) TaskTile(task: t)]),
                     ),
-                  const SliverPadding(
-                    padding: EdgeInsets.symmetric(horizontal: 18),
-                    sliver: SliverToBoxAdapter(child: SectionTitle('Bugün yaptıkların')),
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(18, 8, 18, 0),
+                    sliver: SliverToBoxAdapter(
+                      child: FoldSection(
+                        id: 'today-done',
+                        title: 'Bugün yaptıkların',
+                        summary: () {
+                          final x = s.totalsBetween(t0, t0);
+                          return x.minutes == 0 ? null : '${fmtMinutes(x.minutes)} • ${x.questions} soru';
+                        }(),
+                        child: TodayDoneCard(day: t0),
+                      ),
+                    ),
                   ),
                   SliverPadding(
                     padding: const EdgeInsets.symmetric(horizontal: 18),
-                    sliver: SliverToBoxAdapter(child: TodayDoneCard(day: t0)),
-                  ),
-                  const SliverPadding(
-                    padding: EdgeInsets.symmetric(horizontal: 18),
-                    sliver: SliverToBoxAdapter(child: SectionTitle('Günün akışı')),
-                  ),
-                  SliverPadding(
-                    padding: const EdgeInsets.symmetric(horizontal: 18),
-                    sliver: SliverToBoxAdapter(child: DayFlowCard(day: t0)),
+                    sliver: SliverToBoxAdapter(
+                      child: FoldSection(id: 'today-flow', title: 'Günün akışı', child: DayFlowCard(day: t0)),
+                    ),
                   ),
                   if (phone) pad(top: 16, const MotivationCard(compact: true)),
                   const SliverToBoxAdapter(child: SizedBox(height: 90)),

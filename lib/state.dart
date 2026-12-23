@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 
@@ -136,6 +137,7 @@ class AppState extends ChangeNotifier {
         final j = migrateTopicIds(jsonDecode(s), curriculum) as Map<String, dynamic>;
         loadedSavedAt = DateTime.tryParse((j['savedAt'] ?? '') as String);
         _restore(j);
+        if (_migrateUi()) unawaited(_save());
       }
     } catch (e) {
       debugPrint('ÇAKIR: kayıt okunamadı: $e');
@@ -831,6 +833,16 @@ class AppState extends ChangeNotifier {
   // -------------------------------------------------------------------------
   // Plan / ajanda
   // -------------------------------------------------------------------------
+
+  /// Tek seferlik: günlük görev yerine günlük saat hedefi. "Ajandaya koy" ile yığılan
+  /// bitmemiş "Deneme eksiği" görevleri kalkar; ne çalışacağın Bugün'deki saat kartında önerilir.
+  bool _migrateUi() {
+    if (settings.uiVersion >= 2) return false;
+    settings.uiVersion = 2;
+    settings.planMode = 0;
+    tasks.removeWhere((t) => !t.done && t.title.startsWith('Deneme eksiği:'));
+    return true;
+  }
 
   /// Saat hedefi modu: ne çalışacağını sen seçersin; otomatik görevler gizlenir.
   bool get selfPlan => settings.planMode == 0;

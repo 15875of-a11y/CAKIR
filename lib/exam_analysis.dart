@@ -260,9 +260,20 @@ List<GapMapItem> gapMap(AppState s, {int lastN = 5}) {
 int scheduleGaps(AppState s, List<Topic> topics, {int perDay = 2}) {
   var day = today();
   var placed = 0, n = 0;
+  final cap = s.hourTargets.target;
+  int used(DateTime d) => s.tasksOn(d).where((t) => !t.done).fold<int>(0, (a, t) => a + t.minutes);
+  final planned = {for (final t in s.tasks) if (!t.done) ...t.topicIds};
   for (final t in topics) {
+    if (planned.contains(t.id)) continue;
     final done = s.statusOf(t.id) == TopicStatus.done;
     final h = hoursToClose(s, t);
+    final mins = math.min(90, math.max(30, (h * 60).round()));
+    // O günün saat hedefi dolduysa ertesi güne geç (günü 12 saate şişirme).
+    var guard = 0;
+    while (used(day) + mins > cap && used(day) > 0 && guard++ < 60) {
+      day = addDays(day, 1);
+      n = 0;
+    }
     s.addTask(PlanTask(
       id: newId(),
       date: day,
@@ -271,7 +282,7 @@ int scheduleGaps(AppState s, List<Topic> topics, {int perDay = 2}) {
       subtitle: done ? 'Özet tekrar + 25 karma soru' : 'Konuyu kapat',
       subjectId: t.subject.id,
       topicIds: [t.id],
-      minutes: math.min(90, math.max(30, (h * 60).round())),
+      minutes: mins,
       questions: done ? 25 : math.min(40, s.targetQuestions(t)),
       auto: false,
     ));
@@ -419,11 +430,18 @@ DateTime? _trDate(String v) {
 
 enum WarnLevel { harsh, warn, good }
 
+/// Uyarının türü: ekranda aynı türdekiler tek satırda toplanır.
+enum WarnGroup { noAnalysis, repeatIdle, repeatStudied, idle, fresh, studying, closed, recovered }
+
 class ExamWarning {
-  const ExamWarning(this.level, this.text, {this.topicId});
+  const ExamWarning(this.level, this.text, {this.topicId, this.group = WarnGroup.fresh, this.count = 0, this.days = 0});
   final WarnLevel level;
   final String text;
   final String? topicId;
+  final WarnGroup group;
+
+  /// Bu denemede kaçan soru; dokunulmayan günler.
+  final int count, days;
 }
 
 /// [a, b) arasında bir konuya yapılan çalışma.
@@ -460,6 +478,8 @@ List<ExamWarning> examWarnings(AppState s, MockExam exam, {DateTime? now}) {
       WarnLevel.harsh,
       'Bu denemenin analizini yapmamışsın. $lost soru kaçmış ama hangi konulardan olduğunu işaretlememişsin. '
       'Analizsiz deneme boşa çözülmüş denemedir: Düzenle\'ye gir, yanlış ve boşlarının konularını işaretle.',
+      group: WarnGroup.noAnalysis,
+      count: lost,
     ));
   }
 
@@ -486,6 +506,8 @@ List<ExamWarning> examWarnings(AppState s, MockExam exam, {DateTime? now}) {
           '${name(t)}: ${fmtDateShort(p.date)} denemesinde yapamadın, burada da yapamadın ($n soru). '
           'İki deneme arasında bu konuya bir dakika bile çalışmamışsın. $times. kez kaçıyor, bu tesadüf değil. $tail',
           topicId: t,
+          group: WarnGroup.repeatIdle,
+          count: n,
         ));
       } else {
         out.add(ExamWarning(
@@ -493,6 +515,8 @@ List<ExamWarning> examWarnings(AppState s, MockExam exam, {DateTime? now}) {
           '${name(t)}: arada ${[if (mid.minutes > 0) fmtMinutes(mid.minutes), if (mid.questions > 0) '${mid.questions} soru'].join(', ')} '
           'çalışmışsın ama yine $n soru kaçtı. Yetmemiş: konuyu tekrar et, en az 40 soru çöz. $tail',
           topicId: t,
+          group: WarnGroup.repeatStudied,
+          count: n,
         ));
       }
       continue;
@@ -502,18 +526,25 @@ List<ExamWarning> examWarnings(AppState s, MockExam exam, {DateTime? now}) {
         WarnLevel.harsh,
         '${name(t)}: bu denemede $n soru kaçırdın ve $days gündür bu konuya hiç dokunmamışsın. Eksik hâlâ duruyor. $tail',
         topicId: t,
+        group: WarnGroup.idle,
+        count: n,
+        days: days,
       ));
     } else if (since.minutes == 0 && since.questions == 0) {
-      out.add(ExamWarning(WarnLevel.warn, '${name(t)}: $n soru kaçtı. Bu hafta kapatmazsan bir sonraki denemede yine gider. $tail', topicId: t));
+      out.add(ExamWarning(WarnLevel.warn, '${name(t)}: $n soru kaçtı. Bu hafta kapatmazsan bir sonraki denemede yine gider. $tail',
+          topicId: t, group: WarnGroup.fresh, count: n));
     } else if (!done || later.isNotEmpty) {
       out.add(ExamWarning(
         later.isNotEmpty ? WarnLevel.harsh : WarnLevel.warn,
         '${name(t)}: denemeden sonra ${[if (since.minutes > 0) fmtMinutes(since.minutes), if (since.questions > 0) '${since.questions} soru'].join(', ')} '
         'çalıştın, iyi. $tail',
         topicId: t,
+        group: WarnGroup.studying,
+        count: n,
       ));
     } else {
-      out.add(ExamWarning(WarnLevel.good, '${name(t)}: denemeden sonra çalışıp bitirmişsin. Böyle devam.', topicId: t));
+      out.add(ExamWarning(WarnLevel.good, '${name(t)}: denemeden sonra çalışıp bitirmişsin. Böyle devam.',
+          topicId: t, group: WarnGroup.closed, count: n));
     }
   }
 
@@ -522,7 +553,8 @@ List<ExamWarning> examWarnings(AppState s, MockExam exam, {DateTime? now}) {
   if (prevSame != null && exam.missed.isNotEmpty) {
     for (final t in prevSame.missed.keys) {
       if (exam.missed.containsKey(t)) continue;
-      out.add(ExamWarning(WarnLevel.good, '${name(t)}: ${fmtDateShort(prevSame.date)} denemesinde kaçmıştı, bu sefer kaçmadı. Toparlamışsın.', topicId: t));
+      out.add(ExamWarning(WarnLevel.good, '${name(t)}: ${fmtDateShort(prevSame.date)} denemesinde kaçmıştı, bu sefer kaçmadı. Toparlamışsın.',
+          topicId: t, group: WarnGroup.recovered));
     }
   }
   out.sort((a, b) => a.level.index.compareTo(b.level.index));

@@ -450,3 +450,55 @@ void toast(BuildContext context, String msg) {
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(content: Text(msg), duration: const Duration(seconds: 2)));
 }
+
+/// Açılır-kapanır bölüm: başlığa dokununca içerik görünür. Açık/kapalı durumu oturum boyunca hatırlanır.
+class FoldSection extends StatefulWidget {
+  const FoldSection({super.key, required this.id, required this.title, required this.child, this.summary, this.initiallyOpen = false});
+  final String id;
+  final String title;
+  final String? summary;
+  final Widget child;
+  final bool initiallyOpen;
+
+  static final Map<String, bool> _open = {};
+
+  @override
+  State<FoldSection> createState() => _FoldSectionState();
+}
+
+class _FoldSectionState extends State<FoldSection> {
+  bool get open => FoldSection._open[widget.id] ?? widget.initiallyOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        InkWell(
+          borderRadius: BorderRadius.circular(10),
+          onTap: () => setState(() => FoldSection._open[widget.id] = !open),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(4, 18, 0, 8),
+            child: Row(children: [
+              Expanded(
+                child: Text(
+                  widget.title.toUpperCase(),
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1.4, color: p.muted),
+                ),
+              ),
+              if (widget.summary != null && !open)
+                Text(widget.summary!, style: TextStyle(color: p.muted, fontSize: 12.5, fontWeight: FontWeight.w700)),
+              Icon(open ? Icons.expand_less_rounded : Icons.expand_more_rounded, color: p.muted),
+            ]),
+          ),
+        ),
+        AnimatedSize(
+          duration: const Duration(milliseconds: 180),
+          alignment: Alignment.topCenter,
+          child: open ? widget.child : const SizedBox(width: double.infinity),
+        ),
+      ],
+    );
+  }
+}

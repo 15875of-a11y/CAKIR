@@ -10,6 +10,7 @@ import '../state.dart';
 import '../theme.dart';
 import '../util.dart';
 import '../widgets/common.dart';
+import 'topics.dart' show showTopicSheet;
 import 'exam_analysis_screen.dart';
 import 'report_actions.dart';
 
@@ -473,6 +474,8 @@ class _FilesSheetState extends State<_FilesSheet> {
 class ExamWarningsPanel extends StatelessWidget {
   const ExamWarningsPanel({super.key, required this.exam, this.limit});
   final MockExam exam;
+
+  /// Verilirse her grupta en fazla bu kadar konu gösterilir (özet görünüm).
   final int? limit;
 
   @override
@@ -481,84 +484,109 @@ class ExamWarningsPanel extends StatelessWidget {
     final p = Palette.of(context);
     final all = examWarnings(s, exam);
     if (all.isEmpty) return const SizedBox.shrink();
-    final list = limit == null ? all : all.take(limit!).toList();
-    final harsh = all.where((w) => w.level == WarnLevel.harsh).length;
-    final warn = all.where((w) => w.level == WarnLevel.warn).length;
-    final tone = harsh > 0 ? p.danger : warn > 0 ? const Color(0xFFF59E0B) : p.success;
+    const orange = Color(0xFFF59E0B);
+    final by = <WarnGroup, List<ExamWarning>>{};
+    for (final w in all) {
+      by.putIfAbsent(w.group == WarnGroup.recovered ? WarnGroup.closed : w.group, () => []).add(w);
+    }
+    final open = all.where((w) => w.topicId != null && w.level != WarnLevel.good).length;
+    final harsh = all.any((w) => w.level == WarnLevel.harsh);
+    final tone = harsh ? p.danger : open > 0 ? orange : p.success;
+    final idleDays = (by[WarnGroup.idle] ?? const []).fold<int>(0, (a, w) => w.days > a ? w.days : a);
+    final groups = <(WarnGroup, String, String, Color)>[
+      (WarnGroup.repeatIdle, 'Yine kaçtı, arada hiç çalışmadın', 'Tesadüf değil: önce bunlar.', p.danger),
+      (WarnGroup.idle, 'Denemeden beri hiç dokunmadın', idleDays > 0 ? '$idleDays gündür bekliyor.' : '', p.danger),
+      (WarnGroup.repeatStudied, 'Çalıştın ama yine kaçtı', 'Konu tekrarı + en az 40 soru.', orange),
+      (WarnGroup.fresh, 'Yeni kaçanlar', 'Bu hafta kapatırsan bir dahakine gitmez.', orange),
+      (WarnGroup.studying, 'Başladın, bitirmen lazım', '', p.info),
+      (WarnGroup.closed, 'Toparladıkların', '', p.success),
+    ];
+    final na = by[WarnGroup.noAnalysis]?.first;
     return Panel(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
-      color: tone.withValues(alpha: 0.10),
-      borderColor: tone.withValues(alpha: harsh > 0 ? 0.9 : 0.45),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+      color: tone.withValues(alpha: 0.07),
+      borderColor: tone.withValues(alpha: 0.5),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Icon(harsh > 0 ? Icons.report_rounded : warn > 0 ? Icons.warning_amber_rounded : Icons.verified_rounded, color: tone),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  harsh > 0
-                      ? 'SERT UYARI • $harsh konu hâlâ eksik'
-                      : warn > 0
-                      ? 'Dikkat • $warn konu bekliyor'
-                      : 'Toparlamışsın',
-                  style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: tone, letterSpacing: 0.2),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'Önceki ve sonraki denemelerinle, arada ne çalıştığına bakarak söylüyorum.',
-            style: TextStyle(color: p.muted, fontSize: 12),
-          ),
-          const SizedBox(height: 10),
-          for (final w in list)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-                decoration: BoxDecoration(
-                  color: switch (w.level) {
-                    WarnLevel.harsh => p.danger.withValues(alpha: 0.14),
-                    WarnLevel.warn => const Color(0xFFF59E0B).withValues(alpha: 0.10),
-                    WarnLevel.good => p.success.withValues(alpha: 0.10),
-                  },
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border(
-                    left: BorderSide(
-                      width: 4,
-                      color: switch (w.level) {
-                        WarnLevel.harsh => p.danger,
-                        WarnLevel.warn => const Color(0xFFF59E0B),
-                        WarnLevel.good => p.success,
-                      },
-                    ),
-                  ),
-                ),
-                child: Text(
-                  '${switch (w.level) {
-                    WarnLevel.harsh => '🚨 ',
-                    WarnLevel.warn => '⚠️ ',
-                    WarnLevel.good => '✅ ',
-                  }}${w.text}',
-                  style: TextStyle(
-                    fontSize: 13.5,
-                    height: 1.45,
-                    fontWeight: w.level == WarnLevel.harsh ? FontWeight.w700 : FontWeight.w500,
-                    color: p.text,
-                  ),
-                ),
+          Row(children: [
+            Icon(harsh ? Icons.report_rounded : open > 0 ? Icons.warning_amber_rounded : Icons.verified_rounded, color: tone, size: 20),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                open > 0 ? '$open konu hâlâ açık' : 'Toparlamışsın',
+                style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15.5, color: tone),
               ),
             ),
-          if (limit != null && all.length > limit!)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Text('+${all.length - limit!} uyarı daha • denemeye dokun', style: TextStyle(color: p.muted, fontSize: 12)),
+            Text(fmtDateShort(exam.date), style: TextStyle(color: p.muted, fontSize: 12, fontWeight: FontWeight.w700)),
+          ]),
+          if (na != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              'Analiz yapılmamış: ${na.count} soru kaçtı ama konuları işaretlenmemiş. Düzenle\'den işaretle.',
+              style: TextStyle(color: p.danger, fontSize: 13, fontWeight: FontWeight.w700, height: 1.35),
             ),
+          ],
+          for (final (g, title, hint, c) in groups)
+            if (by[g] != null) _WarnGroupRow(items: by[g]!, title: title, hint: hint, color: c, limit: limit),
         ],
       ),
+    );
+  }
+}
+
+class _WarnGroupRow extends StatelessWidget {
+  const _WarnGroupRow({required this.items, required this.title, required this.hint, required this.color, this.limit});
+  final List<ExamWarning> items;
+  final String title, hint;
+  final Color color;
+  final int? limit;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context);
+    final p = Palette.of(context);
+    final shown = limit == null ? items : items.take(limit!).toList();
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Container(width: 8, height: 8, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+          const SizedBox(width: 7),
+          Flexible(child: Text('$title (${items.length})', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5, color: color))),
+        ]),
+        if (hint.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(left: 15, top: 1),
+            child: Text(hint, style: TextStyle(color: p.muted, fontSize: 12)),
+          ),
+        const SizedBox(height: 6),
+        Wrap(spacing: 6, runSpacing: 6, children: [
+          for (final w in shown)
+            if (s.curriculum.topicById[w.topicId] case final t?)
+              InkWell(
+                borderRadius: BorderRadius.circular(9),
+                onTap: () => showTopicSheet(context, t),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(9),
+                    border: Border.all(color: color.withValues(alpha: 0.35)),
+                  ),
+                  child: Text(
+                    w.count > 0 ? '${t.name} · ${w.count}' : t.name,
+                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: p.text),
+                  ),
+                ),
+              ),
+          if (shown.length < items.length)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
+              child: Text('+${items.length - shown.length}', style: TextStyle(color: p.muted, fontSize: 12.5, fontWeight: FontWeight.w700)),
+            ),
+        ]),
+      ]),
     );
   }
 }

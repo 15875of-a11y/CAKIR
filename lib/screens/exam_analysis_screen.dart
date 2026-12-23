@@ -175,7 +175,7 @@ class ExamAnalysisScreen extends StatelessWidget {
               // Eksik konular
               SectionTitle(
                 'Eksik konular — yol haritası',
-                trailing: a.gaps.isEmpty
+                trailing: a.gaps.isEmpty || s.selfPlan
                     ? null
                     : TextButton(
                         onPressed: () {
@@ -340,7 +340,7 @@ class GapMapCard extends StatelessWidget {
       children: [
         SectionTitle(
           'Eksik haritası (son 5 deneme)',
-          trailing: TextButton(
+          trailing: s.selfPlan ? null : TextButton(
             onPressed: () {
               final n = scheduleGaps(s, [for (final g in items.take(10)) g.topic]);
               HapticFeedback.mediumImpact();

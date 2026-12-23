@@ -1007,4 +1007,19 @@ Felsefe | Performans 1 | 15.01.2027 | -''')) {
     // Senkron/yedek için JSON'a yazılır.
     expect(TopicProgress.fromJson(s.progressOf(t.id).toJson()).videoMin, 34);
   });
+
+  test('ajandaya koy: gün saat hedefini aşmaz, aynı konu iki kez konmaz', () {
+    final s = _state();
+    s.settings.dailyMinutes = 180;
+    final ts = s.curriculum.exams.first.subjects.first.topics.take(8).toList();
+    scheduleGaps(s, ts);
+    scheduleGaps(s, ts); // ikinci basış bir şey eklemez
+    final mine = s.tasks.where((t) => t.title.startsWith('Deneme eksiği')).toList();
+    expect(mine.length, 8);
+    final byDay = <DateTime, int>{};
+    for (final t in mine) {
+      byDay[t.date] = (byDay[t.date] ?? 0) + t.minutes;
+    }
+    expect(byDay.values.every((m) => m <= 180), isTrue);
+  });
 }

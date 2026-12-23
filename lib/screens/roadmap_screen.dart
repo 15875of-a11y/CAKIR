@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -189,10 +191,10 @@ class RoadmapScreen extends StatelessWidget {
                 if (r.steps.isNotEmpty) ...[
                   SectionTitle(
                     'Hangi konuyu çalışırsan ne olur?',
-                    trailing: TextButton.icon(
+                    trailing: s.selfPlan ? null : TextButton.icon(
                       onPressed: () {
                         final n = scheduleGaps(s, [for (final x in r.steps) x.gap.topic]);
-                        toast(context, '$n konu ajandaya kondu (günde 2 konu).');
+                        toast(context, '$n konu ajandaya kondu (günlük saat hedefin kadar).');
                       },
                       icon: const Icon(Icons.event_available_rounded, size: 18),
                       label: const Text('Ajandaya koy'),
@@ -549,4 +551,93 @@ Future<void> _pasteVideos(BuildContext context) async {
       ],
     ),
   );
+}
+
+/// Bugün: günlük saat hedefini yol haritasının ilk konularıyla doldurur. Görev değil, öneri.
+class TodayFocusCard extends StatelessWidget {
+  const TodayFocusCard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context);
+    final p = Palette.of(context);
+    final r = roadmap(s);
+    if (r == null) return const SizedBox.shrink();
+    final target = s.hourTargets.target;
+    final picks = <(RoadStep, int)>[];
+    var left = target;
+    for (final st in r.steps) {
+      if (left < 20) break;
+      final need = ((st.gap.hours * 60) / 15).ceil() * 15;
+      final m = math.min(need, left);
+      picks.add((st, m));
+      left -= m;
+    }
+    return Panel(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+      borderColor: p.success.withValues(alpha: 0.35),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(children: [
+            Icon(Icons.schedule_rounded, color: p.success, size: 20),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text('Bugünkü ${fmtMinutes(target)}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+            ),
+          ]),
+          const SizedBox(height: 2),
+          Text(
+            picks.isEmpty ? 'Açık eksik konu kalmadı. Saatini istediğin derse ver.' : 'Denemelerine göre en çok sıra kazandıranlar. Sıra şart değil, saat şart.',
+            style: TextStyle(color: p.muted, fontSize: 12.5),
+          ),
+          for (final (st, m) in picks)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: Row(children: [
+                SizedBox(
+                  width: 64,
+                  child: Text(fmtMinutes(m), maxLines: 1, style: TextStyle(color: p.success, fontWeight: FontWeight.w800, fontSize: 12.5)),
+                ),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(st.gap.topic.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+                    Text(
+                      '${st.gap.isTyt ? 'TYT' : 'AYT'} ${st.gap.topic.subject.name} • ${st.gap.count} soru kaçtı',
+                      style: TextStyle(color: p.muted, fontSize: 11.5),
+                    ),
+                  ]),
+                ),
+                IconButton(
+                  visualDensity: VisualDensity.compact,
+                  tooltip: 'Video',
+                  onPressed: () => openTopicVideo(context, st.gap.topic),
+                  icon: Icon(Icons.smart_display_rounded, size: 20, color: p.muted),
+                ),
+                IconButton(
+                  visualDensity: VisualDensity.compact,
+                  tooltip: 'Soru gir',
+                  onPressed: () => showFreeLogSheet(context, day: today(), subjectId: st.gap.topic.subject.id, topicId: st.gap.topic.id),
+                  icon: Icon(Icons.edit_note_rounded, size: 22, color: p.muted),
+                ),
+              ]),
+            ),
+          const SizedBox(height: 6),
+          InkWell(
+            onTap: () => openRoadmap(context),
+            borderRadius: BorderRadius.circular(8),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Row(children: [
+                Text('Yol haritası: ~${fmtRank(r.now.rank)} » ', style: TextStyle(color: p.muted, fontSize: 12.5, fontWeight: FontWeight.w600)),
+                Text('~${fmtRank(r.after.rank)}', style: TextStyle(color: p.success, fontSize: 12.5, fontWeight: FontWeight.w800)),
+                const Spacer(),
+                Icon(Icons.chevron_right_rounded, color: p.muted, size: 20),
+              ]),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
