@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'day_hours.dart';
 
 import '../backlog.dart';
 import '../models.dart';
@@ -11,6 +10,7 @@ import '../motivation.dart';
 import '../theme.dart';
 import '../util.dart';
 import '../widgets/common.dart';
+import 'week_screen.dart';
 import 'goal_screen.dart' show GoalCard;
 
 /// Alt menü / yan menü sekmeleri.
@@ -351,12 +351,12 @@ class SidePanel extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(14, 16, 14, 12),
             children: [
               const GoalCard(),
-              if (!onToday) ...[
+              if (!onToday) ...[const SizedBox(height: 14), const WeekCard()],
+              if (!AppScope.of(context).selfPlan) ...[
+                if (!onToday) ...[const SizedBox(height: 14), const TodayMustDo()],
                 const SizedBox(height: 14),
-                if (AppScope.of(context).selfPlan) DayHoursCard(day: today(), compact: true) else const TodayMustDo(),
+                const BacklogCard(),
               ],
-              const SizedBox(height: 14),
-              const BacklogCard(),
             ],
           ),
         ),

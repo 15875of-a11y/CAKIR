@@ -21,6 +21,7 @@ import 'today_log.dart';
 import 'day_hours.dart';
 import 'fresh_start.dart';
 import 'roadmap_screen.dart';
+import 'week_screen.dart';
 
 class TodayScreen extends StatelessWidget {
   const TodayScreen({super.key});
@@ -47,6 +48,11 @@ class TodayScreen extends StatelessWidget {
     Widget pad(Widget w, {double top = 12}) => SliverPadding(
       padding: EdgeInsets.fromLTRB(18, top, 18, 0),
       sliver: SliverToBoxAdapter(child: w),
+    );
+    // İkincil bölümler kapalı durur: başlığa dokununca açılır.
+    Widget fold(String title, String id, Widget child, {String? summary}) => SliverPadding(
+      padding: const EdgeInsets.symmetric(horizontal: 18),
+      sliver: SliverToBoxAdapter(child: FoldSection(id: id, title: title, summary: summary, child: child)),
     );
 
     return Stack(
@@ -103,85 +109,49 @@ class TodayScreen extends StatelessWidget {
                   const SliverToBoxAdapter(child: AutoTrackCard()),
                   if (s.settings.startDate == null) pad(top: 16, const FreshStartCard()),
                   pad(top: 16, const TodayHero()),
-                  pad(const MustDoCard()),
-                  SliverPadding(
-                    padding: const EdgeInsets.symmetric(horizontal: 18),
-                    sliver: SliverToBoxAdapter(
-                      child: SectionTitle(s.picksOn(t0).isEmpty ? 'Bugün ne yapmayı planlıyorsun?' : 'Bugünkü planın'),
-                    ),
-                  ),
-                  SliverPadding(
-                    padding: const EdgeInsets.symmetric(horizontal: 18),
-                    sliver: SliverToBoxAdapter(child: DayHoursCard(day: t0)),
+                  pad(const WeekCard()),
+                  fold(
+                    'Bugünkü planın',
+                    'plan',
+                    DayHoursCard(day: t0),
+                    summary: s.picksOn(t0).isEmpty ? null : '${s.picksOn(t0).length} çalışma',
                   ),
                   if (s.mockExams.isNotEmpty)
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(18, 14, 18, 0),
-                      sliver: SliverToBoxAdapter(child: s.selfPlan ? const TodayFocusCard() : const RoadmapCard()),
-                    ),
-                  if (!s.selfPlan || todays.isNotEmpty)
-                  SliverPadding(
-                    padding: const EdgeInsets.symmetric(horizontal: 18),
-                    sliver: SliverToBoxAdapter(
-                      child: SectionTitle(
-                        s.selfPlan ? 'Görevler' : 'ÇAKIR\'ın önerisi',
-                        trailing: todays.isEmpty
-                            ? null
-                            : Text(
-                                '$doneCount/${todays.length} • ${fmtMinutes(plannedMin)}',
-                                style: TextStyle(color: p.muted, fontWeight: FontWeight.w700, fontSize: 12.5),
+                    fold('Ne çalışsam?', 'focus', s.selfPlan ? const TodayFocusCard() : const RoadmapCard()),
+                  if (mustDoItems(s).isNotEmpty) fold('Yapman gerekenler', 'must', const MustDoCard(), summary: '${mustDoItems(s).length}'),
+                  if (todays.isNotEmpty || !s.selfPlan)
+                    fold(
+                      s.selfPlan ? 'Görevler' : 'ÇAKIR\'ın önerisi',
+                      'tasks',
+                      todays.isEmpty
+                          ? Panel(
+                              child: EmptyState(
+                                icon: Icons.auto_awesome_rounded,
+                                title: 'Bugün için plan yok',
+                                message: 'ÇAKIR seviyene göre karma bir haftalık plan çıkarsın.',
+                                action: FilledButton.icon(
+                                  onPressed: () {
+                                    final n = s.generatePlan();
+                                    toast(context, '$n görevlik plan hazır');
+                                  },
+                                  icon: const Icon(Icons.auto_awesome_rounded, size: 18),
+                                  label: const Text('Plan oluştur'),
+                                ),
                               ),
-                      ),
+                            )
+                          : Column(children: [for (final t in todays) TaskTile(task: t)]),
+                      summary: todays.isEmpty ? null : '$doneCount/${todays.length} • ${fmtMinutes(plannedMin)}',
                     ),
+                  fold(
+                    'Bugün yaptıkların',
+                    'today-done',
+                    TodayDoneCard(day: t0),
+                    summary: () {
+                      final x = s.totalsBetween(t0, t0);
+                      return x.minutes == 0 ? null : '${fmtMinutes(x.minutes)} • ${x.questions} soru';
+                    }(),
                   ),
-                  if (todays.isEmpty && !s.selfPlan)
-                    SliverPadding(
-                      padding: const EdgeInsets.symmetric(horizontal: 18),
-                      sliver: SliverToBoxAdapter(
-                        child: Panel(
-                          child: EmptyState(
-                            icon: Icons.auto_awesome_rounded,
-                            title: 'Bugün için plan yok',
-                            message:
-                                'ÇAKIR seviyene göre karma bir haftalık plan çıkarsın: '
-                                'bildiğin konuları atlar, zayıf olduklarını öne alır.',
-                            action: FilledButton.icon(
-                              onPressed: () {
-                                final n = s.generatePlan();
-                                toast(context, '$n görevlik plan hazır');
-                              },
-                              icon: const Icon(Icons.auto_awesome_rounded, size: 18),
-                              label: const Text('Plan oluştur'),
-                            ),
-                          ),
-                        ),
-                      ),
-                    )
-                  else
-                    SliverPadding(
-                      padding: const EdgeInsets.symmetric(horizontal: 18),
-                      sliver: SliverList.list(children: [for (final t in todays) TaskTile(task: t)]),
-                    ),
-                  SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(18, 8, 18, 0),
-                    sliver: SliverToBoxAdapter(
-                      child: FoldSection(
-                        id: 'today-done',
-                        title: 'Bugün yaptıkların',
-                        summary: () {
-                          final x = s.totalsBetween(t0, t0);
-                          return x.minutes == 0 ? null : '${fmtMinutes(x.minutes)} • ${x.questions} soru';
-                        }(),
-                        child: TodayDoneCard(day: t0),
-                      ),
-                    ),
-                  ),
-                  SliverPadding(
-                    padding: const EdgeInsets.symmetric(horizontal: 18),
-                    sliver: SliverToBoxAdapter(
-                      child: FoldSection(id: 'today-flow', title: 'Günün akışı', child: DayFlowCard(day: t0)),
-                    ),
-                  ),
+                  fold('Günün akışı', 'today-flow', DayFlowCard(day: t0)),
                   if (phone) pad(top: 16, const MotivationCard(compact: true)),
                   const SliverToBoxAdapter(child: SizedBox(height: 90)),
                 ],

@@ -105,50 +105,25 @@ class _TopicStatsScreenState extends State<TopicStatsScreen> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(18, 4, 18, 110),
             children: [
-              Row(
-                children: [
-                  Expanded(child: StatTile(label: 'Çözülen soru', value: '$q', icon: Icons.edit_note_rounded, color: p.accent)),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: StatTile(
-                      label: 'Doğru / Yanlış',
-                      value: '$c / $w',
-                      icon: Icons.check_circle_outline_rounded,
-                      color: p.success,
-                    ),
-                  ),
-                ],
+              _ScoreCard(
+                icon: Icons.edit_note_rounded,
+                title: 'Kendi çözdüğün sorular',
+                total: q,
+                correct: c,
+                wrong: w,
+                empty: 'Henüz soru girmedin. Çözdükçe "Sesle anlat" ya da "Elle ekle" ile gir.',
               ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: StatTile(
-                      label: 'Başarı',
-                      value: c + w == 0 ? '—' : '%${(100 * c / (c + w)).round()}',
-                      icon: Icons.percent_rounded,
-                      color: p.info,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: StatTile(
-                      label: '${s.mockExams.length} deneme • D / Y',
-                      value: '$eC / $eW',
-                      icon: Icons.assignment_rounded,
-                      color: const Color(0xFFA78BFA),
-                    ),
-                  ),
-                ],
-              ),
-              if (eMiss > 0)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Text(
-                    'Denemelerde konusu işaretlenmiş $eMiss soru kaçmış (yanlış + boş).',
-                    style: TextStyle(color: p.muted, fontSize: 12.5),
-                  ),
+              if (s.mockExams.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                _ScoreCard(
+                  icon: Icons.assignment_rounded,
+                  title: '${s.mockExams.length} denemede cevapladıkların',
+                  total: eC + eW,
+                  correct: eC,
+                  wrong: eW,
+                  extra: eMiss > 0 ? 'Yanlış ve boş toplam $eMiss sorunun konusunu işaretledin; aşağıda "Denemede" sekmesinde.' : null,
                 ),
+              ],
               const SizedBox(height: 12),
               Row(
                 children: [
@@ -296,6 +271,77 @@ class _TopicRow extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// Doğru/yanlışı tek bakışta anlatan kart.
+class _ScoreCard extends StatelessWidget {
+  const _ScoreCard({required this.icon, required this.title, required this.total, required this.correct, required this.wrong, this.empty, this.extra});
+  final IconData icon;
+  final String title;
+  final int total, correct, wrong;
+  final String? empty, extra;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    final answered = correct + wrong;
+    final rate = answered == 0 ? 0.0 : correct / answered;
+    final tone = rate >= 0.75 ? p.success : rate >= 0.5 ? const Color(0xFFF59E0B) : p.danger;
+    return Panel(
+      padding: const EdgeInsets.all(16),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Icon(icon, color: p.accent, size: 20),
+          const SizedBox(width: 8),
+          Expanded(child: Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15))),
+          if (answered > 0) Text('%${(rate * 100).round()} doğru', style: TextStyle(color: tone, fontWeight: FontWeight.w900, fontSize: 15)),
+        ]),
+        if (answered == 0 && empty != null) ...[
+          const SizedBox(height: 8),
+          Text(empty!, style: TextStyle(color: p.muted, fontSize: 13)),
+        ] else ...[
+          const SizedBox(height: 10),
+          Text.rich(TextSpan(children: [
+            TextSpan(text: '$total soru', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 22)),
+            TextSpan(text: total == answered ? '' : '  ($answered cevaplı)', style: TextStyle(color: p.muted, fontSize: 13)),
+          ])),
+          const SizedBox(height: 10),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: SizedBox(
+              height: 12,
+              child: Row(children: [
+                Expanded(flex: correct == 0 ? 0 : correct, child: Container(color: p.success)),
+                Expanded(flex: wrong == 0 ? 0 : wrong, child: Container(color: p.danger)),
+                if (answered == 0) Expanded(child: Container(color: p.border)),
+              ]),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(children: [
+            Container(width: 10, height: 10, decoration: BoxDecoration(color: p.success, shape: BoxShape.circle)),
+            const SizedBox(width: 5),
+            Text('$correct doğru', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+            const SizedBox(width: 14),
+            Container(width: 10, height: 10, decoration: BoxDecoration(color: p.danger, shape: BoxShape.circle)),
+            const SizedBox(width: 5),
+            Text('$wrong yanlış', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+          ]),
+          if (answered > 0) ...[
+            const SizedBox(height: 8),
+            Text(
+              'Her 10 sorunun ${(rate * 10).round()} tanesini doğru yapıyorsun.',
+              style: TextStyle(color: p.muted, fontSize: 12.5),
+            ),
+          ],
+          if (extra != null) ...[
+            const SizedBox(height: 4),
+            Text(extra!, style: TextStyle(color: p.muted, fontSize: 12.5, height: 1.35)),
+          ],
+        ],
+      ]),
     );
   }
 }

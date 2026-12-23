@@ -5,6 +5,7 @@ import '../models.dart';
 import '../theme.dart';
 import '../util.dart';
 import '../widgets/common.dart';
+import 'week_screen.dart';
 import '../widgets/task_tile.dart';
 import 'day_hours.dart';
 
@@ -71,6 +72,8 @@ class _PlanScreenState extends State<PlanScreen> {
                       : 'Karma plan: her gün farklı dersler, sıralı konular, araya karma çalışmalar ve tekrarlar.',
                   style: TextStyle(color: p.muted, fontSize: 13, height: 1.35),
                 ),
+                const SizedBox(height: 14),
+                const WeekCard(),
                 const SizedBox(height: 16),
                 _WeekStrip(
                   weekStart: weekStart,

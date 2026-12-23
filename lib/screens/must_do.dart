@@ -128,7 +128,7 @@ List<MustItem> mustDoItems(AppState s, {DateTime? now}) {
 
   // Kaçırılan görevler ve tekrarlar
   final missed = s.missedCount;
-  if (missed > 0) {
+  if (missed > 0 && !s.selfPlan) {
     out.add(
       MustItem(
         missed >= 5 ? 0 : 1,

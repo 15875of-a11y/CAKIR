@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'models.dart';
 import 'planner.dart';
 import 'util.dart';
+import 'week.dart';
 
 /// Tekrar aralıkları (gün): konu bittikten sonra 1, 3, 7, 21 ve 45 gün.
 const reviewIntervals = [1, 3, 7, 21, 45];
@@ -62,6 +63,12 @@ class AppState extends ChangeNotifier {
   /// Kendi seçtiğin çalışmalar (saat hedefi modu).
   final List<StudyPick> picks = [];
   final List<MockExam> mockExams = [];
+
+  /// Haftalık planlar (planlama gününde yapılır).
+  final List<WeekPlan> weekPlans = [];
+
+  /// Dışarıdan (eklentiler) değişiklik bildir: kaydet ve ekranı yenile.
+  void notifyChanged() => _changed();
 
   /// Konu rehberleri (assets/guides.json).
   final Map<String, TopicGuide> guides = {};
@@ -191,6 +198,9 @@ class AppState extends ChangeNotifier {
     mockExams
       ..clear()
       ..addAll([for (final m in (j['exams'] ?? const [])) MockExam.fromJson(m)]);
+    weekPlans
+      ..clear()
+      ..addAll([for (final w in (j['wk'] ?? const [])) WeekPlan.fromJson(w as Map<String, dynamic>)]);
     schoolExams
       ..clear()
       ..addAll([for (final x in (j['sx'] ?? const [])) SchoolExam.fromJson(x)]);
@@ -230,6 +240,7 @@ class AppState extends ChangeNotifier {
     'version': 1,
     'savedAt': DateTime.now().toIso8601String(),
     'settings': settings.toJson(),
+    if (weekPlans.isNotEmpty) 'wk': [for (final w in weekPlans) w.toJson()],
     'progress': {
       for (final e in progress.entries)
         if (!e.value.isEmpty) e.key: e.value.toJson(),
@@ -315,6 +326,7 @@ class AppState extends ChangeNotifier {
     progress.clear();
     logs.clear();
     tasks.clear();
+    weekPlans.clear();
     picks.clear();
     mockExams.clear();
     school.clear();

@@ -9,6 +9,7 @@ import 'package:cakir/dictation.dart';
 import 'package:cakir/screens/insights.dart' show weakTopics;
 import 'package:cakir/exam_analysis.dart';
 import 'package:cakir/goal.dart';
+import 'package:cakir/week.dart';
 import 'package:cakir/report_pdf.dart';
 import 'package:cakir/roadmap.dart';
 import 'package:cakir/lock.dart';
@@ -1021,5 +1022,35 @@ Felsefe | Performans 1 | 15.01.2027 | -''')) {
       byDay[t.date] = (byDay[t.date] ?? 0) + t.minutes;
     }
     expect(byDay.values.every((m) => m <= 180), isTrue);
+  });
+
+  test('haftalık plan: planlama gününden başlar, ilerleme kayıtlardan hesaplanır', () {
+    final s = _state();
+    s.settings.planDay = today().weekday; // bugün planlama günü
+    expect(s.isPlanDay, isTrue);
+    expect(s.thisWeek, isNull);
+    final t = s.curriculum.topicById['ayt-mat-11-dortgenlerin-ozellikleri']!;
+    final par = s.curriculum.exams.first.subjects.first.topics.firstWhere((x) => x.id.contains('paragraf'));
+    s.saveWeek(WeekPlan(start: planWeekStart(s, today()), dailyMinutes: 180, goals: [
+      WeekGoal(id: 'a', kind: WeekKind.paragraph, title: 'Paragraf', target: 20),
+      WeekGoal(id: 'b', kind: WeekKind.topic, title: t.name, topicId: t.id, target: 40),
+      WeekGoal(id: 'c', kind: WeekKind.exam, title: 'TYT', examKind: 'TYT'),
+    ]));
+    final w = s.thisWeek!;
+    expect(sameDay(w.start, today()), isTrue);
+    expect(s.weekSummary(w).done, 0);
+    s.addLog(StudyLog(id: 'l1', date: today(), topicId: par.id, minutes: 25, questions: 20, correct: 17, wrong: 3));
+    s.addLog(StudyLog(id: 'l2', date: today(), topicId: t.id, minutes: 60, questions: 20, correct: 14, wrong: 6));
+    final pg = s.goalStatus(w, w.goals[0]);
+    expect(pg.days![0], isTrue);
+    expect(pg.days![1], isNull); // gelecek gün
+    expect(s.goalStatus(w, w.goals[1]).value, 0.5);
+    s.saveMockExam(MockExam(id: 'm', date: today(), kind: 'TYT', name: 'X', scores: {'tur': const Score(30, 5)}));
+    expect(s.goalStatus(w, w.goals[2]).done, isTrue);
+    // JSON'a yazılır.
+    final back = AppState()..curriculum = s.curriculum;
+    expect(s.toJson()['wk'], isNotNull);
+    expect(WeekPlan.fromJson((s.toJson()['wk'] as List).first as Map<String, dynamic>).goals.length, 3);
+    expect(back.weekPlans, isEmpty);
   });
 }

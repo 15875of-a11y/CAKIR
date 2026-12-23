@@ -769,6 +769,7 @@ class Settings {
     this.maxMinutes = 360,
     this.planMode = 0,
     this.uiVersion = 0,
+    this.planDay = DateTime.sunday,
     this.examWeekday = DateTime.sunday,
     this.mixEvery = 3,
     this.planDays = 7,
@@ -806,6 +807,9 @@ class Settings {
 
   /// Tek seferlik düzenlemelerin sürümü.
   int uiVersion;
+
+  /// Haftalık planlama günü (1 Pzt … 7 Paz).
+  int planDay;
   int examWeekday;
   int mixEvery;
   int planDays;
@@ -851,6 +855,7 @@ class Settings {
         maxMinutes: (j['mx'] ?? 360) as int,
         planMode: (j['pm'] ?? 0) as int,
         uiVersion: (j['uv'] ?? 0) as int,
+        planDay: (j['pd'] ?? DateTime.sunday) as int,
         examWeekday: (j['examWeekday'] ?? DateTime.sunday) as int,
         mixEvery: (j['mixEvery'] ?? 3) as int,
         planDays: (j['planDays'] ?? 7) as int,
@@ -880,6 +885,7 @@ class Settings {
         'mx': maxMinutes,
         'pm': planMode,
         'uv': uiVersion,
+        'pd': planDay,
         'examWeekday': examWeekday,
         'mixEvery': mixEvery,
         'planDays': planDays,
