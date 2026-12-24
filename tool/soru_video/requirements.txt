@@ -1,0 +1,7 @@
+onnxruntime
+numpy
+soundfile
+normalizer-tr
+manim
+# isteğe bağlı: sesi yazıya geri çevirip kontrol etmek için
+faster-whisper
