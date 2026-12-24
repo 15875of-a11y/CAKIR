@@ -1,3 +1,4 @@
+import 'daily_min.dart';
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -115,7 +116,8 @@ class TodayScreen extends StatelessWidget {
                   const SliverToBoxAdapter(child: InboxCard()),
                   const SliverToBoxAdapter(child: AutoTrackCard()),
                   if (s.settings.startDate == null) pad(top: 16, const FreshStartCard()),
-                  pad(top: 16, const TodayHero()),
+                  pad(top: 16, const DailyMinCard()),
+                  pad(const TodayHero()),
                   pad(const WeekCard()),
                   fold(
                     'Bugünkü planın',

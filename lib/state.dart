@@ -11,6 +11,7 @@ import 'planner.dart';
 import 'util.dart';
 import 'week.dart';
 import 'rank_model.dart';
+import 'sport.dart';
 
 /// Tekrar aralıkları (gün): konu bittikten sonra 1, 3, 7, 21 ve 45 gün.
 const reviewIntervals = [1, 3, 7, 21, 45];
@@ -283,6 +284,15 @@ class AppState extends ChangeNotifier {
         for (final e in ((j['school'] ?? <String, dynamic>{}) as Map<String, dynamic>).entries)
           e.key: SchoolMark.fromJson(e.value as Map<String, dynamic>),
       });
+    sportLogs
+      ..clear()
+      ..addAll([for (final x in (j['spl'] ?? const [])) SportLog.fromJson(x as Map<String, dynamic>)]);
+    bodyLogs
+      ..clear()
+      ..addAll([for (final x in (j['bdy'] ?? const [])) BodyLog.fromJson(x as Map<String, dynamic>)]);
+    readPages
+      ..clear()
+      ..addAll({for (final e in ((j['rdp'] ?? <String, dynamic>{}) as Map<String, dynamic>).entries) e.key: e.value as int});
     deleted
       ..clear()
       ..addAll({for (final e in ((j['del'] ?? <String, dynamic>{}) as Map<String, dynamic>).entries) e.key: e.value as String});
@@ -311,8 +321,44 @@ class AppState extends ChangeNotifier {
     if (absentExcused + absentUnexcused > 0) 'dv': [absentExcused, absentUnexcused],
     if (yearAverages.isNotEmpty) 'ys': {for (final e in yearAverages.entries) '${e.key}': e.value},
     if (homework.isNotEmpty) 'hw': [for (final h in homework) h.toJson()],
+    if (sportLogs.isNotEmpty) 'spl': [for (final x in sportLogs) x.toJson()],
+    if (bodyLogs.isNotEmpty) 'bdy': [for (final x in bodyLogs) x.toJson()],
+    if (readPages.isNotEmpty) 'rdp': readPages,
     if (deleted.isNotEmpty) 'del': deleted,
   };
+
+  /// Spor: antrenman kayıtları, vücut ölçümleri; kitap okuma sayfaları (gün → sayfa).
+  final List<SportLog> sportLogs = [];
+  final List<BodyLog> bodyLogs = [];
+  final Map<String, int> readPages = {};
+
+  void addSportLog(SportLog l) {
+    sportLogs.add(l);
+    _changed();
+  }
+
+  void addBodyLog(BodyLog b) {
+    bodyLogs
+      ..removeWhere((x) => sameDay(x.date, b.date))
+      ..add(b)
+      ..sort((a, c) => a.date.compareTo(c.date));
+    _changed();
+  }
+
+  void removeBodyLog(String id) {
+    bodyLogs.removeWhere((x) => x.id == id);
+    _forget([id]);
+    _changed();
+  }
+
+  void setReadPages(String day, int pages) {
+    if (pages <= 0) {
+      readPages.remove(day);
+    } else {
+      readPages[day] = pages;
+    }
+    _changed();
+  }
 
   /// Silinen kayıtların kimlikleri (eşitlemede diğer cihazdan geri gelmesin).
   final Map<String, String> deleted = {};

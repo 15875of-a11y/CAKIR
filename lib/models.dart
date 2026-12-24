@@ -1,5 +1,7 @@
 import 'dart:ui' show Color;
 
+import 'daily.dart' show DailyMinCfg;
+
 // ---------------------------------------------------------------------------
 // Müfredat (konu ağacı)
 // ---------------------------------------------------------------------------
@@ -815,11 +817,14 @@ class Settings {
     Map<int, double>? grades,
     this.diploma,
     this.obpBroken = false,
+    DailyMinCfg? dailyMin,
+    this.dailyMinShown,
     Map<String, double>? targetNets,
   })  : life = life ?? LifeHabits(),
         alarmTimes = alarmTimes ?? {},
         grades = grades ?? {},
         targetNets = targetNets ?? {},
+        dailyMin = dailyMin ?? DailyMinCfg(),
         examDate = examDate ?? DateTime(2028, 6, 17, 10, 15);
 
   String name;
@@ -888,6 +893,10 @@ class Settings {
   /// Geçen yıl bir programa yerleştin mi? Evet ise OBP katsayısı 0,12 yerine 0,06 (kırık OBP).
   bool obpBroken;
 
+  /// Günün asgarisi (paragraf / geometri / kitap) ve açılışta en son gösterildiği gün.
+  DailyMinCfg dailyMin;
+  DateTime? dailyMinShown;
+
   /// Simülatörde C senaryosu için kendi hedef netlerin (bölüm anahtarı → net, ör. 'ayt-mat').
   final Map<String, double> targetNets;
 
@@ -954,6 +963,8 @@ class Settings {
         },
         diploma: (j['dp'] as num?)?.toDouble(),
         obpBroken: (j['ob'] ?? false) as bool,
+        dailyMin: DailyMinCfg.fromJson(j['dmn'] as Map<String, dynamic>?),
+        dailyMinShown: _date(j['dms']),
         targetNets: {
           for (final e in ((j['tn'] ?? <String, dynamic>{}) as Map<String, dynamic>).entries) e.key: (e.value as num).toDouble(),
         },
@@ -987,6 +998,8 @@ class Settings {
         if (grades.isNotEmpty) 'gr': {for (final e in grades.entries) '${e.key}': e.value},
         if (diploma != null) 'dp': diploma,
         if (obpBroken) 'ob': true,
+        'dmn': dailyMin.toJson(),
+        if (dailyMinShown != null) 'dms': dailyMinShown!.toIso8601String(),
         if (targetNets.isNotEmpty) 'tn': targetNets,
       };
 }

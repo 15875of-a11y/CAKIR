@@ -15,6 +15,8 @@ import 'package:cakir/roadmap.dart';
 import 'package:cakir/rank_model.dart';
 import 'package:cakir/rank_sim.dart';
 import 'package:cakir/voice_fill.dart';
+import 'package:cakir/daily.dart';
+import 'package:cakir/sport.dart';
 import 'package:cakir/screens/stopwatch.dart' show segmentMinutes;
 import 'package:cakir/lock.dart';
 import 'package:cakir/backlog.dart';
@@ -1194,5 +1196,30 @@ Felsefe | Performans 1 | 15.01.2027 | -''')) {
     s.addLog(back);
     expect(s.kazanimStats('ayt-fiz-11-cembersel-hareket')['FİZ.11.1.9']!.questions, 20);
     expect(s.statsOf('ayt-fiz-11-cembersel-hareket').correct, 15);
+  });
+
+  test('günün asgarisi: paragraf ve geometri kayıtlardan dolar; spor ölçümleri toplu okunur', () {
+    final s = _state();
+    final now = DateTime.now();
+    s.addLog(StudyLog(id: 'p1', date: now, topicId: 'tyt-tur-0-paragrafta-ana-dusunce-ve-konu', minutes: 25, questions: 18));
+    final geo = s.curriculum.topicById.values.firstWhere((t) => t.unit.name == 'Geometrik Şekiller');
+    s.addLog(StudyLog(id: 'g1', date: now, topicId: geo.id, minutes: 35, questions: 8));
+    final st = s.dailyMinStatus();
+    expect(st.parQ, 18);
+    expect(st.parM, 25);
+    expect(st.geoM, 35);
+    expect(s.dmin.parMinM >= 30 && s.dmin.geoMinM >= 30, isTrue);
+    final rows = parseBodyLines('01.12.2026 72,4 84 18\n2026-12-08 71.9 83\nboş satır yok');
+    expect(rows.length, 2);
+    expect(rows[0].kg, 72.4);
+    expect(rows[0].fat, 18);
+    expect(rows[1].waist, 83);
+    // JSON gidiş-dönüş
+    s.addSportLog(SportLog(id: 'sp', date: now, routine: 'mini', seconds: 240, steps: 5, total: 5));
+    s.addBodyLog(BodyLog(id: 'b1', date: DateTime(2026, 12, 1), kg: 72.4, waist: 84));
+    final j = jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>;
+    expect((j['spl'] as List).length, 1);
+    expect((j['bdy'] as List).first['kg'], 72.4);
+    expect(j['settings']['dmn']['pm0'], 30);
   });
 }
