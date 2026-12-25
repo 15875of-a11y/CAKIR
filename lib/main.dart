@@ -1,5 +1,6 @@
 import 'screens/daily_min.dart';
 import 'screens/sport_screen.dart';
+import 'screens/solve_screen.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
@@ -113,7 +114,7 @@ class _HomeShellState extends State<HomeShell> {
     });
   }
 
-  static const _tabs = [TodayScreen(), TopicsScreen(), PlanScreen(), ExamsScreen(), SportScreen(), CoachScreen()];
+  static const _tabs = [TodayScreen(), TopicsScreen(), PlanScreen(), ExamsScreen(), SolveScreen(), SportScreen(), CoachScreen()];
 
   @override
   Widget build(BuildContext context) {
@@ -144,7 +145,7 @@ class _HomeShellState extends State<HomeShell> {
                 go(i);
               },
               destinations: [
-                for (final t in shellTabs) NavigationDestination(icon: Icon(t.icon), selectedIcon: Icon(t.selectedIcon), label: t.label),
+                for (final t in shellTabs) NavigationDestination(icon: Icon(t.icon), selectedIcon: Icon(t.selectedIcon), label: t.phoneLabel),
               ],
             ),
           ),

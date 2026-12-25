@@ -16,10 +16,14 @@ import 'goal_screen.dart' show GoalCard;
 
 /// Alt menü / yan menü sekmeleri.
 class ShellTab {
-  const ShellTab(this.icon, this.selectedIcon, this.label);
+  const ShellTab(this.icon, this.selectedIcon, this.label, [this.short]);
   final IconData icon;
   final IconData selectedIcon;
   final String label;
+
+  /// Telefonun dar alt menüsünde gösterilen ad.
+  final String? short;
+  String get phoneLabel => short ?? label;
 }
 
 const _warn = Color(0xFFF59E0B);
@@ -28,7 +32,8 @@ const shellTabs = [
   ShellTab(Icons.wb_sunny_outlined, Icons.wb_sunny_rounded, 'Bugün'),
   ShellTab(Icons.account_tree_outlined, Icons.account_tree_rounded, 'Konular'),
   ShellTab(Icons.calendar_month_outlined, Icons.calendar_month_rounded, 'Ajanda'),
-  ShellTab(Icons.insights_outlined, Icons.insights_rounded, 'Denemeler'),
+  ShellTab(Icons.insights_outlined, Icons.insights_rounded, 'Denemeler', 'Deneme'),
+  ShellTab(Icons.smart_display_outlined, Icons.smart_display_rounded, 'Çözüm'),
   ShellTab(Icons.fitness_center_outlined, Icons.fitness_center_rounded, 'Spor'),
   ShellTab(Icons.psychology_outlined, Icons.psychology_rounded, 'Koç'),
 ];
