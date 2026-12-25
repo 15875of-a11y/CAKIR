@@ -67,12 +67,12 @@ final _geoWords = RegExp(r'üçgen|dörtgen|çokgen|çember|daire|pisagor|tales|
 
 bool isGeometryLog(AppState s, StudyLog l) {
   final t = l.topicId == null ? null : s.curriculum.topicById[l.topicId];
-  if (t == null) return false;
+  if (t == null) return (l.subjectId ?? '').contains('mat') && fold(l.note).contains('geometri');
   if (!t.unit.subject.id.contains('mat')) return false;
   return _geoUnits.contains(t.unit.name) || _geoWords.hasMatch(t.name);
 }
 
-bool isParagraph(StudyLog l) => (l.topicId ?? '').contains('paragraf');
+bool isParagraph(StudyLog l) => (l.topicId ?? '').contains('paragraf') || (l.topicId == null && fold(l.note).contains('paragraf'));
 
 /// Bugünkü durum.
 class DailyMinStatus {

@@ -5,7 +5,7 @@ import 'state.dart';
 import 'util.dart';
 
 class VoiceFill {
-  String? topicId, subjectId, kind;
+  String? topicId, subjectId, kind, place;
   int? minutes, questions, correct, wrong, mood, rating;
   String note = '';
 
@@ -19,6 +19,7 @@ class VoiceFill {
         if (questions != null) 'soru: $questions',
         if (correct != null) 'doğru: $correct',
         if (wrong != null) 'yanlış: $wrong',
+        if (place != null) 'yer',
         if (kind != null) 'tür',
         if (mood != null) 'his',
         if (rating != null) 'değerlendirme',
@@ -32,8 +33,10 @@ VoiceFill parseVoiceFill(String text, AppState s, {DateTime? now}) {
   if (e != null) {
     v.topicId = e.topicId;
     v.subjectId = e.subjectId ?? (e.topicId == null ? null : s.curriculum.topicById[e.topicId]?.unit.subject.id);
-    if (e.minutes > 0) v.minutes = e.minutes;
-    if (e.questions > 0) v.questions = e.questions;
+    // Kronometre süreyi zaten ölçtü: ders sayısından tahmin edilen süreyle ezme.
+    if (e.minutes > 0 && !e.minutesEstimated) v.minutes = e.minutes;
+    if (e.place.isNotEmpty) v.place = e.place;
+    if (e.questions > 0 && !e.questionsEstimated) v.questions = e.questions;
     if (e.correct > 0) v.correct = e.correct;
     if (e.wrong > 0) v.wrong = e.wrong;
   }

@@ -1,4 +1,5 @@
 import 'daily_min.dart';
+import 'school_day.dart';
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -151,6 +152,17 @@ class TodayScreen extends StatelessWidget {
                           : Column(children: [for (final t in todays) TaskTile(task: t)]),
                       summary: todays.isEmpty ? null : '$doneCount/${todays.length} • ${fmtMinutes(plannedMin)}',
                     ),
+                  fold(
+                    'Okulda yaptıkların',
+                    'school-day',
+                    SchoolDayCard(day: t0),
+                    summary: () {
+                      final x = s.logsOn(t0).where((l) => l.place == 'okul');
+                      final m = x.fold<int>(0, (a, l) => a + l.minutes);
+                      final q = x.fold<int>(0, (a, l) => a + l.questions);
+                      return m == 0 && q == 0 ? null : '${fmtMinutes(m)} • $q soru';
+                    }(),
+                  ),
                   fold(
                     'Bugün yaptıkların',
                     'today-done',

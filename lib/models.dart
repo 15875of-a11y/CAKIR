@@ -395,6 +395,7 @@ class StudyLog {
     this.mood,
     this.rating,
     this.note = '',
+    this.place = '',
   });
 
   final String id;
@@ -418,6 +419,9 @@ class StudyLog {
   /// Kısa not (kronometre kaydı).
   final String note;
 
+  /// Nerede çalışıldı: 'okul', 'ev', 'dershane', 'kurs', 'kutuphane' ya da '' (söylenmedi).
+  final String place;
+
   factory StudyLog.fromJson(Map<String, dynamic> j) => StudyLog(
         id: j['id'],
         date: DateTime.parse(j['d']),
@@ -432,6 +436,7 @@ class StudyLog {
         mood: j['mo'] as int?,
         rating: j['ev'] as int?,
         note: (j['no'] ?? '') as String,
+        place: (j['pl'] ?? '') as String,
       );
 
   Map<String, dynamic> toJson() => {
@@ -448,6 +453,7 @@ class StudyLog {
         if (mood != null) 'mo': mood,
         if (rating != null) 'ev': rating,
         if (note.isNotEmpty) 'no': note,
+        if (place.isNotEmpty) 'pl': place,
       };
 }
 
@@ -819,6 +825,7 @@ class Settings {
     this.obpBroken = false,
     DailyMinCfg? dailyMin,
     this.dailyMinShown,
+    this.lessonMin = 40,
     Map<String, double>? targetNets,
   })  : life = life ?? LifeHabits(),
         alarmTimes = alarmTimes ?? {},
@@ -897,6 +904,9 @@ class Settings {
   DailyMinCfg dailyMin;
   DateTime? dailyMinShown;
 
+  /// Okulda bir ders kaç dakika ("2 ders geometri çözdüm" → 2 × bu).
+  int lessonMin;
+
   /// Simülatörde C senaryosu için kendi hedef netlerin (bölüm anahtarı → net, ör. 'ayt-mat').
   final Map<String, double> targetNets;
 
@@ -965,6 +975,7 @@ class Settings {
         obpBroken: (j['ob'] ?? false) as bool,
         dailyMin: DailyMinCfg.fromJson(j['dmn'] as Map<String, dynamic>?),
         dailyMinShown: _date(j['dms']),
+        lessonMin: (j['lm'] ?? 40) as int,
         targetNets: {
           for (final e in ((j['tn'] ?? <String, dynamic>{}) as Map<String, dynamic>).entries) e.key: (e.value as num).toDouble(),
         },
@@ -1000,6 +1011,7 @@ class Settings {
         if (obpBroken) 'ob': true,
         'dmn': dailyMin.toJson(),
         if (dailyMinShown != null) 'dms': dailyMinShown!.toIso8601String(),
+        if (lessonMin != 40) 'lm': lessonMin,
         if (targetNets.isNotEmpty) 'tn': targetNets,
       };
 }

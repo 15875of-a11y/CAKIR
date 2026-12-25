@@ -1,4 +1,5 @@
 import 'models.dart';
+import 'place.dart';
 import 'state.dart';
 import 'util.dart';
 
@@ -33,6 +34,15 @@ class DictEntry {
 
   /// "yapamadım", "çalışmadım": kayıt değil.
   bool notDone = false;
+
+  /// Nerede: 'okul', 'ev', 'dershane', 'kurs', 'kutuphane' ya da ''.
+  String place = '';
+
+  /// "2 ders geometri": okul dersi sayısı; "3 test": test sayısı.
+  int lessons = 0, tests = 0;
+
+  /// Süre ya da soru sayısı ders/test sayısından tahmin edildi.
+  bool minutesEstimated = false, questionsEstimated = false;
 
   void addDetail(String d) {
     if (d.isEmpty) return;
@@ -188,6 +198,7 @@ const _subjectWords = {
   'matemati': 'mat', // matematiğe
   'mat': 'mat',
   'geometri': 'mat',
+  'geo': 'mat',
   'fizik': 'fiz',
   'fizig': 'fiz', // fiziğe
   'kimya': 'kim',
@@ -197,6 +208,7 @@ const _subjectWords = {
   'felsefe': 'fel',
   'din': 'din',
   'edebiyat': 'edb',
+  'literatur': 'edb',
 };
 
 /// Konu listesinde (henüz) olmayan ama sık söylenen başlıklar → ders + etiket.
@@ -241,7 +253,128 @@ const _hints = <String, (String, String)>{
   'genetik': ('ayt-biy', 'Genetik'),
   'ekoloji': ('tyt-biy', 'Ekoloji'),
   'sinir': ('ayt-biy', 'Sinir Sistemi'),
+  // Geometri (söylenen adlar müfredattaki uzun adlardan farklı)
+  'geometri': ('tyt-mat', 'Geometri'),
+  'paragraf': ('tyt-tur', 'Paragraf'),
+  'aci': ('tyt-mat', 'Açılar'),
+  'dortgen': ('ayt-mat', 'Dörtgenler'),
+  'yamuk': ('ayt-mat', 'Dörtgenler'),
+  'paralelkenar': ('ayt-mat', 'Dörtgenler'),
+  'eskenar': ('tyt-mat', 'Üçgenler'),
+  'ikizkenar': ('tyt-mat', 'Üçgenler'),
+  'pisagor': ('tyt-mat', 'Pisagor'),
+  'benzerlik': ('tyt-mat', 'Benzerlik'),
+  'cokgen': ('ayt-mat', 'Çokgenler'),
+  'cember': ('ayt-mat', 'Çember ve Daire'),
+  'daire': ('ayt-mat', 'Çember ve Daire'),
+  'kati': ('ayt-mat', 'Katı Cisimler'),
+  'prizma': ('ayt-mat', 'Katı Cisimler'),
+  'analitik': ('tyt-mat', 'Analitik Geometri'),
+  // Matematik
+  'basamak': ('tyt-mat', 'Sayı Basamakları'),
+  'bolunebilme': ('tyt-mat', 'Bölünebilme'),
+  'ebob': ('tyt-mat', 'EBOB – EKOK'),
+  'ekok': ('tyt-mat', 'EBOB – EKOK'),
+  'rasyonel': ('tyt-mat', 'Rasyonel Sayılar'),
+  'ondalik': ('tyt-mat', 'Ondalık Sayılar'),
+  'oran': ('tyt-mat', 'Oran – Orantı'),
+  'denklem': ('tyt-mat', 'Denklemler'),
+  'esitsizlik': ('tyt-mat', 'Eşitsizlikler'),
+  'yuzde': ('tyt-mat', 'Yüzde Problemleri'),
+  'kar zarar': ('tyt-mat', 'Kâr – Zarar'),
+  'faiz': ('tyt-mat', 'Kâr – Zarar'),
+  'kume': ('tyt-mat', 'Kümeler'),
+  'istatistik': ('tyt-mat', 'Veri ve İstatistik'),
+  'grafik': ('tyt-mat', 'Veri ve İstatistik'),
+  'parabol': ('ayt-mat', 'Parabol'),
+  'ikinci derece': ('ayt-mat', 'İkinci Dereceden Denklemler'),
+  'binom': ('ayt-mat', 'Binom'),
+  'seri': ('ayt-mat', 'Diziler'),
+  'ustel': ('ayt-mat', 'Üstel Fonksiyonlar'),
+  // Fizik
+  'kuvvet': ('tyt-fiz', 'Kuvvet ve Hareket'),
+  'newton': ('tyt-fiz', 'Kuvvet ve Hareket'),
+  'enerji': ('tyt-fiz', 'İş, Güç ve Enerji'),
+  'sicaklik': ('tyt-fiz', 'Isı ve Sıcaklık'),
+  'basinc': ('tyt-fiz', 'Basınç'),
+  'kaldirma': ('tyt-fiz', 'Kaldırma Kuvveti'),
+  'elektrostatik': ('tyt-fiz', 'Elektrostatik'),
+  'akim': ('tyt-fiz', 'Elektrik Akımı'),
+  'mercek': ('tyt-fiz', 'Optik'),
+  'ayna': ('tyt-fiz', 'Optik'),
+  'kirilma': ('tyt-fiz', 'Optik'),
+  'cembersel': ('ayt-fiz', 'Çembersel Hareket'),
+  'induksiyon': ('ayt-fiz', 'İndüksiyon'),
+  'modern fizik': ('ayt-fiz', 'Modern Fizik'),
+  'atom fizigi': ('ayt-fiz', 'Atom Fiziği'),
+  // Kimya
+  'atom': ('tyt-kim', 'Atom ve Periyodik Sistem'),
+  'periyodik': ('tyt-kim', 'Atom ve Periyodik Sistem'),
+  'bag': ('tyt-kim', 'Kimyasal Türler Arası Etkileşimler'),
+  'etkilesim': ('tyt-kim', 'Kimyasal Türler Arası Etkileşimler'),
+  'tepkime': ('tyt-kim', 'Kimyasal Tepkimeler'),
+  'karisim': ('tyt-kim', 'Karışımlar'),
+  'denge': ('ayt-kim', 'Kimyasal Denge'),
+  'pil': ('ayt-kim', 'Elektrokimya'),
+  'hidrokarbon': ('ayt-kim', 'Organik Kimya'),
+  // Biyoloji
+  'sindirim': ('ayt-biy', 'Sindirim Sistemi'),
+  'dolasim': ('ayt-biy', 'Dolaşım Sistemi'),
+  'solunum': ('ayt-biy', 'Solunum'),
+  'bosaltim': ('ayt-biy', 'Boşaltım Sistemi'),
+  'hormon': ('ayt-biy', 'Endokrin Sistem'),
+  'endokrin': ('ayt-biy', 'Endokrin Sistem'),
+  'duyu': ('ayt-biy', 'Duyu Organları'),
+  'ureme': ('ayt-biy', 'Üreme'),
+  'mitoz': ('tyt-biy', 'Hücre Bölünmeleri'),
+  'mayoz': ('tyt-biy', 'Hücre Bölünmeleri'),
+  'kalitim': ('tyt-biy', 'Kalıtım'),
+  'fotosentez': ('ayt-biy', 'Fotosentez'),
+  'protein': ('ayt-biy', 'Protein Sentezi'),
+  'dna': ('ayt-biy', 'Nükleik Asitler'),
+  'evrim': ('ayt-biy', 'Evrim'),
+  'bitki': ('ayt-biy', 'Bitki Biyolojisi'),
+  'canlilarin': ('tyt-biy', 'Canlıların Ortak Özellikleri'),
+  // Türkçe
+  'yazim': ('tyt-tur', 'Yazım Kuralları'),
+  'imla': ('tyt-tur', 'Yazım Kuralları'),
+  'noktalama': ('tyt-tur', 'Noktalama İşaretleri'),
+  'ses bilgisi': ('tyt-tur', 'Ses Bilgisi'),
+  'ses olay': ('tyt-tur', 'Ses Bilgisi'),
+  'fiilimsi': ('tyt-tur', 'Fiilimsiler'),
+  'ogeler': ('tyt-tur', 'Cümlenin Ögeleri'),
+  'anlatim bozuk': ('tyt-tur', 'Anlatım Bozuklukları'),
+  'sozcuk tur': ('tyt-tur', 'Sözcük Türleri'),
+  'zamir': ('tyt-tur', 'Zamirler'),
+  'sifat': ('tyt-tur', 'Sıfatlar'),
+  'zarf': ('tyt-tur', 'Zarflar'),
+  'edat': ('tyt-tur', 'Edat, Bağlaç, Ünlem'),
+  'baglac': ('tyt-tur', 'Edat, Bağlaç, Ünlem'),
+  // Edebiyat
+  'divan': ('ayt-edb', 'Divan Edebiyatı'),
+  'halk edebiyat': ('ayt-edb', 'Halk Edebiyatı'),
+  'tanzimat': ('ayt-edb', 'Tanzimat Edebiyatı'),
+  'servet': ('ayt-edb', 'Servet-i Fünun'),
+  'milli edebiyat': ('ayt-edb', 'Milli Edebiyat'),
+  'cumhuriyet donemi': ('ayt-edb', 'Cumhuriyet Dönemi'),
+  'siir': ('ayt-edb', 'Şiir Bilgisi'),
+  'roman': ('ayt-edb', 'Roman'),
+  'tiyatro': ('ayt-edb', 'Tiyatro'),
+  // Tarih / Coğrafya
+  'osmanli': ('tyt-tar', 'Osmanlı Tarihi'),
+  'selcuklu': ('tyt-tar', 'Türk-İslam Devletleri'),
+  'kurtulus': ('tyt-tar', 'Kurtuluş Savaşı'),
+  'ataturk': ('tyt-tar', 'Atatürk İlke ve İnkılapları'),
+  'iklim': ('tyt-cog', 'İklim'),
+  'harita': ('tyt-cog', 'Harita Bilgisi'),
+  'nufus': ('tyt-cog', 'Nüfus'),
+  'goc': ('tyt-cog', 'Göç'),
+  'yerlesme': ('tyt-cog', 'Yerleşme'),
+  'afet': ('tyt-cog', 'Doğal Afetler'),
 };
+
+/// Yalnız etiket olarak tutulan genel başlıklar: dar bir konuya bağlanmaz ("geometri" ≠ "Geometrik Dönüşümler").
+const _labelOnly = {'geometri', 'paragraf', 'problem'};
 
 /// Konu eşleşmesinde sayılmayan sözcükler (soru, süre, fiiller, günler).
 final _noiseRe = RegExp(
@@ -378,16 +511,32 @@ int _minutesIn(String c) {
   if (refersPrev) return (topic: null, subjectId: null, note: null);
   // Listede olmayan sık başlıklar (türev, limit…): önce o dersin konularında ara.
   (String, String)? hint;
+  String? hintKey;
+  for (final e in _hints.entries) {
+    if (!e.key.contains(' ')) continue;
+    if (RegExp('\\b${e.key}').hasMatch(c)) {
+      hint ??= e.value;
+      hintKey ??= e.key;
+    }
+  }
   for (final w in words) {
     for (final e in _hints.entries) {
-      if (w.startsWith(e.key)) hint ??= e.value;
+      if (e.key.contains(' ')) continue;
+      // kısa anahtarlar ("bag", "aci", "pil", "goc", "dna") tam kelime ya da ekli hâli olmalı
+      final ok = e.key.length <= 4 ? RegExp('^${e.key}(?:lar|ler|i|in|a|e|da|de|dan|den|lari|leri|larin|lerin|lari)?\$').hasMatch(w) : w.startsWith(e.key);
+      if (ok && hint == null) {
+        hint = e.value;
+        hintKey = e.key;
+      }
     }
   }
   if (hint != null && (subjectKey == null || subjectKey == hint.$1.split('-').last)) {
     final (hsid, label) = hint;
-    final key = _hints.entries.firstWhere((e) => e.value == hint).key;
+    final key = hintKey!;
     // Yalnız genel başlık söylendiyse ("üçgenler") dar bir konuya ("Benzer Üçgenler Oluşturma") bağlama.
-    final hm = idx.findScored([for (final w in words) if (w.startsWith(key)) w], subjectKey: hsid.split('-').last, exam: exam);
+    final hm = _labelOnly.contains(key)
+        ? null
+        : idx.findScored([for (final w in words) if (w.startsWith(key.split(' ').first)) w], subjectKey: hsid.split('-').last, exam: exam);
     var topic = hm != null && hm.ratio >= 0.5 ? hm.topic : null;
     if (topic == null) {
       final any = idx.findScored(words, exam: exam);
@@ -407,6 +556,24 @@ int _minutesIn(String c) {
   return (topic: null, subjectId: null, note: null);
 }
 
+/// Bir yaprak test kaç soru sayılsın (soru sayısı söylenmediyse).
+const questionsPerTest = 12;
+
+/// "din dersinde", "beden dersi boyunca", "boş derste": okuldaki dersin adı.
+final _schoolLessonRe = RegExp(r'\b[a-z]+\s+ders(?!h?ane)(?:in|im|imiz)?(?:de|te|inde|imde|imizde|lerinde|lerde|leri|i)?(?:\s+boyunca)?\b');
+
+/// Ders sayısı: "2 ders", "iki derste", "3 ders saati", "1 din dersinde"; sayısız "dersinde/derste" → 1.
+int _lessonsIn(String c) {
+  for (final m in RegExp(r'(\d+)\s*(?:tane\s*)?(?:([a-z]+)\s+)?ders(?!h?ane)\w*').allMatches(c)) {
+    final w = m.group(2);
+    if (w != null && RegExp(r'^(?:soru|dakika|dk|saat|test|sayfa|gun)').hasMatch(w)) continue;
+    final n = int.parse(m.group(1)!);
+    if (n >= 1 && n <= 8) return n;
+  }
+  if (RegExp(r'\bders(?!h?ane)(?:in|im|imiz)?(?:de|te|inde|imde|imizde|lerinde|lerde)\b|\bders\w*\s+boyunca').hasMatch(c)) return 1;
+  return 0;
+}
+
 int? _first(RegExp r, String s, [int g = 1]) {
   final m = r.firstMatch(s);
   return m == null ? null : int.tryParse(m.group(g)!);
@@ -414,7 +581,8 @@ int? _first(RegExp r, String s, [int g = 1]) {
 
 /// [planDefault]: fiil yoksa cümle plan sayılsın mı ("Sesle planla" ekranı).
 /// [day]: gün söylenmeyen planlar bu güne yazılır (Ajanda'da seçili gün).
-DictResult parseDictation(String text, AppState s, {bool planDefault = false, DateTime? day, DateTime? now}) {
+/// [place]: yer söylenmezse kullanılacak yer ("Okulda ne yaptın?" ekranı → 'okul').
+DictResult parseDictation(String text, AppState s, {bool planDefault = false, DateTime? day, DateTime? now, String? place}) {
   final idx = _TopicIndex(s);
   final t0 = dayOf(now ?? DateTime.now());
   final plans = <DictEntry>[];
@@ -452,8 +620,12 @@ DictResult parseDictation(String text, AppState s, {bool planDefault = false, Da
   }
 
   // Cümleler → parçalar. Fiil çoğu zaman cümle sonunda: "bugün 1 saat türev, 30 dk paragraf çalışacağım".
-  final clauses = <(String, String, bool?, DateTime?)>[];
-  final clauseRe = RegExp(r',|\b(?:ondan sonra|daha sonra|sonra|ardindan|bir de|bide|en son|son olarak)\b');
+  final clauses = <(String, String, bool?, DateTime?, String?)>[];
+  var curPlace = place;
+  final clauseRe = RegExp(
+    r',|\b(?:ondan sonra|daha sonra|sonra|ardindan|bir de|bide|en son|son olarak)\b'
+    r'|\bve\s+(?=(?:\d+|bir|iki|uc|dort|bes)\s+(?:tane\s+)?(?:ders|test|saat|dakika)\b)',
+  );
   for (final (a, b) in _spans(f0, RegExp(r'[.!?;\n]+'))) {
     final sent = digitize(f0.substring(a, b).trim());
     if (sent.isEmpty) continue;
@@ -463,14 +635,18 @@ DictResult parseDictation(String text, AppState s, {bool planDefault = false, Da
         ? false
         : null;
     final sDay = dayIn(sent, t0);
+    final sPlace = placeIn(sent);
     for (final (ca, cb) in _spans(f0, clauseRe, a, b)) {
       final c = digitize(f0.substring(ca, cb).trim());
-      if (c.isNotEmpty) clauses.add((c, origOf(ca, cb), sMode, sDay));
+      if (c.isEmpty) continue;
+      final pl = placeIn(c) ?? sPlace ?? curPlace;
+      curPlace = pl;
+      clauses.add((c, origOf(ca, cb), sMode, sDay, pl));
     }
   }
 
   final entries = <DictEntry>[];
-  for (final (c, orig, sMode, sDay) in clauses) {
+  for (final (c, orig, sMode, sDay, pl) in clauses) {
     final day = dayIn(c, t0) ?? sDay;
     final own = _futureRe.hasMatch(c)
         ? true
@@ -491,16 +667,27 @@ DictResult parseDictation(String text, AppState s, {bool planDefault = false, Da
       continue;
     }
 
-    final tg = _targetIn(c, idx, s);
-    final e = DictEntry(topicId: tg.topic?.id, subjectId: tg.subjectId)..note = tg.note ?? '';
+    // "din dersinde paragraf çözdüm": okuldaki dersin adı çalışılan ders değil; önce onsuz ara.
+    final stripped = c.replaceAll(_schoolLessonRe, ' ');
+    var tg = _targetIn(stripped, idx, s);
+    if (tg.topic == null && tg.subjectId == null && stripped != c) tg = _targetIn(c, idx, s);
+    final e = DictEntry(topicId: tg.topic?.id, subjectId: tg.subjectId)
+      ..note = tg.note ?? ''
+      ..place = pl ?? (stripped != c || _lessonsIn(c) > 0 && !RegExp(r'\b(?:dershane|dersane|kurs|etut)').hasMatch(c) ? 'okul' : '');
     if (day != null && day.isBefore(t0)) e.day = day;
 
-    e.questions = _first(RegExp(r'(\d+)\s*(?:tane\s*)?soru'), c) ?? _first(RegExp(r'soru\w*\s*(\d+)'), c) ?? 0;
+    e.questions = _first(RegExp(r'(\d+)\s*(?:tane\s*)?(?:(?!ders|saat|dakika|dk|test)[a-z]+\s+)?soru'), c) ?? _first(RegExp(r'soru\w*\s*(\d+)'), c) ?? 0;
     e.correct = _first(RegExp(r'(\d+)\s*(?:tane\s*)?dogru'), c) ?? _first(RegExp(r'dogru\w*\s*(\d+)'), c) ?? 0;
     e.wrong = _first(RegExp(r'(\d+)\s*(?:tane\s*)?yanlis'), c) ?? _first(RegExp(r'yanlis\w*\s*(\d+)'), c) ?? 0;
     if (e.questions == 0 && e.correct + e.wrong > 0) e.questions = e.correct + e.wrong;
 
     e.minutes = _minutesIn(c);
+    e.lessons = _lessonsIn(c);
+    e.tests = _first(RegExp(r'(\d+)\s*(?:tane\s*)?(?:yaprak\s*)?(?:test|fasikul)'), c) ?? 0;
+    if (e.questions == 0 && e.tests > 0) {
+      e.questions = e.tests * questionsPerTest;
+      e.questionsEstimated = true;
+    }
 
     final endTime = RegExp(r"\d+\s*'?(?:te|ta|de|da)?\s*(?:bitirdim|birak)").hasMatch(c);
     e.finished =
@@ -512,6 +699,19 @@ DictResult parseDictation(String text, AppState s, {bool planDefault = false, Da
     ).hasMatch(c);
     e.notDone = _notDoneRe.hasMatch(c);
     if (e.notDone) e.finished = e.studying = false;
+    // Okulda süre söylenmediyse: ders sayısı × ders süresi; hiç söylenmediyse 1 ders say.
+    if (e.minutes == 0 && !e.notDone && RegExp(r'\bteneffus').hasMatch(c)) {
+      e.minutes = 10;
+      e.minutesEstimated = true;
+    }
+    if (e.minutes == 0 && !e.notDone) {
+      final n = e.lessons > 0 ? e.lessons : (e.place == 'okul' && e.hasTarget && (e.studying || e.questions > 0) ? 1 : 0);
+      if (n > 0) {
+        e.lessons = n;
+        e.minutes = n * s.settings.lessonMin;
+        e.minutesEstimated = true;
+      }
+    }
     e.addDetail(cleanSpoken(orig));
 
     // Bağlam: konusuz sayı → önceki kayda; sayısız konu → önceki konusuz kayda.
@@ -521,6 +721,8 @@ DictResult parseDictation(String text, AppState s, {bool planDefault = false, Da
       prev.correct = prev.correct == 0 ? e.correct : prev.correct;
       prev.wrong = prev.wrong == 0 ? e.wrong : prev.wrong;
       prev.minutes += e.minutes;
+      prev.lessons += e.lessons;
+      prev.minutesEstimated |= e.minutesEstimated;
       if (prev.questions == 0 && prev.correct + prev.wrong > 0) prev.questions = prev.correct + prev.wrong;
       prev.finished |= e.finished;
       prev.studying |= e.studying;
@@ -709,6 +911,12 @@ int applyDictation(AppState s, DictResult r, {DateTime? at}) {
           questions: e.questions,
           correct: e.correct.clamp(0, e.questions == 0 ? e.correct : e.questions),
           wrong: e.wrong.clamp(0, e.questions == 0 ? e.wrong : e.questions),
+          place: e.place,
+          note: [
+            if (e.note.isNotEmpty) e.note,
+            if (e.lessons > 0) '${e.lessons} ders',
+            if (e.tests > 0) '${e.tests} test',
+          ].join(' • '),
         ),
       );
       n++;

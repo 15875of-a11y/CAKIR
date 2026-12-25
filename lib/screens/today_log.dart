@@ -3,9 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import '../dictation.dart';
 import '../fx/speech.dart';
 import '../models.dart';
+import '../place.dart';
 import '../theme.dart';
 import '../util.dart';
 import '../widgets/common.dart';
+import '../widgets/place_chips.dart';
 import 'day_hours.dart';
 
 /// "Bugün yaptıkların": plan dışı da olsa bugün girilen tüm çalışmalar ve toplamları.
@@ -120,6 +122,7 @@ class _LogRow extends StatelessWidget {
     const kinds = {'video': 'Video', 'vsoru': 'Videodan soru', 'kitap': 'Kitap/PDF'};
     const moodIcons = ['😫', '😕', '😐', '🙂', '🔥'];
     final parts = [
+      if (log.place.isNotEmpty) placeLabel(log.place),
       if (kinds[log.kind] != null) kinds[log.kind]!,
       if (log.questions > 0) '${log.questions} soru',
       if (log.minutes > 0) fmtMinutes(log.minutes),
@@ -184,20 +187,21 @@ Future<bool?> showFreeLogSheet(
   String? topicId,
   int minutes = 0,
   String? title,
+  String? place,
 }) => showModalBottomSheet<bool>(
   context: context,
   isScrollControlled: true,
   builder: (_) => AppScope(
     state: AppScope.read(context),
-    child: _FreeLogSheet(day: day, edit: edit, subjectId: subjectId, topicId: topicId, minutes: minutes, title: title),
+    child: _FreeLogSheet(day: day, edit: edit, subjectId: subjectId, topicId: topicId, minutes: minutes, title: title, place: place),
   ),
 );
 
 class _FreeLogSheet extends StatefulWidget {
-  const _FreeLogSheet({required this.day, this.edit, this.subjectId, this.topicId, this.minutes = 0, this.title});
+  const _FreeLogSheet({required this.day, this.edit, this.subjectId, this.topicId, this.minutes = 0, this.title, this.place});
   final DateTime day;
   final DictEntry? edit;
-  final String? subjectId, topicId, title;
+  final String? subjectId, topicId, title, place;
   final int minutes;
 
   @override
@@ -210,6 +214,7 @@ class _FreeLogSheetState extends State<_FreeLogSheet> {
   late String? topicId = e?.topicId ?? widget.topicId;
   late int q = e?.questions ?? 0, m = e?.minutes ?? widget.minutes, c = e?.correct ?? 0, w = e?.wrong ?? 0;
   late bool finished = e?.finished ?? false;
+  late String place = e?.place ?? widget.place ?? (sameDay(widget.day, today()) ? guessPlace(DateTime.now()) : '');
 
   @override
   Widget build(BuildContext context) {
@@ -235,7 +240,11 @@ class _FreeLogSheetState extends State<_FreeLogSheet> {
                 'Kaç soru, kaç doğru/yanlış? Girdiğin her şey o günün saatine ve toplamına yazılır.',
                 style: TextStyle(color: p.muted, fontSize: 13),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
+              Text('Nerede?', style: TextStyle(color: p.muted, fontWeight: FontWeight.w700, fontSize: 12.5)),
+              const SizedBox(height: 6),
+              PlaceChips(value: place, onChanged: (v) => setState(() => place = v)),
+              const SizedBox(height: 14),
               DropdownButtonFormField<String>(
                 initialValue: subjectId,
                 isExpanded: true,
@@ -282,6 +291,16 @@ class _FreeLogSheetState extends State<_FreeLogSheet> {
                   ),
                 ],
               ),
+              if (place == 'okul') ...[
+                const SizedBox(height: 6),
+                Wrap(spacing: 6, children: [
+                  for (final n in [1, 2, 3, 4])
+                    ActionChip(
+                      label: Text('$n ders'),
+                      onPressed: () => setState(() => m = n * s.settings.lessonMin),
+                    ),
+                ]),
+              ],
               const SizedBox(height: 8),
               Row(
                 children: [
@@ -326,7 +345,8 @@ class _FreeLogSheetState extends State<_FreeLogSheet> {
                             ..minutes = m
                             ..correct = c
                             ..wrong = w
-                            ..finished = finished;
+                            ..finished = finished
+                            ..place = place;
                           Navigator.pop(context, true);
                           return;
                         }
@@ -345,6 +365,7 @@ class _FreeLogSheetState extends State<_FreeLogSheet> {
                               questions: q,
                               correct: c.clamp(0, q),
                               wrong: w.clamp(0, q),
+                              place: place,
                             ),
                           );
                         }
@@ -374,17 +395,18 @@ class _FreeLogSheetState extends State<_FreeLogSheet> {
 /// Sesle anlat. [plan]: "Sesle planla" — fiilsiz cümleler plan sayılır; [day]: gün söylenmezse bu gün.
 /// Tek ekran ikisini de anlar: "yarın 2 saat kimya çalışacağım" plan, "30 soru çözdüm" kayıt olur.
 /// [done]: "Neler yaptın?" — anlattıkların kayda geçer, plandaki uyan maddelere tik atılır.
-Future<void> showDictationSheet(BuildContext context, {bool plan = false, DateTime? day, bool done = false}) => showModalBottomSheet(
+Future<void> showDictationSheet(BuildContext context, {bool plan = false, DateTime? day, bool done = false, String? place}) => showModalBottomSheet(
   context: context,
   isScrollControlled: true,
   builder: (_) => AppScope(
     state: AppScope.read(context),
-    child: _DictationSheet(plan: plan, day: day, done: done),
+    child: _DictationSheet(plan: plan, day: day, done: done, place: place),
   ),
 );
 
 class _DictationSheet extends StatefulWidget {
-  const _DictationSheet({this.plan = false, this.day, this.done = false});
+  const _DictationSheet({this.plan = false, this.day, this.done = false, this.place});
+  final String? place;
   final bool plan;
   final bool done;
   final DateTime? day;
@@ -403,7 +425,7 @@ class _DictationSheetState extends State<_DictationSheet> {
   void _parse() {
     final t = ctrl.text.trim();
     setState(
-      () => result = t.isEmpty ? null : parseDictation(t, AppScope.read(context), planDefault: widget.plan, day: widget.day),
+      () => result = t.isEmpty ? null : parseDictation(t, AppScope.read(context), planDefault: widget.plan, day: widget.day, place: widget.place),
     );
   }
 
@@ -459,7 +481,9 @@ class _DictationSheetState extends State<_DictationSheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                widget.done
+                widget.place == 'okul'
+                    ? 'Okulda ne yaptın?'
+                    : widget.done
                     ? 'Neler yaptın? Anlat'
                     : widget.plan
                     ? 'Bugün ne yapmayı planlıyorsun?'
@@ -468,7 +492,9 @@ class _DictationSheetState extends State<_DictationSheet> {
               ),
               const SizedBox(height: 4),
               Text(
-                widget.done
+                widget.place == 'okul'
+                    ? 'Hangi derste ne çözdüğünü anlat. "2 ders" dersen ${s.settings.lessonMin} dk\'lık dersten süreyi ben hesaplarım; test sayısından soruyu tahmin ederim.'
+                    : widget.done
                     ? 'Ne yaptığını, kaç soru çözdüğünü söyle. Planındaki uyan maddelere tik atarım, hepsi kayda geçer.'
                     : widget.plan
                     ? 'Rahat rahat konuş: süre, ders, konu, ne izleyeceğin, kaç soru çözeceğin. Her şeyi maddelere ayırıp not alırım.'
@@ -521,7 +547,9 @@ class _DictationSheetState extends State<_DictationSheet> {
                 maxLines: 8,
                 onChanged: (_) => _parse(),
                 decoration: InputDecoration(
-                  hintText: widget.done
+                  hintText: widget.place == 'okul'
+                      ? 'Örn: Okulda 2 ders geometri çözdüm. Din dersinde 30 paragraf, boş derste 2 test kimya. Akşam evde 1 saat fizik.'
+                      : widget.done
                       ? 'Örn: Üçgenler videosunu izledim. Paragraftan 30 soru çözdüm, 24 doğru 6 yanlış. Kimyaya vakit kalmadı, yapamadım.'
                       : widget.plan
                       ? 'Örn: 25 dakika geometri, üçgenler konusunda hocanın videosunu izleyeceğim. '
@@ -611,9 +639,10 @@ class _DictRow extends StatelessWidget {
           ]
         : [
             if (e.day != null && !sameDay(e.day!, today())) relativeDay(e.day!),
-            if (e.questions > 0) '${e.questions} soru',
+            if (e.place.isNotEmpty) placeLabel(e.place),
+            if (e.questions > 0) '${e.questionsEstimated ? '~' : ''}${e.questions} soru${e.tests > 0 ? ' (${e.tests} test)' : ''}',
             if (e.correct > 0 || e.wrong > 0) 'D ${e.correct} / Y ${e.wrong}',
-            if (e.minutes > 0) fmtMinutes(e.minutes),
+            if (e.minutes > 0) e.lessons > 0 && e.minutesEstimated ? '${e.lessons} ders ≈ ${fmtMinutes(e.minutes)}' : '${e.minutesEstimated ? '~' : ''}${fmtMinutes(e.minutes)}',
             if (e.finished) '✓ konu bitti' else if (topic != null && !e.hasNumbers) 'çalışılıyor',
             if (e.pickId != null) '☑ planına tik',
           ];

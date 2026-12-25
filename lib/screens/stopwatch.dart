@@ -10,6 +10,8 @@ import '../util.dart';
 import '../widgets/common.dart';
 import '../fx/speech.dart';
 import '../voice_fill.dart';
+import '../place.dart';
+import '../widgets/place_chips.dart';
 
 String fmtClockSec(int s) {
   final h = s ~/ 3600, m = (s % 3600) ~/ 60, x = s % 60;
@@ -383,6 +385,7 @@ class _SaveSheetState extends State<_SaveSheet> {
   Topic? topic;
   String? kazanim;
   int? mood, rating;
+  String place = guessPlace(DateTime.now());
   int measured = 0;
   bool listening = false;
   String heard = '', voiceInfo = '';
@@ -453,6 +456,7 @@ class _SaveSheetState extends State<_SaveSheet> {
         mood: mood,
         rating: rating,
         note: note.text.trim(),
+        place: place,
       ));
     }
     if (s.statusOf(topic!.id) == TopicStatus.none) s.setStatus(topic!.id, TopicStatus.studying);
@@ -489,6 +493,7 @@ class _SaveSheetState extends State<_SaveSheet> {
       if (v.wrong != null) seg.w.text = '${v.wrong}';
       if (v.mood != null) mood = v.mood;
       if (v.rating != null) rating = v.rating;
+      if (v.place != null) place = v.place!;
       note.text = text.trim();
       final f = v.filled(s);
       voiceInfo = f.isEmpty ? 'Söylediğini not alanına yazdım; alanları tanıyamadım, elle seç.' : 'Doldurdum: ${f.join(', ')}. Kontrol et.';
@@ -749,6 +754,8 @@ class _SaveSheetState extends State<_SaveSheet> {
                   label: const Text('Son bölümü ikiye ayır'),
                 ),
               ),
+              label('Nerede çalıştın?', ok: place.isNotEmpty),
+              PlaceChips(value: place, onChanged: (v) => setState(() => place = v)),
               label('Şu an kendini nasıl hissediyorsun?', need: true, ok: mood != null),
               Wrap(spacing: 8, runSpacing: 6, children: [
                 for (var i = 0; i < moods.length; i++)

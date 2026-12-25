@@ -33,6 +33,8 @@ import 'package:cakir/state.dart';
 import 'package:cakir/sync_merge.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+AppState makeTestState() => _state();
+
 AppState _state() {
   final s = AppState();
   s.curriculum = Curriculum.fromJson(jsonDecode(File('assets/curriculum.json').readAsStringSync()));
