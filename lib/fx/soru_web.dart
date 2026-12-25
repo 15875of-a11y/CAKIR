@@ -20,6 +20,15 @@ extension type _Soru(JSObject _) implements JSObject {
   external JSPromise<JSString?> load(JSString key);
   external JSPromise<JSBoolean> remove(JSString key);
   external JSPromise<JSString> keys();
+  external JSBoolean hasKey();
+  external JSBoolean setKey(JSString key);
+  external JSBoolean clearKey();
+  external JSPromise<JSString> geminiSolve(JSString prompt, JSString image);
+  external JSBoolean unlockAudio();
+  external JSPromise<JSString> videoMake(JSString scene, JSString image, JSString key);
+  external JSPromise<JSBoolean> videoHas(JSString key);
+  external JSPromise<JSBoolean> videoShow(JSString key, JSString name);
+  external JSPromise<JSBoolean> videoRemove(JSString key);
 }
 
 bool soruSupported() => _soru != null;
@@ -126,5 +135,75 @@ Future<List<String>> soruKeys() async {
     return [for (final k in jsonDecode(s) as List) '$k'];
   } catch (_) {
     return const [];
+  }
+}
+
+bool soruHasKey() {
+  try {
+    return _soru?.hasKey().toDart ?? false;
+  } catch (_) {
+    return false;
+  }
+}
+
+bool soruSetKey(String key) {
+  try {
+    return _soru?.setKey(key.toJS).toDart ?? false;
+  } catch (_) {
+    return false;
+  }
+}
+
+bool soruClearKey() {
+  try {
+    return _soru?.clearKey().toDart ?? false;
+  } catch (_) {
+    return false;
+  }
+}
+
+Future<String> soruGemini(String prompt, String imageDataUrl) async {
+  try {
+    return (await _soru!.geminiSolve(prompt.toJS, imageDataUrl.toJS).toDart).toDart;
+  } catch (e) {
+    return jsonEncode({'error': 'js', 'message': '$e'});
+  }
+}
+
+void soruUnlockAudio() {
+  try {
+    _soru?.unlockAudio();
+  } catch (_) {}
+}
+
+Future<String> soruVideoMake(String sceneJson, String imageDataUrl, String key) async {
+  try {
+    return (await _soru!.videoMake(sceneJson.toJS, imageDataUrl.toJS, key.toJS).toDart).toDart;
+  } catch (e) {
+    return jsonEncode({'ok': false, 'error': '$e'});
+  }
+}
+
+Future<bool> soruVideoHas(String key) async {
+  try {
+    return (await _soru!.videoHas(key.toJS).toDart).toDart;
+  } catch (_) {
+    return false;
+  }
+}
+
+Future<bool> soruVideoShow(String key, String name) async {
+  try {
+    return (await _soru!.videoShow(key.toJS, name.toJS).toDart).toDart;
+  } catch (_) {
+    return false;
+  }
+}
+
+Future<bool> soruVideoRemove(String key) async {
+  try {
+    return (await _soru!.videoRemove(key.toJS).toDart).toDart;
+  } catch (_) {
+    return false;
   }
 }

@@ -1,0 +1,22 @@
+```json
+{
+  "konu": "TYT Geometri • Dörtgenler",
+  "merak": {"yazi": "Köşegenler dik olunca kenarlar arasında gizli bir bağ var mı?", "ses": "Köşegenleri dik bir dörtgende, kenarlar arasında gizli bir ilişki saklı. Gel, birlikte bulalım."},
+  "sekil": {
+    "noktalar": {"A": [0, 3], "B": [-3, 0], "C": [0, -4], "D": [2.5, 0], "O": [0, 0]},
+    "kenarlar": [["A","B"], ["B","C"], ["C","D"], ["D","A"], ["A","C"], ["B","D"]],
+    "uzunluklar": [{"kenar": ["A","B"], "yazi": "5"}, {"kenar": ["C","D"], "yazi": "6"}, {"kenar": ["B","C"], "yazi": "7"}, {"kenar": ["D","A"], "yazi": "?"}],
+    "dik_acilar": [["A","O","D"]],
+    "ses": "Önce dörtgeni ve dik kesişen köşegenleri çizelim."
+  },
+  "adimlar": [
+    {"ses": "Bizden ade kare isteniyor. Köşegenler O noktasında dik kesişiyor.", "yazi": "[AC] ⊥ [BD],  |AD|² = ?", "vurgula": [["A","C"], ["B","D"]], "noktalar": ["O"], "renk": "mavi"},
+    {"ses": "Köşegenler dik olunca, karşılıklı kenarların kareleri toplamı birbirine eşit olur.", "yazi": "|AB|² + |CD|² = |BC|² + |AD|²", "vurgula": [["A","B"], ["C","D"]], "renk": "kirmizi"},
+    {"ses": "Neden mi? Her kenar, O noktasındaki dik üçgenlerin hipotenüsü. Pisagor ile açınca iki taraf da aynı dört karenin toplamı oluyor.", "yazi": "Her iki taraf = OA² + OB² + OC² + OD²", "vurgula": [["B","C"], ["D","A"]], "renk": "mavi"},
+    {"ses": "Şimdi değerleri yerine yazalım. Beş kare artı altı kare, yedi kare artı ade kare.", "yazi": "25 + 36 = 49 + |AD|²", "vurgula": [], "renk": "kirmizi"},
+    {"ses": "Altmış birden kırk dokuzu çıkarırsak, ade kare on iki olur.", "yazi": "|AD|² = 61 − 49 = 12", "vurgula": [["D","A"]], "renk": "kirmizi"}
+  ],
+  "cevap": {"harf": "B", "deger": "12"},
+  "kural": {"yazi": "Köşegenleri dik dörtgende karşılıklı kenarların kareleri toplamı eşittir.", "ses": "Köşegenleri dik dörtgende, karşılıklı kenarların kareleri toplamı eşittir."}
+}
+```

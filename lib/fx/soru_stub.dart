@@ -16,3 +16,13 @@ Future<bool> soruSave(String key, String json) async => false;
 Future<String?> soruLoad(String key) async => null;
 Future<bool> soruRemove(String key) async => false;
 Future<List<String>> soruKeys() async => const [];
+
+bool soruHasKey() => false;
+bool soruSetKey(String key) => false;
+bool soruClearKey() => false;
+Future<String> soruGemini(String prompt, String imageDataUrl) async => '{"error":"web"}';
+void soruUnlockAudio() {}
+Future<String> soruVideoMake(String sceneJson, String imageDataUrl, String key) async => '{"ok":false,"error":"web"}';
+Future<bool> soruVideoHas(String key) async => false;
+Future<bool> soruVideoShow(String key, String name) async => false;
+Future<bool> soruVideoRemove(String key) async => false;

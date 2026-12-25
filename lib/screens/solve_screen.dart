@@ -29,8 +29,9 @@ class SolveItem {
 }
 
 class SolveSet {
-  SolveSet({required this.id, required this.name, required this.created, required this.items, this.pages = 1, Map<int, String>? raw})
-      : raw = raw ?? {};
+  SolveSet({required this.id, required this.name, required this.created, required this.items, this.pages = 1, Map<int, String>? raw, Map<int, String>? vraw})
+      : raw = raw ?? {},
+        vraw = vraw ?? {};
   final String id;
   String name;
   final DateTime created;
@@ -39,6 +40,20 @@ class SolveSet {
 
   /// Soru numarası (1'den) → o sorunun çözüm metni.
   final Map<int, String> raw;
+
+  /// Soru numarası → Gemini'nin video senaryosu (JSON metni).
+  final Map<int, String> vraw;
+
+  String videoKey(int n) => 'vid:$id:$n';
+
+  /// Sorular yeniden bölünür/silinirse eski çözümler ve videolar geçersiz olur.
+  Future<void> forgetSolutions(int oldCount) async {
+    raw.clear();
+    vraw.clear();
+    for (var n = 1; n <= oldCount; n++) {
+      await soruVideoRemove(videoKey(n));
+    }
+  }
 
   Solution? solutionOf(int n) {
     final t = raw[n];
@@ -56,6 +71,7 @@ class SolveSet {
         pages: (j['pages'] ?? 1) as int,
         items: [for (final x in j['items'] as List) SolveItem.fromJson(x as Map<String, dynamic>)],
         raw: {for (final e in ((j['raw'] ?? const {}) as Map).entries) int.parse(e.key as String): e.value as String},
+        vraw: {for (final e in ((j['vraw'] ?? const {}) as Map).entries) int.parse(e.key as String): e.value as String},
       );
 
   Map<String, dynamic> toJson() => {
@@ -65,6 +81,7 @@ class SolveSet {
         'pages': pages,
         'items': [for (final x in items) x.toJson()],
         'raw': {for (final e in raw.entries) '${e.key}': e.value},
+        if (vraw.isNotEmpty) 'vraw': {for (final e in vraw.entries) '${e.key}': e.value},
       };
 
   Future<bool> save() => soruSave('set:$id', jsonEncode(toJson()));
@@ -103,6 +120,212 @@ int applySolutions(SolveSet set, String text, {int? only}) {
     n++;
   }
   return n;
+}
+
+// ---------------------------------------------------------------------------
+// Video çözüm akışı
+// ---------------------------------------------------------------------------
+
+/// Dokunulduğu anda çağır (iPhone'da sesi ancak dokunma açar), sonra [makeVideoFlow].
+void videoTap(BuildContext context, SolveSet set, int index, {VoidCallback? onDone}) {
+  soruUnlockAudio();
+  makeVideoFlow(context, set, index).then((_) => onDone?.call());
+}
+
+Future<void> makeVideoFlow(BuildContext context, SolveSet set, int index, {bool remake = false}) async {
+  if (!soruSupported()) {
+    toast(context, 'Video çözüm tarayıcıda çalışır (Safari / Chrome).');
+    return;
+  }
+  final n = index + 1;
+  final vkey = set.videoKey(n);
+  if (!remake && await soruVideoHas(vkey)) {
+    await soruVideoShow(vkey, 'soru-$n');
+    return;
+  }
+  if (!context.mounted) return;
+  var text = remake ? null : set.vraw[n];
+  if (text != null && parseVideoScript(text) == null) text = null;
+  if (text == null) {
+    if (!soruHasKey()) {
+      final how = await showGeminiKeySheet(context);
+      if (how == null || !context.mounted) return;
+      if (how == 'paste') {
+        text = await _pasteScriptSheet(context, set, index);
+        if (text == null || !context.mounted) return;
+      }
+    }
+    if (text == null) {
+      final res = await _busy(context, 'Gemini soruyu çözüyor…', soruGemini(videoPrompt(), set.items[index].url));
+      if (!context.mounted) return;
+      final j = jsonDecode(res) as Map<String, dynamic>;
+      if (j['error'] != null) {
+        final e = j['error'];
+        final msg = switch (e) {
+          'badkey' => 'Gemini anahtarı geçersiz görünüyor. Anahtarı yeniden gir.',
+          'quota' => 'Gemini\'nin ücretsiz kotası doldu. Biraz sonra tekrar dene.',
+          'net' => 'İnternet bağlantısı yok gibi. Tekrar dene.',
+          'empty' => 'Gemini cevap vermedi. Görsel net mi? Tekrar dene.',
+          _ => 'Gemini hatası (${j['status'] ?? e}). ${j['message'] ?? ''}',
+        };
+        if (e == 'badkey') soruClearKey();
+        toast(context, msg);
+        return;
+      }
+      text = j['text'] as String;
+    }
+  }
+  final script = parseVideoScript(text);
+  if (script == null) {
+    toast(context, 'Çözümü video senaryosuna çeviremedim. Bir kez daha dene.');
+    return;
+  }
+  set.vraw[n] = text;
+  await set.save();
+  final r = jsonDecode(await soruVideoMake(jsonEncode(script.toScene(n)), set.items[index].url, vkey)) as Map<String, dynamic>;
+  if (!context.mounted) return;
+  if (r['ok'] != true) {
+    toast(context, 'Video yapılamadı: ${r['error']}');
+    return;
+  }
+  await soruVideoShow(vkey, 'soru-$n');
+}
+
+Future<T> _busy<T>(BuildContext context, String text, Future<T> job) async {
+  var open = true;
+  showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (c) => PopScope(
+      canPop: false,
+      child: AlertDialog(
+        content: Row(children: [
+          const SizedBox(width: 26, height: 26, child: CircularProgressIndicator(strokeWidth: 3)),
+          const SizedBox(width: 16),
+          Expanded(child: Text(text)),
+        ]),
+      ),
+    ),
+  ).then((_) => open = false);
+  try {
+    return await job;
+  } finally {
+    if (open && context.mounted) Navigator.of(context, rootNavigator: true).pop();
+  }
+}
+
+/// Gemini anahtarı: yalnızca bu cihazın tarayıcısında saklanır. Dönüş: 'key', 'paste' ya da null.
+Future<String?> showGeminiKeySheet(BuildContext context) {
+  final ctrl = TextEditingController();
+  return showModalBottomSheet<String>(
+    context: context,
+    isScrollControlled: true,
+    builder: (c) {
+      final p = Palette.of(c);
+      return Padding(
+        padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(c).bottom),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text('Video çözüm için Gemini', style: Theme.of(c).textTheme.headlineSmall),
+          const SizedBox(height: 6),
+          Text(
+            'Soruyu Gemini çözer, ÇAKIR videoya çevirir. Bunun için ücretsiz bir Gemini anahtarı gerekiyor:\n'
+            '1) "Ücretsiz anahtar al"a dokun, Google hesabınla gir.\n'
+            '2) "Create API key" de, çıkan anahtarı kopyala.\n'
+            '3) Buraya yapıştır.',
+            style: TextStyle(color: p.muted, fontSize: 13, height: 1.45),
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: () => launchUrl(Uri.parse('https://aistudio.google.com/apikey'), mode: LaunchMode.externalApplication),
+            icon: const Icon(Icons.open_in_new_rounded, size: 18),
+            label: const Text('Ücretsiz anahtar al'),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: ctrl,
+            obscureText: true,
+            autocorrect: false,
+            enableSuggestions: false,
+            decoration: const InputDecoration(hintText: 'Gemini API anahtarı (AIza…)', prefixIcon: Icon(Icons.key_rounded)),
+          ),
+          const SizedBox(height: 6),
+          Text('🔒 Anahtar yalnızca bu cihazda saklanır; buluta ya da başka bir yere gönderilmez. Kimseyle paylaşma.',
+              style: TextStyle(color: p.faint, fontSize: 12)),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            onPressed: () {
+              final k = ctrl.text.trim();
+              if (k.length < 20) {
+                toast(c, 'Anahtar çok kısa görünüyor');
+                return;
+              }
+              soruSetKey(k);
+              Navigator.pop(c, 'key');
+            },
+            icon: const Icon(Icons.check_rounded),
+            label: const Text('Kaydet ve videoyu yap'),
+          ),
+          TextButton(onPressed: () => Navigator.pop(c, 'paste'), child: const Text('Anahtarsız: Gemini sitesinden kopyala-yapıştır')),
+        ]),
+      );
+    },
+  );
+}
+
+Future<String?> _pasteScriptSheet(BuildContext context, SolveSet set, int index) {
+  final ctrl = TextEditingController();
+  final n = index + 1;
+  return showModalBottomSheet<String>(
+    context: context,
+    isScrollControlled: true,
+    builder: (c) {
+      final p = Palette.of(c);
+      return Padding(
+        padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(c).bottom),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text('$n. soru için video senaryosu', style: Theme.of(c).textTheme.headlineSmall),
+          const SizedBox(height: 6),
+          Text('1) Görseli kaydet  2) İstemi kopyala  3) Gemini\'de görseli ekleyip istemi yapıştır  4) Gelen cevabın tamamını buraya yapıştır.',
+              style: TextStyle(color: p.muted, fontSize: 13, height: 1.4)),
+          const SizedBox(height: 10),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            OutlinedButton.icon(
+              onPressed: () => fileDownload(set.items[index].bytes, 'soru-$n.jpg'),
+              icon: const Icon(Icons.download_rounded, size: 18),
+              label: const Text('Görseli kaydet'),
+            ),
+            OutlinedButton.icon(
+              onPressed: () async {
+                await Clipboard.setData(ClipboardData(text: videoPrompt(forPaste: true)));
+                if (c.mounted) toast(c, 'İstem kopyalandı');
+              },
+              icon: const Icon(Icons.copy_rounded, size: 18),
+              label: const Text('İstemi kopyala'),
+            ),
+            OutlinedButton.icon(
+              onPressed: () => launchUrl(Uri.parse('https://gemini.google.com/app'), mode: LaunchMode.externalApplication),
+              icon: const Icon(Icons.open_in_new_rounded, size: 18),
+              label: const Text('Gemini\'yi aç'),
+            ),
+          ]),
+          const SizedBox(height: 10),
+          TextField(controller: ctrl, minLines: 5, maxLines: 12, decoration: const InputDecoration(hintText: '{ "konu": …, "adimlar": [ … ] }')),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            onPressed: () {
+              if (parseVideoScript(ctrl.text) == null) {
+                toast(c, 'Bu metinde video senaryosu bulamadım. Gemini\'nin cevabının tamamını yapıştır.');
+                return;
+              }
+              Navigator.pop(c, ctrl.text);
+            },
+            icon: const Icon(Icons.movie_creation_rounded),
+            label: const Text('Videoyu yap'),
+          ),
+        ]),
+      );
+    },
+  );
 }
 
 const _cream = Color(0xFFECE7DC);
@@ -250,6 +473,8 @@ class _SolveScreenState extends State<SolveScreen> {
                     ]),
                   ]),
                 ),
+                const SizedBox(height: 10),
+                _KeyRow(onChanged: () => setState(() {})),
                 const SizedBox(height: 14),
                 Panel(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -257,8 +482,8 @@ class _SolveScreenState extends State<SolveScreen> {
                     const SizedBox(height: 10),
                     for (final (i, t, d) in [
                       (1, 'Yükle', 'Sorular tek tek kesilir, numaralanır, kaç soru olduğu yazılır.'),
-                      (2, 'Çözümü al (ücretsiz)', 'Hazır istemi kopyala, dosyayla birlikte Gemini\'ye ver, cevabı buraya yapıştır.'),
-                      (3, 'Dinle', 'Her soru sakin bir sesle, adım adım anlatılır. Ses tamamen cihazında üretilir.'),
+                      (2, 'Video çözüm', 'Soruya dokun, "Video çözüm"e bas: Gemini çözer, ÇAKIR şekli çizip sakin bir sesle anlatan MP4 video yapar.'),
+                      (3, 'İzle, kaydet', 'Videoyu izle; "Kaydet / Paylaş" ile Fotoğraflar\'a kaydet. Ses tamamen cihazında üretilir.'),
                     ])
                       Padding(
                         padding: const EdgeInsets.only(bottom: 10),
@@ -312,6 +537,7 @@ class _SolveScreenState extends State<SolveScreen> {
                             tooltip: 'Sil',
                             icon: Icon(Icons.delete_outline_rounded, color: p.faint),
                             onPressed: () async {
+                              await s.forgetSolutions(s.items.length);
                               await soruRemove('set:${s.id}');
                               _reload();
                             },
@@ -361,6 +587,17 @@ class _SolveSetScreenState extends State<SolveSetScreen> {
   double sens = 0.5;
   bool splitting = false;
 
+  @override
+  void initState() {
+    super.initState();
+    // Tek soruluk fotoğrafta ızgarayı atla, doğrudan soruyu aç
+    if (widget.bytes != null && set.items.length == 1) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _open(0);
+      });
+    }
+  }
+
   Future<void> _resplit(double v) async {
     if (widget.bytes == null) return;
     setState(() => splitting = true);
@@ -371,11 +608,11 @@ class _SolveSetScreenState extends State<SolveSetScreen> {
     final j = jsonDecode(res) as Map<String, dynamic>;
     final items = [for (final x in j['items'] as List) SolveItem.fromJson(x as Map<String, dynamic>)];
     if (items.isEmpty) return;
+    await set.forgetSolutions(set.items.length);
     setState(() {
       set.items
         ..clear()
         ..addAll(items);
-      set.raw.clear();
     });
     await set.save();
   }
@@ -508,10 +745,8 @@ class _SolveSetScreenState extends State<SolveSetScreen> {
                     ),
                   );
                   if (del == true) {
-                    setState(() {
-                      set.items.removeAt(i);
-                      set.raw.clear();
-                    });
+                    await set.forgetSolutions(set.items.length);
+                    setState(() => set.items.removeAt(i));
                     await set.save();
                   }
                 },
@@ -582,6 +817,12 @@ class _QuestionPlayerState extends State<QuestionPlayer> {
   Timer? poll;
   double prog = 0;
   int gen = 0; // soru/hız değişince eski üretimler atılır
+  bool hasVideo = false;
+
+  Future<void> _checkVideo() async {
+    final v = await soruVideoHas(widget.set.videoKey(number));
+    if (mounted) setState(() => hasVideo = v);
+  }
 
   int get number => index + 1;
 
@@ -601,6 +842,8 @@ class _QuestionPlayerState extends State<QuestionPlayer> {
     sol = widget.set.solutionOf(number);
     lines = sol == null || !sol!.ok ? [] : narration(sol!, number);
     cur = -1;
+    hasVideo = false;
+    _checkVideo();
   }
 
   @override
@@ -775,6 +1018,7 @@ class _QuestionPlayerState extends State<QuestionPlayer> {
                   ),
                 ),
               ),
+              _videoBar(),
               Flexible(
                 flex: 4,
                 child: s == null || !s.ok
@@ -792,12 +1036,41 @@ class _QuestionPlayerState extends State<QuestionPlayer> {
     );
   }
 
+  Widget _videoBar() => Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+        child: Row(children: [
+          Expanded(
+            child: FilledButton.icon(
+              style: FilledButton.styleFrom(backgroundColor: _bordo, foregroundColor: Colors.white, minimumSize: const Size(0, 50), textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+              onPressed: () {
+                _stop();
+                videoTap(context, widget.set, index, onDone: _checkVideo);
+              },
+              icon: Icon(hasVideo ? Icons.play_circle_fill_rounded : Icons.movie_creation_rounded),
+              label: Text(hasVideo ? 'Video çözümü izle' : 'Video çözüm oluştur'),
+            ),
+          ),
+          if (hasVideo) ...[
+            const SizedBox(width: 8),
+            IconButton.outlined(
+              tooltip: 'Videoyu yeniden yap',
+              onPressed: () {
+                _stop();
+                soruUnlockAudio();
+                makeVideoFlow(context, widget.set, index, remake: true).then((_) => _checkVideo());
+              },
+              icon: const Icon(Icons.refresh_rounded, color: _bordo),
+            ),
+          ],
+        ]),
+      );
+
   Widget _noSolution() => Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20),
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          const Text('Bu sorunun çözümü henüz yok', style: TextStyle(color: _ink, fontWeight: FontWeight.w800, fontSize: 18)),
+          const Text('Videoyla çözmek için yukarıdaki butona bas', textAlign: TextAlign.center, style: TextStyle(color: _ink, fontWeight: FontWeight.w800, fontSize: 17)),
           const SizedBox(height: 6),
-          const Text('Görseli kaydet, istemle birlikte Gemini\'ye ver, gelen cevabı yapıştır.',
+          const Text('Video istemiyorsan sadece sesli adımlar için: görseli kaydet, istemle Gemini\'ye ver, cevabı yapıştır.',
               textAlign: TextAlign.center, style: TextStyle(color: _greyInk, fontSize: 13)),
           const SizedBox(height: 12),
           Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center, children: [
@@ -890,6 +1163,50 @@ class _QuestionPlayerState extends State<QuestionPlayer> {
           const Spacer(),
           const SizedBox(width: 80),
         ]),
+      ]),
+    );
+  }
+}
+
+
+/// Gemini anahtarı durumu (yalnızca bu cihazda).
+class _KeyRow extends StatelessWidget {
+  const _KeyRow({required this.onChanged});
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    final has = soruHasKey();
+    return Panel(
+      padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
+      child: Row(children: [
+        Icon(has ? Icons.verified_rounded : Icons.key_rounded, color: has ? p.success : p.muted, size: 22),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(has ? 'Gemini bağlı' : 'Gemini anahtarı yok', style: const TextStyle(fontWeight: FontWeight.w700)),
+            Text(has ? 'Video çözümler tek dokunuşla hazırlanır. Anahtar yalnızca bu cihazda.' : 'Video çözüm için ücretsiz anahtar ekle (1 dakika).',
+                style: TextStyle(color: p.muted, fontSize: 12.5)),
+          ]),
+        ),
+        if (has)
+          TextButton(
+            onPressed: () {
+              soruClearKey();
+              onChanged();
+              toast(context, 'Anahtar bu cihazdan silindi');
+            },
+            child: const Text('Kaldır'),
+          )
+        else
+          FilledButton.tonal(
+            onPressed: () async {
+              final r = await showGeminiKeySheet(context);
+              if (r != null) onChanged();
+            },
+            child: const Text('Ekle'),
+          ),
       ]),
     );
   }

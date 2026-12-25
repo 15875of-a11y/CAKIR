@@ -3,6 +3,7 @@
 // 2) Çözüm adımlarını EMA Lightning (Apache 2.0, çevrimdışı Türkçe ses) ile sakin tempoda seslendirir.
 // 3) Soru setlerini bu cihazda (IndexedDB) saklar.
 import { EMA, wavBlob, RATE } from "./tts.js";
+import { makeVideo, previewFrames } from "./video.js";
 
 const PDFJS = new URL("./pdfjs/", import.meta.url).href; // yerel kopya: pdfjs-dist 6.5.438 (Apache 2.0)
 const MODELS = "https://huggingface.co/ozcancelik/ema-lightning-onnx/resolve/main/";
@@ -283,17 +284,29 @@ function prepare() {
 }
 
 // Cümle cümle üretir, aralarına düşünme payı koyar. speed < 1: daha yavaş.
-async function synth(text, speed = 0.86) {
+async function synthPCM(text, speed = 0.86, lead = 0.2) {
   if (!(await prepare())) throw new Error("ses motoru yüklenemedi");
-  const parts = text.split(/(?<=[.!?…:])\s+/).map((s) => s.trim()).filter(Boolean);
-  const chunks = [new Float32Array(Math.round(0.2 * RATE))]; // ilk hece kesilmesin
+  // "8. soru" gibi sıra sayılarında durma: rakamdan sonraki nokta cümle sonu değildir
+  const parts = String(text).split(/(?<=[^\d\s][.!?…:]|[!?…:])\s+/).map((s) => s.trim()).filter(Boolean);
+  const chunks = [new Float32Array(Math.round(lead * RATE))]; // ilk hece kesilmesin
   for (const p of parts) {
     for await (const a of tts.stream(p, { speed, seed: 7 })) chunks.push(a);
     const end = p[p.length - 1];
     const pause = end === "?" ? 1.0 : end === ":" ? 0.45 : 0.65;
     chunks.push(new Float32Array(Math.round(pause * RATE)));
   }
-  return URL.createObjectURL(wavBlob(chunks));
+  // son cümlenin arkasındaki boşluğu video zaman çizelgesi kendi ekler
+  chunks.pop();
+  const n = chunks.reduce((a, c) => a + c.length, 0);
+  const out = new Float32Array(n);
+  let o = 0;
+  for (const c of chunks) { out.set(c, o); o += c.length; }
+  return out;
+}
+
+async function synth(text, speed = 0.86) {
+  const pcm = await synthPCM(text, speed);
+  return URL.createObjectURL(wavBlob([pcm, new Float32Array(Math.round(0.65 * RATE))]));
 }
 
 let audio = null, resolveEnd = null;
@@ -318,20 +331,197 @@ function resume() { if (audio) audio.play(); }
 
 function db() {
   return new Promise((res, rej) => {
-    const r = indexedDB.open("cakir-soru", 1);
-    r.onupgradeneeded = () => r.result.createObjectStore("sets");
+    const r = indexedDB.open("cakir-soru", 2);
+    r.onupgradeneeded = () => {
+      for (const n of ["sets", "videos"]) if (!r.result.objectStoreNames.contains(n)) r.result.createObjectStore(n);
+    };
     r.onsuccess = () => res(r.result);
     r.onerror = () => rej(r.error);
   });
 }
-async function tx(mode, fn) {
+async function tx(mode, fn, store = "sets") {
   const d = await db();
   return new Promise((res, rej) => {
-    const t = d.transaction("sets", mode);
-    const st = t.objectStore("sets");
+    const t = d.transaction(store, mode);
+    const st = t.objectStore(store);
     const req = fn(st);
     t.oncomplete = () => res(req ? req.result : true);
     t.onerror = () => rej(t.error);
+  });
+}
+
+// ---------------------------------------------------------------- Gemini (kullanıcının kendi anahtarı)
+// Anahtar yalnızca bu tarayıcıda (localStorage) durur; buluta, koda, hiçbir yere gitmez.
+const KEY = "cakir-gemini-key", MODEL = "cakir-gemini-model";
+const API = "https://generativelanguage.googleapis.com/v1beta/";
+
+async function pickModel(key) {
+  const cached = localStorage.getItem(MODEL);
+  if (cached) return cached;
+  let best = "gemini-2.5-flash", bestV = 0;
+  try {
+    const r = await fetch(API + "models?pageSize=200", { headers: { "x-goog-api-key": key } });
+    if (r.ok) {
+      for (const m of (await r.json()).models || []) {
+        const name = (m.name || "").replace("models/", "");
+        if (!(m.supportedGenerationMethods || []).includes("generateContent")) continue;
+        const mm = /^gemini-(\d+(?:\.\d+)?)-flash$/.exec(name); // kararlı "flash" sürümleri
+        if (mm && +mm[1] > bestV) { bestV = +mm[1]; best = name; }
+      }
+    }
+  } catch {}
+  localStorage.setItem(MODEL, best);
+  return best;
+}
+
+async function geminiSolve(prompt, imageDataUrl) {
+  const key = localStorage.getItem(KEY);
+  if (!key) return JSON.stringify({ error: "nokey" });
+  const model = await pickModel(key);
+  const [head, data] = imageDataUrl.split(",");
+  const mime = (/data:([^;]+)/.exec(head) || [])[1] || "image/jpeg";
+  const body = {
+    contents: [{ role: "user", parts: [{ text: prompt }, { inline_data: { mime_type: mime, data } }] }],
+    generationConfig: { temperature: 0.3, responseMimeType: "application/json" },
+  };
+  let r;
+  try {
+    r = await fetch(API + `models/${model}:generateContent`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-goog-api-key": key },
+      body: JSON.stringify(body),
+    });
+  } catch (e) {
+    return JSON.stringify({ error: "net" });
+  }
+  if (!r.ok) {
+    let msg = "";
+    try { msg = (await r.json()).error?.message || ""; } catch {}
+    if (r.status === 404) localStorage.removeItem(MODEL);
+    const kind = r.status === 400 && /key/i.test(msg) ? "badkey" : r.status === 403 ? "badkey" : r.status === 429 ? "quota" : "http";
+    return JSON.stringify({ error: kind, status: r.status, message: msg.slice(0, 300) });
+  }
+  const j = await r.json();
+  const text = (j.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("");
+  if (!text) return JSON.stringify({ error: "empty", message: j.promptFeedback?.blockReason || "" });
+  return JSON.stringify({ text, model });
+}
+
+// ---------------------------------------------------------------- video
+
+let actx = null;
+// Dokunma anında çağrılır: iPhone'da ses bağlamı ancak kullanıcı dokununca açılır.
+function unlockAudio() {
+  try {
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: RATE });
+    if (actx.state !== "running") actx.resume();
+  } catch {}
+  return true;
+}
+
+let vstate = { stage: "idle", p: 0, error: "" };
+let overlay = null;
+
+function makeOverlay() {
+  const o = document.createElement("div");
+  o.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(10,12,18,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:-apple-system,Segoe UI,Roboto,sans-serif;color:#fff;padding:16px;box-sizing:border-box";
+  document.body.appendChild(o);
+  return o;
+}
+
+async function videoMake(sceneJson, imageDataUrl, key, speed = 0.86) {
+  const scene = JSON.parse(sceneJson);
+  vstate = { stage: "ses", p: 0, error: "" };
+  unlockAudio();
+  const o = makeOverlay();
+  overlay = o;
+  const title = document.createElement("div");
+  title.style.cssText = "font-weight:800;font-size:18px";
+  title.textContent = "Video çözüm hazırlanıyor…";
+  const canvas = document.createElement("canvas");
+  canvas.style.cssText = "width:min(92vw,1000px);aspect-ratio:16/9;border-radius:14px;background:#ece7dc;box-shadow:0 10px 40px rgba(0,0,0,.4)";
+  const bar = document.createElement("div");
+  bar.style.cssText = "width:min(92vw,1000px);height:6px;border-radius:3px;background:rgba(255,255,255,.15);overflow:hidden";
+  const fill = document.createElement("div");
+  fill.style.cssText = "height:100%;width:0;background:#c98b7f;transition:width .2s";
+  bar.appendChild(fill);
+  const info = document.createElement("div");
+  info.style.cssText = "font-size:13px;opacity:.75;text-align:center;max-width:560px";
+  info.textContent = "Ses hazırlanıyor. Bu ekranı kapatma.";
+  o.append(title, canvas, bar, info);
+  const labels = { ses: "Anlatım seslendiriliyor", video: "Animasyon çiziliyor", kayit: "Video kaydediliyor (gerçek zamanlı)" };
+  try {
+    const { blob, seconds } = await makeVideo(scene, imageDataUrl, (t) => synthPCM(t, speed), {
+      actx,
+      canvas,
+      onProgress: (stage, p) => {
+        vstate = { stage, p, error: "" };
+        const total = stage === "ses" ? p * 0.3 : 0.3 + p * 0.7;
+        fill.style.width = `${Math.round(total * 100)}%`;
+        if (labels[stage]) info.textContent = `${labels[stage]}… %${Math.round(p * 100)}. Bu ekranı kapatma.`;
+      },
+    });
+    await tx("readwrite", (s) => s.put({ blob, seconds, type: blob.type, made: Date.now() }, key), "videos");
+    vstate = { stage: "bitti", p: 1, error: "" };
+    o.remove();
+    overlay = null;
+    return JSON.stringify({ ok: true, seconds, type: blob.type, size: blob.size });
+  } catch (e) {
+    console.error(e);
+    vstate = { stage: "hata", p: 0, error: String(e && e.message || e) };
+    o.remove();
+    overlay = null;
+    return JSON.stringify({ ok: false, error: vstate.error });
+  }
+}
+
+async function videoHas(key) {
+  const v = await tx("readonly", (s) => s.get(key), "videos");
+  return !!v;
+}
+
+async function videoShow(key, name) {
+  const v = await tx("readonly", (s) => s.get(key), "videos");
+  if (!v) return false;
+  const url = URL.createObjectURL(v.blob);
+  const o = makeOverlay();
+  const video = document.createElement("video");
+  video.src = url;
+  video.controls = true;
+  video.playsInline = true;
+  video.autoplay = true;
+  video.style.cssText = "width:min(94vw,1100px);max-height:78vh;border-radius:14px;background:#ece7dc";
+  const row = document.createElement("div");
+  row.style.cssText = "display:flex;gap:10px;flex-wrap:wrap;justify-content:center";
+  const btn = (txt, bg) => {
+    const b = document.createElement("button");
+    b.textContent = txt;
+    b.style.cssText = `border:0;border-radius:12px;padding:12px 18px;font-weight:700;font-size:15px;color:#fff;background:${bg};cursor:pointer`;
+    row.appendChild(b);
+    return b;
+  };
+  const ext = v.type.includes("mp4") ? "mp4" : "webm";
+  const fname = `${name || "cozum"}.${ext}`;
+  const save = btn("Kaydet / Paylaş", "#8a4e44");
+  const close = btn("Kapat", "#3a3634");
+  const meta = document.createElement("div");
+  meta.style.cssText = "font-size:12px;opacity:.6";
+  meta.textContent = `${Math.round(v.seconds)} sn • ${(v.blob.size / 1048576).toFixed(1)} MB • ${ext.toUpperCase()}`;
+  o.append(video, row, meta);
+  save.onclick = async () => {
+    const file = new File([v.blob], fname, { type: v.type });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: "Video çözüm" }); return; } catch (e) { if (e && e.name === "AbortError") return; }
+    }
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fname;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  };
+  return new Promise((res) => {
+    close.onclick = () => { video.pause(); o.remove(); URL.revokeObjectURL(url); res(true); };
   });
 }
 
@@ -350,4 +540,17 @@ window.cakirSoru = {
   load: (key) => tx("readonly", (s) => s.get(key)).then((v) => v ?? null),
   remove: (key) => tx("readwrite", (s) => s.delete(key)).then(() => true),
   keys: () => tx("readonly", (s) => s.getAllKeys()).then((k) => JSON.stringify(k)),
+  hasKey: () => !!localStorage.getItem(KEY),
+  setKey: (k) => { localStorage.setItem(KEY, String(k).trim()); localStorage.removeItem(MODEL); return true; },
+  clearKey: () => { localStorage.removeItem(KEY); localStorage.removeItem(MODEL); return true; },
+  geminiSolve,
+  unlockAudio,
+  videoMake,
+  videoHas,
+  videoShow,
+  videoRemove: (key) => tx("readwrite", (s) => s.delete(key), "videos").then(() => true),
+  videoState: () => JSON.stringify(vstate),
+  // test için
+  _preview: (sceneJson, img, times) => previewFrames(JSON.parse(sceneJson), img, null, times, document.createElement("canvas")).then((r) => JSON.stringify(r)),
+  _pcm: (t) => synthPCM(t),
 };

@@ -1048,8 +1048,8 @@ String cleanSpoken(String text) {
   t = t.replaceAll(_fillerRe, ' ');
   t = t.replaceAllMapped(RegExp(r'\p{L}+', unicode: true), (m) => _imperative(m[0]!));
   t = t
-      .replaceAll(RegExp(r'\s+([,.;:!?])'), r'$1')
-      .replaceAll(RegExp(r'([,;:])\1+'), r'$1')
+      .replaceAllMapped(RegExp(r'\s+([,.;:!?])'), (m) => m[1]!)
+      .replaceAllMapped(RegExp(r'([,;:])\1+'), (m) => m[1]!)
       .replaceAll(RegExp(r'\s+'), ' ')
       .trim()
       .replaceAll(RegExp(r'^[\s,.;:!?\-–]+|[\s,;:\-–]+$'), '')
