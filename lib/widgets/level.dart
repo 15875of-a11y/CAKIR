@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models.dart';
+import '../screens/topic_quiz.dart';
 import '../theme.dart';
 import 'common.dart';
 
@@ -120,10 +121,12 @@ class _KnowPanelState extends State<KnowPanel> {
           ),
           const SizedBox(height: 2),
           Text(
-            pr?.level != null
-                ? 'Seviyen: ${levelNames[pr!.level!]}'
-                : 'Kitabı bitirmesen de sayılır. Seviyeni seç, ya da 10 soruluk testle ölç.',
-            style: TextStyle(color: p.muted, fontSize: 12.5),
+            quizSummary(s, t).isNotEmpty
+                ? 'Seviyen: ${levelNames[pr!.level ?? 0]} • ${quizSummary(s, t)}'
+                : pr?.level != null
+                    ? 'Seviyen: ${levelNames[pr!.level!]} (kendin seçtin). Testle ölçünce yüzden çözdüklerine göre ayarlanır.'
+                    : 'İşaretlemen gerekmiyor: testi çöz, yapabildiklerine göre yüzden ve seviyen kendiliğinden ayarlansın.',
+            style: TextStyle(color: p.muted, fontSize: 12.5, height: 1.35),
           ),
           if (s.examHit(t.id).penalty >= 0.01 && s.baseMasteryOf(t) > 0)
             Padding(
@@ -136,6 +139,13 @@ class _KnowPanelState extends State<KnowPanel> {
               ),
             ),
           const SizedBox(height: 10),
+          FilledButton.icon(
+            style: FilledButton.styleFrom(backgroundColor: t.subject.color, foregroundColor: Colors.white, minimumSize: const Size(0, 46)),
+            onPressed: () => openTopicQuiz(context, t),
+            icon: const Icon(Icons.quiz_rounded),
+            label: Text(pr != null && pr.qz.isNotEmpty ? 'Yeni sorularla tekrar ölç' : 'Soru çözerek ölç (${s.checklistOf(t.id).length} madde)'),
+          ),
+          const SizedBox(height: 10),
           LevelPicker(topic: t),
           const SizedBox(height: 8),
           Row(
@@ -144,7 +154,7 @@ class _KnowPanelState extends State<KnowPanel> {
                 child: TextButton.icon(
                   onPressed: () => setState(() => testOpen = !testOpen),
                   icon: const Icon(Icons.quiz_rounded, size: 18),
-                  label: const Text('10 soruyla ölç'),
+                  label: const Text('Kitaptan 10 soru'),
                 ),
               ),
               if (t.outcomes.isNotEmpty)

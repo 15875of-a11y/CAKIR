@@ -13,6 +13,7 @@ import '../widgets/common.dart';
 import 'week_screen.dart';
 import 'stopwatch.dart';
 import 'goal_screen.dart' show GoalCard;
+import 'fresh_start.dart' show confirmResetBacklog;
 
 /// Alt menü / yan menü sekmeleri.
 class ShellTab {
@@ -504,6 +505,8 @@ class _BacklogCardState extends State<BacklogCard> {
               child: Text('Birikmiş işin yok. Tertemiz! Bu düzeni korursan sınav günü rahat edeceksin.',
                   style: TextStyle(fontWeight: FontWeight.w600)),
             ),
+            if (s.tasks.any(s.isGapTask))
+              TextButton(onPressed: () => confirmResetBacklog(context), child: const Text('Deneme görevlerini sıfırla')),
           ],
         ),
       );
@@ -645,6 +648,18 @@ class _BacklogCardState extends State<BacklogCard> {
                   Expanded(child: Text('Geciken ödev: ${h.title}', style: const TextStyle(fontSize: 13))),
                 ],
               ),
+          ],
+          if (b.missed.isNotEmpty || b.reviews.isNotEmpty || s.tasks.any(s.isGapTask)) ...[
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: () => confirmResetBacklog(context),
+                icon: const Icon(Icons.restart_alt_rounded, size: 18),
+                label: const Text('Hepsini sıfırla, bugünden başla'),
+                style: TextButton.styleFrom(foregroundColor: p.danger),
+              ),
+            ),
           ],
         ],
       ),

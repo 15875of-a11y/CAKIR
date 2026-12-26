@@ -378,10 +378,14 @@ async function geminiSolve(prompt, imageDataUrl) {
   const key = localStorage.getItem(KEY);
   if (!key) return JSON.stringify({ error: "nokey" });
   const model = await pickModel(key);
-  const [head, data] = imageDataUrl.split(",");
-  const mime = (/data:([^;]+)/.exec(head) || [])[1] || "image/jpeg";
+  const parts = [{ text: prompt }];
+  if (imageDataUrl) {
+    const [head, data] = imageDataUrl.split(",");
+    const mime = (/data:([^;]+)/.exec(head) || [])[1] || "image/jpeg";
+    parts.push({ inline_data: { mime_type: mime, data } });
+  }
   const body = {
-    contents: [{ role: "user", parts: [{ text: prompt }, { inline_data: { mime_type: mime, data } }] }],
+    contents: [{ role: "user", parts }],
     generationConfig: { temperature: 0.3, responseMimeType: "application/json" },
   };
   let r;

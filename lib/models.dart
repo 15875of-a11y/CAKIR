@@ -253,11 +253,18 @@ class TopicProgress {
     this.levelAt,
     Set<int>? checks,
     Map<String, int>? kz,
+    Map<int, double>? qz,
+    this.qzAt,
     this.video = '',
     this.videoTitle = '',
     this.videoMin,
   })  : checks = checks ?? {},
-        kz = kz ?? {};
+        kz = kz ?? {},
+        qz = qz ?? {};
+
+  /// Konu testinden: kontrol listesi maddesi → 0–1 puan. Doluysa yüzde buradan hesaplanır.
+  final Map<int, double> qz;
+  DateTime? qzAt;
 
   /// Kendi ölçtüğün seviye: 0 hiç, 1 duydum, 2 temel, 3 orta, 4 zor/çıkmış. null = ölçülmedi.
   int? level;
@@ -290,6 +297,7 @@ class TopicProgress {
       checks.isEmpty &&
       level == null &&
       kz.isEmpty &&
+      qz.isEmpty &&
       video.isEmpty;
 
   factory TopicProgress.fromJson(Map<String, dynamic> j) => TopicProgress(
@@ -304,6 +312,8 @@ class TopicProgress {
         level: j['lv'] as int?,
         levelAt: _date(j['la']),
         kz: {for (final e in ((j['kz'] ?? const {}) as Map).entries) e.key as String: (e.value as num).toInt()},
+        qz: {for (final e in ((j['qz'] ?? const {}) as Map).entries) int.parse('${e.key}'): (e.value as num).toDouble()},
+        qzAt: _date(j['qa']),
         video: (j['v'] ?? '') as String,
         videoTitle: (j['vt'] ?? '') as String,
         videoMin: j['vm'] as int?,
@@ -321,6 +331,8 @@ class TopicProgress {
         if (level != null) 'lv': level,
         if (levelAt != null) 'la': levelAt!.toIso8601String(),
         if (kz.isNotEmpty) 'kz': kz,
+        if (qz.isNotEmpty) 'qz': {for (final e in qz.entries) '${e.key}': double.parse(e.value.toStringAsFixed(3))},
+        if (qzAt != null) 'qa': qzAt!.toIso8601String(),
         if (video.isNotEmpty) 'v': video,
         if (videoTitle.isNotEmpty) 'vt': videoTitle,
         if (videoMin != null) 'vm': videoMin,
@@ -366,6 +378,15 @@ const genericChecklist = [
   'Yanlışlarımı inceleyip not aldım',
   'Zor seviye ve çıkmış soru çözdüm',
 ];
+
+/// Rehberi ve kazanımı olmayan konu için soruyla ölçülebilen basamaklar.
+List<String> skillLadder(String topic) => [
+      '$topic: temel kavramları ve tanımları biliyorum',
+      'Kolay (temel) soruları çözebiliyorum',
+      'Orta seviye soruları çözebiliyorum',
+      'Zor, yorum ya da çok adım gerektiren soruları çözebiliyorum',
+      'Çeldiricileri ve sık yapılan hataları fark edebiliyorum',
+    ];
 
 /// "Okulda bu hafta" kaydı: hoca hangi konuda.
 class SchoolMark {

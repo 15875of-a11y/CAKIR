@@ -62,6 +62,78 @@ Future<void> confirmFreshStart(BuildContext context) async {
   toast(context, 'Program başladı • 1. gün • $n görev');
 }
 
+/// "Biriktirdiklerimi sıfırla": denemelerden ve geçmiş günlerden biriken işler silinir, bugünden temiz başlar.
+Future<void> confirmResetBacklog(BuildContext context) async {
+  final s = AppScope.read(context);
+  final p = Palette.of(context);
+  final pv = s.backlogResetPreview();
+  if (pv.missed + pv.gaps + pv.reviews == 0) {
+    toast(context, 'Sıfırlanacak birikmiş iş yok. Tertemiz!');
+    return;
+  }
+  var rebuild = false;
+  Widget line(IconData icon, Color c, String text) => Padding(
+    padding: const EdgeInsets.only(top: 10),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 18, color: c),
+        const SizedBox(width: 8),
+        Expanded(child: Text(text, style: const TextStyle(height: 1.35))),
+      ],
+    ),
+  );
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (c) => StatefulBuilder(
+      builder: (c, set) => AlertDialog(
+        title: const Text('Biriktirdiklerimi sıfırla'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Geçmişi boş ver, bugünden temiz başla.', style: TextStyle(fontWeight: FontWeight.w700)),
+              if (pv.missed > 0) line(Icons.delete_sweep_rounded, p.danger, 'Silinir: yapılmamış ${pv.missed} eski görev.'),
+              if (pv.gaps > 0)
+                line(Icons.delete_sweep_rounded, p.danger, 'Silinir: denemelerden günlere dağıtılan ${pv.gaps} "deneme eksiği" görevi.'),
+              if (pv.reviews > 0)
+                line(Icons.replay_rounded, p.info, 'Zamanı geçen ${pv.reviews} tekrar yarından itibaren günde 2\'şer yayılır (silinmez).'),
+              line(
+                Icons.check_circle_rounded,
+                p.success,
+                'Kalır: yaptıkların, çalışma kayıtların, konu yüzdelerin, denemelerin, ödevlerin ve serin.',
+              ),
+              const SizedBox(height: 8),
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                value: rebuild,
+                onChanged: (v) => set(() => rebuild = v ?? false),
+                controlAffinity: ListTileControlAffinity.leading,
+                title: const Text('Programı da bugünden yeniden kur', style: TextStyle(fontSize: 14)),
+                subtitle: const Text('ÇAKIR her güne ne yapacağını baştan dağıtır.', style: TextStyle(fontSize: 12)),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Vazgeç')),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Sıfırla, bugünden başla')),
+        ],
+      ),
+    ),
+  );
+  if (ok != true || !context.mounted) return;
+  final r = s.resetBacklog();
+  final n = rebuild ? s.freshStart() : 0;
+  toast(
+    context,
+    rebuild
+        ? 'Sıfırlandı • program bugünden kuruldu ($n görev)'
+        : 'Sıfırlandı • ${r.missed + r.gaps} görev silindi. Bugünden temiz başla!',
+  );
+}
+
 /// Bugün ekranının üstünde: henüz başlangıç günü seçilmemişse gösterilir.
 class FreshStartCard extends StatelessWidget {
   const FreshStartCard({super.key});

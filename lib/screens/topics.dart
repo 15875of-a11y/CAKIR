@@ -10,6 +10,7 @@ import '../widgets/topic_video.dart';
 import '../widgets/level.dart';
 import 'coach.dart';
 import 'level_scan.dart';
+import 'topic_quiz.dart';
 
 class TopicsScreen extends StatefulWidget {
   const TopicsScreen({super.key});
@@ -1089,7 +1090,8 @@ class _Checklist extends StatelessWidget {
     final s = AppScope.of(context);
     final p = Palette.of(context);
     final items = s.checklistOf(topic.id);
-    final checks = s.progressOf(topic.id).checks;
+    final pr = s.progressOf(topic.id);
+    final tested = pr.qz.isNotEmpty;
     return Container(
       decoration: BoxDecoration(
         color: p.card,
@@ -1097,35 +1099,40 @@ class _Checklist extends StatelessWidget {
         border: Border.all(color: p.border),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 2),
+            child: Text(
+              'Sen işaretlemiyorsun: maddeyi test et, doğru yaptıkça kendiliğinden işaretlenir.',
+              style: TextStyle(color: p.muted, fontSize: 12, height: 1.3),
+            ),
+          ),
           for (var i = 0; i < items.length; i++)
             InkWell(
-              onTap: () {
-                HapticFeedback.selectionClick();
-                s.toggleCheck(topic.id, i);
-              },
+              onTap: () => openTopicQuiz(context, topic, only: i),
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 10, 14, 10),
+                padding: const EdgeInsets.fromLTRB(12, 8, 6, 8),
                 child: Row(
                   children: [
-                    Icon(
-                      checks.contains(i) ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded,
-                      color: checks.contains(i) ? p.success : p.faint,
-                      size: 22,
-                    ),
+                    ItemMark(score: pr.qz[i], manual: !tested && pr.checks.contains(i)),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: Text(
-                        items[i],
-                        style: TextStyle(
-                          fontSize: 13.5,
-                          height: 1.35,
-                          color: checks.contains(i) ? p.muted : p.text,
-                          decoration: checks.contains(i) ? TextDecoration.lineThrough : null,
-                          decorationColor: p.faint,
-                        ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(items[i], style: const TextStyle(fontSize: 13.5, height: 1.35)),
+                          Text(
+                            pr.qz[i] == null
+                                ? (!tested && pr.checks.contains(i) ? 'Kendin işaretlemiştin • testle doğrula' : 'Ölçülmedi')
+                                : '%${(pr.qz[i]! * 100).round()} ${pr.qz[i]! >= 0.75 ? '• yapabiliyorsun' : '• oturmadı'}',
+                            style: TextStyle(color: p.faint, fontSize: 11.5),
+                          ),
+                        ],
                       ),
                     ),
+                    Text('Test et', style: TextStyle(color: p.accent, fontWeight: FontWeight.w700, fontSize: 12.5)),
+                    Icon(Icons.chevron_right_rounded, color: p.faint, size: 18),
                   ],
                 ),
               ),

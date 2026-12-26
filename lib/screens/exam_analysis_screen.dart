@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'report_actions.dart';
+import 'fresh_start.dart' show confirmResetBacklog;
 import '../exam_analysis.dart';
 import '../goal.dart';
 import '../theme.dart';
@@ -16,11 +17,11 @@ void openExamAnalysis(BuildContext context, String examId) {
 }
 
 Color levelColor(Palette p, SectionLevel l) => switch (l) {
-      SectionLevel.base => p.danger,
-      SectionLevel.mid => p.accent,
-      SectionLevel.good => p.info,
-      SectionLevel.top => p.success,
-    };
+  SectionLevel.base => p.danger,
+  SectionLevel.mid => p.accent,
+  SectionLevel.good => p.info,
+  SectionLevel.top => p.success,
+};
 
 String _h(double h) => h < 1 ? '${(h * 60).round()} dk' : '${h.toStringAsFixed(1).replaceAll('.', ',')} sa';
 
@@ -35,7 +36,10 @@ class ExamAnalysisScreen extends StatelessWidget {
     final p = Palette.of(context);
     final exam = s.mockExams.where((m) => m.id == examId).firstOrNull;
     if (exam == null) {
-      return Scaffold(appBar: AppBar(), body: const Center(child: Text('Deneme bulunamadı')));
+      return Scaffold(
+        appBar: AppBar(),
+        body: const Center(child: Text('Deneme bulunamadı')),
+      );
     }
     final a = analyzeExam(s, exam);
     final color = exam.kind == 'TYT' ? p.info : const Color(0xFFA78BFA);
@@ -75,10 +79,14 @@ class ExamAnalysisScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('${exam.kind} • ${fmtDate(exam.date)}',
-                              style: TextStyle(color: p.muted, fontWeight: FontWeight.w600, fontSize: 12.5)),
-                          Text(fmtNet(exam.net),
-                              style: const TextStyle(fontSize: 42, fontWeight: FontWeight.w800, letterSpacing: -1.5)),
+                          Text(
+                            '${exam.kind} • ${fmtDate(exam.date)}',
+                            style: TextStyle(color: p.muted, fontWeight: FontWeight.w600, fontSize: 12.5),
+                          ),
+                          Text(
+                            fmtNet(exam.net),
+                            style: const TextStyle(fontSize: 42, fontWeight: FontWeight.w800, letterSpacing: -1.5),
+                          ),
                           Text('net / ${a.total} soru', style: TextStyle(color: p.muted, fontSize: 12.5)),
                         ],
                       ),
@@ -177,13 +185,24 @@ class ExamAnalysisScreen extends StatelessWidget {
                 'Eksik konular — yol haritası',
                 trailing: a.gaps.isEmpty || s.selfPlan
                     ? null
-                    : TextButton(
-                        onPressed: () {
-                          final n = scheduleGaps(s, [for (final g in a.gaps) g.topic]);
-                          HapticFeedback.mediumImpact();
-                          toast(context, '$n eksik konu ajandaya dağıtıldı');
-                        },
-                        child: const Text('Ajandaya dağıt'),
+                    : Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          TextButton(
+                            onPressed: () {
+                              final n = scheduleGaps(s, [for (final g in a.gaps) g.topic]);
+                              HapticFeedback.mediumImpact();
+                              toast(context, '$n eksik konu ajandaya dağıtıldı');
+                            },
+                            child: const Text('Ajandaya dağıt'),
+                          ),
+                          if (s.tasks.any(s.isGapTask))
+                            IconButton(
+                              tooltip: 'Dağıtılanları sıfırla',
+                              icon: const Icon(Icons.restart_alt_rounded),
+                              onPressed: () => confirmResetBacklog(context),
+                            ),
+                        ],
                       ),
               ),
               if (a.gaps.isEmpty)
@@ -191,7 +210,8 @@ class ExamAnalysisScreen extends StatelessWidget {
                   child: EmptyState(
                     icon: Icons.checklist_rounded,
                     title: 'Eksik konu işaretlenmedi',
-                    message: 'Düzenle\'ye bas, her dersin altında "Yanlış / boş konuları işaretle" kısmından '
+                    message:
+                        'Düzenle\'ye bas, her dersin altında "Yanlış / boş konuları işaretle" kısmından '
                         'kaçırdığın konuları seç. Yol haritan ona göre çıkar.',
                     action: FilledButton.tonal(
                       onPressed: () => openExamEditor(context, kind: exam.kind, existing: exam),
@@ -203,9 +223,7 @@ class ExamAnalysisScreen extends StatelessWidget {
                 Panel(
                   padding: const EdgeInsets.symmetric(vertical: 6),
                   child: Column(
-                    children: [
-                      for (var i = 0; i < a.gaps.length; i++) _GapRow(index: i + 1, gap: a.gaps[i]),
-                    ],
+                    children: [for (var i = 0; i < a.gaps.length; i++) _GapRow(index: i + 1, gap: a.gaps[i])],
                   ),
                 ),
               const SizedBox(height: 12),
@@ -240,7 +258,9 @@ class _SectionCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Expanded(child: Text(r.section.name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15))),
+                Expanded(
+                  child: Text(r.section.name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+                ),
                 Tag(levelName(r.level), color: c),
                 const SizedBox(width: 8),
                 Text('${fmtNet(r.net)}/${r.total}', style: const TextStyle(fontWeight: FontWeight.w800)),
@@ -249,8 +269,10 @@ class _SectionCard extends StatelessWidget {
             const SizedBox(height: 8),
             Bar(value: r.ratio.clamp(0.0, 1.0), color: c, height: 6),
             const SizedBox(height: 6),
-            Text('D ${r.correct} • Y ${r.wrong} • B ${r.blank}',
-                style: TextStyle(color: p.muted, fontSize: 12, fontWeight: FontWeight.w600)),
+            Text(
+              'D ${r.correct} • Y ${r.wrong} • B ${r.blank}',
+              style: TextStyle(color: p.muted, fontSize: 12, fontWeight: FontWeight.w600),
+            ),
             const SizedBox(height: 8),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -289,7 +311,10 @@ class _GapRow extends StatelessWidget {
               height: 26,
               alignment: Alignment.center,
               decoration: BoxDecoration(color: p.danger.withValues(alpha: 0.13), shape: BoxShape.circle),
-              child: Text('$index', style: TextStyle(color: p.danger, fontWeight: FontWeight.w800, fontSize: 12)),
+              child: Text(
+                '$index',
+                style: TextStyle(color: p.danger, fontWeight: FontWeight.w800, fontSize: 12),
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -310,7 +335,10 @@ class _GapRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(_h(gap.hours), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
-                Text('+${fmtNet(gap.netGain)} net', style: TextStyle(color: p.success, fontSize: 11.5, fontWeight: FontWeight.w700)),
+                Text(
+                  '+${fmtNet(gap.netGain)} net',
+                  style: TextStyle(color: p.success, fontSize: 11.5, fontWeight: FontWeight.w700),
+                ),
               ],
             ),
           ],
@@ -340,14 +368,27 @@ class GapMapCard extends StatelessWidget {
       children: [
         SectionTitle(
           'Eksik haritası (son 5 deneme)',
-          trailing: s.selfPlan ? null : TextButton(
-            onPressed: () {
-              final n = scheduleGaps(s, [for (final g in items.take(10)) g.topic]);
-              HapticFeedback.mediumImpact();
-              toast(context, '$n konu ajandaya dağıtıldı');
-            },
-            child: const Text('Ajandaya dağıt'),
-          ),
+          trailing: s.selfPlan
+              ? null
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextButton(
+                      onPressed: () {
+                        final n = scheduleGaps(s, [for (final g in items.take(10)) g.topic]);
+                        HapticFeedback.mediumImpact();
+                        toast(context, '$n konu ajandaya dağıtıldı');
+                      },
+                      child: const Text('Ajandaya dağıt'),
+                    ),
+                    if (s.tasks.any(s.isGapTask))
+                      IconButton(
+                        tooltip: 'Dağıtılanları sıfırla',
+                        icon: const Icon(Icons.restart_alt_rounded),
+                        onPressed: () => confirmResetBacklog(context),
+                      ),
+                  ],
+                ),
         ),
         Panel(
           padding: const EdgeInsets.fromLTRB(0, 10, 0, 10),
@@ -375,12 +416,17 @@ class GapMapCard extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(g.topic.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5)),
-                              Text('${g.exams} denemede, toplam ${g.count} soru',
-                                  style: TextStyle(color: p.faint, fontSize: 11.5, fontWeight: FontWeight.w600)),
+                              Text(
+                                '${g.exams} denemede, toplam ${g.count} soru',
+                                style: TextStyle(color: p.faint, fontSize: 11.5, fontWeight: FontWeight.w600),
+                              ),
                             ],
                           ),
                         ),
-                        Text(_h(g.hours), style: TextStyle(color: p.muted, fontWeight: FontWeight.w700, fontSize: 12.5)),
+                        Text(
+                          _h(g.hours),
+                          style: TextStyle(color: p.muted, fontWeight: FontWeight.w700, fontSize: 12.5),
+                        ),
                       ],
                     ),
                   ),
@@ -416,7 +462,6 @@ Kimya: 13 soru 7 D 3 Y
 Biyoloji: 13 soru 5 D 4 Y
 eksik: ayt-fiz-11-newton-hareket-yasalari x2''';
 
-
 /// Sonuç metnini yapıştır. [kind]: hangi bölümden açıldıysa (TYT/AYT) deneme oraya eklenir;
 /// metinde başka tür yazsa da sekme geçerli, istersen pencerede değiştirirsin.
 Future<void> showImportExamDialog(BuildContext context, {String kind = 'TYT'}) async {
@@ -427,7 +472,11 @@ Future<void> showImportExamDialog(BuildContext context, {String kind = 'TYT'}) a
     context: context,
     builder: (c) => StatefulBuilder(
       builder: (c, set) {
-        final said = RegExp(r'^\s*s[ıi]nav\s*:\s*(TYT|AYT)', multiLine: true, caseSensitive: false).firstMatch(ctrl.text)?.group(1)?.toUpperCase();
+        final said = RegExp(
+          r'^\s*s[ıi]nav\s*:\s*(TYT|AYT)',
+          multiLine: true,
+          caseSensitive: false,
+        ).firstMatch(ctrl.text)?.group(1)?.toUpperCase();
         return AlertDialog(
           title: const Text('Sonuç metnini yapıştır'),
           content: SizedBox(
@@ -457,7 +506,12 @@ Future<void> showImportExamDialog(BuildContext context, {String kind = 'TYT'}) a
                       child: Text(
                         'Metinde "$said" yazıyor ama deneme $target bölümüne eklenecek.'
                         '${target == 'AYT' ? ' AYT\'de dersleri ayrı yaz (Matematik, Fizik, Kimya, Biyoloji); "Fen Bilimleri" satırı okunmaz.' : ''}',
-                        style: TextStyle(fontSize: 12.5, height: 1.4, color: const Color(0xFFF59E0B), fontWeight: FontWeight.w600),
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          height: 1.4,
+                          color: const Color(0xFFF59E0B),
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   const SizedBox(height: 12),
@@ -467,7 +521,11 @@ Future<void> showImportExamDialog(BuildContext context, {String kind = 'TYT'}) a
                     maxLines: 12,
                     onChanged: (_) => set(() {}),
                     style: const TextStyle(fontFamily: 'monospace', fontSize: 12.5),
-                    decoration: InputDecoration(hintText: target == 'AYT' ? _sampleAyt : _sample, errorText: error, errorMaxLines: 4),
+                    decoration: InputDecoration(
+                      hintText: target == 'AYT' ? _sampleAyt : _sample,
+                      errorText: error,
+                      errorMaxLines: 4,
+                    ),
                   ),
                 ],
               ),
@@ -515,9 +573,15 @@ class _ProjectionPanel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: TextStyle(color: p.muted, fontSize: 12, fontWeight: FontWeight.w700)),
+          Text(
+            title,
+            style: TextStyle(color: p.muted, fontSize: 12, fontWeight: FontWeight.w700),
+          ),
           const SizedBox(height: 4),
-          Text('~${fmtRank(r.rank)}.', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: c, letterSpacing: -0.5)),
+          Text(
+            '~${fmtRank(r.rank)}.',
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: c, letterSpacing: -0.5),
+          ),
           Text('${pr.type} sıralama', style: TextStyle(color: p.muted, fontSize: 11.5)),
           const SizedBox(height: 6),
           Text('${r.score.round()} puan', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
@@ -548,7 +612,10 @@ class _ProjectionPanel extends StatelessWidget {
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(color: p.success.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(
+                color: p.success.withValues(alpha: 0.10),
+                borderRadius: BorderRadius.circular(12),
+              ),
               child: Text(
                 '${fmtH(a.totalHours)} çalışmayla yaklaşık ${fmtRank(passed)} kişinin önüne geçersin '
                 '(+${(pr.after.score - pr.now.score).round()} puan).',
@@ -569,7 +636,8 @@ class _ProjectionPanel extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             [
-              if ((pr.scale - 1).abs() > 0.01) 'Deneme ${a.total} soruluk; tam sınava (×${pr.scale.toStringAsFixed(2).replaceAll('.', ',')}) oranlandı.',
+              if ((pr.scale - 1).abs() > 0.01)
+                'Deneme ${a.total} soruluk; tam sınava (×${pr.scale.toStringAsFixed(2).replaceAll('.', ',')}) oranlandı.',
               '${pr.otherNote}.',
               'Sıralama ve puanlar YÖK Atlas 2024–2025 gerçek verisiyle, OBP dahil (tahmin aralığı simülatörde). Konu kazancı: soru sıklığı × hata oranın × öğrenme katsayısı.',
             ].join(' '),
@@ -621,14 +689,20 @@ class _StepsPanel extends StatelessWidget {
                         height: 26,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(color: color.withValues(alpha: 0.18), shape: BoxShape.circle),
-                        child: Text('${i + 1}', style: TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: 12.5)),
+                        child: Text(
+                          '${i + 1}',
+                          style: TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: 12.5),
+                        ),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(st.gap.topic.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5)),
+                            Text(
+                              st.gap.topic.name,
+                              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
+                            ),
                             Text(
                               '${st.gap.topic.unit.subject.fullName} • ${fmtH(st.gap.hours)} • ${st.gap.count} soru kaçmıştı'
                               '${st.gap.done ? ' • bitmiş, tekrar yeter' : ''}',
@@ -652,4 +726,3 @@ class _StepsPanel extends StatelessWidget {
     );
   }
 }
-

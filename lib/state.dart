@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'models.dart';
 import 'planner.dart';
+import 'quiz.dart';
 import 'util.dart';
 import 'week.dart';
 import 'rank_model.dart';
@@ -449,16 +450,64 @@ class AppState extends ChangeNotifier {
 
   TopicGuide? guideOf(String topicId) => guides[topicId];
 
-  /// Konunun kontrol listesi: rehberde madde varsa o, yoksa genel adımlar.
+  /// Konunun kontrol listesi — soruyla ölçülebilen beceriler: rehberdeki maddeler, yoksa
+  /// programın kazanımları, o da yoksa konuya özel basamaklar (temel → zor → ÖSYM tarzı).
   List<String> checklistOf(String topicId) {
     final g = guides[topicId];
-    return (g != null && g.checklist.isNotEmpty) ? g.checklist : genericChecklist;
+    if (g != null && g.checklist.isNotEmpty) return g.checklist;
+    if (!identical(_skillsOf, curriculum)) {
+      _skills.clear();
+      _skillsOf = curriculum;
+    }
+    return _skills[topicId] ??= () {
+      final t = curriculum.topicById[topicId];
+      if (t == null) return genericChecklist;
+      if (t.outcomes.length >= 2) {
+        return [for (final k in t.outcomes.take(8)) k.text.length > 140 ? '${k.text.substring(0, 137)}…' : k.text];
+      }
+      return skillLadder(t.name);
+    }();
   }
+
+  final Map<String, List<String>> _skills = {};
+  Object? _skillsOf;
 
   ({int done, int total}) checklistProgress(String topicId) {
     final list = checklistOf(topicId);
     final checks = progress[topicId]?.checks ?? const <int>{};
     return (done: checks.where((i) => i < list.length).length, total: list.length);
+  }
+
+  /// Konu testinin sonucunu işler: madde puanları, işaretler, seviye ve çalışma kaydı.
+  void recordQuiz(Topic t, Map<int, ({int correct, int asked})> result, {required int minutes}) {
+    if (result.isEmpty) return;
+    final p = progressOf(t.id);
+    for (final e in result.entries) {
+      p.qz[e.key] = blendItemScore(p.qz[e.key], e.value.correct, e.value.asked);
+    }
+    p.qzAt = DateTime.now();
+    final n = checklistOf(t.id).length;
+    p.checks
+      ..clear()
+      ..addAll([for (var i = 0; i < n; i++) if (itemMastered(p.qz[i] ?? 0)) i]);
+    if (p.status == TopicStatus.none) p.status = TopicStatus.studying;
+    final c = result.values.fold<int>(0, (a, r) => a + r.correct);
+    final q = result.values.fold<int>(0, (a, r) => a + r.asked);
+    logs.add(StudyLog(
+      id: '${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}q',
+      date: DateTime.now(),
+      topicId: t.id,
+      subjectId: t.subject.id,
+      questions: q,
+      correct: c,
+      wrong: q - c,
+      minutes: minutes,
+      note: 'Konu testi',
+    ));
+    _statsDirty = true;
+    p.level = levelFromMastery(baseMasteryOf(t));
+    p.levelAt = DateTime.now();
+    _changed();
   }
 
   void toggleCheck(String topicId, int index) {
@@ -743,10 +792,36 @@ class AppState extends ChangeNotifier {
     };
   }
 
+  /// Konu testindeki maddeler (0–1 ortalama, çözülmemiş madde 0 sayılır) — test yoksa null.
+  double? quizScoreOf(Topic t) {
+    final p = progress[t.id];
+    if (p == null || p.qz.isEmpty) return null;
+    final n = checklistOf(t.id).length;
+    if (n == 0) return null;
+    var sum = 0.0;
+    for (var i = 0; i < n; i++) {
+      sum += p.qz[i] ?? 0;
+    }
+    return sum / n;
+  }
+
+  /// Yaptıkların: bu konuya girdiğin sorular, hedefe göre hacim × başarı.
+  double practiceScoreOf(Topic t) {
+    final st = statsOf(t.id);
+    final tq = targetQuestions(t);
+    if (st.questions == 0 || tq == 0) return 0;
+    final vol = (st.questions / tq).clamp(0.0, 1.0);
+    final acc = st.correct + st.wrong == 0 ? 0.6 : st.correct / (st.correct + st.wrong);
+    return (vol * acc).clamp(0.0, 1.0);
+  }
+
   /// Denemeler hesaba katılmadan hakimiyet 0–1.
   double baseMasteryOf(Topic t) {
     final p = progress[t.id];
     if (p == null) return 0;
+    // Konu testi yapıldıysa yüzde ondan gelir (kendi işaretin değil, yapabildiklerin).
+    final qs = quizScoreOf(t);
+    if (qs != null) return (qs * 0.85 + practiceScoreOf(t) * 0.15).clamp(0.0, 1.0);
     if (p.level != null) {
       final lv = p.level! / 4;
       return p.status == TopicStatus.done ? (lv < .75 ? .75 : lv) : lv;
@@ -759,7 +834,7 @@ class AppState extends ChangeNotifier {
     }
     if (p.status == TopicStatus.done) return 1;
     if (p.status == TopicStatus.none && p.checks.isEmpty) return 0;
-    final total = (guideOf(t.id)?.checklist.length ?? 0) > 0 ? guideOf(t.id)!.checklist.length : genericChecklist.length;
+    final total = checklistOf(t.id).length;
     final ck = p.checks.length / total;
     final tq = targetQuestions(t);
     final q = tq == 0 ? 0.0 : (statsOf(t.id).questions / tq).clamp(0, 1).toDouble();
@@ -1151,6 +1226,52 @@ class AppState extends ChangeNotifier {
     }
     if (n > 0) _changed();
     return n;
+  }
+
+  /// Deneme analizinin ajandaya dağıttığı, henüz yapılmamış eksik görevleri.
+  bool isGapTask(PlanTask t) => !t.done && t.title.startsWith('Deneme eksiği:');
+
+  /// Sıfırlanınca gidecekler (önizleme).
+  ({int missed, int gaps, int reviews}) backlogResetPreview() {
+    final t0 = today();
+    var missed = 0, gaps = 0;
+    for (final t in tasks) {
+      if (t.done || t.kind == TaskKind.exam) continue;
+      if (t.date.isBefore(t0)) {
+        missed++;
+      } else if (isGapTask(t)) {
+        gaps++;
+      }
+    }
+    return (missed: missed, gaps: gaps, reviews: dueReviews(addDays(t0, -1)).length);
+  }
+
+  /// "Biriktirdiklerimi sıfırla, bugünden başla": yapılmamış eski görevler ve denemelerden dağıtılan
+  /// eksik görevleri silinir; zamanı geçmiş tekrarlar yarından itibaren günde 2'şer yayılır.
+  /// Çalışma kayıtların, seviyelerin, denemelerin ve serin olduğu gibi kalır.
+  ({int missed, int gaps, int reviews}) resetBacklog() {
+    final t0 = today();
+    var missed = 0, gaps = 0;
+    final drop = <String>{};
+    for (final t in tasks) {
+      if (t.done || t.kind == TaskKind.exam) continue;
+      if (t.date.isBefore(t0)) {
+        drop.add(t.id);
+        missed++;
+      } else if (isGapTask(t)) {
+        drop.add(t.id);
+        gaps++;
+      }
+    }
+    _forget(drop);
+    tasks.removeWhere((t) => drop.contains(t.id));
+    final late = dueReviews(addDays(t0, -1));
+    for (var i = 0; i < late.length; i++) {
+      progress[late[i].id]!.nextReview = addDays(t0, 1 + i ~/ 2);
+    }
+    _emit('backlog_reset', {'missed': missed, 'gaps': gaps, 'reviews': late.length});
+    _changed();
+    return (missed: missed, gaps: gaps, reviews: late.length);
   }
 
   int get missedCount {

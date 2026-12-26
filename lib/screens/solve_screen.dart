@@ -215,7 +215,7 @@ Future<T> _busy<T>(BuildContext context, String text, Future<T> job) async {
 }
 
 /// Gemini anahtarı: yalnızca bu cihazın tarayıcısında saklanır. Dönüş: 'key', 'paste' ya da null.
-Future<String?> showGeminiKeySheet(BuildContext context) {
+Future<String?> showGeminiKeySheet(BuildContext context, {String purpose = 'Video çözüm'}) {
   final ctrl = TextEditingController();
   return showModalBottomSheet<String>(
     context: context,
@@ -225,10 +225,10 @@ Future<String?> showGeminiKeySheet(BuildContext context) {
       return Padding(
         padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(c).bottom),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('Video çözüm için Gemini', style: Theme.of(c).textTheme.headlineSmall),
+          Text('$purpose için Gemini', style: Theme.of(c).textTheme.headlineSmall),
           const SizedBox(height: 6),
           Text(
-            'Soruyu Gemini çözer, ÇAKIR videoya çevirir. Bunun için ücretsiz bir Gemini anahtarı gerekiyor:\n'
+            '${purpose == 'Video çözüm' ? 'Soruyu Gemini çözer, ÇAKIR videoya çevirir.' : 'Soruları Gemini hazırlar, ÇAKIR çözdüklerine göre seviyeni ayarlar.'} Bunun için ücretsiz bir Gemini anahtarı gerekiyor (bir kez):\n'
             '1) "Ücretsiz anahtar al"a dokun, Google hesabınla gir.\n'
             '2) "Create API key" de, çıkan anahtarı kopyala.\n'
             '3) Buraya yapıştır.',
@@ -263,7 +263,7 @@ Future<String?> showGeminiKeySheet(BuildContext context) {
               Navigator.pop(c, 'key');
             },
             icon: const Icon(Icons.check_rounded),
-            label: const Text('Kaydet ve videoyu yap'),
+            label: const Text('Kaydet ve devam et'),
           ),
           TextButton(onPressed: () => Navigator.pop(c, 'paste'), child: const Text('Anahtarsız: Gemini sitesinden kopyala-yapıştır')),
         ]),
