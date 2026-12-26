@@ -80,6 +80,14 @@ Map<String, dynamic> mergeBackups(Map<String, dynamic> a, Map<String, dynamic> b
     }
     final kz = {...((o['kz'] ?? const {}) as Map), ...((n['kz'] ?? const {}) as Map)};
     if (kz.isNotEmpty) base['kz'] = kz;
+    // Konu testi: en son çözülen test geçerli; işaretler de o testten gelir (birleşmez).
+    if (o['qz'] != null || n['qz'] != null) {
+      DateTime qa(Map m) => m['qz'] == null ? DateTime(1999) : DateTime.tryParse('${m['qa'] ?? ''}') ?? DateTime(2000);
+      final q = qa(o).isAfter(qa(n)) ? o : n;
+      base['qz'] = q['qz'];
+      base['qa'] = q['qa'];
+      base['ck'] = q['ck'] ?? const [];
+    }
     prog[k] = base;
   }
 

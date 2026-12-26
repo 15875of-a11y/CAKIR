@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:cakir/models.dart';
 import 'package:cakir/quiz.dart';
+import 'package:cakir/sync_merge.dart';
 import 'package:cakir/util.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -119,5 +120,14 @@ void main() {
     expect(s.missedCount, 0);
     expect(s.progressOf(t.id).nextReview, addDays(t0, 1));
     expect(s.dueReviews(t0), isEmpty);
+  });
+
+  test('cihazlar arası: en son çözülen test geçerli, eski işaretler geri gelmez', () {
+    Map<String, dynamic> b(String at, Map<String, dynamic> pr) => {'savedAt': at, 'progress': {'t': pr}};
+    final ipad = b('2026-12-26T10:00:00', {'s': 1, 'ck': [0, 1, 2], 'qz': {'0': 1.0, '1': 1.0, '2': 0.8}, 'qa': '2026-12-25T10:00:00'});
+    final phone = b('2026-12-26T09:00:00', {'s': 1, 'ck': [0], 'qz': {'0': 1.0, '1': 0.2, '2': 0.3}, 'qa': '2026-12-26T08:00:00'});
+    final m = mergeBackups(ipad, phone)['progress']['t'] as Map;
+    expect(m['ck'], [0]);
+    expect((m['qz'] as Map)['1'], 0.2);
   });
 }
