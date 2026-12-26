@@ -249,7 +249,32 @@
       };
     })();
   </script>
+  <script>
+    // Ekran saati: ekran kararmasın (Wake Lock), tam ekran.
+    (function () {
+      var lock = null, want = false;
+      function req() {
+        if (!want || !navigator.wakeLock) return;
+        navigator.wakeLock.request('screen').then(function (l) { lock = l; }, function () {});
+      }
+      document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') req(); });
+      window.cakirScreen = {
+        wake: function (on) {
+          want = !!on;
+          if (want) req(); else if (lock) { try { lock.release(); } catch (e) {} lock = null; }
+          return !!navigator.wakeLock;
+        },
+        full: function (on) {
+          var d = document, el = d.documentElement;
+          try {
+            if (on) { (el.requestFullscreen || el.webkitRequestFullscreen || function () {}).call(el); }
+            else if (d.fullscreenElement || d.webkitFullscreenElement) { (d.exitFullscreen || d.webkitExitFullscreen).call(d); }
+          } catch (e) {}
+        }
+      };
+    })();
+  </script>
   <script type="module" src="soru/soru.js"></script>
-  <script src="flutter_bootstrap.js?v=fe0273fedc" async></script>
+  <script src="flutter_bootstrap.js?v=d1f4819905" async></script>
 </body>
 </html>

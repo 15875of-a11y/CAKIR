@@ -847,6 +847,7 @@ class Settings {
     DailyMinCfg? dailyMin,
     this.dailyMinShown,
     this.lessonMin = 40,
+    this.clockStyle = 0,
     Map<String, double>? targetNets,
   })  : life = life ?? LifeHabits(),
         alarmTimes = alarmTimes ?? {},
@@ -923,6 +924,9 @@ class Settings {
 
   /// Günün asgarisi (paragraf / geometri / kitap) ve açılışta en son gösterildiği gün.
   DailyMinCfg dailyMin;
+
+  /// Ekran saati modeli: 0 kayan rakam, 1 kart, 2 halka.
+  int clockStyle;
   DateTime? dailyMinShown;
 
   /// Okulda bir ders kaç dakika ("2 ders geometri çözdüm" → 2 × bu).
@@ -997,6 +1001,7 @@ class Settings {
         dailyMin: DailyMinCfg.fromJson(j['dmn'] as Map<String, dynamic>?),
         dailyMinShown: _date(j['dms']),
         lessonMin: (j['lm'] ?? 40) as int,
+        clockStyle: (j['cs'] ?? 0) as int,
         targetNets: {
           for (final e in ((j['tn'] ?? <String, dynamic>{}) as Map<String, dynamic>).entries) e.key: (e.value as num).toDouble(),
         },
@@ -1033,6 +1038,7 @@ class Settings {
         'dmn': dailyMin.toJson(),
         if (dailyMinShown != null) 'dms': dailyMinShown!.toIso8601String(),
         if (lessonMin != 40) 'lm': lessonMin,
+        if (clockStyle != 0) 'cs': clockStyle,
         if (targetNets.isNotEmpty) 'tn': targetNets,
       };
 }

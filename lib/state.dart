@@ -72,6 +72,10 @@ class AppState extends ChangeNotifier {
   int swAcc = 0;
   final List<int> swLaps = [];
 
+  /// Kronometrenin en son değiştiği an: eşitlemede en son dokunulan cihazınki geçerli
+  /// (bitirip sıfırladığın süre diğer cihazdan geri gelmesin).
+  DateTime? swAt;
+
   int get swSeconds => swAcc + (swStart == null ? 0 : DateTime.now().difference(swStart!).inSeconds);
   bool get swRunning => swStart != null;
   bool get swActive => swRunning || swAcc > 0;
@@ -83,6 +87,7 @@ class AppState extends ChangeNotifier {
       swAcc = swSeconds;
       swStart = null;
     }
+    swAt = DateTime.now();
     _changed();
   }
 
@@ -90,6 +95,7 @@ class AppState extends ChangeNotifier {
   void swLap() {
     final now = swSeconds;
     if (now > (swLaps.isEmpty ? 0 : swLaps.last) + 5) swLaps.add(now);
+    swAt = DateTime.now();
     _changed();
   }
 
@@ -99,6 +105,7 @@ class AppState extends ChangeNotifier {
     swAcc = total;
     if (swStart != null) swStart = DateTime.now();
     swLaps.removeWhere((x) => x >= total);
+    swAt = DateTime.now();
     _changed();
   }
 
@@ -106,6 +113,7 @@ class AppState extends ChangeNotifier {
     swStart = null;
     swAcc = 0;
     swLaps.clear();
+    swAt = DateTime.now();
     _changed();
   }
 
@@ -254,6 +262,10 @@ class AppState extends ChangeNotifier {
     swLaps
       ..clear()
       ..addAll([for (final x in (sw?['l'] ?? const [])) x as int]);
+    swAt = DateTime.tryParse('${j['swt'] ?? ''}');
+    dayTargets
+      ..clear()
+      ..addAll({for (final e in ((j['dt'] ?? const <String, dynamic>{}) as Map).entries) '${e.key}': (e.value as num).toInt()});
     weekPlans
       ..clear()
       ..addAll([for (final w in (j['wk'] ?? const [])) WeekPlan.fromJson(w as Map<String, dynamic>)]);
@@ -307,6 +319,8 @@ class AppState extends ChangeNotifier {
     'settings': settings.toJson(),
     if (weekPlans.isNotEmpty) 'wk': [for (final w in weekPlans) w.toJson()],
     if (swActive) 'sw': {if (swStart != null) 's': swStart!.toIso8601String(), 'a': swAcc, if (swLaps.isNotEmpty) 'l': swLaps},
+    if (swAt != null) 'swt': swAt!.toIso8601String(),
+    if (dayTargets.isNotEmpty) 'dt': dayTargets,
     'progress': {
       for (final e in progress.entries)
         if (!e.value.isEmpty) e.key: e.value.toJson(),
@@ -1467,9 +1481,41 @@ class AppState extends ChangeNotifier {
   }
 
   /// Günün hedef üçlüsü (dakika).
+  /// Güne özel çalışma hedefi (dk): "bugün 2,5 saat" — yoksa haftalık programdaki günlük hedef.
+  final Map<String, int> dayTargets = {};
+
+  static String _dk(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  int targetFor(DateTime day) => dayTargets[_dk(day)] ?? (settings.dailyMinutes <= 0 ? 240 : settings.dailyMinutes);
+
+  bool hasDayTarget(DateTime day) => dayTargets.containsKey(_dk(day));
+
+  /// Yalnızca o günün hedefi (null → haftalık hedefe dön).
+  void setDayTarget(DateTime day, int? minutes) {
+    final k = _dk(day);
+    if (minutes == null) {
+      dayTargets.remove(k);
+    } else {
+      dayTargets[k] = minutes.clamp(15, 16 * 60);
+    }
+    // Eski günleri tutma.
+    final cut = _dk(addDays(today(), -14));
+    dayTargets.removeWhere((key, _) => key.compareTo(cut) < 0);
+    _changed();
+  }
+
+  /// Haftalık programdaki günlük hedef (her gün için).
+  void setWeekTarget(int minutes) {
+    settings.dailyMinutes = minutes.clamp(15, 16 * 60);
+    for (final w in weekPlans) {
+      if (!today().isBefore(w.start) && today().isBefore(addDays(w.start, 7))) w.dailyMinutes = settings.dailyMinutes;
+    }
+    _changed();
+  }
+
   ({int min, int target, int max}) get hourTargets {
     final st = settings;
-    final target = st.dailyMinutes;
+    final target = targetFor(today());
     final mn = st.minMinutes.clamp(0, target);
     final mx = st.maxMinutes < target ? target : st.maxMinutes;
     return (min: mn, target: target, max: mx);

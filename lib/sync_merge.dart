@@ -127,6 +127,17 @@ Map<String, dynamic> mergeBackups(Map<String, dynamic> a, Map<String, dynamic> b
     if (del.isNotEmpty) 'del': del,
   };
   if (del.isEmpty) out.remove('del');
+  // Kronometre: en son dokunulan cihazınki (bitirilip sıfırlanan süre geri gelmesin).
+  DateTime swt(Map<String, dynamic> m) => DateTime.tryParse('${m['swt'] ?? ''}') ?? DateTime(2000);
+  final swFrom = swt(older).isAfter(swt(newer)) ? older : newer;
+  out.remove('sw');
+  out.remove('swt');
+  if (swFrom['sw'] != null) out['sw'] = swFrom['sw'];
+  if (swFrom['swt'] != null) out['swt'] = swFrom['swt'];
+  // Güne özel hedefler birleşir (yeni cihazınki üstün).
+  final dt = {...((older['dt'] ?? const {}) as Map), ...((newer['dt'] ?? const {}) as Map)};
+  out.remove('dt');
+  if (dt.isNotEmpty) out['dt'] = dt;
   out['savedAt'] = (aNewer ? at(a) : at(b)).toIso8601String();
   return out;
 }

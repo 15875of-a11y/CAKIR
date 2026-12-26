@@ -12,6 +12,7 @@ import '../fx/speech.dart';
 import '../voice_fill.dart';
 import '../place.dart';
 import '../widgets/place_chips.dart';
+import 'focus_clock.dart' show openFocusClock;
 
 String fmtClockSec(int s) {
   final h = s ~/ 3600, m = (s % 3600) ~/ 60, x = s % 60;
@@ -127,7 +128,7 @@ class _SideStopwatch extends StatelessWidget {
             const Spacer(),
             InkWell(
               borderRadius: BorderRadius.circular(8),
-              onTap: () => showStopwatchSheet(context),
+              onTap: () => openFocusClock(context),
               child: Padding(padding: const EdgeInsets.all(2), child: Icon(Icons.open_in_full_rounded, size: 15, color: p.muted)),
             ),
           ]),
@@ -302,6 +303,14 @@ Future<void> showStopwatchSheet(BuildContext context) => showModalBottomSheet(
                     ActionChip(label: Text('${d > 0 ? '+' : ''}$d dk'), onPressed: () => s.swAdjust(d * 60)),
                 ]),
                 const _Controls(),
+                TextButton.icon(
+                  onPressed: () {
+                    Navigator.pop(c);
+                    openFocusClock(context);
+                  },
+                  icon: const Icon(Icons.fullscreen_rounded),
+                  label: const Text('Ekran saatini aç (tam ekran)'),
+                ),
                 Text('Bayrak: bölüm ayır (ör. video bitti, soruya geçtim). Kırmızı: bitir ve kaydet.',
                     textAlign: TextAlign.center, style: TextStyle(color: p.muted, fontSize: 12)),
               ]),
@@ -362,15 +371,17 @@ List<int> segmentMinutes(List<int> laps, int totalSec) {
   return out;
 }
 
-Future<void> showStopwatchSave(BuildContext context) => showModalBottomSheet(
+/// [subjectId]: ekran saatinde "şu an" seçtiğin ders (paragraf → TYT Türkçe, geometri → TYT Matematik).
+Future<void> showStopwatchSave(BuildContext context, {String? subjectId}) => showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (_) => AppScope(state: AppScope.read(context), child: const _SaveSheet()),
+      builder: (_) => AppScope(state: AppScope.read(context), child: _SaveSheet(subjectId: subjectId)),
     );
 
 class _SaveSheet extends StatefulWidget {
-  const _SaveSheet();
+  const _SaveSheet({this.subjectId});
+  final String? subjectId;
 
   @override
   State<_SaveSheet> createState() => _SaveSheetState();
@@ -399,6 +410,11 @@ class _SaveSheetState extends State<_SaveSheet> {
     s = AppScope.read(context);
     if (s.swRunning) s.swToggle();
     measured = (s.swSeconds / 60).round().clamp(1, 1 << 20);
+    final pre = widget.subjectId == null ? null : s.curriculum.subjectById[widget.subjectId];
+    if (pre != null) {
+      exam = pre.id.startsWith('tyt') ? 'tyt' : 'ayt';
+      subject = pre;
+    }
     final mins = segmentMinutes(s.swLaps, s.swSeconds);
     for (var i = 0; i < mins.length; i++) {
       segs.add(_Seg(mins[i], mins.length > 1 && i == 0 ? 'video' : 'kitap'));
