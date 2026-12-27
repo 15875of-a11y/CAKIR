@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../lessons.dart';
 import '../models.dart';
 import '../place.dart';
+import '../projections.dart' show subjectsOn;
 import '../sheet.dart';
 import '../theme.dart';
 import '../util.dart';
@@ -114,7 +115,9 @@ class DayJournal extends StatelessWidget {
           ]),
         ],
         if (logs.isNotEmpty) ...[
-          const SizedBox(height: 14),
+          const SizedBox(height: 10),
+          SubjectRuleChip(day: day),
+          const SizedBox(height: 10),
           Text('Ne çalıştın', style: TextStyle(color: p.muted, fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: .5)),
           const SizedBox(height: 6),
           for (final (l, a, b) in logTimeline(logs)) _Entry(log: l, start: a, end: b),
@@ -159,6 +162,37 @@ class DayJournal extends StatelessWidget {
               ),
             ),
         ],
+      ]),
+    );
+  }
+}
+
+/// "Bugün 2/2 ders" — günde en fazla 1-2 ders kuralı.
+class SubjectRuleChip extends StatelessWidget {
+  const SubjectRuleChip({super.key, required this.day});
+  final DateTime day;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context);
+    final p = Palette.of(context);
+    final n = subjectsOn(s, day).length;
+    final mx = s.settings.maxSubjects;
+    if (n == 0) return const SizedBox.shrink();
+    final over = n > mx;
+    final c = over ? p.danger : p.success;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(color: c.withValues(alpha: .13), borderRadius: BorderRadius.circular(10)),
+      child: Row(children: [
+        Icon(over ? Icons.warning_amber_rounded : Icons.center_focus_strong_rounded, size: 16, color: c),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            over ? '$n farklı ders: kuralın günde en fazla $mx ders. Dağılma, birini bitir.' : '$n/$mx ders • odaklı gün',
+            style: TextStyle(color: c, fontWeight: FontWeight.w800, fontSize: 12.5),
+          ),
+        ),
       ]),
     );
   }

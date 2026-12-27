@@ -6,6 +6,7 @@ import '../models.dart';
 import '../programs.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import 'day_hours.dart' show showHourTargetsSheet;
 
 void openGoalScreen(BuildContext context) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const GoalScreen()));
 
@@ -1145,9 +1146,30 @@ class GoalCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'TYT ${plan.nets.tyt.round()} + ${g.type == 'DİL' ? 'YDT' : 'AYT'} ${plan.nets.ayt.round()} net • günde ${fmtH(plan.tier.avgDailyH)} • ${plan.tier.qPerDay} soru',
+            'TYT ${plan.nets.tyt.round()} + ${g.type == 'DİL' ? 'YDT' : 'AYT'} ${plan.nets.ayt.round()} net • ${plan.tier.qPerDay} soru/gün',
             style: TextStyle(color: p.muted, fontSize: 12.5),
           ),
+          const SizedBox(height: 4),
+          Builder(builder: (context) {
+            final need = plan.tier.avgDailyH;
+            final mine = s.settings.dailyMinutes / 60;
+            final ok = mine >= need - 0.01;
+            final c2 = ok ? p.success : const Color(0xFFF59E0B);
+            return InkWell(
+              onTap: () => showHourTargetsSheet(context),
+              child: Row(children: [
+                Icon(Icons.timer_outlined, size: 15, color: c2),
+                const SizedBox(width: 5),
+                Expanded(
+                  child: Text(
+                    'Gereken günde ${fmtH(need)} • seninki ${fmtH(mine)}',
+                    style: TextStyle(color: c2, fontSize: 12.5, fontWeight: FontWeight.w700),
+                  ),
+                ),
+                Text('değiştir', style: TextStyle(color: p.accent, fontSize: 12, fontWeight: FontWeight.w700)),
+              ]),
+            );
+          }),
           if (worst.isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(

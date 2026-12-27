@@ -14,6 +14,7 @@ import '../place.dart';
 import '../widgets/place_chips.dart';
 import '../dictation.dart' show matchStudyText;
 import 'focus_clock.dart' show openFocusClock, fmtSec, LapStrip;
+import '../projections.dart' show subjectsOn;
 
 String fmtClockSec(int s) {
   final h = s ~/ 3600, m = (s % 3600) ~/ 60, x = s % 60;
@@ -560,7 +561,13 @@ class _SaveSheetState extends State<_SaveSheet> {
     }
     s.swReset();
     Navigator.pop(context);
-    toast(context, 'Kaydedildi: ${fmtMinutes(total)}${q > 0 ? ' • $q soru' : ''} • Bugün, konu ve haftalık hedefe işlendi');
+    final nSub = subjectsOn(s, today()).length;
+    toast(
+      context,
+      nSub > s.settings.maxSubjects
+          ? 'Kaydedildi • Dikkat: bugün $nSub farklı ders oldu, kuralın en fazla ${s.settings.maxSubjects}'
+          : 'Kaydedildi: ${fmtMinutes(total)}${q > 0 ? ' • $q soru' : ''} • Bugün, ajanda, konu ve haftalık hedefe işlendi',
+    );
   }
 
   void _pickTopic(Topic t) {

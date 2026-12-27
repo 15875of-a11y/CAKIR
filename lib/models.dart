@@ -823,6 +823,7 @@ class Settings {
     this.dailyMinutes = 240,
     this.minMinutes = 120,
     this.maxMinutes = 360,
+    this.maxSubjects = 2,
     this.planMode = 0,
     this.uiVersion = 0,
     this.planDay = DateTime.sunday,
@@ -868,6 +869,9 @@ class Settings {
 
   /// Günlük üst sınır: bundan fazlası verimsiz, dinlen.
   int maxMinutes;
+
+  /// Günde en fazla kaç farklı derse çalışılır (1 ya da 2). Fazlası dağıtır.
+  int maxSubjects;
 
   /// 0: saat hedefi — ne çalışacağını sen seçersin. 1: otomatik plan (ÇAKIR görev dağıtır).
   int planMode;
@@ -971,6 +975,7 @@ class Settings {
         dailyMinutes: (j['dailyMinutes'] ?? 240) as int,
         minMinutes: (j['mn'] ?? 120) as int,
         maxMinutes: (j['mx'] ?? 360) as int,
+        maxSubjects: (j['ms'] ?? 2) as int,
         planMode: (j['pm'] ?? 0) as int,
         uiVersion: (j['uv'] ?? 0) as int,
         planDay: (j['pd'] ?? DateTime.sunday) as int,
@@ -1014,6 +1019,7 @@ class Settings {
         'dailyMinutes': dailyMinutes,
         'mn': minMinutes,
         'mx': maxMinutes,
+        'ms': maxSubjects,
         'pm': planMode,
         'uv': uiVersion,
         'pd': planDay,

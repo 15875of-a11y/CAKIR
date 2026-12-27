@@ -9,6 +9,7 @@ import '../widgets/common.dart';
 import '../widgets/topic_video.dart';
 import '../widgets/level.dart';
 import 'coach.dart';
+import 'outlook.dart' show TopicOutlookCard, topicAccTag;
 import 'level_scan.dart';
 import 'topic_quiz.dart';
 
@@ -637,6 +638,7 @@ class TopicRow extends StatelessWidget {
                         Tag('Çalışılıyor', color: p.info),
                         const SizedBox(width: 6),
                       ],
+                      if (topicAccTag(context, topic.id) case final tag?) ...[tag, const SizedBox(width: 6)],
                       Flexible(
                         child: Text(
                           '${stats.questions}/$tq soru • ${s.targetMinutes(topic)} dk',
@@ -742,6 +744,8 @@ class _TopicSheetState extends State<_TopicSheet> {
           KnowPanel(topic: t),
           const SizedBox(height: 10),
           TopicVideoRow(topic: t),
+          const SizedBox(height: 10),
+          TopicOutlookCard(topic: t),
           _KazanimStats(topic: t),
           const SizedBox(height: 16),
           SegmentedButton<TopicStatus>(

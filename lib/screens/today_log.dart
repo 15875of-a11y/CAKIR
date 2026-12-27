@@ -9,6 +9,8 @@ import '../util.dart';
 import '../widgets/common.dart';
 import '../widgets/place_chips.dart';
 import 'day_hours.dart';
+import 'day_journal.dart' show SubjectRuleChip;
+import '../projections.dart' show subjectsOn;
 
 /// "Bugün yaptıkların": plan dışı da olsa bugün girilen tüm çalışmalar ve toplamları.
 class TodayDoneCard extends StatelessWidget {
@@ -72,6 +74,7 @@ class TodayDoneCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
+          if (logs.isNotEmpty) ...[SubjectRuleChip(day: day), const SizedBox(height: 10)],
           if (logs.isEmpty)
             Padding(
               padding: const EdgeInsets.only(bottom: 6),
@@ -375,7 +378,13 @@ class _FreeLogSheetState extends State<_FreeLogSheet> {
                           s.setStatus(topicId!, TopicStatus.studying);
                         }
                         Navigator.pop(context, true);
-                        toast(context, sameDay(widget.day, now) ? 'Bugüne eklendi' : '${relativeDay(widget.day)} eklendi');
+                        final nSub = subjectsOn(s, widget.day).length;
+                        toast(
+                          context,
+                          nSub > s.settings.maxSubjects
+                              ? 'Eklendi • Dikkat: bu gün $nSub farklı ders oldu, kuralın en fazla ${s.settings.maxSubjects}'
+                              : (sameDay(widget.day, now) ? 'Bugüne eklendi' : '${relativeDay(widget.day)} eklendi'),
+                        );
                       },
                 icon: const Icon(Icons.check_rounded),
                 label: Text(e != null ? 'Tamam' : 'Kaydet'),

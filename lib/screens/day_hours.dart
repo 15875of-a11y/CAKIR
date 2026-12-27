@@ -9,6 +9,7 @@ import '../state.dart';
 import '../theme.dart';
 import '../util.dart';
 import '../widgets/common.dart';
+import 'outlook.dart' show HoursOutlookPanel;
 import 'today_log.dart';
 
 const _warn = Color(0xFFF59E0B);
@@ -824,8 +825,7 @@ class _TargetsSheet extends StatefulWidget {
 
 class _TargetsSheetState extends State<_TargetsSheet> {
   late final st = AppScope.read(context).settings;
-  late int mn = st.minMinutes, target = st.dailyMinutes, mx = st.maxMinutes;
-  late bool self = st.planMode == 0;
+  late int mn = st.minMinutes, target = st.dailyMinutes, mx = st.maxMinutes, ms = st.maxSubjects.clamp(1, 2);
 
   @override
   Widget build(BuildContext context) {
@@ -871,7 +871,7 @@ class _TargetsSheetState extends State<_TargetsSheet> {
               Text('Günlük çalışma saatin', style: Theme.of(context).textTheme.headlineSmall),
               const SizedBox(height: 4),
               Text(
-                'Uygulama sana konu atamaz. Her gün bu saati doldurursun; neyle dolduracağına sen karar verirsin.',
+                'Uygulama sana görev atmaz. Hedefin altına da inebilirsin: aşağıda inince ve çıkınca sıralamana ne olacağını görürsün.',
                 style: TextStyle(color: p.muted, fontSize: 13, height: 1.35),
               ),
               const SizedBox(height: 18),
@@ -880,7 +880,7 @@ class _TargetsSheetState extends State<_TargetsSheet> {
                 if (target < mn) target = mn;
                 if (mx < target) mx = target;
               }), _warn),
-              row('Hedef', 'ideal gün', target, 30, 720, (v) => setState(() {
+              row('Hedef', 'ideal gün', target, 15, 720, (v) => setState(() {
                 target = v;
                 if (mn > target) mn = target;
                 if (mx < target) mx = target;
@@ -892,20 +892,30 @@ class _TargetsSheetState extends State<_TargetsSheet> {
               }), p.danger),
               const SizedBox(height: 4),
               HourTargetBar(done: 0, planned: target, h: (min: mn, target: target, max: mx)),
-              const SizedBox(height: 18),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                value: self,
-                onChanged: (v) => setState(() => self = v),
-                title: const Text('Ne çalışacağımı ben seçerim'),
-                subtitle: Text(
-                  self
-                      ? 'Otomatik görev yok, biriken iş yok. Gün gün kendin seç.'
-                      : 'Kapalı: ÇAKIR eski usul otomatik plan dağıtır.',
-                  style: TextStyle(color: p.muted, fontSize: 12.5),
+              const SizedBox(height: 14),
+              HoursOutlookPanel(minutes: target),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  const Expanded(
+                    child: Text('Günde en fazla ders', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5)),
+                  ),
+                  SegmentedButton<int>(
+                    showSelectedIcon: false,
+                    segments: const [ButtonSegment(value: 1, label: Text('1 ders')), ButtonSegment(value: 2, label: Text('2 ders'))],
+                    selected: {ms},
+                    onSelectionChanged: (v) => setState(() => ms = v.first),
+                  ),
+                ],
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  'Aynı gün ${ms + 1}. derse geçersen uyarırım; yıldızların da buna bakar. TYT ve AYT aynı ders sayılır.',
+                  style: TextStyle(color: p.muted, fontSize: 12),
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
               FilledButton.icon(
                 onPressed: () {
                   s.updateSettings((x) {
@@ -913,7 +923,8 @@ class _TargetsSheetState extends State<_TargetsSheet> {
                       ..minMinutes = mn
                       ..dailyMinutes = target
                       ..maxMinutes = mx
-                      ..planMode = self ? 0 : 1;
+                      ..maxSubjects = ms
+                      ..planMode = 0;
                   });
                   Navigator.pop(context);
                   toast(context, 'Hedef: ${fmtMinutes(target)} (min ${fmtMinutes(mn)} • max ${fmtMinutes(mx)})');
