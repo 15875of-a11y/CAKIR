@@ -711,7 +711,7 @@ Felsefe | Performans 1 | 15.01.2027 | -''')) {
     expect(s.streak, 3);
     expect(s.programDay, 0);
 
-    final n = s.freshStart();
+    final n = s.freshStart(program: true);
     expect(n, greaterThan(0));
     expect(s.selfPlan, isFalse);
     expect(s.programDay, 1);

@@ -1,0 +1,23 @@
+import 'package:cakir/models.dart';
+import 'package:cakir/screens/day_journal.dart' show logTimeline;
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  test('birlikte kaydedilen bölümler arka arkaya dizilir', () {
+    final t = DateTime(2026, 12, 27, 15, 0);
+    final logs = [
+      StudyLog(id: 'a', date: t, minutes: 7),
+      StudyLog(id: 'b', date: t.add(const Duration(milliseconds: 1)), minutes: 6),
+      StudyLog(id: 'c', date: t.add(const Duration(milliseconds: 2)), minutes: 20),
+      StudyLog(id: 'd', date: DateTime(2026, 12, 27, 10, 0), minutes: 30),
+    ];
+    final tl = logTimeline(logs);
+    expect(tl.map((e) => e.$1.id).toList(), ['d', 'a', 'b', 'c']);
+    expect(tl[0].$2, DateTime(2026, 12, 27, 9, 30));
+    // c: 14:40–15:00, b: 14:34–14:40, a: 14:27–14:34
+    expect(tl[3].$2, DateTime(2026, 12, 27, 14, 40, 0, 2));
+    expect(tl[2].$3, tl[3].$2);
+    expect(tl[1].$3, tl[2].$2);
+    expect(tl[1].$2.minute, 27);
+  });
+}

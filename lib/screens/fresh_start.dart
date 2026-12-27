@@ -46,7 +46,7 @@ Future<void> confirmFreshStart(BuildContext context) async {
             line(
               Icons.auto_awesome_rounded,
               p.accent,
-              'ÇAKIR bugünden itibaren ${s.settings.planDays} günlük program çıkarır: her gün ne yapacağını Bugün ekranında görürsün.',
+              'Ajandaya görev eklenmez: görevlerini sen ve koçun koyarsınız. Eksik konular Bugün ekranında hatırlatılır.',
             ),
           ],
         ),
@@ -58,8 +58,8 @@ Future<void> confirmFreshStart(BuildContext context) async {
     ),
   );
   if (ok != true || !context.mounted) return;
-  final n = s.freshStart();
-  toast(context, 'Program başladı • 1. gün • $n görev');
+  s.freshStart();
+  toast(context, 'Bugünden başladın • 1. gün');
 }
 
 /// "Biriktirdiklerimi sıfırla": denemelerden ve geçmiş günlerden biriken işler silinir, bugünden temiz başlar.
@@ -71,7 +71,6 @@ Future<void> confirmResetBacklog(BuildContext context) async {
     toast(context, 'Sıfırlanacak birikmiş iş yok. Tertemiz!');
     return;
   }
-  var rebuild = false;
   Widget line(IconData icon, Color c, String text) => Padding(
     padding: const EdgeInsets.only(top: 10),
     child: Row(
@@ -104,15 +103,6 @@ Future<void> confirmResetBacklog(BuildContext context) async {
                 p.success,
                 'Kalır: yaptıkların, çalışma kayıtların, konu yüzdelerin, denemelerin, ödevlerin ve serin.',
               ),
-              const SizedBox(height: 8),
-              CheckboxListTile(
-                contentPadding: EdgeInsets.zero,
-                value: rebuild,
-                onChanged: (v) => set(() => rebuild = v ?? false),
-                controlAffinity: ListTileControlAffinity.leading,
-                title: const Text('Programı da bugünden yeniden kur', style: TextStyle(fontSize: 14)),
-                subtitle: const Text('ÇAKIR her güne ne yapacağını baştan dağıtır.', style: TextStyle(fontSize: 12)),
-              ),
             ],
           ),
         ),
@@ -125,13 +115,7 @@ Future<void> confirmResetBacklog(BuildContext context) async {
   );
   if (ok != true || !context.mounted) return;
   final r = s.resetBacklog();
-  final n = rebuild ? s.freshStart() : 0;
-  toast(
-    context,
-    rebuild
-        ? 'Sıfırlandı • program bugünden kuruldu ($n görev)'
-        : 'Sıfırlandı • ${r.missed + r.gaps} görev silindi. Bugünden temiz başla!',
-  );
+  toast(context, 'Sıfırlandı • ${r.missed + r.gaps} görev silindi. Bugünden temiz başla!');
 }
 
 /// Bugün ekranının üstünde: henüz başlangıç günü seçilmemişse gösterilir.

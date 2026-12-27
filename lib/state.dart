@@ -1193,10 +1193,14 @@ class AppState extends ChangeNotifier {
   /// Tek seferlik: günlük görev yerine günlük saat hedefi. "Ajandaya koy" ile yığılan
   /// bitmemiş "Deneme eksiği" görevleri kalkar; ne çalışacağın Bugün'deki saat kartında önerilir.
   bool _migrateUi() {
-    if (settings.uiVersion >= 2) return false;
-    settings.uiVersion = 2;
+    if (settings.uiVersion >= 3) return false;
+    // 3: Koçla çalışıyorsun; ÇAKIR ajandaya görev atmaz. Bitmemiş otomatik ve "deneme eksiği" görevleri kalkar,
+    // kendi eklediklerin kalır. Eksik konular yalnız hatırlatılır.
+    settings.uiVersion = 3;
     settings.planMode = 0;
-    tasks.removeWhere((t) => !t.done && t.title.startsWith('Deneme eksiği:'));
+    final drop = [for (final t in tasks) if (!t.done && (t.auto || t.title.startsWith('Deneme eksiği:'))) t.id];
+    tasks.removeWhere((t) => drop.contains(t.id));
+    _forget(drop);
     return true;
   }
 
@@ -1229,7 +1233,7 @@ class AppState extends ChangeNotifier {
   /// ödevler ve haftalık program kalır. Bitmemiş otomatik görevler ve geçmişten biriken
   /// görevler silinir; program bugünden başlar ve ÇAKIR her güne ne yapacağını dağıtır.
   /// Oluşturulan görev sayısını döner.
-  int freshStart({bool program = true}) {
+  int freshStart({bool program = false}) {
     final t0 = today();
     final drop = <String>{
       for (final t in tasks)

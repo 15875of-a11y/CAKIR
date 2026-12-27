@@ -35,7 +35,6 @@ const shellTabs = [
   ShellTab(Icons.account_tree_outlined, Icons.account_tree_rounded, 'Konular'),
   ShellTab(Icons.calendar_month_outlined, Icons.calendar_month_rounded, 'Ajanda'),
   ShellTab(Icons.insights_outlined, Icons.insights_rounded, 'Denemeler', 'Deneme'),
-  ShellTab(Icons.smart_display_outlined, Icons.smart_display_rounded, 'Çözüm'),
   ShellTab(Icons.fitness_center_outlined, Icons.fitness_center_rounded, 'Spor'),
   ShellTab(Icons.psychology_outlined, Icons.psychology_rounded, 'Koç'),
 ];

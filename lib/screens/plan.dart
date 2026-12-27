@@ -1,3 +1,4 @@
+import 'day_journal.dart' show DayJournal, showJournalCalendar;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -98,11 +99,29 @@ class _PlanScreenState extends State<PlanScreen> {
                     if (dayTasks.isNotEmpty && !self)
                       Text('$done/${dayTasks.length} • ${fmtMinutes(total)}',
                           style: TextStyle(color: p.muted, fontWeight: FontWeight.w700, fontSize: 12.5)),
+                    TextButton.icon(
+                      onPressed: () async {
+                        final d = await showJournalCalendar(context, selected);
+                        if (d != null) {
+                          setState(() {
+                            selected = d;
+                            weekStart = _mondayOf(d);
+                          });
+                        }
+                      },
+                      icon: const Icon(Icons.calendar_month_rounded, size: 18),
+                      label: const Text('Takvim'),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 8),
+                // Geçmiş ve bugün: o gün ne çalıştın, ne yazdın, nasıl hissettin.
+                if (!selected.isAfter(today())) ...[
+                  DayJournal(key: ValueKey('j$selected'), day: selected),
+                  const SizedBox(height: 14),
+                ],
                 if (self) ...[
-                  DayHoursCard(key: ValueKey(selected), day: selected),
+                  if (!selected.isBefore(today())) DayHoursCard(key: ValueKey(selected), day: selected),
                   if (dayTasks.isNotEmpty) ...[
                     const SectionTitle('Görevler'),
                     for (final t in dayTasks) TaskTile(task: t),
