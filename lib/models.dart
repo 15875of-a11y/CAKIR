@@ -824,6 +824,7 @@ class Settings {
     this.minMinutes = 120,
     this.maxMinutes = 360,
     this.maxSubjects = 2,
+    this.starSeen = '',
     this.planMode = 0,
     this.uiVersion = 0,
     this.planDay = DateTime.sunday,
@@ -872,6 +873,9 @@ class Settings {
 
   /// Günde en fazla kaç farklı derse çalışılır (1 ya da 2). Fazlası dağıtır.
   int maxSubjects;
+
+  /// 6 yıldız (ölüm) kutlamasının gösterildiği hafta (pazartesi, yyyy-mm-dd).
+  String starSeen;
 
   /// 0: saat hedefi — ne çalışacağını sen seçersin. 1: otomatik plan (ÇAKIR görev dağıtır).
   int planMode;
@@ -976,6 +980,7 @@ class Settings {
         minMinutes: (j['mn'] ?? 120) as int,
         maxMinutes: (j['mx'] ?? 360) as int,
         maxSubjects: (j['ms'] ?? 2) as int,
+        starSeen: (j['ss'] ?? '') as String,
         planMode: (j['pm'] ?? 0) as int,
         uiVersion: (j['uv'] ?? 0) as int,
         planDay: (j['pd'] ?? DateTime.sunday) as int,
@@ -1020,6 +1025,7 @@ class Settings {
         'mn': minMinutes,
         'mx': maxMinutes,
         'ms': maxSubjects,
+        if (starSeen.isNotEmpty) 'ss': starSeen,
         'pm': planMode,
         'uv': uiVersion,
         'pd': planDay,

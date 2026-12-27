@@ -1,9 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../lessons.dart';
 import '../models.dart';
 import '../place.dart';
-import '../projections.dart' show subjectsOn;
+import '../projections.dart' show subjectsOn, accVerdict, balanceTarget;
 import '../sheet.dart';
 import '../theme.dart';
 import '../util.dart';
@@ -362,6 +364,260 @@ class _MonthDialogState extends State<_MonthDialog> {
           ]),
         ),
       ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Soru tablosu: gün / hafta / ay — hangi konudan kaç soru, doğru yüzdesi
+// ---------------------------------------------------------------------------
+
+class _Agg {
+  int q = 0, c = 0, w = 0, m = 0;
+  int get b => math.max(0, q - c - w);
+  void add(StudyLog l) {
+    q += l.questions;
+    c += l.correct;
+    w += l.wrong;
+    m += l.minutes;
+  }
+}
+
+/// (başlangıç, bitiş dahil) aralığı: 0 gün, 1 hafta (Pzt–Pz), 2 ay.
+(DateTime, DateTime) tableRange(DateTime day, int mode) {
+  final d = dayOf(day);
+  return switch (mode) {
+    0 => (d, d),
+    1 => (addDays(d, -(d.weekday - 1)), addDays(d, 7 - d.weekday)),
+    _ => (DateTime(d.year, d.month), DateTime(d.year, d.month + 1, 0)),
+  };
+}
+
+class StudyTable extends StatefulWidget {
+  const StudyTable({super.key, required this.day});
+  final DateTime day;
+
+  @override
+  State<StudyTable> createState() => _StudyTableState();
+}
+
+class _StudyTableState extends State<StudyTable> {
+  int mode = 1;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context);
+    final p = Palette.of(context);
+    final (from, to) = tableRange(widget.day, mode);
+    final bySub = <String, _Agg>{};
+    final byTopic = <String, Map<String, _Agg>>{};
+    final subColor = <String, Color>{};
+    final total = _Agg();
+    for (final l in s.logs) {
+      final d = dayOf(l.date);
+      if (d.isBefore(from) || d.isAfter(to)) continue;
+      final t = l.topicId == null ? null : s.curriculum.topicById[l.topicId];
+      final sb = t?.unit.subject ?? (l.subjectId == null ? null : s.curriculum.subjectById[l.subjectId]);
+      final sk = sb?.fullName ?? 'Diğer';
+      subColor[sk] = sb?.color ?? p.muted;
+      (bySub[sk] ??= _Agg()).add(l);
+      ((byTopic[sk] ??= {})[t?.name ?? 'Genel (konu seçilmedi)'] ??= _Agg()).add(l);
+      total.add(l);
+    }
+    final subs = bySub.keys.toList()..sort((a, b) => bySub[b]!.q.compareTo(bySub[a]!.q));
+    const months = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+    final title = switch (mode) {
+      0 => '${from.day} ${months[from.month - 1]}',
+      1 => '${from.day} ${months[from.month - 1]} – ${to.day} ${months[to.month - 1]}',
+      _ => '${months[from.month - 1]} ${from.year}',
+    };
+
+    Widget pct(_Agg a) {
+      if (a.q == 0 || a.c + a.w == 0) return Text('—', textAlign: TextAlign.right, style: TextStyle(color: p.faint));
+      final v = a.c / a.q;
+      final (_, lv) = accVerdict(v);
+      final col = switch (lv) { 3 => p.success, 2 => const Color(0xFF84CC16), 1 => const Color(0xFFF59E0B), _ => p.danger };
+      return Align(
+        alignment: Alignment.centerRight,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          decoration: BoxDecoration(color: col.withValues(alpha: .16), borderRadius: BorderRadius.circular(6)),
+          child: Text('%${(v * 100).round()}', style: TextStyle(color: col, fontWeight: FontWeight.w900, fontSize: 12.5)),
+        ),
+      );
+    }
+
+    TableRow row(String name, _Agg a, {bool head = false, bool bold = false, Color? color, bool sub = false}) {
+      TextStyle st([Color? c]) => TextStyle(
+            fontSize: head ? 11 : 12.5,
+            fontWeight: head || bold ? FontWeight.w800 : FontWeight.w500,
+            color: c ?? (head ? p.muted : p.text),
+          );
+      Widget num(String v, [Color? c]) => Text(v, textAlign: TextAlign.right, style: st(c));
+      return TableRow(
+        decoration: sub ? BoxDecoration(color: (color ?? p.muted).withValues(alpha: .10)) : null,
+        children: [
+          Padding(
+            padding: EdgeInsets.fromLTRB(sub || head || bold ? 6 : 16, 6, 4, 6),
+            child: Text(name, style: st(sub ? color : null), maxLines: 2, overflow: TextOverflow.ellipsis),
+          ),
+          if (head) ...[
+            for (final h in const ['Soru', 'D', 'Y', 'B', '%']) Padding(padding: const EdgeInsets.fromLTRB(2, 6, 6, 6), child: num(h)),
+          ] else ...[
+            Padding(padding: const EdgeInsets.fromLTRB(2, 6, 6, 6), child: num('${a.q}')),
+            Padding(padding: const EdgeInsets.fromLTRB(2, 6, 6, 6), child: num('${a.c}', p.success)),
+            Padding(padding: const EdgeInsets.fromLTRB(2, 6, 6, 6), child: num('${a.w}', p.danger)),
+            Padding(padding: const EdgeInsets.fromLTRB(2, 6, 6, 6), child: num('${a.b}', p.faint)),
+            Padding(padding: const EdgeInsets.fromLTRB(2, 4, 6, 4), child: pct(a)),
+          ],
+        ],
+      );
+    }
+
+    return Panel(
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          const Expanded(child: Text('Soru tablosu', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15))),
+          SegmentedButton<int>(
+            showSelectedIcon: false,
+            style: const ButtonStyle(visualDensity: VisualDensity.compact),
+            segments: const [
+              ButtonSegment(value: 0, label: Text('Gün')),
+              ButtonSegment(value: 1, label: Text('Hafta')),
+              ButtonSegment(value: 2, label: Text('Ay')),
+            ],
+            selected: {mode},
+            onSelectionChanged: (v) => setState(() => mode = v.first),
+          ),
+        ]),
+        const SizedBox(height: 4),
+        Text('$title • ${fmtMinutes(total.m)} çalışma', style: TextStyle(color: p.muted, fontSize: 12)),
+        const SizedBox(height: 8),
+        if (subs.isEmpty)
+          Padding(padding: const EdgeInsets.all(8), child: Text('Bu aralıkta kayıt yok.', style: TextStyle(color: p.muted)))
+        else
+          Table(
+            columnWidths: const {
+              0: FlexColumnWidth(),
+              1: FixedColumnWidth(48),
+              2: FixedColumnWidth(38),
+              3: FixedColumnWidth(38),
+              4: FixedColumnWidth(36),
+              5: FixedColumnWidth(54),
+            },
+            defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+            border: TableBorder(horizontalInside: BorderSide(color: p.border.withValues(alpha: .6))),
+            children: [
+              row('Ders / konu', _Agg(), head: true),
+              for (final sk in subs) ...[
+                row('$sk • ${fmtMinutes(bySub[sk]!.m)}', bySub[sk]!, bold: true, sub: true, color: subColor[sk]),
+                for (final e in (byTopic[sk]!.entries.toList()..sort((a, b) => b.value.q.compareTo(a.value.q)))) row(e.key, e.value),
+              ],
+              row('TOPLAM', total, bold: true),
+            ],
+          ),
+        if (total.m > 0) ...[const SizedBox(height: 12), _Balance(minutes: total.m, q: total.q, c: total.c, w: total.w)],
+      ]),
+    );
+  }
+}
+
+
+/// Konu–soru dengesi: bu aralıkta ne yaptın, optimum ne.
+class _Balance extends StatelessWidget {
+  const _Balance({required this.minutes, required this.q, required this.c, required this.w});
+  final int minutes, q, c, w;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context);
+    final p = Palette.of(context);
+    final b = balanceTarget(s);
+    final hours = minutes / 60;
+    final qMin = math.min(minutes.toDouble(), q * 1.5);
+    final myQ = minutes == 0 ? 0.0 : qMin / minutes;
+    final want = b.questionsFor(hours);
+    final acc = q == 0 ? null : c / q;
+    const amber = Color(0xFFF59E0B);
+    Widget split(String label, double qs, Color col) => Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Row(children: [
+            SizedBox(width: 62, child: Text(label, style: TextStyle(color: p.muted, fontSize: 12, fontWeight: FontWeight.w700))),
+            Expanded(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(5),
+                child: SizedBox(
+                  height: 16,
+                  child: Row(children: [
+                    if (qs < 1) Expanded(flex: ((1 - qs) * 100).round().clamp(1, 100), child: Container(color: p.info, alignment: Alignment.center,
+                        child: Text('konu %${((1 - qs) * 100).round()}', style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.w800, color: Color(0xFFFFFFFF))))),
+                    if (qs > 0) Expanded(flex: (qs * 100).round().clamp(1, 100), child: Container(color: col, alignment: Alignment.center,
+                        child: Text('soru %${(qs * 100).round()}', style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.w800, color: Color(0xFF000000))))),
+                  ]),
+                ),
+              ),
+            ),
+          ]),
+        );
+    final okQ = q >= want * .85;
+    final okA = acc != null && acc >= b.accTarget;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      decoration: BoxDecoration(color: p.cardHi, borderRadius: BorderRadius.circular(12)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          const Expanded(child: Text('Konu–soru dengesi', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13.5))),
+          Text(b.phase, style: TextStyle(color: p.muted, fontSize: 11.5)),
+        ]),
+        const SizedBox(height: 8),
+        split('Senin', myQ, okQ ? p.success : amber),
+        split('Optimum', b.questionShare, p.success),
+        const SizedBox(height: 4),
+        Row(children: [
+          Expanded(
+            child: _Mini(
+              label: '${fmtMinutes(minutes)} için soru',
+              value: '$q / $want',
+              ok: okQ,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: _Mini(
+              label: 'doğru oranı (hedef %${(b.accTarget * 100).round()})',
+              value: acc == null ? '—' : '%${(acc * 100).round()}',
+              ok: okA,
+            ),
+          ),
+        ]),
+        const SizedBox(height: 6),
+        Text(
+          'Ölçü: toplam saatin başına ~${b.qPerHour.round()} soru (200 saat → ~${fmtInt(b.questionsFor(200))} soru). '
+          'Soru başına ~1,5 dk sayıldı (TYT\'de 120 soru 165 dk). ${b.accNote}',
+          style: TextStyle(color: p.faint, fontSize: 10.5, height: 1.35),
+        ),
+      ]),
+    );
+  }
+}
+
+class _Mini extends StatelessWidget {
+  const _Mini({required this.label, required this.value, required this.ok});
+  final String label, value;
+  final bool ok;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    final c = ok ? p.success : const Color(0xFFF59E0B);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
+      decoration: BoxDecoration(color: c.withValues(alpha: .12), borderRadius: BorderRadius.circular(10)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(value, style: TextStyle(color: c, fontWeight: FontWeight.w900, fontSize: 16)),
+        Text(label, style: TextStyle(color: p.muted, fontSize: 11)),
+      ]),
     );
   }
 }

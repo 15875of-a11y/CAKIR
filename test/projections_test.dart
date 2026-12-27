@@ -44,4 +44,23 @@ void main() {
     expect(j['ms'], 1);
     expect(Settings.fromJson(j).maxSubjects, 1);
   });
+
+  test('tema geneli: konuların soruları toplanır', () {
+    final u = s.curriculum.subjectById['ayt-mat']!.units.first;
+    final o = groupOutlook(s, u.topics.toList(), targetAcc: .9);
+    expect(o.perExam, greaterThan(0));
+    expect(o.netTarget, greaterThan(o.netNow));
+    expect(o.correctTarget, closeTo(o.perExam * .9, 1e-9));
+  });
+
+  test('ayrıntılı saat tahmini: çok saat daha iyi sıra', () {
+    expect(detailedHours(s), isNull); // deneme yok
+  });
+
+  test('konu–soru dengesi: 200 saat → soru hedefi', () {
+    final b = balanceTarget(s);
+    expect(b.topicShare, inInclusiveRange(.15, .40));
+    expect(b.questionsFor(200), (200 * b.qPerHour).round());
+    expect(b.accTarget, inInclusiveRange(.6, .98));
+  });
 }

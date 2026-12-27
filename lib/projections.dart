@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'exam_analysis.dart' show hoursToClose;
 import 'goal.dart';
 import 'models.dart';
 import 'rank_model.dart';
@@ -22,10 +23,13 @@ class TopicAccuracy {
 }
 
 /// Yalnızca doğru/yanlış girilmiş kayıtlar sayılır. En yeniden geriye N soru toplanır.
-TopicAccuracy recentAccuracy(AppState s, String topicId, int n) {
+TopicAccuracy recentAccuracy(AppState s, String topicId, int n) => recentAccuracyOf(s, {topicId}, n);
+
+/// Birden çok konu (ders, tema) için son N soru.
+TopicAccuracy recentAccuracyOf(AppState s, Set<String> ids, int n) {
   final logs = [
     for (final l in s.logs)
-      if (l.topicId == topicId && l.correct + l.wrong > 0) l,
+      if (ids.contains(l.topicId) && l.correct + l.wrong > 0) l,
   ]..sort((a, b) => b.date.compareTo(a.date));
   var q = 0.0, c = 0.0, w = 0.0;
   for (final l in logs) {
@@ -88,31 +92,51 @@ class TopicOutlook {
 /// Her soruyu cevapladığını varsayar: 4 yanlış 1 doğruyu götürür.
 double netPerQuestion(double acc) => acc - (1 - acc) / 4;
 
-TopicOutlook topicOutlook(AppState s, Topic t, {double targetAcc = .85}) {
-  final f = topicFreq(s, t);
-  final own = recentAccuracy(s, t.id, 50);
-  final nowFromOwn = own.questions >= 10;
-  final nowAcc = nowFromOwn ? own.acc! : (1 - topicGain(s, t).p).clamp(0.0, 1.0);
-  final netNow = f.perExam * netPerQuestion(nowAcc);
-  final netTarget = f.perExam * netPerQuestion(targetAcc);
+TopicOutlook topicOutlook(AppState s, Topic t, {double targetAcc = .85}) => groupOutlook(s, [t], targetAcc: targetAcc);
+
+/// Bir ya da birden çok konu (tema, ders) bitince: her konunun YKS sıklığı ve şu anki doğru oranınla.
+TopicOutlook groupOutlook(AppState s, List<Topic> topics, {double targetAcc = .85}) {
+  var perExam = 0.0, netNow = 0.0, netTarget = 0.0, ownW = 0.0;
+  var compiled = false;
+  final delta = <String, double>{};
+  String label = '';
+  for (final t in topics) {
+    final f = topicFreq(s, t);
+    final own = recentAccuracy(s, t.id, 50);
+    final fromOwn = own.questions >= 10;
+    final acc = fromOwn ? own.acc! : (1 - topicGain(s, t).p).clamp(0.0, 1.0);
+    perExam += f.perExam;
+    if (fromOwn) ownW += f.perExam;
+    compiled = compiled || f.compiled;
+    label = f.label;
+    final a = f.perExam * netPerQuestion(acc), b = f.perExam * netPerQuestion(targetAcc);
+    netNow += a;
+    netTarget += b;
+    final key = sectionKeyOfSubject(t.unit.subject.id);
+    delta[key] = (delta[key] ?? 0) + b - a;
+  }
+  final nowAcc = perExam <= 0 ? 0.0 : ((netNow / perExam) + .25) / 1.25;
+  final nowFromOwn = perExam > 0 && ownW / perExam >= .5;
   int? r0, r1;
   final tm = modelOf(s);
   if (tm != null && s.mockExams.isNotEmpty) {
     final prof = netProfile(s);
     if (prof.nets.isNotEmpty) {
-      final key = sectionKeyOfSubject(t.unit.subject.id);
       final after = Map<String, double>.of(prof.nets);
-      final room = (sectionMax[key] ?? 0) - (after[key] ?? 0);
-      after[key] = (after[key] ?? 0) + (netTarget - netNow).clamp(-(after[key] ?? 0), math.max(0.0, room));
+      for (final e in delta.entries) {
+        final cur = after[e.key] ?? 0;
+        final room = (sectionMax[e.key] ?? 0) - cur;
+        after[e.key] = cur + e.value.clamp(-cur, math.max(0.0, room));
+      }
       final obp = obpOrBand(s, tm, prof.nets);
       r0 = quickRank(tm, prof.nets, obp, broken: s.settings.obpBroken).rank;
       r1 = quickRank(tm, after, obp, broken: s.settings.obpBroken).rank;
     }
   }
   return TopicOutlook(
-    perExam: f.perExam,
-    freqLabel: f.label,
-    compiled: f.compiled,
+    perExam: perExam,
+    freqLabel: label,
+    compiled: compiled,
     nowAcc: nowAcc,
     nowFromOwn: nowFromOwn,
     targetAcc: targetAcc,
@@ -307,4 +331,201 @@ StarReport weekStars(AppState s, {DateTime? now}) {
       days('deneme çözdün', exams, 1),
     ]),
   ], from, t0);
+}
+
+
+// ---------------------------------------------------------------------------
+// Ayrıntılı saat tahmini
+// ---------------------------------------------------------------------------
+//
+// Kaynaklar: son TYT/AYT denemenin bölüm netleri (tam sınava oranlanmış), her konunun YKS'de çıkma sıklığı
+// (çıkmış soru derlemesi), konudaki kendi hata oranın + denemelerde kaçırdıkların (topicGain), konuyu bitirmek
+// için kalan süren (hoursToClose; hiç başlamadığın konuda ×2,5, çalıştığında ×1,5), sınava kalan gün, OBP'n ve
+// YÖK Atlas 2024–2025 puan→sıra eğrileri. Müfredatta henüz olmayan 12. sınıf AYT konuları, dersin kalan sorusu kadar
+// sanal konu olarak eklenir. Her konu turlarla çalışılır: 1. tur kaçırdığın soruların yaklaşık yarısını kazandırır,
+// sonraki turlar (tekrar + soru, 1. turun %40'ı süre) kalanın yarısını. Saat başına en çok net getiren önce yapılır.
+// Sürenin hepsi konuya gitmez: son 70 güne kadar %60, son 70 günde %25 (kalanı deneme, analiz, paragraf rutini).
+// Belirsizlik: kişisel deneme dalgalanman, öğrenme hızı (%30–%70) ve model hatası birlikte çekilir (Monte Carlo).
+
+class _Cand {
+  _Cand(this.key, this.base, this.cost, this.real);
+  final String key;
+
+  /// Konunun tamamı kapanırsa kazanılacak net (sınav başına).
+  final double base;
+
+  /// 1. tur süresi (saat).
+  final double cost;
+  final bool real;
+}
+
+class _Item {
+  _Item(this.c, this.pass);
+  final _Cand c;
+  final int pass;
+  double get cost => pass == 0 ? c.cost : c.cost * .4;
+  double gain(double k) => c.base * k * math.pow(1 - k, pass);
+  double get rate => gain(learnK) / cost;
+}
+
+class DetailedPoint {
+  DetailedPoint(this.h, this.range, this.closed, this.tyt, this.ayt, this.topicHours);
+  final double h;
+  final RankRange range;
+  final int closed;
+  final double tyt, ayt, topicHours;
+}
+
+class DetailedHours {
+  DetailedHours(this._s, this._items, this.topicsOpen, this.nets, this.obp, this.sigmaTyt, this.sigmaAyt, this.daysLeft, this.firstPass);
+  final AppState _s;
+  final List<_Item> _items;
+  final int topicsOpen;
+  final Map<String, double> nets;
+  final double obp, sigmaTyt, sigmaAyt;
+  final int daysLeft;
+
+  /// Açık konuların hepsinin 1. turu için gereken saat (12. sınıf dahil).
+  final double firstPass;
+  double get needAll => firstPass;
+  final _memo = <int, DetailedPoint>{};
+
+  double topicHours(double h) {
+    final late = math.min(daysLeft, 70), early = math.max(0, daysLeft - 70);
+    return h * (early * .6 + late * .25);
+  }
+
+  /// Bütün açık konuların 1. turuna yetecek günlük saat.
+  double get hoursForAll {
+    final per = topicHours(1);
+    return per <= 0 ? 0 : firstPass / per;
+  }
+
+  DetailedPoint at(double h, {int draws = 400}) => _memo[(h * 4).round()] ??= _compute(h, draws);
+
+  DetailedPoint _compute(double h, int draws) {
+    var budget = topicHours(h);
+    final total = budget;
+    final gains = <GainItem>[];
+    var closed = 0;
+    for (final it in _items) {
+      if (budget <= 0) break;
+      final f = math.min(1.0, budget / it.cost);
+      budget -= it.cost * f;
+      if (it.pass == 0 && f >= .999 && it.c.real) closed++;
+      gains.add(GainItem(it.c.key, it.gain(learnK) * f, it.gain(learnLo) * f, it.gain(learnHi) * f));
+    }
+    final tm = modelOf(_s)!;
+    final r = simulateRank(tm, nets,
+        obp: obp, broken: _s.settings.obpBroken, sigmaTyt: sigmaTyt, sigmaAyt: sigmaAyt, gains: capGains(nets, gains), draws: draws);
+    final after = addGains(nets, gains);
+    double sum(bool tyt) => after.entries.where((e) => e.key.startsWith('tyt') == tyt).fold(0.0, (a, e) => a + e.value);
+    return DetailedPoint(h, r, closed, sum(true), sum(false), total);
+  }
+}
+
+String? _dKey;
+DetailedHours? _dCache;
+
+DetailedHours? detailedHours(AppState s) {
+  final tm = modelOf(s);
+  if (tm == null || s.mockExams.isEmpty) return null;
+  final done = s.progress.values.where((p) => p.status == TopicStatus.done).length;
+  final key = '${s.logs.length}|${s.mockExams.length}|$done|${s.settings.field}|${s.settings.obpBroken}|'
+      '${s.settings.diplomaEstimate?.$1}|${dayOf(DateTime.now())}|${identityHashCode(s)}';
+  if (key == _dKey && _dCache != null) return _dCache;
+  final prof = netProfile(s);
+  if (prof.nets.isEmpty) return null;
+  final keys = tm.keys.toSet();
+  final cands = <_Cand>[];
+  var open = 0;
+  for (final ex in s.curriculum.exams) {
+    for (final sb in ex.subjects) {
+      final k = sectionKeyOfSubject(sb.id);
+      if (!keys.contains(k)) continue;
+      var freqUsed = 0.0, pSum = 0.0, costSum = 0.0;
+      var n = 0;
+      for (final t in sb.topics) {
+        final g = topicGain(s, t);
+        freqUsed += g.freq.perExam;
+        pSum += g.p;
+        n++;
+        final st = s.statusOf(t.id);
+        final mult = st == TopicStatus.done ? 1.0 : (st == TopicStatus.studying ? 1.5 : 2.5);
+        final cost = hoursToClose(s, t) * mult;
+        costSum += cost;
+        if (st == TopicStatus.done && g.mean <= 0) continue;
+        final base = g.mean / learnK;
+        if (base <= 0) continue;
+        if (st != TopicStatus.done) open++;
+        cands.add(_Cand(k, base, cost, true));
+      }
+      // 12. sınıf (müfredatta yok): dersin kalan sorusu, aynı büyüklükte sanal konular.
+      if (sb.id.startsWith('ayt') && n > 0 && !sb.units.any((u) => u.grade == 12)) {
+        final left = math.max(0.0, (yksQuestions[sb.id] ?? 0) - freqUsed);
+        if (left > .2) {
+          final p = pSum / n;
+          final per = left / n;
+          for (var i = 0; i < n; i++) {
+            cands.add(_Cand(k, per * p * 1.1, costSum / n * 1.2, false));
+          }
+        }
+      }
+    }
+  }
+  final items = [
+    for (final c in cands)
+      for (var pass = 0; pass < 5; pass++) _Item(c, pass),
+  ]..sort((a, b) => b.rate.compareTo(a.rate));
+  _dKey = key;
+  return _dCache = DetailedHours(
+    s,
+    items,
+    open,
+    prof.nets,
+    obpOrBand(s, tm, prof.nets),
+    prof.sigmaTyt,
+    prof.sigmaAyt,
+    math.max(1, daysBetween(today(), s.settings.examDate)),
+    cands.fold(0.0, (a, c) => a + c.cost),
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Konu–soru dengesi
+// ---------------------------------------------------------------------------
+//
+// Hız: TYT 165 dk'da 120 soru → soru başına ~1,4 dk; çalışırken (çözüm okuma dahil) ~1,5 dk sayılır.
+// Konu/soru payı döneme göre: ısınma (11. sınıf) %40 konu, hızlanma %30, son düzlük %15 (koçluk rehberlerinin
+// %20 konu–%80 soru, tekrar döneminde %95 soru önerisine yakın). Doğru oranı hedefi: hedef netlerini sınavda
+// her soruyu cevaplayarak yapmak için gereken oran + 5 puan pay (çalışırken sınavdan daha iyi olmalı).
+
+class BalanceTarget {
+  BalanceTarget(this.phase, this.topicShare, this.accTarget, this.accNote);
+  final String phase;
+  final double topicShare;
+  final double accTarget;
+  final String accNote;
+  double get questionShare => 1 - topicShare;
+
+  /// Toplam çalışma saatine düşen soru.
+  double get qPerHour => questionShare * 60 / 1.5;
+  int questionsFor(double hours) => (hours * qPerHour).round();
+}
+
+BalanceTarget balanceTarget(AppState s) {
+  final days = daysBetween(today(), s.settings.examDate);
+  final (phase, share) = days > 400 ? ('Isınma (11. sınıf)', .40) : (days > 250 ? ('Hızlanma', .30) : ('Son düzlük', .15));
+  var acc = .75;
+  var note = 'Hedef koymadın: genel eşik %75.';
+  final g = s.settings.goal;
+  if (g != null) {
+    final n = netsForRank(g.type, g.rank);
+    final q = 120 + 80;
+    final net = n.tyt + n.ayt;
+    final need = ((net + .25 * q) / (1.25 * q)).clamp(.5, .98);
+    acc = (need + .05).clamp(.6, .98);
+    note = '${g.program} için sınavda ~%${(need * 100).round()} doğru gerekiyor; çalışırken +5 pay.';
+  }
+  return BalanceTarget(phase, share, acc, note);
 }

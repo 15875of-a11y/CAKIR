@@ -1,4 +1,4 @@
-import 'day_journal.dart' show DayJournal, showJournalCalendar;
+import 'day_journal.dart' show DayJournal, StudyTable, showJournalCalendar;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -118,6 +118,8 @@ class _PlanScreenState extends State<PlanScreen> {
                 // Geçmiş ve bugün: o gün ne çalıştın, ne yazdın, nasıl hissettin.
                 if (!selected.isAfter(today())) ...[
                   DayJournal(key: ValueKey('j$selected'), day: selected),
+                  const SizedBox(height: 14),
+                  StudyTable(day: selected),
                   const SizedBox(height: 14),
                 ],
                 if (self) ...[

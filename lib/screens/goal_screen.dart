@@ -7,6 +7,7 @@ import '../programs.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import 'day_hours.dart' show showHourTargetsSheet;
+import 'outlook.dart' show GoalTodayPanel;
 
 void openGoalScreen(BuildContext context) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const GoalScreen()));
 
@@ -119,7 +120,8 @@ class _GoalBody extends StatelessWidget {
       _Topics(plan: plan),
     ];
     final right = <Widget>[
-      const SectionTitle('Günlük düzenin', padding: EdgeInsets.fromLTRB(4, 0, 4, 12)),
+      GoalTodayPanel(needH: plan.tier.avgDailyH, qPerDay: plan.tier.qPerDay),
+      const SectionTitle('Günlük düzenin'),
       _Routine(plan: plan),
       const SectionTitle('Yaşam dengesi'),
       _Life(plan: plan),

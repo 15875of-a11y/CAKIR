@@ -366,6 +366,8 @@ class _SubjectScreenState extends State<SubjectScreen> {
                   ],
                 ),
               ),
+              const SizedBox(height: 12),
+              TopicOutlookCard.group(topics: subject.topics.toList(), title: '${subject.fullName.toUpperCase()} • TÜM DERS'),
               const SizedBox(height: 14),
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
@@ -453,6 +455,26 @@ class _UnitCard extends StatelessWidget {
                     Tag(unit.grade == 0 ? 'Ek' : 'Tema ${unit.no}'),
                     if (unit.hours != null)
                       Text('${unit.hours} ders saati', style: TextStyle(color: p.faint, fontSize: 11.5)),
+                    if (unit.topics.length > 1)
+                      ActionChip(
+                        avatar: Icon(Icons.insights_rounded, size: 16, color: p.accent),
+                        label: const Text('Bitirirsen?'),
+                        visualDensity: VisualDensity.compact,
+                        labelStyle: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: p.accent),
+                        onPressed: () => showModalBottomSheet(
+                          context: context,
+                          isScrollControlled: true,
+                          builder: (_) => AppScope(
+                            state: AppScope.read(context),
+                            child: SafeArea(
+                              child: SingleChildScrollView(
+                                padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+                                child: TopicOutlookCard.group(topics: unit.topics.toList(), title: unit.name.toUpperCase()),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                   ],
                 ),
                 const SizedBox(height: 8),

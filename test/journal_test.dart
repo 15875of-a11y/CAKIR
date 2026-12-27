@@ -1,5 +1,5 @@
 import 'package:cakir/models.dart';
-import 'package:cakir/screens/day_journal.dart' show logTimeline;
+import 'package:cakir/screens/day_journal.dart' show logTimeline, tableRange;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -19,5 +19,12 @@ void main() {
     expect(tl[2].$3, tl[3].$2);
     expect(tl[1].$3, tl[2].$2);
     expect(tl[1].$2.minute, 27);
+  });
+
+  test('tablo aralıkları: gün, hafta (Pzt–Pz), ay', () {
+    final d = DateTime(2026, 12, 27); // Pazar
+    expect(tableRange(d, 0), (d, d));
+    expect(tableRange(d, 1), (DateTime(2026, 12, 21), DateTime(2026, 12, 27)));
+    expect(tableRange(d, 2), (DateTime(2026, 12, 1), DateTime(2026, 12, 31)));
   });
 }

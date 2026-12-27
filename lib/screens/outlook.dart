@@ -7,6 +7,7 @@ import '../goal.dart' show fmtRank, fmtH;
 import '../models.dart';
 import '../projections.dart';
 import '../theme.dart';
+import '../util.dart' show fmtInt, fmtMinutes, today;
 import '../widgets/common.dart';
 import 'goal_screen.dart' show atlasNetsFor;
 
@@ -185,8 +186,14 @@ Widget? topicAccTag(BuildContext context, String topicId) {
 }
 
 class TopicOutlookCard extends StatefulWidget {
-  const TopicOutlookCard({super.key, required this.topic});
-  final Topic topic;
+  TopicOutlookCard({super.key, required Topic topic})
+      : topics = [topic],
+        title = null;
+
+  /// Bir tema ya da dersin tamamı.
+  const TopicOutlookCard.group({super.key, required this.topics, required this.title});
+  final List<Topic> topics;
+  final String? title;
 
   @override
   State<TopicOutlookCard> createState() => _TopicOutlookCardState();
@@ -200,12 +207,12 @@ class _TopicOutlookCardState extends State<TopicOutlookCard> {
   Widget build(BuildContext context) {
     final s = AppScope.of(context);
     final p = Palette.of(context);
-    final t = widget.topic;
-    final a = recentAccuracy(s, t.id, n);
+    final group = widget.topics.length > 1;
+    final a = recentAccuracyOf(s, {for (final t in widget.topics) t.id}, n);
     final acc = a.acc;
     final (vName, vLv) = acc == null ? ('Veri yok', -1) : accVerdict(acc);
     final vc = acc == null ? p.faint : verdictColor(p, vLv);
-    final o = topicOutlook(s, t, targetAcc: target);
+    final o = groupOutlook(s, widget.topics, targetAcc: target);
     final perExam = o.perExam;
 
     Widget head(String x) => Text(x, style: TextStyle(color: p.muted, fontSize: 11.5, fontWeight: FontWeight.w800, letterSpacing: .6));
@@ -215,7 +222,7 @@ class _TopicOutlookCardState extends State<TopicOutlookCard> {
       borderColor: acc == null ? null : vc.withValues(alpha: .5),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          Expanded(child: head('BU KONUDA NE DURUMDASIN')),
+          Expanded(child: head(widget.title ?? 'BU KONUDA NE DURUMDASIN')),
           for (final k in const [10, 25, 50])
             Padding(
               padding: const EdgeInsets.only(left: 4),
@@ -249,7 +256,7 @@ class _TopicOutlookCardState extends State<TopicOutlookCard> {
         ]),
         const Divider(height: 22),
         Row(children: [
-          Expanded(child: head('BİTİRİRSEN')),
+          Expanded(child: head(group ? 'HEPSİNİ BİTİRİRSEN (${widget.topics.length} konu)' : 'BİTİRİRSEN')),
           Text('hedef doğru ', style: TextStyle(color: p.muted, fontSize: 12)),
           Text(_pct(target), style: TextStyle(fontWeight: FontWeight.w900, color: p.accent)),
         ]),
@@ -300,7 +307,8 @@ class _TopicOutlookCardState extends State<TopicOutlookCard> {
         ],
         const SizedBox(height: 4),
         Text(
-          'Şu an: ${_pct(o.nowAcc)} ${o.nowFromOwn ? '(son 50 sorun)' : '(deneme/ders ortalamandan tahmin)'} • son denemen + bu konu. Kaba tahmin.',
+          'Şu an: ${_pct(o.nowAcc)} ${o.nowFromOwn ? '(kendi sorularından)' : '(deneme/ders ortalamandan tahmin)'} • son denemenin netlerine '
+          '${group ? 'bu konuların' : 'bu konunun'} farkı eklenip YÖK Atlas 2024–2025 eğrisiyle sıralandı. Her soruyu cevapladığın varsayıldı.',
           style: TextStyle(color: p.faint, fontSize: 10.5),
         ),
       ]),
@@ -389,11 +397,26 @@ class HoursOutlookPanel extends StatelessWidget {
     if (g == null) return const SizedBox.shrink();
     final o = hoursOutlook(s, atlasNets: atlasNetsFor(g));
     if (o == null) return const SizedBox.shrink();
+    final d = detailedHours(s);
     final h = minutes / 60;
-    final ok = h >= o.needH - 0.01;
-    final c = ok ? p.success : (h >= o.needH * .75 ? _amber : p.danger);
-    final at = o.at(h);
-    final atNeed = o.at(o.needH);
+    final pt = d?.at(h);
+    final curve = d == null ? const <DetailedPoint>[] : [for (var x = 1; x <= 9; x++) d.at(x.toDouble(), draws: 250)];
+    // Senin verinle gereken saat: büyük ihtimalle sıranın hedefe indiği ilk saat.
+    double? dataNeed;
+    for (var i = 0; i < curve.length; i++) {
+      if (curve[i].range.mid <= g.rank) {
+        if (i == 0) {
+          dataNeed = curve[0].h;
+        } else {
+          final a = math.log(curve[i - 1].range.mid), b = math.log(curve[i].range.mid), t = math.log(g.rank);
+          dataNeed = curve[i - 1].h + (a - t) / math.max(1e-9, a - b);
+        }
+        break;
+      }
+    }
+    final need = d == null ? o.needH : (dataNeed ?? 99);
+    final ok = h >= need - 0.01;
+    final c = ok ? p.success : (h >= need * .75 ? _amber : p.danger);
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       decoration: BoxDecoration(color: p.cardHi, borderRadius: BorderRadius.circular(14), border: Border.all(color: c.withValues(alpha: .45))),
@@ -409,37 +432,72 @@ class HoursOutlookPanel extends StatelessWidget {
         const SizedBox(height: 6),
         Row(children: [
           Gauge(
-            value: (h / (o.needH * 1.5)).clamp(0, 1),
+            value: (h / (math.min(need, 9) * 1.5)).clamp(0, 1),
             color: c,
             label: fmtH(h),
-            sub: ok ? 'yeterli' : '${fmtH(o.needH - h)} eksik',
-            size: 120,
+            sub: ok ? 'yeterli' : (need > 9 ? 'yetmiyor' : 'gerekenden ${fmtH(need - h)} az'),
+            size: 124,
             marks: const [.5, .6667, .8],
           ),
           const SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Hedefin için günde ${fmtH(o.needH)}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
-              if (o.fullNeedH > o.needH + .05)
-                Text('(şimdilik; son düzlükte ${fmtH(o.fullNeedH)})', style: TextStyle(color: p.faint, fontSize: 11)),
+              if (d != null)
+                Text(
+                  dataNeed != null
+                      ? 'Senin verinle hedefin için günde ~${fmtH(dataNeed)} (toplam)'
+                      : 'Senin verinle günde 9 saat bile hedefe yetmiyor',
+                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+                ),
+              Text(
+                'Genel tempo (bu sıradakiler): günde ${fmtH(o.needH)}${o.fullNeedH > o.needH + .05 ? ', son düzlükte ${fmtH(o.fullNeedH)}' : ''}',
+                style: TextStyle(color: d == null ? p.text : p.faint, fontSize: d == null ? 13 : 11, fontWeight: d == null ? FontWeight.w800 : FontWeight.w500),
+              ),
               const SizedBox(height: 4),
-              if (at != null) ...[
-                Text('Bu saatle sınavda:', style: TextStyle(color: p.muted, fontSize: 12)),
-                Text('~${fmtRank(at.$1)}. sıra', style: TextStyle(color: c, fontWeight: FontWeight.w900, fontSize: 18)),
-                Text('TYT ${at.$2.round()} • AYT ${at.$3.round()} net', style: TextStyle(color: p.muted, fontSize: 12)),
+              if (pt != null) ...[
+                Text('Bu saatle sınavda büyük ihtimalle:', style: TextStyle(color: p.muted, fontSize: 12)),
+                Text('~${fmtRank(pt.range.mid)}. sıra',
+                    style: TextStyle(color: pt.range.mid <= g.rank ? p.success : c, fontWeight: FontWeight.w900, fontSize: 18)),
+                Text('iyi gün ${fmtRank(pt.range.best)} • kötü gün ${fmtRank(pt.range.worst)}', style: TextStyle(color: p.muted, fontSize: 11.5)),
+                Text('TYT ${pt.tyt.round()} • AYT ${pt.ayt.round()} net • ${pt.closed}/${d!.topicsOpen} açık konu kapanır',
+                    style: TextStyle(color: p.muted, fontSize: 11.5)),
               ] else
                 Text('Deneme girince saatine göre tahmini sıralaman çıkar.', style: TextStyle(color: p.muted, fontSize: 12)),
             ]),
           ),
         ]),
-        if (o.hasRank && !compact) ...[
+        if (curve.isNotEmpty && !compact) ...[
           const SizedBox(height: 8),
-          SizedBox(height: 96, child: CustomPaint(size: Size.infinite, painter: _HoursPainter(o, h, c, p.border, p.muted, p.accent))),
-          const SizedBox(height: 2),
+          SizedBox(height: 110, child: CustomPaint(size: Size.infinite, painter: _HoursPainter(curve, g.rank, h, pt, c, math.min(need, 9), p.border, p.muted, p.accent))),
+          const SizedBox(height: 4),
           Text(
-            'Yatay: günlük saat • dikey: tahmini sıra (yukarısı daha iyi). Mor kesik çizgi hedef sıran. '
-            '${atNeed == null ? '' : 'Günde ${fmtH(o.needH)} → ~${fmtRank(atNeed.$1)}. '}Kaba tahmin.',
+            'Yatay: günlük toplam saat (görevlerin dahil, her kayıt sayılır) • dikey: sıra, yukarısı daha iyi. Gri bant iyi gün–kötü gün aralığı, '
+            'mor kesik çizgi hedef sıran.',
             style: TextStyle(color: p.faint, fontSize: 10.5),
+          ),
+          Theme(
+            data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+            child: ExpansionTile(
+              tilePadding: EdgeInsets.zero,
+              childrenPadding: const EdgeInsets.only(bottom: 4),
+              dense: true,
+              title: Text('Tahmin nasıl yapıldı?', style: TextStyle(color: p.accent, fontSize: 12.5, fontWeight: FontWeight.w700)),
+              children: [
+                Text(
+                  '• Başlangıç: son TYT ve AYT denemenin bölüm netleri.\n'
+                  '• Sınava ${d!.daysLeft} gün var. Günlük saatinin son 70 güne kadar %60\'ı, son 70 günde %25\'i yeni konu ve eksik kapatmaya gider; '
+                  'kalanı tekrar, deneme ve paragrafa.\n'
+                  '• Her konu için: YKS\'de yılda kaç soru çıktığı (çıkmış sorular), o konudaki kendi hata oranın ve denemelerde kaçırdıkların, '
+                  'konuyu bitirmeye kalan süren (hiç başlamadıysan hedef sürenin 2,5 katı). Henüz müfredatta olmayan 12. sınıf AYT konuları da eklendi.\n'
+                  '• Her konu turlarla çalışılır: 1. tur kaçırdıklarının ~yarısını kazandırır, her tekrar turu kalanın yarısını. '
+                  'Saat başına en çok net getiren önce. Bütün konuların 1. turu ~${fmtInt(d.needAll.round())} saat (günde ~${fmtH(d.hoursForAll)}).\n'
+                  '• Netler YÖK Atlas 2024–2025 puan→sıra eğrileri ve OBP\'nle sıraya çevrilir. Deneme dalgalanman, öğrenme hızı (%30–%70) '
+                  've model hatası 400 kez çekilir: ortası "büyük ihtimalle", uçları iyi/kötü gün.\n'
+                  '• Eklenmeyen: hız ve deneme pratiğinin ayrıca katkısı, sağlık/motivasyon düşüşleri. Deneme ve konu girdikçe tahmin keskinleşir.',
+                  style: TextStyle(color: p.muted, fontSize: 11.5, height: 1.4),
+                ),
+              ],
+            ),
           ),
         ],
       ]),
@@ -448,70 +506,168 @@ class HoursOutlookPanel extends StatelessWidget {
 }
 
 class _HoursPainter extends CustomPainter {
-  _HoursPainter(this.o, this.h, this.c, this.grid, this.text, this.accent);
-  final HoursOutlook o;
-  final double h;
+  _HoursPainter(this.pts, this.goalRank, this.h, this.sel, this.c, this.needH, this.grid, this.text, this.accent);
+  final List<DetailedPoint> pts;
+  final int goalRank;
+  final double h, needH;
+  final DetailedPoint? sel;
   final Color c, grid, text, accent;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final pts = o.curve;
-    final x0 = pts.first.$1, x1 = pts.last.$1;
-    final ranks = [for (final e in pts) math.log(e.$2.toDouble()), math.log(o.goalRank.toDouble())];
-    final lo = ranks.reduce(math.min), hi = ranks.reduce(math.max);
+    final x0 = pts.first.h, x1 = pts.last.h;
+    final all = [for (final e in pts) ...[e.range.best, e.range.worst], goalRank];
+    final lo = math.log(all.reduce(math.min).clamp(1, 1 << 30).toDouble()), hi = math.log(all.reduce(math.max).clamp(1, 1 << 30).toDouble());
     const left = 4.0, bottom = 14.0;
     final w = size.width - left, hgt = size.height - bottom;
     double px(double x) => left + w * (x - x0) / (x1 - x0);
-    double py(int r) => hi == lo ? hgt / 2 : 4 + (hgt - 8) * (math.log(r.toDouble()) - lo) / (hi - lo);
+    double py(int r) => hi == lo ? hgt / 2 : 4 + (hgt - 8) * (math.log(math.max(1, r).toDouble()) - lo) / (hi - lo);
     final tp = TextPainter(textDirection: TextDirection.ltr);
-    for (var x = 1; x <= x1; x++) {
-      canvas.drawLine(Offset(px(x.toDouble()), hgt), Offset(px(x.toDouble()), hgt + 3), Paint()..color = grid);
-      if (x.isOdd || x == 8) {
-        tp.text = TextSpan(text: '${x}s', style: TextStyle(color: text, fontSize: 9.5));
-        tp.layout();
-        tp.paint(canvas, Offset(px(x.toDouble()) - tp.width / 2, hgt + 2));
-      }
+    for (final e in pts) {
+      canvas.drawLine(Offset(px(e.h), hgt), Offset(px(e.h), hgt + 3), Paint()..color = grid);
+      tp.text = TextSpan(text: '${e.h.round()}s', style: TextStyle(color: text, fontSize: 9.5));
+      tp.layout();
+      tp.paint(canvas, Offset((px(e.h) - tp.width / 2).clamp(0, size.width - tp.width), hgt + 2));
     }
     canvas.drawLine(Offset(left, hgt), Offset(size.width, hgt), Paint()..color = grid);
-    // Hedef sıra çizgisi
-    final gy = py(o.goalRank);
+    // Bant: iyi gün – kötü gün
+    final band = Path()..moveTo(px(pts.first.h), py(pts.first.range.best));
+    for (final e in pts) {
+      band.lineTo(px(e.h), py(e.range.best));
+    }
+    for (final e in pts.reversed) {
+      band.lineTo(px(e.h), py(e.range.worst));
+    }
+    band.close();
+    canvas.drawPath(band, Paint()..color = text.withValues(alpha: .16));
+    // Hedef sıra
+    final gy = py(goalRank);
     for (var x = left; x < size.width; x += 8) {
       canvas.drawLine(Offset(x, gy), Offset(math.min(size.width, x + 4), gy), Paint()
         ..color = accent
         ..strokeWidth = 1.3);
     }
-    tp.text = TextSpan(text: 'hedef ${fmtRank(o.goalRank)}', style: TextStyle(color: accent, fontSize: 9.5, fontWeight: FontWeight.w700));
+    tp.text = TextSpan(text: 'hedef ${fmtRank(goalRank)}', style: TextStyle(color: accent, fontSize: 9.5, fontWeight: FontWeight.w700));
     tp.layout();
     tp.paint(canvas, Offset(size.width - tp.width - 2, gy - tp.height - 1));
     // Gereken saat
-    final nx = px(o.needH);
+    final nx = px(needH.clamp(x0, x1));
     canvas.drawLine(Offset(nx, 0), Offset(nx, hgt), Paint()
       ..color = accent.withValues(alpha: .35)
       ..strokeWidth = 1);
     final path = Path();
     for (var i = 0; i < pts.length; i++) {
-      final o2 = Offset(px(pts[i].$1), py(pts[i].$2));
+      final o2 = Offset(px(pts[i].h), py(pts[i].range.mid));
       i == 0 ? path.moveTo(o2.dx, o2.dy) : path.lineTo(o2.dx, o2.dy);
     }
     canvas.drawPath(path, Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.4
       ..color = text);
-    final at = o.at(h);
-    if (at != null) {
-      final m = Offset(px(h.clamp(x0, x1)), py(at.$1));
+    if (sel != null) {
+      final m = Offset(px(h.clamp(x0, x1)), py(sel!.range.mid));
       canvas.drawCircle(m, 7, Paint()..color = c.withValues(alpha: .3));
       canvas.drawCircle(m, 4.5, Paint()..color = c);
     }
   }
 
   @override
-  bool shouldRepaint(covariant _HoursPainter o2) => o2.h != h || o2.c != c;
+  bool shouldRepaint(covariant _HoursPainter o2) => o2.h != h || o2.c != c || o2.pts != pts;
+}
+
+/// Hedef ekranında: bugün ne durumdasın.
+class GoalTodayPanel extends StatelessWidget {
+  const GoalTodayPanel({super.key, required this.needH, required this.qPerDay});
+  final double needH;
+  final int qPerDay;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context);
+    final p = Palette.of(context);
+    var m = 0, q = 0, c = 0, w = 0;
+    for (final l in s.logsOn(today())) {
+      m += l.minutes;
+      q += l.questions;
+      c += l.correct;
+      w += l.wrong;
+    }
+    final mine = s.targetFor(today());
+    Widget row(String label, String v, double ratio, Color col) => Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Row(children: [
+              Expanded(child: Text(label, style: TextStyle(color: p.muted, fontSize: 12.5, fontWeight: FontWeight.w700))),
+              Text(v, style: TextStyle(fontWeight: FontWeight.w900, color: col)),
+            ]),
+            const SizedBox(height: 4),
+            Bar(value: ratio, color: col, height: 7),
+          ]),
+        );
+    final needM = (needH * 60).round();
+    return Panel(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        const Text('Bugün', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+        const SizedBox(height: 10),
+        row('Senin hedefin', '${fmtMinutes(m)} / ${fmtMinutes(mine)}', m / math.max(1, mine), m >= mine ? p.success : p.accent),
+        row('Hedef sıran için gereken', '${fmtMinutes(m)} / ${fmtMinutes(needM)}', m / math.max(1, needM), m >= needM ? p.success : _amber),
+        row('Soru', '$q / $qPerDay', q / math.max(1, qPerDay), q >= qPerDay ? p.success : p.info),
+        if (c + w > 0) row('Doğru oranı', _pct(c / (c + w)), c / (c + w), verdictColor(p, accVerdict(c / (c + w)).$2)),
+        const SizedBox(height: 4),
+        HoursOutlookPanel(minutes: s.settings.dailyMinutes),
+      ]),
+    );
+  }
 }
 
 // ---------------------------------------------------------------------------
 // Yıldızlar (sağ üst köşe)
 // ---------------------------------------------------------------------------
+
+const _purple = Color(0xFFA855F7);
+
+/// Siyah çerçeveli altın yıldız; 6. yıldız mor (ölüm).
+Widget starIcon(int i, bool earned, double size) {
+  final c = i == 6 ? _purple : _gold;
+  return SizedBox(
+    width: size * 1.08,
+    height: size * 1.08,
+    child: Stack(alignment: Alignment.center, children: [
+      Icon(Icons.star_rounded, size: size * 1.08, color: const Color(0xFF000000)),
+      Icon(Icons.star_rounded, size: size * .82, color: earned ? c : c.withValues(alpha: .35)),
+    ]),
+  );
+}
+
+String _weekKey(DateTime d) {
+  final m = d.subtract(Duration(days: d.weekday - 1));
+  return '${m.year}-${m.month}-${m.day}';
+}
+
+Future<void> _showDeathDay(BuildContext context) => showDialog(
+      context: context,
+      builder: (c) => Dialog(
+        backgroundColor: const Color(0xFF0B0612),
+        child: InkWell(
+          onTap: () => Navigator.pop(c),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(28, 34, 28, 30),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              TweenAnimationBuilder<double>(
+                tween: Tween(begin: .2, end: 1),
+                duration: const Duration(milliseconds: 900),
+                curve: Curves.elasticOut,
+                builder: (_, v, _) => Transform.scale(scale: v, child: starIcon(6, true, 150)),
+              ),
+              const SizedBox(height: 14),
+              const Text('ÖLÜM GÜNÜ', style: TextStyle(color: _purple, fontSize: 30, fontWeight: FontWeight.w900, letterSpacing: 3)),
+              const SizedBox(height: 6),
+              const Text('6 yıldız. Bu haftayı kimse durduramadı.', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFFE9D5FF))),
+            ]),
+          ),
+        ),
+      ),
+    );
 
 class StarBadge extends StatelessWidget {
   const StarBadge({super.key, this.size = 18});
@@ -523,6 +679,14 @@ class StarBadge extends StatelessWidget {
     final p = Palette.of(context);
     final r = weekStars(s);
     final n = r.stars;
+    final wk = _weekKey(DateTime.now());
+    if (n == 6 && s.settings.starSeen != wk) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!context.mounted || s.settings.starSeen == wk) return;
+        s.updateSettings((x) => x.starSeen = wk);
+        _showDeathDay(context);
+      });
+    }
     return Tooltip(
       message: 'Haftalık yıldızların',
       child: InkWell(
@@ -531,17 +695,12 @@ class StarBadge extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
           decoration: BoxDecoration(
-            color: n == 6 ? p.danger.withValues(alpha: .18) : p.card,
+            color: n == 6 ? _purple.withValues(alpha: .18) : p.card,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: n == 6 ? p.danger : p.border),
+            border: Border.all(color: n == 6 ? _purple : p.border),
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            for (var i = 1; i <= 6; i++)
-              Icon(
-                i <= n ? Icons.star_rounded : Icons.star_outline_rounded,
-                size: size,
-                color: i <= n ? (n == 6 ? p.danger : _gold) : p.muted,
-              ),
+            for (var i = 1; i <= 6; i++) starIcon(i, i <= n, size),
           ]),
         ),
       ),
@@ -575,16 +734,14 @@ class _StarsSheet extends StatelessWidget {
         children: [
           Center(
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              for (var i = 1; i <= 6; i++)
-                Icon(i <= n ? Icons.star_rounded : Icons.star_outline_rounded,
-                    size: 40, color: i <= n ? (n == 6 ? p.danger : _gold) : p.faint.withValues(alpha: .5)),
+              for (var i = 1; i <= 6; i++) starIcon(i, i <= n, 40),
             ]),
           ),
           const SizedBox(height: 6),
           Text(
             n == 0 ? 'Henüz yıldız yok' : '$n yıldız • ${tags[n]}',
             textAlign: TextAlign.center,
-            style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: n == 6 ? p.danger : p.text),
+            style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: n == 6 ? _purple : p.text),
           ),
           Text(
             'Son 7 gün (${r.from.day}.${r.from.month} – ${r.to.day}.${r.to.month}). Her yıldız bir öncekini ister; 6. yıldız ölüm seviyesi.',
@@ -608,7 +765,7 @@ class _LevelTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = Palette.of(context);
     final death = level.star == 6;
-    final c = earned ? (death ? p.danger : _gold) : (isNext ? p.accent : p.faint);
+    final c = earned ? (death ? _purple : _gold) : (isNext ? p.accent : p.faint);
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
@@ -619,10 +776,10 @@ class _LevelTile extends StatelessWidget {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          for (var i = 0; i < level.star; i++) Icon(earned ? Icons.star_rounded : Icons.star_outline_rounded, size: 16, color: c),
+          for (var i = 1; i <= level.star; i++) starIcon(death ? 6 : i, earned, 16),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(level.name, style: TextStyle(fontWeight: FontWeight.w900, color: death ? p.danger : p.text)),
+            child: Text(level.name, style: TextStyle(fontWeight: FontWeight.w900, color: death ? _purple : p.text)),
           ),
           if (earned) Icon(Icons.check_circle_rounded, color: p.success, size: 20) else if (isNext) Tag('sıradaki', color: p.accent),
         ]),
