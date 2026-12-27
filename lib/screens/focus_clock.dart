@@ -512,12 +512,12 @@ class _ClockFace extends StatelessWidget {
       status,
       const SizedBox(height: 6),
       Flexible(child: FittedBox(fit: BoxFit.contain, child: Padding(padding: const EdgeInsets.all(8), child: digits))),
-      if (s.swLaps.isNotEmpty)
+      if (s.swActive)
         Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: Text(
-            [for (var i = 0; i < s.swLaps.length; i++) '${i + 1}. ${_fmt(s.swLaps[i] - (i == 0 ? 0 : s.swLaps[i - 1]))}'].join('   '),
-            style: const TextStyle(color: Colors.white54, fontSize: 13, fontWeight: FontWeight.w700),
+          padding: const EdgeInsets.only(top: 14),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 150),
+            child: SingleChildScrollView(child: LapStrip(state: s)),
           ),
         ),
     ]);
@@ -807,4 +807,168 @@ class _ControlDeck extends StatelessWidget {
     if (!context.mounted) return;
     if (!state.swActive) _focus = ClockFocus.diger;
   }
+}
+
+
+// ---------------------------------------------------------------------------
+// Bölümler: aralıklar, ad ve soru sayısı
+// ---------------------------------------------------------------------------
+
+String fmtSec(int s) {
+  final h = s ~/ 3600, m = (s % 3600) ~/ 60, x = s % 60;
+  String two(int v) => v.toString().padLeft(2, '0');
+  return h > 0 ? '$h:${two(m)}:${two(x)}' : '${two(m)}:${two(x)}';
+}
+
+/// Bölümlerin listesi: her biri dokunulabilir (ad + soru sayısı).
+class LapStrip extends StatelessWidget {
+  const LapStrip({super.key, required this.state, this.dark = true});
+  final AppState state;
+  final bool dark;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = state;
+    final segs = s.swSegments;
+    final fg = dark ? Colors.white : Palette.of(context).text;
+    return Column(mainAxisSize: MainAxisSize.min, children: [
+      Wrap(
+        alignment: WrapAlignment.center,
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (var i = 0; i < segs.length; i++)
+            _LapChip(
+              index: i,
+              from: segs[i].$1,
+              to: segs[i].$2,
+              current: i == segs.length - 1,
+              name: s.swNames[i],
+              q: s.swQs[i],
+              fg: fg,
+              onTap: () => showLapEditor(context, s, i),
+            ),
+        ],
+      ),
+      if (segs.length == 1 && s.swNames.isEmpty)
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Text('Konu değiştirince "Bölüm ayır"a bas; bölümlere dokunup ad ve soru sayısı yaz.',
+              textAlign: TextAlign.center, style: TextStyle(color: fg.withValues(alpha: 0.45), fontSize: 12)),
+        ),
+    ]);
+  }
+}
+
+class _LapChip extends StatelessWidget {
+  const _LapChip({
+    required this.index,
+    required this.from,
+    required this.to,
+    required this.current,
+    required this.name,
+    required this.q,
+    required this.fg,
+    required this.onTap,
+  });
+  final int index, from, to;
+  final bool current;
+  final String? name;
+  final int? q;
+  final Color fg;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    const accent = Color(0xFF34D399);
+    final mins = ((to - from) / 60).round();
+    return Material(
+      color: current ? accent.withValues(alpha: 0.14) : fg.withValues(alpha: 0.07),
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(12, 8, 10, 8),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: current ? accent.withValues(alpha: 0.6) : fg.withValues(alpha: 0.15)),
+          ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              Text(
+                '${index + 1}. bölüm${current ? ' (şimdi)' : ''} • ${fmtSec(from)}–${fmtSec(to)}',
+                style: TextStyle(color: fg.withValues(alpha: 0.6), fontSize: 11.5, fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                [name ?? 'Adlandır', '${mins < 1 ? '<1' : mins} dk', if (q != null) '$q soru'].join(' • '),
+                style: TextStyle(
+                  color: name == null ? fg.withValues(alpha: 0.5) : fg,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w800,
+                  fontStyle: name == null ? FontStyle.italic : null,
+                ),
+              ),
+            ]),
+            const SizedBox(width: 6),
+            Icon(Icons.edit_rounded, size: 15, color: fg.withValues(alpha: 0.5)),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// Bir bölüme ad ve soru sayısı ver.
+Future<void> showLapEditor(BuildContext context, AppState s, int i) async {
+  final name = TextEditingController(text: s.swNames[i] ?? '');
+  final q = TextEditingController(text: s.swQs[i]?.toString() ?? '');
+  final seg = s.swSegments;
+  final range = i < seg.length ? '${fmtSec(seg[i].$1)}–${fmtSec(seg[i].$2)}' : '';
+  final recent = <String>[];
+  for (final l in s.logs.reversed) {
+    final t = l.topicId == null ? null : s.curriculum.topicById[l.topicId];
+    if (t != null && !recent.contains(t.name)) recent.add(t.name);
+    if (recent.length >= 4) break;
+  }
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (c) => StatefulBuilder(
+      builder: (c, set) => AlertDialog(
+        title: Text('${i + 1}. bölüm • $range'),
+        content: SizedBox(
+          width: 420,
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            TextField(
+              controller: name,
+              autofocus: true,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: const InputDecoration(labelText: 'Ne çalıştın?', hintText: 'Paragraf, Newton, konu videosu…'),
+            ),
+            const SizedBox(height: 8),
+            Wrap(spacing: 6, runSpacing: 6, children: [
+              for (final x in ['Paragraf', 'Geometri', 'Konu videosu', ...recent])
+                ActionChip(
+                  label: Text(x.length > 32 ? '${x.substring(0, 30)}…' : x, style: const TextStyle(fontSize: 12.5)),
+                  onPressed: () => set(() => name.text = x),
+                ),
+            ]),
+            const SizedBox(height: 12),
+            TextField(
+              controller: q,
+              keyboardType: TextInputType.number,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              decoration: const InputDecoration(labelText: 'Kaç soru çözdün?', hintText: 'Video izlediysen boş bırak'),
+            ),
+          ]),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Vazgeç')),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Kaydet')),
+        ],
+      ),
+    ),
+  );
+  if (ok == true) s.swLabel(i, name: name.text, q: int.tryParse(q.text.trim()) ?? 0);
 }

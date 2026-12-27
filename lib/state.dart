@@ -73,6 +73,31 @@ class AppState extends ChangeNotifier {
   int swAcc = 0;
   final List<int> swLaps = [];
 
+  /// Bölüm adları ve soru sayıları (bölüm sırası → değer). Son eleman çalışan bölüm.
+  final Map<int, String> swNames = {};
+  final Map<int, int> swQs = {};
+
+  /// Bölüm sınırları (sn): [0, l1, l2, …, şimdi].
+  List<(int, int)> get swSegments {
+    final b = [0, ...swLaps, swSeconds];
+    return [for (var i = 0; i + 1 < b.length; i++) (b[i], b[i + 1])];
+  }
+
+  void swLabel(int i, {required String name, required int q}) {
+    if (name.trim().isEmpty) {
+      swNames.remove(i);
+    } else {
+      swNames[i] = name.trim();
+    }
+    if (q <= 0) {
+      swQs.remove(i);
+    } else {
+      swQs[i] = q;
+    }
+    swAt = DateTime.now();
+    _changed();
+  }
+
   /// Kronometrenin en son değiştiği an: eşitlemede en son dokunulan cihazınki geçerli
   /// (bitirip sıfırladığın süre diğer cihazdan geri gelmesin).
   DateTime? swAt;
@@ -138,6 +163,8 @@ class AppState extends ChangeNotifier {
     swAcc = total;
     if (swStart != null) swStart = DateTime.now();
     swLaps.removeWhere((x) => x >= total);
+    swNames.removeWhere((k, _) => k > swLaps.length);
+    swQs.removeWhere((k, _) => k > swLaps.length);
     swAt = DateTime.now();
     _changed();
   }
@@ -152,6 +179,10 @@ class AppState extends ChangeNotifier {
     swStart = null;
     swAcc = 0;
     swLaps.clear();
+    if (!undoable) {
+      swNames.clear();
+      swQs.clear();
+    }
     swAt = DateTime.now();
     _changed();
   }
@@ -301,6 +332,12 @@ class AppState extends ChangeNotifier {
     swLaps
       ..clear()
       ..addAll([for (final x in (sw?['l'] ?? const [])) x as int]);
+    swNames
+      ..clear()
+      ..addAll({for (final e in ((sw?['n'] ?? const {}) as Map).entries) int.parse('${e.key}'): '${e.value}'});
+    swQs
+      ..clear()
+      ..addAll({for (final e in ((sw?['q'] ?? const {}) as Map).entries) int.parse('${e.key}'): e.value as int});
     swAt = DateTime.tryParse('${j['swt'] ?? ''}');
     dayTargets
       ..clear()
@@ -360,7 +397,9 @@ class AppState extends ChangeNotifier {
     'savedAt': DateTime.now().toIso8601String(),
     'settings': settings.toJson(),
     if (weekPlans.isNotEmpty) 'wk': [for (final w in weekPlans) w.toJson()],
-    if (swActive) 'sw': {if (swStart != null) 's': swStart!.toIso8601String(), 'a': swAcc, if (swLaps.isNotEmpty) 'l': swLaps},
+    if (swActive) 'sw': {if (swStart != null) 's': swStart!.toIso8601String(), 'a': swAcc, if (swLaps.isNotEmpty) 'l': swLaps,
+      if (swNames.isNotEmpty) 'n': {for (final e in swNames.entries) '${e.key}': e.value},
+      if (swQs.isNotEmpty) 'q': {for (final e in swQs.entries) '${e.key}': e.value}},
     if (swAt != null) 'swt': swAt!.toIso8601String(),
     if (dayTargets.isNotEmpty) 'dt': dayTargets,
     'progress': {

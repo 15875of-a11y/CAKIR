@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:file_picker/file_picker.dart';
@@ -7,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../fx/soru.dart';
 import '../sheet.dart';
+import '../state.dart';
 import '../theme.dart';
 import '../util.dart';
 import '../widgets/common.dart';
@@ -34,28 +36,45 @@ class SheetScreen extends StatefulWidget {
 class _SheetScreenState extends State<SheetScreen> {
   late DateTime week;
   late final TextEditingController note;
+  late final AppState st;
+  Timer? _noteTimer;
 
   @override
   void initState() {
     super.initState();
-    final s = AppScope.read(context);
-    week = widget.week ?? s.currentSheet?.start ?? defaultSheetWeek();
-    note = TextEditingController(text: s.sheetFor(week)?.note ?? '');
+    st = AppScope.read(context);
+    week = widget.week ?? st.currentSheet?.start ?? defaultSheetWeek();
+    note = TextEditingController(text: st.sheetFor(week)?.note ?? '');
   }
 
   @override
   void dispose() {
-    _saveNote();
+    // Kapanırken ağaç kilitli: kaydı bir sonraki tura bırak.
+    if (_noteTimer?.isActive ?? false) {
+      _noteTimer!.cancel();
+      final w = st.sheetFor(week), text = note.text;
+      if (w != null && w.note != text) {
+        Future.microtask(() {
+          w.note = text;
+          st.saveSheet(w);
+        });
+      }
+    }
     note.dispose();
     super.dispose();
   }
 
+  void _noteChanged(String _) {
+    _noteTimer?.cancel();
+    _noteTimer = Timer(const Duration(milliseconds: 700), _saveNote);
+  }
+
   void _saveNote() {
-    final s = AppScope.read(context);
-    final w = s.sheetFor(week);
+    _noteTimer?.cancel();
+    final w = st.sheetFor(week);
     if (w != null && w.note != note.text) {
       w.note = note.text;
-      s.saveSheet(w);
+      st.saveSheet(w);
     }
   }
 
@@ -63,7 +82,7 @@ class _SheetScreenState extends State<SheetScreen> {
     _saveNote();
     setState(() {
       week = w;
-      note.text = AppScope.read(context).sheetFor(w)?.note ?? '';
+      note.text = st.sheetFor(w)?.note ?? '';
     });
   }
 
@@ -177,6 +196,7 @@ class _SheetScreenState extends State<SheetScreen> {
                   controller: note,
                   minLines: 2,
                   maxLines: 6,
+                  onChanged: _noteChanged,
                   onEditingComplete: _saveNote,
                   decoration: const InputDecoration(hintText: 'Hocanın notu, zorlandığın yerler, gelecek hafta için…'),
                 ),

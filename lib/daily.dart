@@ -72,7 +72,18 @@ bool isGeometryLog(AppState s, StudyLog l) {
   return _geoUnits.contains(t.unit.name) || _geoWords.hasMatch(t.name);
 }
 
-bool isParagraph(StudyLog l) => (l.topicId ?? '').contains('paragraf') || (l.topicId == null && fold(l.note).contains('paragraf'));
+/// Paragraf kitabındaki bölümler (sözcükte / cümlede anlam dahil) paragraf sayılır.
+const paragraphTopicIds = {
+  'tyt-tur-0-sozcukte-anlam',
+  'tyt-tur-0-soz-obeklerinde-anlam-deyim-atasozu-ikil',
+  'tyt-tur-0-cumlede-anlam',
+  'tyt-tur-0-cumle-yorumu-ve-kavramlar',
+  'tyt-tur-0-gorsel-tablo-grafik-okuma-beceri-temelli',
+};
+
+bool isParagraphTopic(String? id) => id != null && (id.contains('paragraf') || paragraphTopicIds.contains(id));
+
+bool isParagraph(StudyLog l) => isParagraphTopic(l.topicId) || (l.topicId == null && fold(l.note).contains('paragraf'));
 
 /// Bugünkü durum.
 class DailyMinStatus {

@@ -1,3 +1,4 @@
+import 'daily.dart' show isParagraphTopic;
 import 'models.dart';
 import 'state.dart';
 import 'util.dart';
@@ -89,9 +90,7 @@ class GoalStatus {
 }
 
 bool isParagraphLog(AppState s, StudyLog l) {
-  final id = l.topicId ?? '';
-  if (id.contains('paragraf')) return true;
-  return false;
+  return isParagraphTopic(l.topicId);
 }
 
 /// [day] hangi haftaya düşer: en son planlama günü.

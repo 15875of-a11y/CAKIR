@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:cakir/daily.dart';
+import 'package:cakir/dictation.dart' show matchStudyText;
 import 'package:cakir/models.dart';
 import 'package:cakir/sheet.dart';
 import 'package:cakir/sync_merge.dart';
@@ -124,5 +126,36 @@ void main() {
     expect(s.swSeconds, 600);
     s.swReset();
     expect(s.swCanUndo, isFalse);
+  });
+
+  test('kronometre bölümleri: aralık, ad, soru; yedekte kalır', () {
+    final s = makeTestState();
+    s.swAdjust(420);
+    s.swLap();
+    s.swAdjust(360);
+    s.swLap();
+    s.swAdjust(1200);
+    expect(s.swSegments, [(0, 420), (420, 780), (780, 1980)]);
+    s.swLabel(0, name: 'Paragraf', q: 20);
+    s.swLabel(1, name: 'Newton', q: 0);
+    final b = makeTestState();
+    b.importBackup(s.exportBackup());
+    expect(b.swNames, {0: 'Paragraf', 1: 'Newton'});
+    expect(b.swQs, {0: 20});
+    s.swReset();
+    expect(s.swNames, isEmpty);
+  });
+
+  test('paragraf kitabı: cümlede anlam paragraf sayılır, bölüm adları konuya gider', () {
+    final s = makeTestState();
+    final l = StudyLog(id: 'x', date: today(), topicId: 'tyt-tur-0-cumlede-anlam', subjectId: 'tyt-tur', minutes: 20, questions: 20);
+    expect(isParagraph(l), isTrue);
+    expect(isParagraph(StudyLog(id: 'y', date: today(), topicId: 'tyt-tur-0-yazim-kurallari', minutes: 5)), isFalse);
+    expect(matchStudyText(s, 'Diyalog tamamlama').topic?.id, 'tyt-tur-0-paragrafta-yapi-giris-gelisme-sonuc-cuml');
+    expect(matchStudyText(s, 'Bir metne bağlı çoklu sorular').topic?.id, 'tyt-tur-0-paragrafta-ana-dusunce-ve-konu');
+    expect(matchStudyText(s, 'Cümlede anlam').topic?.id, 'tyt-tur-0-cumlede-anlam');
+    expect(s.dailyMinStatus(today()).parQ, 0);
+    s.addLog(l);
+    expect(s.dailyMinStatus(today()).parQ, 20);
   });
 }

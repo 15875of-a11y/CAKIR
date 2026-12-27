@@ -12,7 +12,8 @@ import '../fx/speech.dart';
 import '../voice_fill.dart';
 import '../place.dart';
 import '../widgets/place_chips.dart';
-import 'focus_clock.dart' show openFocusClock;
+import '../dictation.dart' show matchStudyText;
+import 'focus_clock.dart' show openFocusClock, fmtSec, LapStrip;
 
 String fmtClockSec(int s) {
   final h = s ~/ 3600, m = (s % 3600) ~/ 60, x = s % 60;
@@ -334,9 +335,14 @@ Future<void> showStopwatchSheet(BuildContext context) => showModalBottomSheet(
                   builder: (_, sec) => Text(fmtClockSec(sec),
                       style: const TextStyle(fontSize: 52, fontWeight: FontWeight.w900, fontFeatures: [FontFeature.tabularFigures()])),
                 ),
-                if (s.swLaps.isNotEmpty)
-                  Text('${s.swLaps.length + 1}. bölüm • önceki bölümler: ${[for (var i = 0; i < s.swLaps.length; i++) fmtClockSec(s.swLaps[i] - (i == 0 ? 0 : s.swLaps[i - 1]))].join(', ')}',
-                      style: TextStyle(color: p.muted, fontSize: 12.5)),
+                if (s.swActive)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxHeight: 160),
+                      child: SingleChildScrollView(child: LapStrip(state: s, dark: false)),
+                    ),
+                  ),
                 Wrap(spacing: 6, alignment: WrapAlignment.center, children: [
                   for (final d in [-5, -1, 1, 5])
                     ActionChip(label: Text('${d > 0 ? '+' : ''}$d dk'), onPressed: () => s.swAdjust(d * 60)),
@@ -370,10 +376,17 @@ const moodNames = ['Çok kötü', 'Kötü', 'Normal', 'İyi', 'Harika'];
 const ratings = ['Boşa geçti', 'İdare eder', 'İyi', 'Çok verimli'];
 
 class _Seg {
-  _Seg(this.minutes, this.kind) : min = TextEditingController(text: '$minutes');
+  _Seg(this.minutes, this.kind, {String name = '', this.range = ''})
+      : min = TextEditingController(text: '$minutes'),
+        name = TextEditingController(text: name);
   int minutes;
   String kind;
   final TextEditingController min;
+
+  /// Bölümün adı ("Paragraf", "Newton") ve ondan bulunan konu; yoksa üstteki konu geçerli.
+  final TextEditingController name;
+  Topic? topic;
+  final String range;
   final q = TextEditingController(), c = TextEditingController(), w = TextEditingController();
   int n(TextEditingController x) => int.tryParse(x.text.trim()) ?? 0;
   bool get solves => kind != 'video';
@@ -455,8 +468,17 @@ class _SaveSheetState extends State<_SaveSheet> {
       subject = pre;
     }
     final mins = segmentMinutes(s.swLaps, s.swSeconds);
+    final bounds = s.swSegments;
     for (var i = 0; i < mins.length; i++) {
-      segs.add(_Seg(mins[i], mins.length > 1 && i == 0 ? 'video' : 'kitap'));
+      final nm = s.swNames[i] ?? '';
+      final qq = s.swQs[i];
+      final kind = nm.isNotEmpty
+          ? (fold(nm).contains('video') ? 'video' : 'kitap')
+          : (mins.length > 1 && i == 0 && qq == null ? 'video' : 'kitap');
+      final x = _Seg(mins[i], kind, name: nm, range: i < bounds.length ? '${fmtSec(bounds[i].$1)}–${fmtSec(bounds[i].$2)}' : '');
+      if (qq != null) x.q.text = '$qq';
+      x.topic = _topicOf(nm);
+      segs.add(x);
     }
   }
 
@@ -469,13 +491,31 @@ class _SaveSheetState extends State<_SaveSheet> {
 
   int get total => segs.fold(0, (a, x) => a + x.minutes);
 
+  /// Bölüm adından konu: "Paragraf" → paragraf, "Newton" → Newton'un Hareket Yasaları.
+  Topic? _topicOf(String name) {
+    final f = fold(name);
+    if (f.trim().isEmpty) return null;
+    final m = matchStudyText(s, name, exam: f.contains('paragraf') || subject?.id.startsWith('tyt') == true ? 'tyt' : null).topic;
+    if (f.contains('paragraf')) {
+      // "Paragraf" tek başına: ana düşünce; "paragraf cümlede anlam" gibi ise o konu.
+      if (m != null && m.unit.subject.id == 'tyt-tur' && fold(name).trim() != 'paragraf') return m;
+      return s.curriculum.topicById['tyt-tur-0-paragrafta-ana-dusunce-ve-konu'];
+    }
+    return m;
+  }
+
+  /// Üstteki konu yalnız konusu bulunamayan bölüm varsa gerekir.
+  bool get needMain => segs.any((x) => x.topic == null);
+
   List<Kazanim> get outcomes => topic == null ? const <Kazanim>[] : [...topic!.outcomes, if (topic!.outcomes.isEmpty) ...topic!.unit.outcomes];
 
   String? get missing {
-    if (exam == null) return 'Önce TYT mi AYT mi seç.';
-    if (subject == null) return 'Dersi seç.';
-    if (topic == null) return 'Konuyu seç.';
-    if (outcomes.isNotEmpty && kazanim == null) return 'Kazanımı (öğrenme çıktısı) seç.';
+    if (needMain) {
+      if (exam == null) return 'Önce TYT mi AYT mi seç.';
+      if (subject == null) return 'Dersi seç.';
+      if (topic == null) return 'Konuyu seç.';
+      if (outcomes.isNotEmpty && kazanim == null) return 'Kazanımı (öğrenme çıktısı) seç.';
+    }
     for (final x in segs) {
       if (x.error != null) return '${segs.indexOf(x) + 1}. bölüm: ${x.error}';
     }
@@ -497,24 +537,27 @@ class _SaveSheetState extends State<_SaveSheet> {
       final x = segs[i];
       final qq = x.solves ? x.n(x.q) : 0;
       q += qq;
+      final t = x.topic ?? topic!;
+      final own = x.topic != null && x.topic != topic;
+      final nm = x.name.text.trim();
       s.addLog(StudyLog(
         id: newId(),
         date: now.add(Duration(milliseconds: i)),
-        topicId: topic!.id,
-        subjectId: topic!.unit.subject.id,
+        topicId: t.id,
+        subjectId: t.unit.subject.id,
         minutes: x.minutes,
         questions: qq,
         correct: x.solves ? x.n(x.c) : 0,
         wrong: x.solves ? x.n(x.w) : 0,
         kind: x.kind,
-        kazanim: kazanim == _whole ? null : kazanim,
+        kazanim: own || kazanim == _whole ? null : kazanim,
         mood: mood,
         rating: rating,
-        note: note.text.trim(),
+        note: [if (nm.isNotEmpty && segs.length > 1) nm, if (note.text.trim().isNotEmpty) note.text.trim()].join(' • '),
         place: place,
       ));
+      if (s.statusOf(t.id) == TopicStatus.none) s.setStatus(t.id, TopicStatus.studying);
     }
-    if (s.statusOf(topic!.id) == TopicStatus.none) s.setStatus(topic!.id, TopicStatus.studying);
     s.swReset();
     Navigator.pop(context);
     toast(context, 'Kaydedildi: ${fmtMinutes(total)}${q > 0 ? ' • $q soru' : ''} • Bugün, konu ve haftalık hedefe işlendi');
@@ -732,6 +775,8 @@ class _SaveSheetState extends State<_SaveSheet> {
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                       Row(children: [
                         Text('${i + 1}. bölüm', style: const TextStyle(fontWeight: FontWeight.w800)),
+                        if (segs[i].range.isNotEmpty)
+                          Text('  ${segs[i].range}', style: TextStyle(color: p.muted, fontSize: 12, fontWeight: FontWeight.w600)),
                         const Spacer(),
                         if (segs.length > 1)
                           TextButton.icon(
@@ -744,6 +789,29 @@ class _SaveSheetState extends State<_SaveSheet> {
                             label: Text(i == 0 ? 'Sonrakiyle birleştir' : 'Öncekiyle birleştir', style: const TextStyle(fontSize: 12)),
                           ),
                       ]),
+                      if (segs.length > 1) ...[
+                        TextField(
+                          controller: segs[i].name,
+                          decoration: const InputDecoration(
+                            labelText: 'Bu bölümde ne çalıştın?',
+                            hintText: 'Paragraf, Newton, konu videosu… (boşsa üstteki konu)',
+                            isDense: true,
+                          ),
+                          onChanged: (v) => setState(() {
+                            segs[i].topic = _topicOf(v);
+                            if (fold(v).contains('video')) segs[i].kind = 'video';
+                          }),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4, bottom: 4),
+                          child: Text(
+                            segs[i].topic != null
+                                ? 'Konu: ${segs[i].topic!.unit.subject.fullName} • ${segs[i].topic!.name}'
+                                : (topic != null ? 'Konu: üstteki (${topic!.name})' : 'Konu: üstte seçeceğin konu'),
+                            style: TextStyle(color: segs[i].topic != null ? p.success : p.muted, fontSize: 12),
+                          ),
+                        ),
+                      ],
                       Row(children: [
                         for (final d in [-5, -1])
                           IconButton(

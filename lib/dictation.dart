@@ -1088,6 +1088,12 @@ String cleanSpoken(String text) {
       }
     }
   }
+  // Paragraf kitabının bölüm adları.
+  for (final (k, id) in _paragrafBook) {
+    if (f.contains(k) && s.curriculum.topicById[id] != null) {
+      return (subjectKey: 'tur', topic: s.curriculum.topicById[id], hintSubjectId: null, label: null);
+    }
+  }
   final idx = _TopicIndex(s);
   final topicWords = [
     for (final w in words)
@@ -1129,3 +1135,24 @@ String cleanSpoken(String text) {
   }
   return (subjectKey: sk, topic: t, hintSubjectId: null, label: null);
 }
+
+/// Paragraf soru kitaplarındaki bölüm adları → müfredat konusu (sıra önemli: özelden genele).
+const _paragrafBook = [
+  ('diyalog', 'tyt-tur-0-paragrafta-yapi-giris-gelisme-sonuc-cuml'),
+  ('bosluk', 'tyt-tur-0-paragrafta-yapi-giris-gelisme-sonuc-cuml'),
+  ('paragrafta yapi', 'tyt-tur-0-paragrafta-yapi-giris-gelisme-sonuc-cuml'),
+  ('cumle ekle', 'tyt-tur-0-paragrafta-yapi-giris-gelisme-sonuc-cuml'),
+  ('anlatim bicim', 'tyt-tur-0-paragrafta-anlatim-bicimleri-ve-dusuncey'),
+  ('dusunceyi gelistir', 'tyt-tur-0-paragrafta-anlatim-bicimleri-ve-dusuncey'),
+  ('yardimci dusunce', 'tyt-tur-0-paragrafta-yardimci-dusunce'),
+  ('ana dusunce', 'tyt-tur-0-paragrafta-ana-dusunce-ve-konu'),
+  ('metne bagli', 'tyt-tur-0-paragrafta-ana-dusunce-ve-konu'),
+  ('coklu soru', 'tyt-tur-0-paragrafta-ana-dusunce-ve-konu'),
+  ('paragraf ozel', 'tyt-tur-0-paragrafta-ana-dusunce-ve-konu'),
+  ('soz obek', 'tyt-tur-0-soz-obeklerinde-anlam-deyim-atasozu-ikil'),
+  ('sozcukte anlam', 'tyt-tur-0-sozcukte-anlam'),
+  ('cumlede anlam', 'tyt-tur-0-cumlede-anlam'),
+  ('cumle yorum', 'tyt-tur-0-cumle-yorumu-ve-kavramlar'),
+  ('grafik okuma', 'tyt-tur-0-gorsel-tablo-grafik-okuma-beceri-temelli'),
+  ('tablo okuma', 'tyt-tur-0-gorsel-tablo-grafik-okuma-beceri-temelli'),
+];
