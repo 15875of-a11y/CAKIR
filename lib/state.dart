@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'models.dart';
 import 'planner.dart';
 import 'quiz.dart';
+import 'sheet.dart';
 import 'util.dart';
 import 'week.dart';
 import 'rank_model.dart';
@@ -80,7 +81,37 @@ class AppState extends ChangeNotifier {
   bool get swRunning => swStart != null;
   bool get swActive => swRunning || swAcc > 0;
 
+  /// Geri al yığını: kronometrenin önceki halleri (kaydedilmez).
+  final List<({bool running, int sec, List<int> laps, DateTime at})> _swUndo = [];
+  bool get swCanUndo => _swUndo.isNotEmpty;
+
+  void _swPush() {
+    _swUndo.add((running: swRunning, sec: swSeconds, laps: [...swLaps], at: DateTime.now()));
+    if (_swUndo.length > 30) _swUndo.removeAt(0);
+  }
+
+  /// Son kronometre işlemini geri alır (başlat, duraklat, bölüm, ±dk, sıfırla).
+  /// Çalışırken yapılan işlem geri alınırsa aradan geçen süre de sayılır.
+  void swUndo() {
+    if (_swUndo.isEmpty) return;
+    final x = _swUndo.removeLast();
+    if (x.running) {
+      final sec = x.sec + DateTime.now().difference(x.at).inSeconds;
+      swAcc = 0;
+      swStart = DateTime.now().subtract(Duration(seconds: sec));
+    } else {
+      swStart = null;
+      swAcc = x.sec;
+    }
+    swLaps
+      ..clear()
+      ..addAll(x.laps);
+    swAt = DateTime.now();
+    _changed();
+  }
+
   void swToggle() {
+    _swPush();
     if (swStart == null) {
       swStart = DateTime.now();
     } else {
@@ -93,6 +124,7 @@ class AppState extends ChangeNotifier {
 
   /// Bölüm ayır: şu ana kadarki süre bir bölüm olur.
   void swLap() {
+    _swPush();
     final now = swSeconds;
     if (now > (swLaps.isEmpty ? 0 : swLaps.last) + 5) swLaps.add(now);
     swAt = DateTime.now();
@@ -101,6 +133,7 @@ class AppState extends ChangeNotifier {
 
   /// Süreyi ileri/geri al (sn).
   void swAdjust(int sec) {
+    _swPush();
     final total = (swSeconds + sec).clamp(0, 24 * 3600);
     swAcc = total;
     if (swStart != null) swStart = DateTime.now();
@@ -109,7 +142,13 @@ class AppState extends ChangeNotifier {
     _changed();
   }
 
-  void swReset() {
+  /// [undoable]: "Sıfırla" ile geri alınabilir; kaydedip bitirince geri al yığını temizlenir.
+  void swReset({bool undoable = false}) {
+    if (undoable) {
+      _swPush();
+    } else {
+      _swUndo.clear();
+    }
     swStart = null;
     swAcc = 0;
     swLaps.clear();
@@ -306,6 +345,9 @@ class AppState extends ChangeNotifier {
     readPages
       ..clear()
       ..addAll({for (final e in ((j['rdp'] ?? <String, dynamic>{}) as Map<String, dynamic>).entries) e.key: e.value as int});
+    sheets
+      ..clear()
+      ..addAll([for (final x in (j['sh'] ?? const [])) WeekSheet.fromJson(Map<String, dynamic>.from(x as Map))]);
     deleted
       ..clear()
       ..addAll({for (final e in ((j['del'] ?? <String, dynamic>{}) as Map<String, dynamic>).entries) e.key: e.value as String});
@@ -339,8 +381,38 @@ class AppState extends ChangeNotifier {
     if (sportLogs.isNotEmpty) 'spl': [for (final x in sportLogs) x.toJson()],
     if (bodyLogs.isNotEmpty) 'bdy': [for (final x in bodyLogs) x.toJson()],
     if (readPages.isNotEmpty) 'rdp': readPages,
+    if (sheets.isNotEmpty) 'sh': [for (final w in sheets) w.toJson()],
     if (deleted.isNotEmpty) 'del': deleted,
   };
+
+  /// Dershane haftalık çizelgeleri.
+  final List<WeekSheet> sheets = [];
+
+  void saveSheet(WeekSheet w) {
+    final old = sheets.where((x) => x.id == w.id || sameDay(x.start, w.start)).map((x) => x.id).toList();
+    sheets.removeWhere((x) => old.contains(x.id));
+    if (old.isNotEmpty && !old.contains(w.id)) _forget(old);
+    sheets
+      ..add(w)
+      ..sort((a, b) => a.start.compareTo(b.start));
+    // 10 haftadan eskileri tutma.
+    while (sheets.length > 10) {
+      _forget([sheets.first.id]);
+      sheets.removeAt(0);
+    }
+    _changed();
+  }
+
+  void removeSheet(String id) {
+    sheets.removeWhere((x) => x.id == id);
+    _forget([id]);
+    _changed();
+  }
+
+  void toggleSheetItem(WeekSheet w, SheetItem x) {
+    x.done = !x.done;
+    _changed();
+  }
 
   /// Spor: antrenman kayıtları, vücut ölçümleri; kitap okuma sayfaları (gün → sayfa).
   final List<SportLog> sportLogs = [];

@@ -4,6 +4,8 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'sheet_screen.dart' show SheetTodayCard;
+
 import 'auto_track_screen.dart';
 import 'inbox_card.dart';
 
@@ -117,7 +119,8 @@ class TodayScreen extends StatelessWidget {
                   const SliverToBoxAdapter(child: InboxCard()),
                   const SliverToBoxAdapter(child: AutoTrackCard()),
                   if (s.settings.startDate == null) pad(top: 16, const FreshStartCard()),
-                  pad(top: 16, const DailyMinCard()),
+                  pad(top: 16, const SheetTodayCard()),
+                  pad(const DailyMinCard()),
                   pad(const TodayHero()),
                   pad(const WeekCard()),
                   fold(

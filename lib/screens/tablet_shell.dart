@@ -14,6 +14,7 @@ import 'week_screen.dart';
 import 'stopwatch.dart';
 import 'goal_screen.dart' show GoalCard;
 import 'fresh_start.dart' show confirmResetBacklog;
+import 'sheet_screen.dart' show SheetTodayCard;
 
 /// Alt menü / yan menü sekmeleri.
 class ShellTab {
@@ -360,7 +361,7 @@ class SidePanel extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(14, 16, 14, 12),
             children: [
               const GoalCard(),
-              if (!onToday) ...[const SizedBox(height: 14), const WeekCard()],
+              if (!onToday) ...[const SizedBox(height: 14), const SheetTodayCard(), const SizedBox(height: 14), const WeekCard()],
               if (!AppScope.of(context).selfPlan) ...[
                 if (!onToday) ...[const SizedBox(height: 14), const TodayMustDo()],
                 const SizedBox(height: 14),

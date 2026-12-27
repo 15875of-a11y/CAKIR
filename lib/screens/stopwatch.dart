@@ -214,6 +214,35 @@ class _SideStopwatch extends StatelessWidget {
               padding: const EdgeInsets.only(top: 3),
               child: Text('dakika ileri / geri', textAlign: TextAlign.center, style: TextStyle(color: p.faint, fontSize: 9.5)),
             ),
+            Row(
+              children: [
+                Expanded(
+                  child: TextButton.icon(
+                    style: TextButton.styleFrom(visualDensity: VisualDensity.compact, padding: EdgeInsets.zero),
+                    onPressed: () => s.swReset(undoable: true),
+                    icon: const Icon(Icons.restart_alt_rounded, size: 16),
+                    label: const Text('Sıfırla', style: TextStyle(fontSize: 12)),
+                  ),
+                ),
+                Expanded(
+                  child: TextButton.icon(
+                    style: TextButton.styleFrom(visualDensity: VisualDensity.compact, padding: EdgeInsets.zero),
+                    onPressed: s.swCanUndo ? s.swUndo : null,
+                    icon: const Icon(Icons.undo_rounded, size: 16),
+                    label: const Text('Geri al', style: TextStyle(fontSize: 12)),
+                  ),
+                ),
+              ],
+            ),
+          ],
+          if (!active && s.swCanUndo) ...[
+            const SizedBox(height: 6),
+            TextButton.icon(
+              style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+              onPressed: s.swUndo,
+              icon: const Icon(Icons.undo_rounded, size: 16),
+              label: const Text('Sıfırlamayı geri al', style: TextStyle(fontSize: 12)),
+            ),
           ],
         ]),
       );
@@ -262,6 +291,16 @@ class _Controls extends StatelessWidget {
           s.swToggle();
         },
         icon: Icon(s.swRunning ? Icons.pause_circle_filled_rounded : Icons.play_circle_fill_rounded, size: size + 6, color: p.accent),
+      ),
+      IconButton(
+        tooltip: 'Geri al',
+        onPressed: s.swCanUndo ? s.swUndo : null,
+        icon: Icon(Icons.undo_rounded, size: size),
+      ),
+      IconButton(
+        tooltip: 'Sıfırla',
+        onPressed: s.swActive ? () => s.swReset(undoable: true) : null,
+        icon: Icon(Icons.restart_alt_rounded, size: size),
       ),
       IconButton(
         tooltip: 'Bölüm ayır',
@@ -827,7 +866,7 @@ class _SaveSheetState extends State<_SaveSheet> {
                     ),
                   );
                   if (ok != true || !context.mounted) return;
-                  s.swReset();
+                  s.swReset(undoable: true);
                   Navigator.pop(context);
                 },
                 child: Text('Sil', style: TextStyle(color: p.danger)),

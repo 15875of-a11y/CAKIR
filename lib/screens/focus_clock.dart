@@ -737,6 +737,17 @@ class _ControlDeck extends StatelessWidget {
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: Row(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          small(
+            Icons.undo_rounded,
+            'Geri al',
+            s.swCanUndo
+                ? () {
+                    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                    s.swUndo();
+                  }
+                : null,
+          ),
+          small(Icons.restart_alt_rounded, 'Sıfırla', active ? () => _reset(context) : null),
           small(Icons.flag_rounded, 'Bölüm ayır', active ? s.swLap : null),
           small(Icons.replay_5_rounded, '5 dk geri', active ? () => s.swAdjust(-300) : null),
           Padding(
@@ -769,6 +780,22 @@ class _ControlDeck extends StatelessWidget {
         ]),
       ),
     );
+  }
+
+  void _reset(BuildContext context) {
+    final sec = state.swSeconds;
+    state.swReset(undoable: true);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('Kronometre sıfırlandı (${sec ~/ 60} dk ${sec % 60} sn kaydedilmedi)'),
+          duration: const Duration(seconds: 6),
+          behavior: SnackBarBehavior.floating,
+          margin: const EdgeInsets.fromLTRB(24, 0, 24, 150),
+          action: SnackBarAction(label: 'Geri al', onPressed: state.swUndo),
+        ),
+      );
   }
 
   Future<void> _finish(BuildContext context) async {

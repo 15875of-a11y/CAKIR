@@ -123,6 +123,7 @@ Map<String, dynamic> mergeBackups(Map<String, dynamic> a, Map<String, dynamic> b
     'hw': byId('hw', doneWins),
     'spl': byId('spl', (n, o) => n),
     'bdy': byId('bdy', (n, o) => n),
+    'sh': byId('sh', (n, o) => n),
     'school': school,
     if (del.isNotEmpty) 'del': del,
   };

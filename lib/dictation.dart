@@ -1070,3 +1070,62 @@ String cleanSpoken(String text) {
   if (RegExp(r'\boku|not cikar|ozet|konu anlatim|defter|ezber').hasMatch(f)) return (icon: '📖', label: 'Konu');
   return null;
 }
+
+/// Serbest bir satırdan ders ve konu: "Fizik → Newton konu tekrarı", "Kimya → Hız".
+/// [exam] verilirse önce o sınavın konularına bakılır (11. sınıf → AYT).
+({String? subjectKey, Topic? topic, String? hintSubjectId, String? label}) matchStudyText(
+  AppState s,
+  String text, {
+  String? exam,
+}) {
+  final f = fold(text);
+  final words = _tokens(f);
+  String? sk;
+  for (final w in words) {
+    for (final e in _subjectWords.entries) {
+      if (w == e.key || (e.key.length >= 5 && w.startsWith(e.key))) {
+        sk ??= e.value;
+      }
+    }
+  }
+  final idx = _TopicIndex(s);
+  final topicWords = [
+    for (final w in words)
+      if (!_subjectWords.containsKey(w)) w,
+  ];
+  Topic? t;
+  if (exam != null) t = idx.find(topicWords, subjectKey: sk, exam: exam);
+  t ??= idx.find(topicWords, subjectKey: sk);
+  // Ders belliyse gevşek arama: tek bir sözcük tutsa da olur ("Kimya → Hız", "Biyoloji → Kemik Doku").
+  if (t == null && sk != null) {
+    var best = 0;
+    for (final ex in [?exam, null]) {
+      for (final (cand, toks) in idx.items) {
+        final sid = cand.unit.subject.id;
+        if (!sid.endsWith('-$sk') || (ex != null && !sid.startsWith(ex))) continue;
+        final hit = toks.where((k) => topicWords.any((w) => !_noiseRe.hasMatch(w) && _stemMatch(w, k))).length;
+        if (hit > best) {
+          best = hit;
+          t = cand;
+        }
+      }
+      if (t != null) break;
+    }
+  }
+  if (t == null) {
+    for (final w in topicWords) {
+      for (final e in _hints.entries) {
+        if (_labelOnly.contains(e.key)) continue;
+        if (_stemMatch(w, e.key)) {
+          return (
+            subjectKey: sk ?? e.value.$1.split('-').last,
+            topic: null,
+            hintSubjectId: e.value.$1,
+            label: e.value.$2,
+          );
+        }
+      }
+    }
+  }
+  return (subjectKey: sk, topic: t, hintSubjectId: null, label: null);
+}
