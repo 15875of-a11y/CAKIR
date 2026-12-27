@@ -10,6 +10,7 @@ import 'models.dart';
 import 'planner.dart';
 import 'quiz.dart';
 import 'sheet.dart';
+import 'lessons.dart';
 import 'util.dart';
 import 'week.dart';
 import 'rank_model.dart';
@@ -382,6 +383,9 @@ class AppState extends ChangeNotifier {
     readPages
       ..clear()
       ..addAll({for (final e in ((j['rdp'] ?? <String, dynamic>{}) as Map<String, dynamic>).entries) e.key: e.value as int});
+    lessons
+      ..clear()
+      ..addAll([for (final x in (j['cl'] ?? const [])) ClassLesson.fromJson(Map<String, dynamic>.from(x as Map))]);
     sheets
       ..clear()
       ..addAll([for (final x in (j['sh'] ?? const [])) WeekSheet.fromJson(Map<String, dynamic>.from(x as Map))]);
@@ -421,8 +425,33 @@ class AppState extends ChangeNotifier {
     if (bodyLogs.isNotEmpty) 'bdy': [for (final x in bodyLogs) x.toJson()],
     if (readPages.isNotEmpty) 'rdp': readPages,
     if (sheets.isNotEmpty) 'sh': [for (final w in sheets) w.toJson()],
+    if (lessons.isNotEmpty) 'cl': [for (final l in lessons) l.toJson()],
     if (deleted.isNotEmpty) 'del': deleted,
   };
+
+  /// Okul ve dershane ders saatleri (kendi çalışmandan ayrı).
+  final List<ClassLesson> lessons = [];
+
+  /// O gün o yerin derslerini yenileriyle değiştirir (aynı günü iki kez yapıştırınca çift olmasın).
+  void saveLessonDay(DateTime day, String place, List<ClassLesson> items) {
+    final old = [for (final l in lessons) if (sameDay(l.date, day) && l.place == place) l.id];
+    lessons.removeWhere((l) => old.contains(l.id));
+    _forget(old);
+    lessons.addAll(items);
+    lessons.sort((a, b) => a.date.compareTo(b.date));
+    _changed();
+  }
+
+  void removeLesson(String id) {
+    lessons.removeWhere((l) => l.id == id);
+    _forget([id]);
+    _changed();
+  }
+
+  void rateLesson(ClassLesson l, int r) {
+    l.rating = l.rating == r ? 0 : r;
+    _changed();
+  }
 
   /// Dershane haftalık çizelgeleri.
   final List<WeekSheet> sheets = [];

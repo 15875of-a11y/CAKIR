@@ -4,6 +4,8 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../lessons.dart' show LessonState;
+import 'lessons_screen.dart' show LessonsTodayCard;
 import 'sheet_screen.dart' show SheetTodayCard;
 
 import 'auto_track_screen.dart';
@@ -155,6 +157,15 @@ class TodayScreen extends StatelessWidget {
                           : Column(children: [for (final t in todays) TaskTile(task: t)]),
                       summary: todays.isEmpty ? null : '$doneCount/${todays.length} • ${fmtMinutes(plannedMin)}',
                     ),
+                  fold(
+                    'Okul ve dershane dersleri',
+                    'lessons',
+                    LessonsTodayCard(day: t0),
+                    summary: () {
+                      final x = s.lessonsOn(t0);
+                      return x.isEmpty ? null : '${x.length} ders • ${fmtMinutes(x.fold<int>(0, (a, l) => a + l.minutes))}';
+                    }(),
+                  ),
                   fold(
                     'Okulda yaptıkların',
                     'school-day',
