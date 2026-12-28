@@ -206,7 +206,10 @@ class BlockedScreen extends StatelessWidget {
 
 /// E-postadaki şifre sıfırlama linkiyle gelince: yeni şifreyi belirle.
 class NewPasswordScreen extends StatefulWidget {
-  const NewPasswordScreen({super.key});
+  const NewPasswordScreen({super.key, this.standalone = false});
+
+  /// Ayarlardan açıldı: kaydedince geri döner.
+  final bool standalone;
 
   @override
   State<NewPasswordScreen> createState() => _NewPasswordScreenState();
@@ -233,6 +236,10 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
     });
     try {
       await cloud.setNewPassword(a.text);
+      if (widget.standalone && mounted) {
+        Navigator.pop(context);
+        toast(context, 'Şifren değişti. Bundan sonra bununla giriş yap.');
+      }
     } catch (x) {
       if (mounted) setState(() => error = cloudError(x));
     } finally {
@@ -251,6 +258,7 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
           ),
         );
     return Scaffold(
+      appBar: widget.standalone ? AppBar(title: const Text('Şifreyi değiştir')) : null,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(

@@ -8,6 +8,7 @@ import '../util.dart';
 import '../widgets/common.dart';
 import 'admin/admin_screen.dart';
 import 'auto_track_screen.dart';
+import 'auth_screen.dart' show NewPasswordScreen;
 import '../cloud/app_usage.dart' show trackedApp;
 
 /// Ayarlar → Hesap ve bulut.
@@ -104,6 +105,12 @@ class AccountPanel extends StatelessWidget {
                   title: const Text('Buluttan geri yükle'),
                   subtitle: Text('Yeni telefona geçince', style: TextStyle(color: p.muted, fontSize: 12.5)),
                   onTap: () => _restore(context),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.password_rounded),
+                  title: const Text('Şifreyi değiştir'),
+                  subtitle: Text('Şifreni unuttuysan giriş yapmışken buradan yenile', style: TextStyle(color: p.muted, fontSize: 12.5)),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const NewPasswordScreen(standalone: true))),
                 ),
                 ListTile(
                   leading: Icon(Icons.logout_rounded, color: p.danger),
