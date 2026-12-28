@@ -60,6 +60,8 @@ class CakirApp extends StatelessWidget {
             ],
             home: !s.ready
                 ? const _Splash()
+                : cloud.recovering && cloud.signedIn
+                ? const NewPasswordScreen()
                 : cloud.initialized && !cloud.signedIn
                 ? const AuthScreen()
                 : cloud.blocked

@@ -136,14 +136,27 @@ class Cloud extends ChangeNotifier {
       },
     );
     db!.auth.onAuthStateChange.listen((e) {
+      if (e.event == AuthChangeEvent.passwordRecovery) {
+        recovering = true;
+        notifyListeners();
+      }
       if (e.event == AuthChangeEvent.signedIn || e.event == AuthChangeEvent.initialSession) {
         if (e.session != null) _onSignedIn();
       } else if (e.event == AuthChangeEvent.signedOut) {
         _onSignedOut();
       }
+    }, onError: (Object e) {
+      // Ör. eski/başka tarayıcıda istenmiş sıfırlama linki.
+      linkError = 'Link açılamadı: süresi dolmuş, kullanılmış ya da başka tarayıcıda istenmiş olabilir. '
+          'Aşağıdan "Şifremi unuttum" ile yeni link iste ve bu tarayıcıda aç.';
+      debugPrint('ÇAKIR auth link: $e');
+      notifyListeners();
     });
     notifyListeners();
   }
+
+  /// E-postadaki link işlenemediyse giriş ekranında gösterilir.
+  String? linkError;
 
   /// Bulut bilgilerini kaydeder. Web'de sayfa yenilenince geçerli olur.
   Future<void> saveConfig(String newUrl, String newKey) async {
@@ -169,7 +182,20 @@ class Cloud extends ChangeNotifier {
     return r.session != null;
   }
 
-  Future<void> resetPassword(String email) => db!.auth.resetPasswordForEmail(email.trim());
+  /// Sıfırlama linki uygulamanın kendi adresine döner (localhost'a değil).
+  Future<void> resetPassword(String email) => db!.auth.resetPasswordForEmail(email.trim(), redirectTo: appUrl);
+
+  /// Uygulamanın açık olduğu adres (sorgusuz). Web dışında null.
+  static String? get appUrl => kIsWeb ? '${Uri.base.origin}${Uri.base.path}' : null;
+
+  /// Şifre sıfırlama linkiyle gelindi: yeni şifre istenmeli.
+  bool recovering = false;
+
+  Future<void> setNewPassword(String password) async {
+    await db!.auth.updateUser(UserAttributes(password: password));
+    recovering = false;
+    notifyListeners();
+  }
 
   Future<void> signOut() async {
     await _ping();

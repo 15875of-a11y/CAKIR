@@ -16,7 +16,7 @@ class _AuthScreenState extends State<AuthScreen> {
   bool register = false;
   bool busy = false;
   bool hide = true;
-  String? error, info;
+  String? error, info = cloud.linkError;
   final name = TextEditingController();
   final email = TextEditingController();
   final pass = TextEditingController();
@@ -196,6 +196,101 @@ class BlockedScreen extends StatelessWidget {
               ),
               TextButton(onPressed: cloud.signOut, child: const Text('Çıkış yap')),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+
+/// E-postadaki şifre sıfırlama linkiyle gelince: yeni şifreyi belirle.
+class NewPasswordScreen extends StatefulWidget {
+  const NewPasswordScreen({super.key});
+
+  @override
+  State<NewPasswordScreen> createState() => _NewPasswordScreenState();
+}
+
+class _NewPasswordScreenState extends State<NewPasswordScreen> {
+  final a = TextEditingController(), b = TextEditingController();
+  bool busy = false, hide = true;
+  String? error;
+
+  @override
+  void dispose() {
+    a.dispose();
+    b.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (a.text.length < 6) return setState(() => error = 'Şifre en az 6 karakter olmalı.');
+    if (a.text != b.text) return setState(() => error = 'İki şifre aynı değil.');
+    setState(() {
+      busy = true;
+      error = null;
+    });
+    try {
+      await cloud.setNewPassword(a.text);
+    } catch (x) {
+      if (mounted) setState(() => error = cloudError(x));
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    InputDecoration dec(String l) => InputDecoration(
+          labelText: l,
+          suffixIcon: IconButton(
+            icon: Icon(hide ? Icons.visibility_rounded : Icons.visibility_off_rounded),
+            onPressed: () => setState(() => hide = !hide),
+          ),
+        );
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 440),
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(22, 40, 22, 30),
+              shrinkWrap: true,
+              children: [
+                Text('ÇAKIR', textAlign: TextAlign.center, style: TextStyle(fontSize: 34, fontWeight: FontWeight.w800, letterSpacing: 6, color: p.accent)),
+                const SizedBox(height: 6),
+                Text('Yeni şifreni belirle', textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleLarge),
+                const SizedBox(height: 6),
+                Text(cloud.user?.email ?? '', textAlign: TextAlign.center, style: TextStyle(color: p.muted)),
+                const SizedBox(height: 18),
+                Panel(
+                  child: AutofillGroup(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      TextField(controller: a, obscureText: hide, autofillHints: const [AutofillHints.newPassword], decoration: dec('Yeni şifre')),
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: b,
+                        obscureText: hide,
+                        autofillHints: const [AutofillHints.newPassword],
+                        decoration: dec('Yeni şifre (tekrar)'),
+                        onSubmitted: (_) => _save(),
+                      ),
+                      if (error != null) ...[
+                        const SizedBox(height: 10),
+                        Text(error!, style: TextStyle(color: p.danger, fontWeight: FontWeight.w600)),
+                      ],
+                      const SizedBox(height: 16),
+                      FilledButton(
+                        onPressed: busy ? null : _save,
+                        child: Text(busy ? 'Kaydediliyor…' : 'Şifreyi kaydet ve gir'),
+                      ),
+                    ]),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
