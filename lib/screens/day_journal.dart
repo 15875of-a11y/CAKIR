@@ -11,6 +11,7 @@ import '../theme.dart';
 import '../util.dart';
 import '../widgets/common.dart';
 import 'stopwatch.dart' show moods, moodNames, ratings;
+import 'log_time.dart' show showLogTimeSheet, logCrossesMidnight;
 
 /// Kayıtların başlangıç–bitiş saatleri. Birlikte kaydedilen bölümler (kronometreden) arka arkaya dizilir.
 List<(StudyLog, DateTime, DateTime)> logTimeline(List<StudyLog> logs) {
@@ -226,14 +227,20 @@ class _Entry extends StatelessWidget {
       if (l.mood != null && l.mood! >= 1 && l.mood! <= 5) '${moods[l.mood! - 1]} ${moodNames[l.mood! - 1]}',
       if (l.rating != null && l.rating! >= 1 && l.rating! <= 4) ratings[l.rating! - 1],
     ];
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: IntrinsicHeight(
+    final cross = logCrossesMidnight(start, end);
+    const amber = Color(0xFFF59E0B);
+    return InkWell(
+      borderRadius: BorderRadius.circular(10),
+      onTap: () => showLogTimeSheet(context, l),
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: IntrinsicHeight(
         child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           SizedBox(
             width: 46,
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(_hm(start), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5)),
+              if (cross) const Text('önceki gün', style: TextStyle(color: amber, fontSize: 9.5, fontWeight: FontWeight.w800)),
+              Text(_hm(start), style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5, color: cross ? amber : null)),
               Text(_hm(end), style: TextStyle(color: p.faint, fontSize: 11.5)),
             ]),
           ),
@@ -254,9 +261,16 @@ class _Entry extends StatelessWidget {
                   decoration: BoxDecoration(color: p.cardHi, borderRadius: BorderRadius.circular(10)),
                   child: Text(l.note, style: const TextStyle(fontSize: 13, height: 1.35, fontStyle: FontStyle.italic)),
                 ),
+              if (cross)
+                const Padding(
+                  padding: EdgeInsets.only(top: 3),
+                  child: Text('Önceki gün başlamış, hepsi bu güne yazılmış. Dokun: gece yarısından böl ya da taşı.',
+                      style: TextStyle(color: amber, fontSize: 11.5, fontWeight: FontWeight.w700)),
+                ),
             ]),
           ),
         ]),
+        ),
       ),
     );
   }

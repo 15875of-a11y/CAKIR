@@ -9,7 +9,8 @@ import '../util.dart';
 import '../widgets/common.dart';
 import '../widgets/place_chips.dart';
 import 'day_hours.dart';
-import 'day_journal.dart' show SubjectRuleChip;
+import 'day_journal.dart' show SubjectRuleChip, logTimeline;
+import 'log_time.dart' show showLogTimeSheet, logCrossesMidnight;
 import '../projections.dart' show subjectsOn;
 
 /// "Bugün yaptıkların": plan dışı da olsa bugün girilen tüm çalışmalar ve toplamları.
@@ -84,7 +85,7 @@ class TodayDoneCard extends StatelessWidget {
               ),
             )
           else
-            for (final l in logs) _LogRow(log: l),
+            for (final (l, a, b) in logTimeline(logs)) _LogRow(log: l, start: a, end: b),
           const SizedBox(height: 4),
           Row(
             children: [
@@ -112,8 +113,9 @@ class TodayDoneCard extends StatelessWidget {
 }
 
 class _LogRow extends StatelessWidget {
-  const _LogRow({required this.log});
+  const _LogRow({required this.log, required this.start, required this.end});
   final StudyLog log;
+  final DateTime start, end;
 
   @override
   Widget build(BuildContext context) {
@@ -133,7 +135,10 @@ class _LogRow extends StatelessWidget {
       if (log.kazanim != null) log.kazanim!,
       if (log.mood != null && log.mood! >= 1 && log.mood! <= 5) moodIcons[log.mood! - 1],
     ];
-    final time = fmtHm(log.date.hour * 60 + log.date.minute);
+    final cross = logCrossesMidnight(start, end);
+    String hm(DateTime d) => fmtHm(d.hour * 60 + d.minute);
+    final time = log.minutes > 0 ? '${cross ? 'dün ' : ''}${hm(start)}–${hm(end)}' : hm(end);
+    const amber = Color(0xFFF59E0B);
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(
@@ -162,8 +167,22 @@ class _LogRow extends StatelessWidget {
                 ),
                 if (log.note.isNotEmpty)
                   Text('“${log.note}”', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: p.faint, fontSize: 11.5, fontStyle: FontStyle.italic)),
+                if (cross)
+                  InkWell(
+                    onTap: () => showLogTimeSheet(context, log),
+                    child: const Padding(
+                      padding: EdgeInsets.only(top: 2),
+                      child: Text('Dün başlamış, hepsi bugüne yazılmış • düzelt',
+                          style: TextStyle(color: amber, fontSize: 11.5, fontWeight: FontWeight.w800)),
+                    ),
+                  ),
               ],
             ),
+          ),
+          IconButton(
+            tooltip: 'Günü / saati düzelt',
+            icon: Icon(Icons.edit_calendar_rounded, size: 18, color: cross ? amber : p.faint),
+            onPressed: () => showLogTimeSheet(context, log),
           ),
           IconButton(
             tooltip: 'Kaydı sil',

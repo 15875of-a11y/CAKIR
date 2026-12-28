@@ -15,6 +15,7 @@ import '../widgets/place_chips.dart';
 import '../dictation.dart' show matchStudyText;
 import 'focus_clock.dart' show openFocusClock, fmtSec, LapStrip;
 import '../projections.dart' show subjectsOn;
+import '../sw_split.dart';
 
 String fmtClockSec(int s) {
   final h = s ~/ 3600, m = (s % 3600) ~/ 60, x = s % 60;
@@ -99,7 +100,7 @@ class _SideStopwatch extends StatelessWidget {
     return _Ticker(builder: (_, sec) {
       final lapStart = s.swLaps.isEmpty ? 0 : s.swLaps.last;
       final seg = sec - lapStart;
-      final dayMin = logged + sec ~/ 60;
+      final dayMin = logged + s.swSecondsOn(today()) ~/ 60;
       final frac = (dayMin / target).clamp(0.0, 1.0);
       final blink = run && sec.isEven;
       return AnimatedContainer(
@@ -158,6 +159,7 @@ class _SideStopwatch extends StatelessWidget {
                   )
                 : Text('Çalışmaya başlarken bas', style: TextStyle(color: p.muted, fontSize: 11.5)),
           ),
+          if (active) const SwSinceLine(),
           const SizedBox(height: 10),
           // Günlük hedef
           ClipRRect(
@@ -252,6 +254,29 @@ class _SideStopwatch extends StatelessWidget {
   }
 }
 
+/// Oturum dün (ya da daha önce) başladıysa: "Dün 21:05'ten beri • kaydederken günlere bölünür".
+class SwSinceLine extends StatelessWidget {
+  const SwSinceLine({super.key, this.center = false, this.color});
+  final bool center;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context);
+    final b = s.swBegan;
+    if (b == null || !dayOf(b).isBefore(today())) return const SizedBox.shrink();
+    final todaySec = s.swSecondsOn(today());
+    return Padding(
+      padding: const EdgeInsets.only(top: 2),
+      child: Text(
+        'Başlangıç ${dayWord(b)} ${fmtHm(b.hour * 60 + b.minute)} • bugüne ${fmtMinutes(todaySec ~/ 60)} düşüyor, kaydederken günlere bölünür',
+        textAlign: center ? TextAlign.center : TextAlign.start,
+        style: TextStyle(color: color ?? const Color(0xFFF59E0B), fontSize: 11, fontWeight: FontWeight.w700, height: 1.3),
+      ),
+    );
+  }
+}
+
 class _RoundBtn extends StatelessWidget {
   const _RoundBtn({required this.icon, required this.tip, required this.color, required this.onTap});
   final IconData icon;
@@ -336,6 +361,7 @@ Future<void> showStopwatchSheet(BuildContext context) => showModalBottomSheet(
                   builder: (_, sec) => Text(fmtClockSec(sec),
                       style: const TextStyle(fontSize: 52, fontWeight: FontWeight.w900, fontFeatures: [FontFeature.tabularFigures()])),
                 ),
+                if (s.swActive) const Padding(padding: EdgeInsets.only(bottom: 6), child: SwSinceLine(center: true)),
                 if (s.swActive)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
@@ -455,6 +481,16 @@ class _SaveSheetState extends State<_SaveSheet> {
   String heard = '', voiceInfo = '';
   bool tried = false;
 
+  /// Ne zaman çalışıldı: kronometrenin duvar saati aralıkları, kullanıcının kaydırması, gün seçimi.
+  late List<(DateTime, DateTime)> runs0;
+  Duration shift = Duration.zero;
+  SwDayMode dayMode = SwDayMode.split;
+  List<(DateTime, DateTime)> get runs => [for (final r in runs0) (r.$1.add(shift), r.$2.add(shift))];
+  DateTime get began => runs.first.$1;
+  DateTime get ended => runs.last.$2;
+  bool get crosses => crossesMidnight(runs);
+  List<SwPiece> get pieces => splitSession(runs, [for (final x in segs) x.minutes], mode: dayMode);
+
   static const _whole = '__whole__';
 
   @override
@@ -463,6 +499,11 @@ class _SaveSheetState extends State<_SaveSheet> {
     s = AppScope.read(context);
     if (s.swRunning) s.swToggle();
     measured = (s.swSeconds / 60).round().clamp(1, 1 << 20);
+    runs0 = s.swIntervals;
+    if (runs0.fold<int>(0, (a, r) => a + r.$2.difference(r.$1).inSeconds) <= 0) {
+      final now = DateTime.now();
+      runs0 = [(now.subtract(Duration(seconds: s.swSeconds)), now)];
+    }
     final pre = widget.subjectId == null ? null : s.curriculum.subjectById[widget.subjectId];
     if (pre != null) {
       exam = pre.id.startsWith('tyt') ? 'tyt' : 'ayt';
@@ -533,23 +574,25 @@ class _SaveSheetState extends State<_SaveSheet> {
       return;
     }
     var q = 0;
-    final now = DateTime.now();
-    for (var i = 0; i < segs.length; i++) {
-      final x = segs[i];
-      final qq = x.solves ? x.n(x.q) : 0;
+    // Her bölüm gerçek saatine göre güne yazılır; gece yarısını geçen bölüm seçime göre bölünür.
+    final pcs = pieces;
+    final per = minutesPerDay(pcs);
+    for (final pc in pcs) {
+      final x = segs[pc.seg];
+      final qq = x.solves && pc.main ? x.n(x.q) : 0;
       q += qq;
       final t = x.topic ?? topic!;
       final own = x.topic != null && x.topic != topic;
       final nm = x.name.text.trim();
       s.addLog(StudyLog(
         id: newId(),
-        date: now.add(Duration(milliseconds: i)),
+        date: pc.end,
         topicId: t.id,
         subjectId: t.unit.subject.id,
-        minutes: x.minutes,
+        minutes: pc.minutes,
         questions: qq,
-        correct: x.solves ? x.n(x.c) : 0,
-        wrong: x.solves ? x.n(x.w) : 0,
+        correct: x.solves && pc.main ? x.n(x.c) : 0,
+        wrong: x.solves && pc.main ? x.n(x.w) : 0,
         kind: x.kind,
         kazanim: own || kazanim == _whole ? null : kazanim,
         mood: mood,
@@ -566,8 +609,97 @@ class _SaveSheetState extends State<_SaveSheet> {
       context,
       nSub > s.settings.maxSubjects
           ? 'Kaydedildi • Dikkat: bugün $nSub farklı ders oldu, kuralın en fazla ${s.settings.maxSubjects}'
-          : 'Kaydedildi: ${fmtMinutes(total)}${q > 0 ? ' • $q soru' : ''} • Bugün, ajanda, konu ve haftalık hedefe işlendi',
+          : per.length > 1
+              ? 'Kaydedildi: ${per.map((x) => '${dayWord(x.$1)} ${fmtMinutes(x.$2)}').join(' + ')}${q > 0 ? ' • $q soru' : ''}'
+              : 'Kaydedildi: ${fmtMinutes(total)}${q > 0 ? ' • $q soru' : ''} • ${per.isNotEmpty && !sameDay(per.first.$1, today()) ? '${dayWord(per.first.$1)} gününe' : 'Bugün, ajanda, konu ve haftalık hedefe'} işlendi',
     );
+  }
+
+  static const _dative = ['Pazartesi\'ye', 'Salı\'ya', 'Çarşamba\'ya', 'Perşembe\'ye', 'Cuma\'ya', 'Cumartesi\'ye', 'Pazar\'a'];
+
+  Widget _whenBox(Palette p) {
+    final b = began, e = ended;
+    final eDay = dayOf(e.subtract(const Duration(milliseconds: 1)));
+    final cross = crosses;
+    final per = minutesPerDay(pieces);
+    const amber = Color(0xFFF59E0B);
+    final c = cross ? amber : p.info;
+    String hm(DateTime d) => fmtHm(d.hour * 60 + d.minute);
+    final span = sameDay(b, eDay) ? '${dayWord(b)} • ${hm(b)}–${hm(e)}' : '${dayWord(b)} ${hm(b)} → ${dayWord(eDay)} ${hm(e)}';
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 8, 6, 10),
+      decoration: BoxDecoration(
+        color: c.withValues(alpha: .10),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: c.withValues(alpha: .35)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Icon(cross ? Icons.nights_stay_rounded : Icons.schedule_rounded, size: 18, color: c),
+          const SizedBox(width: 8),
+          Expanded(child: Text(span, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5))),
+          TextButton.icon(
+            onPressed: _changeStart,
+            icon: const Icon(Icons.edit_calendar_rounded, size: 16),
+            label: const Text('Günü / saati değiştir', style: TextStyle(fontSize: 12.5)),
+          ),
+        ]),
+        if (cross) ...[
+          const SizedBox(height: 2),
+          Text('Gece yarısını geçti. Hangi güne yazılsın?', style: TextStyle(fontSize: 12.5, color: p.text, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 6),
+          Wrap(spacing: 6, runSpacing: 6, children: [
+            for (final (m, t) in [
+              (SwDayMode.split, 'Gece yarısından böl'),
+              (SwDayMode.start, 'Hepsi ${_dative[b.weekday - 1]}'),
+              (SwDayMode.end, 'Hepsi ${_dative[eDay.weekday - 1]}'),
+            ])
+              ChoiceChip(
+                label: Text(t, style: const TextStyle(fontSize: 12.5)),
+                selected: dayMode == m,
+                onSelected: (_) => setState(() => dayMode = m),
+              ),
+          ]),
+        ],
+        const SizedBox(height: 6),
+        Text(
+          [
+            per.map((x) => '${dayWord(x.$1)}: ${fmtMinutes(x.$2)}').join(' • '),
+            if (cross && dayMode == SwDayMode.split) 'Her gün kendi saatlerini alır. Soru sayıları bölümün çoğunun geçtiği güne yazılır.',
+            if (cross && dayMode == SwDayMode.start) 'Gece yarısından sonraki kısım 23:59\'da biter gibi yazılır.',
+            if (cross && dayMode == SwDayMode.end) 'Gece yarısından önceki kısım 00:00\'da biter gibi yazılır.',
+          ].join('\n'),
+          style: TextStyle(fontSize: 12, color: p.muted, height: 1.35),
+        ),
+      ]),
+    );
+  }
+
+  /// Başlangıç gününü ve saatini değiştir: oturum (aradaki molalarla birlikte) oraya kayar.
+  Future<void> _changeStart() async {
+    final b = began;
+    final d = await showDatePicker(
+      context: context,
+      initialDate: dayOf(b).isAfter(today()) ? today() : dayOf(b),
+      firstDate: addDays(today(), -60),
+      lastDate: today(),
+      helpText: 'Hangi gün başladın?',
+    );
+    if (d == null || !mounted) return;
+    final t = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: b.hour, minute: b.minute),
+      helpText: 'Saat kaçta başladın?',
+    );
+    if (t == null || !mounted) return;
+    var delta = DateTime(d.year, d.month, d.day, t.hour, t.minute).difference(runs0.first.$1);
+    final now = DateTime.now();
+    final end = runs0.last.$2.add(delta);
+    if (end.isAfter(now)) {
+      delta -= end.difference(now);
+      toast(context, 'Bitiş şu andan sonra olamaz: başlangıç ${fmtHm(runs0.first.$1.add(delta).hour * 60 + runs0.first.$1.add(delta).minute)} yapıldı.');
+    }
+    setState(() => shift = delta);
   }
 
   void _pickTopic(Topic t) {
@@ -696,6 +828,8 @@ class _SaveSheetState extends State<_SaveSheet> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(18, 0, 18, 20),
             children: [
+              label('Ne zaman çalıştın?'),
+              _whenBox(p),
               label('Ders, konu, kazanım', need: true, ok: topic != null && (kz.isEmpty || kazanim != null)),
               step(1, 'TYT / AYT', true),
               SegmentedButton<String>(

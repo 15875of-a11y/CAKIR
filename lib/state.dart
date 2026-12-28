@@ -75,6 +75,47 @@ class AppState extends ChangeNotifier {
   int swAcc = 0;
   final List<int> swLaps = [];
 
+  /// Kronometrenin duvar saati aralıkları: [başla, dur, başla, dur, …]; tek sayıdaysa son aralık sürüyor.
+  /// Gece yarısını geçen oturumu günlere bölmek ve "bugün" sayacına yalnız bugünkü kısmı katmak için.
+  final List<DateTime> swRuns = [];
+
+  /// Bu sürümden önce başlatılmış oturum (aralık kaydı yok): eldekilerden tahmin.
+  List<DateTime> _swLegacyRuns() {
+    if (!swActive) return const [];
+    if (swStart != null) return [swStart!.subtract(Duration(seconds: swAcc))];
+    final end = swAt ?? DateTime.now();
+    return [end.subtract(Duration(seconds: swAcc)), end];
+  }
+
+  /// Kronometrenin çalıştığı duvar saati aralıkları (sürüyorsa sonu şimdi).
+  List<(DateTime, DateTime)> get swIntervals {
+    if (!swActive) return const [];
+    final now = DateTime.now();
+    final r = swRuns.isNotEmpty ? swRuns : _swLegacyRuns();
+    final closeAt = swRunning ? now : (swAt ?? now);
+    return [for (var i = 0; i < r.length; i += 2) (r[i], i + 1 < r.length ? r[i + 1] : (closeAt.isBefore(r[i]) ? r[i] : closeAt))];
+  }
+
+  /// Oturumun başladığı an (çalışmıyorsa null).
+  DateTime? get swBegan => swIntervals.firstOrNull?.$1;
+
+  /// Kronometredeki sürenin [day] gününe düşen saniyesi (±dk düzeltmeleri orantılı dağıtılır).
+  /// Dün başlayıp gece yarısını geçen oturumun yalnız bugünkü kısmı "bugün"e sayılsın diye.
+  int swSecondsOn(DateTime day) {
+    final sec = swSeconds;
+    if (sec <= 0) return 0;
+    final iv = swIntervals;
+    final all = iv.fold<int>(0, (a, x) => a + x.$2.difference(x.$1).inSeconds);
+    if (all <= 0) return sameDay(DateTime.now(), day) ? sec : 0;
+    final d0 = dayOf(day), d1 = addDays(d0, 1);
+    var inDay = 0;
+    for (final (a, b) in iv) {
+      final s0 = a.isAfter(d0) ? a : d0, s1 = b.isBefore(d1) ? b : d1;
+      if (s1.isAfter(s0)) inDay += s1.difference(s0).inSeconds;
+    }
+    return (sec * inDay / all).round();
+  }
+
   /// Bölüm adları ve soru sayıları (bölüm sırası → değer). Son eleman çalışan bölüm.
   final Map<int, String> swNames = {};
   final Map<int, int> swQs = {};
@@ -109,11 +150,12 @@ class AppState extends ChangeNotifier {
   bool get swActive => swRunning || swAcc > 0;
 
   /// Geri al yığını: kronometrenin önceki halleri (kaydedilmez).
-  final List<({bool running, int sec, List<int> laps, DateTime at})> _swUndo = [];
+  final List<({bool running, int sec, List<int> laps, DateTime at, List<DateTime> runs})> _swUndo = [];
   bool get swCanUndo => _swUndo.isNotEmpty;
 
   void _swPush() {
-    _swUndo.add((running: swRunning, sec: swSeconds, laps: [...swLaps], at: DateTime.now()));
+    if (swRuns.isEmpty) swRuns.addAll(_swLegacyRuns());
+    _swUndo.add((running: swRunning, sec: swSeconds, laps: [...swLaps], at: DateTime.now(), runs: [...swRuns]));
     if (_swUndo.length > 30) _swUndo.removeAt(0);
   }
 
@@ -133,19 +175,25 @@ class AppState extends ChangeNotifier {
     swLaps
       ..clear()
       ..addAll(x.laps);
+    swRuns
+      ..clear()
+      ..addAll(x.runs);
     swAt = DateTime.now();
     _changed();
   }
 
   void swToggle() {
     _swPush();
+    final now = DateTime.now();
     if (swStart == null) {
-      swStart = DateTime.now();
+      swStart = now;
     } else {
       swAcc = swSeconds;
       swStart = null;
     }
-    swAt = DateTime.now();
+    // Aralık listesi her zaman çalışma durumuyla uyumlu: çalışıyorsa tek, duruyorsa çift.
+    if (swRuns.length.isOdd != swRunning) swRuns.add(now);
+    swAt = now;
     _changed();
   }
 
@@ -181,6 +229,7 @@ class AppState extends ChangeNotifier {
     swStart = null;
     swAcc = 0;
     swLaps.clear();
+    swRuns.clear();
     if (!undoable) {
       swNames.clear();
       swQs.clear();
@@ -339,6 +388,9 @@ class AppState extends ChangeNotifier {
     swLaps
       ..clear()
       ..addAll([for (final x in (sw?['l'] ?? const [])) x as int]);
+    swRuns
+      ..clear()
+      ..addAll([for (final x in (sw?['r'] ?? const [])) ?DateTime.tryParse('$x')]);
     swNames
       ..clear()
       ..addAll({for (final e in ((sw?['n'] ?? const {}) as Map).entries) int.parse('${e.key}'): '${e.value}'});
@@ -408,6 +460,7 @@ class AppState extends ChangeNotifier {
     'settings': settings.toJson(),
     if (weekPlans.isNotEmpty) 'wk': [for (final w in weekPlans) w.toJson()],
     if (swActive) 'sw': {if (swStart != null) 's': swStart!.toIso8601String(), 'a': swAcc, if (swLaps.isNotEmpty) 'l': swLaps,
+      if (swRuns.isNotEmpty) 'r': [for (final d in swRuns) d.toIso8601String()],
       if (swNames.isNotEmpty) 'n': {for (final e in swNames.entries) '${e.key}': e.value},
       if (swQs.isNotEmpty) 'q': {for (final e in swQs.entries) '${e.key}': e.value}},
     if (swAt != null) 'swt': swAt!.toIso8601String(),
@@ -1102,6 +1155,17 @@ class AppState extends ChangeNotifier {
   void removeLog(String id) {
     logs.removeWhere((l) => l.id == id);
     _forget([id]);
+    _changed();
+  }
+
+  /// Kayıtları yenileriyle değiştirir (gün/saat düzeltme, gece yarısında bölme). Eskiler silinmiş
+  /// sayılır, yeniler yeni kimlikle eklenir: eşitlemede öbür cihazdaki eski hali geri gelmez.
+  void replaceLogs(List<String> oldIds, List<StudyLog> fresh) {
+    final ids = oldIds.toSet();
+    logs.removeWhere((l) => ids.contains(l.id));
+    _forget(ids.toList());
+    logs.addAll(fresh);
+    _statsDirty = true;
     _changed();
   }
 

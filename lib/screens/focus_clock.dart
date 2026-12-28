@@ -11,6 +11,8 @@ import '../theme.dart';
 import '../util.dart';
 import '../widgets/common.dart';
 import 'stopwatch.dart' show showStopwatchSave;
+import '../sw_split.dart' show dayWord;
+import '../models.dart' show fmtHm;
 
 /// Ekran saati: tam ekran kronometre. Üstte günün hedef çubuğu (paragraf, geometri, diğer),
 /// ortada büyük saat, altta başlat / duraklat / bölüm / ekle / bitir.
@@ -167,7 +169,7 @@ class DayBar extends StatelessWidget {
     final cfg = s.dmin;
     final st = s.dailyMinStatus(t0);
     final logged = s.totalsBetween(t0, t0).minutes;
-    final live = s.swSeconds / 60.0;
+    final live = s.swSecondsOn(t0) / 60.0; // dün başlayan oturumun yalnız bugünkü kısmı
     final par = cfg.parMinM.toDouble(), geo = cfg.geoMinM.toDouble();
     final total = math.max(target.toDouble(), par + geo + 15);
     final other = total - par - geo;
@@ -508,8 +510,18 @@ class _ClockFace extends StatelessWidget {
         ),
     };
 
+    final began = s.swBegan;
     return Column(mainAxisAlignment: MainAxisAlignment.center, children: [
       status,
+      if (began != null && dayOf(began).isBefore(today()))
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Text(
+            'Başlangıç ${dayWord(began)} ${fmtHm(began.hour * 60 + began.minute)} • bugüne ${fmtMinutes(s.swSecondsOn(today()) ~/ 60)} düşüyor, kaydederken günlere bölünür',
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: _amber, fontWeight: FontWeight.w700, fontSize: 12.5),
+          ),
+        ),
       const SizedBox(height: 6),
       Flexible(child: FittedBox(fit: BoxFit.contain, child: Padding(padding: const EdgeInsets.all(8), child: digits))),
       if (s.swActive)
@@ -639,7 +651,7 @@ class _RingClock extends StatelessWidget {
   Widget build(BuildContext context) {
     final t0 = today();
     final target = state.targetFor(t0);
-    final done = state.totalsBetween(t0, t0).minutes + state.swSeconds / 60;
+    final done = state.totalsBetween(t0, t0).minutes + state.swSecondsOn(t0) / 60;
     final f = (done / target).clamp(0.0, 1.0);
     return SizedBox(
       width: 520,
