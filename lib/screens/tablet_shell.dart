@@ -16,6 +16,7 @@ import 'goal_screen.dart' show GoalCard;
 import 'fresh_start.dart' show confirmResetBacklog;
 import 'sheet_screen.dart' show SheetTodayCard;
 import 'outlook.dart' show StarBadge;
+import '../widgets/refresh_button.dart';
 
 /// Alt menü / yan menü sekmeleri.
 class ShellTab {
@@ -360,7 +361,7 @@ class SidePanel extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(14, 16, 14, 12),
             children: [
-              const Align(alignment: Alignment.centerRight, child: StarBadge()),
+              const Row(mainAxisAlignment: MainAxisAlignment.end, children: [RefreshButton(), SizedBox(width: 6), StarBadge()]),
               const SizedBox(height: 10),
               const GoalCard(),
               if (!onToday) ...[const SizedBox(height: 14), const SheetTodayCard(), const SizedBox(height: 14), const WeekCard()],

@@ -37,7 +37,19 @@
   <script>
     // Yeni sürüm yayındaysa önbellekteki eski sayfayı bekletmeden yenisini aç.
     (function () {
-      var build = '693f1eeb06';
+      var build = 'a1f59149b5';
+      // Uygulamadaki yenile düğmesi: yeni sürüm varsa onunla yeniden aç.
+      window.cakirUpdate = function () {
+        if (build.indexOf('BUILD') >= 0) return Promise.resolve(false);
+        return fetch('ver.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+          t = (t || '').trim();
+          if (!t || t === build) return false;
+          var q = new URLSearchParams(location.search);
+          q.set('u', t);
+          location.replace(location.pathname + '?' + q.toString() + location.hash);
+          return true;
+        }).catch(function () { return false; });
+      };
       if (build.indexOf('BUILD') >= 0) return;
       fetch('ver.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
         t = (t || '').trim();
@@ -292,6 +304,6 @@
     })();
   </script>
   <script type="module" src="soru/soru.js"></script>
-  <script src="flutter_bootstrap.js?v=693f1eeb06" async></script>
+  <script src="flutter_bootstrap.js?v=a1f59149b5" async></script>
 </body>
 </html>

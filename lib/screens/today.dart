@@ -30,6 +30,7 @@ import 'roadmap_screen.dart';
 import 'week_screen.dart';
 import 'stopwatch.dart';
 import 'outlook.dart' show StarBadge;
+import '../widgets/refresh_button.dart';
 
 class TodayScreen extends StatelessWidget {
   const TodayScreen({super.key});
@@ -100,6 +101,7 @@ class TodayScreen extends StatelessWidget {
                           ),
                         ),
                         const AdminButton(),
+                        if (phone) const RefreshButton(size: 20),
                         if (phone) const Padding(padding: EdgeInsets.only(right: 4), child: StarBadge(size: 13)),
                         if (phone)
                           IconButton(
