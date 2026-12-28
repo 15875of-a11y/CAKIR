@@ -529,3 +529,215 @@ BalanceTarget balanceTarget(AppState s) {
   }
   return BalanceTarget(phase, share, acc, note);
 }
+
+// ---------------------------------------------------------------------------
+// Saat bütçesi: kalan günde hangi konuya / derse kaç saat (konu + test, en az–en çok)
+// ---------------------------------------------------------------------------
+//
+// Toplam saat = kalan gün × günlük alt/üst sınır (Ayarlar → hedef saatler).
+// Pay = konunun YKS ağırlığı × senin ihtiyacın:
+//   ağırlık = yılda çıkan soru (2018–2026) + bağlı ünitelerin sorusunun ¼'ü (en çok 3 soru sayılır)
+//   ihtiyaç = başlamadın 1 • çalışıyorsun 1,15 − doğru oranı (0,25–0,9; veri yoksa 0,8) • bitti 1 − doğru oranı (0,1–0,5; yoksa 0,3)
+// Hiç soru gelmeyen konuya yine de küçük pay kalır (okulda görürsün, sınavda yok).
+// Konu/test ayrımı: başlamadıysan %60 konu, çalışıyorsan %30–40, bittiyse %10 (tekrar).
+// Test saati → soru: çalışırken soru başına ~1,5 dk (çözüm okuma dahil) → saatte ~40 soru.
+// AYT'de müfredatta henüz olmayan 12. sınıf kısmı: dersin kalan sorusu kadar tek kalem.
+
+const testQPerHour = 40.0;
+
+class TopicBudget {
+  TopicBudget({
+    required this.subjectId,
+    required this.name,
+    required this.topic,
+    required this.q,
+    required this.w,
+    required this.konuShare,
+    required this.spentH,
+    required this.acc,
+    required this.status,
+  });
+  final String subjectId;
+  final String name;
+  final Topic? topic;
+  final double q, w, konuShare, spentH;
+  final double? acc;
+  final TopicStatus status;
+  double minH = 0, maxH = 0;
+  String note = '';
+
+  double get konuMin => minH * konuShare;
+  double get konuMax => maxH * konuShare;
+  double get testMin => minH * (1 - konuShare);
+  double get testMax => maxH * (1 - konuShare);
+  bool get virtual => topic == null;
+}
+
+class SubjectBudget {
+  SubjectBudget(this.subject, this.items);
+  final Subject subject;
+  final List<TopicBudget> items;
+  double minH = 0, maxH = 0, spentH = 0, recentWeekH = 0;
+  String note = '';
+  double get konuMin => items.fold(0.0, (a, t) => a + t.konuMin);
+  double get konuMax => items.fold(0.0, (a, t) => a + t.konuMax);
+  double get testMin => items.fold(0.0, (a, t) => a + t.testMin);
+  double get testMax => items.fold(0.0, (a, t) => a + t.testMax);
+}
+
+class StudyBudget {
+  StudyBudget(this.days, this.minTotal, this.maxTotal, this.subjects, this.phase);
+  final int days;
+  final double minTotal, maxTotal;
+  final List<SubjectBudget> subjects;
+  final String phase;
+  late final Map<String, TopicBudget> byTopic = {
+    for (final sb in subjects)
+      for (final t in sb.items)
+        if (t.topic != null) t.topic!.id: t,
+  };
+  double get weeks => math.max(1, days / 7);
+}
+
+String _fh(double h) => h >= 10 ? '${h.round()}' : h.toStringAsFixed(1).replaceAll('.', ',');
+
+/// "3–5 sa" biçimi.
+String fmtRange(double a, double b, [String unit = 'sa']) {
+  final x = _fh(a), y = _fh(b);
+  return x == y ? '$x $unit' : '$x–$y $unit';
+}
+
+String? _bKey;
+StudyBudget? _bCache;
+
+StudyBudget studyBudget(AppState s) {
+  final st = s.settings;
+  final statusSig = s.progress.values.fold<int>(0, (a, p) => a + p.status.index + 1);
+  final key = '${s.logs.length}|$statusSig|${st.minMinutes}|${st.maxMinutes}|${st.field}|${dayOf(DateTime.now())}|'
+      '${st.examDate}|${identityHashCode(s)}|${identityHashCode(s.curriculum)}';
+  if (key == _bKey && _bCache != null) return _bCache!;
+  final days = math.max(1, daysBetween(today(), st.examDate));
+  final minTotal = days * st.minMinutes / 60, maxTotal = days * st.maxMinutes / 60;
+  final subs = <SubjectBudget>[];
+  final now = today();
+  for (final ex in s.curriculum.exams) {
+    for (final sb in s.visibleSubjects(ex)) {
+      final items = <TopicBudget>[];
+      var used = 0.0;
+      for (final t in sb.topics) {
+        final f = topicFreq(s, t);
+        used += f.perExam;
+        final status = s.statusOf(t.id);
+        final a = recentAccuracy(s, t.id, 25);
+        final acc = a.questions >= 5 ? a.acc : null;
+        final need = switch (status) {
+          TopicStatus.none => 1.0,
+          TopicStatus.studying => acc == null ? .8 : (1.15 - acc).clamp(.25, .9).toDouble(),
+          TopicStatus.done => acc == null ? .3 : (1.0 - acc).clamp(.1, .5).toDouble(),
+        };
+        final weight = f.perExam + math.min(3.0, f.dep) * .25;
+        final w = math.max(.05, weight) * need;
+        final konu = switch (status) {
+          TopicStatus.none => .6,
+          TopicStatus.studying => (acc ?? 0) >= .7 ? .3 : .4,
+          TopicStatus.done => .1,
+        };
+        items.add(TopicBudget(
+          subjectId: sb.id,
+          name: t.name,
+          topic: t,
+          q: f.perExam,
+          w: w,
+          konuShare: konu,
+          spentH: s.statsOf(t.id).minutes / 60,
+          acc: acc,
+          status: status,
+        ));
+      }
+      if (sb.id.startsWith('ayt') && items.isNotEmpty && !sb.units.any((u) => u.grade == 12)) {
+        final left = math.max(0.0, (yksQuestions[sb.id] ?? 0) - used);
+        if (left > .2) {
+          items.add(TopicBudget(
+            subjectId: sb.id,
+            name: '12. sınıf konuları (müfredata henüz eklenmedi)',
+            topic: null,
+            q: left,
+            w: left,
+            konuShare: .6,
+            spentH: 0,
+            acc: null,
+            status: TopicStatus.none,
+          ));
+        }
+      }
+      if (items.isEmpty) continue;
+      final b = SubjectBudget(sb, items);
+      final ids = {for (final t in sb.topics) t.id};
+      final from = addDays(now, -28);
+      for (final l in s.logs) {
+        if (!ids.contains(l.topicId) && l.subjectId != sb.id) continue;
+        b.spentH += l.minutes / 60;
+        if (!dayOf(l.date).isBefore(from)) b.recentWeekH += l.minutes / 60 / 4;
+      }
+      subs.add(b);
+    }
+  }
+  final total = subs.fold(0.0, (a, b) => a + b.items.fold(0.0, (x, t) => x + t.w));
+  for (final b in subs) {
+    for (final t in b.items) {
+      final f = total <= 0 ? 0.0 : t.w / total;
+      t.minH = minTotal * f;
+      t.maxH = maxTotal * f;
+      t.note = _topicNote(t);
+      b.minH += t.minH;
+      b.maxH += t.maxH;
+    }
+    b.note = _subjectNote(b, days);
+  }
+  final days2 = daysBetween(now, st.examDate);
+  final phase = days2 > 400 ? 'Isınma (11. sınıf): konu ağırlıklı' : (days2 > 250 ? 'Hızlanma: test ağırlığı artıyor' : 'Son düzlük: deneme ve tekrar');
+  _bKey = key;
+  return _bCache = StudyBudget(days, minTotal, maxTotal, subs, phase);
+}
+
+String _pc(double a) => '%${(a * 100).round()}';
+
+String _topicNote(TopicBudget t) {
+  final yq = t.q >= .05 ? 'yılda ~${t.q.toStringAsFixed(t.q < 1 ? 2 : 1).replaceAll('.', ',')} soru' : 'ayrı soru çıkmıyor';
+  if (t.virtual) return 'Bu derste müfredata henüz girmeyen kısımdan $yq geliyor; 12. sınıfta konuları açılınca dağılır.';
+  final over = t.spentH > t.maxH && t.maxH > 0;
+  final tail = over ? ' Bu konuya şimdiye kadar payından fazla (${_fh(t.spentH)} sa) verdin; artık diğerlerine kaydır.' : '';
+  switch (t.status) {
+    case TopicStatus.none:
+      if (t.q < .3) return 'YKS\'de $yq: okulda gördüğün kadar yeter, fazla saat gömme.$tail';
+      return 'YKS\'de $yq, henüz başlamadın: önce konu anlatımı (${fmtRange(t.konuMin, t.konuMax)}), sonra test (${fmtRange(t.testMin, t.testMax)}).$tail';
+    case TopicStatus.studying:
+      final a = t.acc;
+      if (a == null) return 'Çalışıyorsun ama doğru/yanlış girmedin: test çöz, seviyeni görelim. YKS\'de $yq.$tail';
+      if (a < .5) return 'Doğru oranın ${_pc(a)} (Kötü): konu anlatımına geri dön, sonra kolay testlerle başla.$tail';
+      if (a < .7) return 'Doğru oranın ${_pc(a)} (Orta): test ağırlıklı devam et, yanlışlarını not edip tekrar et.$tail';
+      return 'Doğru oranın ${_pc(a)} (İyi): bitti işaretleyebilirsin; zor ve karma sorulara geç.$tail';
+    case TopicStatus.done:
+      final a = t.acc;
+      if (a == null) return 'Bitti: arada tekrar testi çöz, doğru oranını gör.$tail';
+      if (a < .7) return 'Bitti işaretli ama doğru oranın ${_pc(a)}: tekrar gerekiyor, testlere dön.$tail';
+      return 'Bitti, doğru oranın ${_pc(a)}: sadece aralıklı tekrar (ayda bir kısa test).$tail';
+  }
+}
+
+String _subjectNote(SubjectBudget b, int days) {
+  final weeks = math.max(1.0, days / 7);
+  final wMin = b.minH / weeks, wMax = b.maxH / weeks;
+  final topics = b.items.where((t) => !t.virtual).toList();
+  final done = topics.where((t) => t.status == TopicStatus.done).length;
+  final none = topics.where((t) => t.status == TopicStatus.none).length;
+  final pace = b.recentWeekH;
+  final verdict = pace <= 0
+      ? 'Son 4 haftada bu derse kayıt yok.'
+      : (pace < wMin
+          ? 'Son 4 haftada haftada ~${_fh(pace)} sa çalıştın: gerekenin altında, artırmalısın.'
+          : (pace > wMax * 1.3
+              ? 'Son 4 haftada haftada ~${_fh(pace)} sa çalıştın: gerekenden fazla, diğer derslere kaydırabilirsin.'
+              : 'Son 4 haftada haftada ~${_fh(pace)} sa çalıştın: yetişiyorsun.'));
+  return 'Haftada ${fmtRange(wMin, wMax)} gerekiyor. $done/${topics.length} konu bitti, $none konuya başlamadın. $verdict';
+}

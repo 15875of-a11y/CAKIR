@@ -9,7 +9,7 @@ import '../state.dart';
 import '../theme.dart';
 import '../util.dart';
 import '../widgets/common.dart';
-import 'outlook.dart' show HoursOutlookPanel;
+import 'outlook.dart' show HoursOutlookPanel, BudgetTable;
 import 'today_log.dart';
 
 const _warn = Color(0xFFF59E0B);
@@ -894,6 +894,8 @@ class _TargetsSheetState extends State<_TargetsSheet> {
               HourTargetBar(done: 0, planned: target, h: (min: mn, target: target, max: mx)),
               const SizedBox(height: 14),
               HoursOutlookPanel(minutes: target),
+              const SizedBox(height: 12),
+              const BudgetTable(),
               const SizedBox(height: 16),
               Row(
                 children: [

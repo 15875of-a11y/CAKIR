@@ -9,7 +9,7 @@ import '../widgets/common.dart';
 import '../widgets/topic_video.dart';
 import '../widgets/level.dart';
 import 'coach.dart';
-import 'outlook.dart' show TopicOutlookCard, topicAccTag;
+import 'outlook.dart' show TopicOutlookCard, topicAccTag, SubjectBudgetCard;
 import 'level_scan.dart';
 import 'topic_quiz.dart';
 
@@ -366,6 +366,8 @@ class _SubjectScreenState extends State<SubjectScreen> {
                   ],
                 ),
               ),
+              const SizedBox(height: 12),
+              SubjectBudgetCard(subject: subject),
               const SizedBox(height: 12),
               TopicOutlookCard.group(topics: subject.topics.toList(), title: '${subject.fullName.toUpperCase()} • TÜM DERS'),
               const SizedBox(height: 14),

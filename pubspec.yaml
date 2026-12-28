@@ -33,6 +33,7 @@ flutter:
     - assets/guides.json
     - assets/programs.json
     - assets/yks_data.json
+    - assets/topic_weights.json
   fonts:
     - family: Jakarta
       fonts:

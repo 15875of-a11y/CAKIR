@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../goal.dart' show fmtRank, fmtH;
 import '../models.dart';
 import '../projections.dart';
+import '../rank_sim.dart' show topicFreq, TopicWeights;
 import '../theme.dart';
 import '../util.dart' show fmtInt, fmtMinutes, today;
 import '../widgets/common.dart';
@@ -271,13 +272,10 @@ class _TopicOutlookCardState extends State<TopicOutlookCard> {
           },
         ),
         // YKS'de bu konudan çıkan sorular: kutular, dolu = doğru yaparsın
-        Row(children: [
-          Text('YKS\'de yılda ~${_n(perExam)} soru', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
-          const SizedBox(width: 6),
-          Expanded(
-            child: Text(o.compiled ? '(çıkmış sorular)' : '(tahmin)', style: TextStyle(color: p.faint, fontSize: 11)),
-          ),
-        ]),
+        if (group)
+          Text('Çıkmış sorular: yılda ~${_n(perExam)} soru (2018–2026)', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13))
+        else
+          FreqInfo(topic: widget.topics.first),
         const SizedBox(height: 6),
         _QuestionBoxes(total: perExam, now: o.correctNow, target: o.correctTarget),
         const SizedBox(height: 10),
@@ -304,6 +302,10 @@ class _TopicOutlookCardState extends State<TopicOutlookCard> {
               ),
             ]),
           ),
+        ],
+        if (!group) ...[
+          const Divider(height: 22),
+          TopicBudgetBlock(topic: widget.topics.first),
         ],
         const SizedBox(height: 4),
         Text(
@@ -799,6 +801,277 @@ class _LevelTile extends StatelessWidget {
               SizedBox(width: 54, child: Bar(value: ch.ratio, color: ch.ok ? p.success : c, height: 5)),
             ]),
           ),
+      ]),
+    );
+  }
+}
+
+
+// ---------------------------------------------------------------------------
+// Çıkmış sorular (2018–2026) ve saat bütçesi
+// ---------------------------------------------------------------------------
+
+/// Konunun yıl yıl çıkmış soru sayısı, kaynağı, Maarif notu ve bağlı üniteler.
+class FreqInfo extends StatelessWidget {
+  const FreqInfo({super.key, required this.topic});
+  final Topic topic;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context);
+    final p = Palette.of(context);
+    final f = topicFreq(s, topic);
+    final years = f.years;
+    final yl = TopicWeights.instance?.years ?? const [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018];
+    final kindTag = switch (f.kind) {
+      'moved' => Tag('Maarif\'te sınıfı değişti', color: p.info),
+      'new' => Tag('Maarif\'le yeni', color: const Color(0xFFA855F7)),
+      _ => null,
+    };
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Wrap(spacing: 6, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+        Text(
+          f.perExam >= .005 ? 'Çıkmış sorular: yılda ~${f.perExam.toStringAsFixed(2).replaceAll('.', ',')}' : 'Çıkmış sorular: ayrı soru yok',
+          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+        ),
+        if (years != null && f.perExam >= .005) Text('• 9 sınavın ${f.hits}\'inde', style: TextStyle(color: p.muted, fontSize: 12)),
+        ?kindTag,
+      ]),
+      if (years != null && f.perExam >= .005) ...[
+        const SizedBox(height: 6),
+        _YearBars(values: years, years: yl),
+      ],
+      if (f.dep > 0) ...[
+        const SizedBox(height: 6),
+        Text.rich(
+          TextSpan(children: [
+            TextSpan(text: 'Bağlı ünitelerde yılda ~${_n(f.dep)} soru: ', style: TextStyle(fontWeight: FontWeight.w700, color: p.text)),
+            TextSpan(text: '${f.depNames}. Bu konuyu bilmeden o soruları çözemezsin.'),
+          ]),
+          style: TextStyle(fontSize: 11.5, color: p.muted, height: 1.3),
+        ),
+      ],
+      if (f.note != null) ...[
+        const SizedBox(height: 4),
+        Text(f.note!, style: TextStyle(fontSize: 11.5, color: p.muted, height: 1.3)),
+      ],
+      const SizedBox(height: 4),
+      Text('Kaynak: ${f.label}', style: TextStyle(fontSize: 10.5, color: p.faint, height: 1.3)),
+    ]);
+  }
+}
+
+class _YearBars extends StatelessWidget {
+  const _YearBars({required this.values, required this.years});
+  final List<double> values;
+  final List<int> years;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    final mx = values.fold(0.0, math.max);
+    final n = math.min(values.length, years.length);
+    return SizedBox(
+      height: 58,
+      child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+        for (var i = n - 1; i >= 0; i--)
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
+                Text(values[i] < .005 ? '–' : _n(values[i]), style: TextStyle(fontSize: 9.5, color: p.muted, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 2),
+                Container(
+                  height: mx <= 0 ? 2 : math.max(2, 28 * values[i] / mx),
+                  decoration: BoxDecoration(
+                    color: values[i] < .005 ? p.border : p.accent,
+                    borderRadius: BorderRadius.circular(3),
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text("'${years[i] % 100}", style: TextStyle(fontSize: 9.5, color: p.faint)),
+              ]),
+            ),
+          ),
+      ]),
+    );
+  }
+}
+
+/// Konu kartında: bu konuya ayırman gereken konu + test saati ve yorum.
+class TopicBudgetBlock extends StatelessWidget {
+  const TopicBudgetBlock({super.key, required this.topic});
+  final Topic topic;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context);
+    final p = Palette.of(context);
+    final b = studyBudget(s);
+    final t = b.byTopic[topic.id];
+    if (t == null) return const SizedBox.shrink();
+    Widget head(String x) => Text(x, style: TextStyle(color: p.muted, fontSize: 11.5, fontWeight: FontWeight.w800, letterSpacing: .6));
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      head('BU KONUYA AYIRMAN GEREKEN • YKS\'YE ${b.days} GÜN'),
+      const SizedBox(height: 8),
+      Row(children: [
+        Expanded(child: _HourBox(label: 'Konu çalışma', value: fmtRange(t.konuMin, t.konuMax), color: p.info)),
+        const SizedBox(width: 8),
+        Expanded(
+          child: _HourBox(
+            label: 'Test (soru çözme)',
+            value: fmtRange(t.testMin, t.testMax),
+            sub: '≈ ${fmtInt((t.testMin * testQPerHour).round())}–${fmtInt((t.testMax * testQPerHour).round())} soru',
+            color: p.success,
+          ),
+        ),
+      ]),
+      const SizedBox(height: 6),
+      Text('Şimdiye kadar: ${fmtMinutes((t.spentH * 60).round())}', style: TextStyle(fontSize: 12, color: p.muted, fontWeight: FontWeight.w600)),
+      const SizedBox(height: 4),
+      Text(t.note, style: TextStyle(fontSize: 12.5, color: p.text, height: 1.35)),
+      const SizedBox(height: 4),
+      Text(
+        'En az = günde ${fmtMinutes(s.settings.minMinutes)}, en çok = günde ${fmtMinutes(s.settings.maxMinutes)} çalışırsan bu konuya düşen pay. '
+        'Pay; konunun çıkmış soru sayısına, bağlı ünitelere ve senin durumuna (başlamadın/çalışıyorsun/bitti, son 25 sorudaki doğru oranın) göre.',
+        style: TextStyle(fontSize: 10.5, color: p.faint),
+      ),
+    ]);
+  }
+}
+
+class _HourBox extends StatelessWidget {
+  const _HourBox({required this.label, required this.value, required this.color, this.sub});
+  final String label, value;
+  final String? sub;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+      decoration: BoxDecoration(color: color.withValues(alpha: .12), borderRadius: BorderRadius.circular(12)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(label, style: TextStyle(color: p.muted, fontSize: 11, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 2),
+        FittedBox(fit: BoxFit.scaleDown, child: Text(value, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: color))),
+        if (sub != null) Text(sub!, style: TextStyle(fontSize: 10.5, color: p.muted)),
+      ]),
+    );
+  }
+}
+
+/// Ders ekranında: bu derse ayırman gereken saat, konu/test ayrımı, hız yorumu ve en çok saat isteyen konular.
+class SubjectBudgetCard extends StatelessWidget {
+  const SubjectBudgetCard({super.key, required this.subject});
+  final Subject subject;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context);
+    final p = Palette.of(context);
+    final b = studyBudget(s);
+    final sb = b.subjects.where((x) => x.subject.id == subject.id).firstOrNull;
+    if (sb == null) return const SizedBox.shrink();
+    final top = [...sb.items]..sort((a, c) => c.maxH.compareTo(a.maxH));
+    Widget head(String x) => Text(x, style: TextStyle(color: p.muted, fontSize: 11.5, fontWeight: FontWeight.w800, letterSpacing: .6));
+    return Panel(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        head('SAAT PLANI • YKS\'YE ${b.days} GÜN'),
+        const SizedBox(height: 8),
+        Row(children: [
+          Expanded(child: _HourBox(label: 'Toplam', value: fmtRange(sb.minH, sb.maxH), sub: 'haftada ${fmtRange(sb.minH / b.weeks, sb.maxH / b.weeks)}', color: p.accent)),
+          const SizedBox(width: 8),
+          Expanded(child: _HourBox(label: 'Konu', value: fmtRange(sb.konuMin, sb.konuMax), color: p.info)),
+          const SizedBox(width: 8),
+          Expanded(
+            child: _HourBox(
+              label: 'Test',
+              value: fmtRange(sb.testMin, sb.testMax),
+              sub: '≈ ${fmtInt((sb.testMin * testQPerHour).round())}–${fmtInt((sb.testMax * testQPerHour).round())} soru',
+              color: p.success,
+            ),
+          ),
+        ]),
+        const SizedBox(height: 8),
+        Text('Şimdiye kadar: ${fmtMinutes((sb.spentH * 60).round())}', style: TextStyle(fontSize: 12, color: p.muted, fontWeight: FontWeight.w600)),
+        const SizedBox(height: 4),
+        Text(sb.note, style: TextStyle(fontSize: 12.5, color: p.text, height: 1.35)),
+        const SizedBox(height: 10),
+        head('EN ÇOK SAAT İSTEYENLER'),
+        const SizedBox(height: 4),
+        for (final t in top.take(6))
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Row(children: [
+              Expanded(
+                child: Text(t.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: t.virtual ? p.muted : p.text)),
+              ),
+              const SizedBox(width: 8),
+              Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                Text(fmtRange(t.minH, t.maxH), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5)),
+                Text('konu ${fmtRange(t.konuMin, t.konuMax)} • test ${fmtRange(t.testMin, t.testMax)}', style: TextStyle(fontSize: 10.5, color: p.muted)),
+              ]),
+            ]),
+          ),
+        const SizedBox(height: 4),
+        Text(
+          'En az = günde ${fmtMinutes(s.settings.minMinutes)}, en çok = günde ${fmtMinutes(s.settings.maxMinutes)} (Ayarlar → hedef saatler). ${b.phase}.',
+          style: TextStyle(fontSize: 10.5, color: p.faint),
+        ),
+      ]),
+    );
+  }
+}
+
+/// Saat hedefleri sayfasında: derslere dağılım tablosu.
+class BudgetTable extends StatelessWidget {
+  const BudgetTable({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context);
+    final p = Palette.of(context);
+    final b = studyBudget(s);
+    final rows = [...b.subjects]..sort((a, c) => c.maxH.compareTo(a.maxH));
+    TextStyle h = TextStyle(color: p.muted, fontSize: 11, fontWeight: FontWeight.w800);
+    Widget cell(String x, {bool bold = false, Color? c}) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 3),
+          child: Text(x, style: TextStyle(fontSize: 12, fontWeight: bold ? FontWeight.w800 : FontWeight.w500, color: c ?? p.text)),
+        );
+    return Panel(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text('DERSLERE DAĞILIM • ${b.days} GÜN', style: TextStyle(color: p.muted, fontSize: 11.5, fontWeight: FontWeight.w800, letterSpacing: .6)),
+        const SizedBox(height: 4),
+        Text('Toplam ${fmtRange(b.minTotal, b.maxTotal)} (günde ${fmtMinutes(s.settings.minMinutes)}–${fmtMinutes(s.settings.maxMinutes)}). ${b.phase}.',
+            style: TextStyle(fontSize: 12, color: p.muted)),
+        const SizedBox(height: 6),
+        Table(
+          columnWidths: const {0: FlexColumnWidth(1.6), 1: FlexColumnWidth(1.2), 2: FlexColumnWidth(1.2), 3: FlexColumnWidth(1.2), 4: FlexColumnWidth(1)},
+          defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+          children: [
+            TableRow(children: [
+              for (final x in const ['Ders', 'Toplam', 'Konu', 'Test', 'Haftada']) Padding(padding: const EdgeInsets.all(3), child: Text(x, style: h)),
+            ]),
+            for (final r in rows)
+              TableRow(
+                decoration: BoxDecoration(border: Border(top: BorderSide(color: p.border))),
+                children: [
+                  cell(r.subject.fullName, bold: true),
+                  cell(fmtRange(r.minH, r.maxH), bold: true),
+                  cell(fmtRange(r.konuMin, r.konuMax), c: p.info),
+                  cell(fmtRange(r.testMin, r.testMax), c: p.success),
+                  cell(fmtRange(r.minH / b.weeks, r.maxH / b.weeks), c: r.recentWeekH > 0 && r.recentWeekH < r.minH / b.weeks ? p.danger : null),
+                ],
+              ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Text('Haftada sütunu kırmızıysa son 4 haftada o derse gerekenden az çalışmışsın. Ders ekranında konu konu dökümü ve yorumu var.',
+            style: TextStyle(fontSize: 10.5, color: p.faint)),
       ]),
     );
   }

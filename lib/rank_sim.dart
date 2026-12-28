@@ -2,11 +2,12 @@
 //
 // Konu kazancı (sabit "1–2 net" YOK):
 //   E[Δnet] = q × p × k × c
-//   q: konudan yılda beklenen soru (derleme: 2018–2026, 9 sınav; adı geçmeyen konular için model payı)
+//   q: konudan yılda çıkan soru (2018–2026 çıkmış sorular, 9 sınav, assets/topic_weights.json)
 //   p: senin o konudaki hata oranın (kendi soruların + denemede kaçanlar + ders ortalaması, Bayes)
 //   k: konu bitince kapanan hata payı (öğrenme katsayısı, 0,5; aralık 0,3–0,7)
 //   c: yanlış→doğru 1,25 net, boş→doğru 1 net (senin yanlış/boş oranınla)
 // Her YKS sorusu tek bir konuya yazılır; bir bölümün toplam kazancı boş kalan neti geçemez.
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'exam_analysis.dart' show studyBetween;
@@ -152,15 +153,69 @@ NetProfile netProfile(AppState s, {int? upto}) {
 // ---------------------------------------------------------------------------
 
 class TopicFreq {
-  TopicFreq(this.perExam, this.label, this.group, this.compiled);
+  TopicFreq(this.perExam, this.label, this.group, this.compiled, {this.years, this.kind = 'model', this.note, this.dep = 0, this.depNames});
 
   /// Yılda (sınav başına) beklenen soru.
   final double perExam;
   final String label;
   final String? group;
 
-  /// true: derleme verisi (resmî değil). false: model payı.
+  /// true: çıkmış soru verisi (resmî değil). false: model payı.
   final bool compiled;
+
+  /// 2026 → 2018 yıl yıl soru (konuya düşen pay). Veri yoksa null.
+  final List<double>? years;
+
+  /// data | moved (Maarif'te sınıfı değişti) | new (Maarif'le gelen) | none (sorulmadı/ayrı sınıflanmıyor) | model
+  final String kind;
+  final String? note;
+
+  /// Bu konuyu bilmeyi gerektiren ünitelerin yıllık sorusu ve adları.
+  final double dep;
+  final String? depNames;
+
+  /// Kaç sınavda bu konudan soru çıktı.
+  int get hits => years == null ? 0 : years!.where((y) => y > 0.001).length;
+}
+
+/// assets/topic_weights.json: Maarif konularına eşlenmiş 2018–2026 çıkmış soru sayıları (tool/topic_weights.py).
+class TopicWeights {
+  TopicWeights(this.label, this.years, this.sources, this.topics);
+  final String label;
+  final List<int> years;
+  final Map<String, String> sources;
+  final Map<String, Map<String, dynamic>> topics;
+
+  static TopicWeights? instance;
+
+  factory TopicWeights.parse(String raw) {
+    final j = jsonDecode(raw) as Map<String, dynamic>;
+    return TopicWeights(
+      j['label'] as String,
+      [for (final y in j['years'] as List) y as int],
+      {for (final e in (j['sources'] as Map<String, dynamic>).entries) e.key: e.value as String},
+      {for (final e in (j['topics'] as Map<String, dynamic>).entries) e.key: e.value as Map<String, dynamic>},
+    );
+  }
+
+  TopicFreq? freqOf(String id) {
+    final r = topics[id];
+    if (r == null) return null;
+    final q = (r['q'] as num).toDouble();
+    final kind = r['k'] as String;
+    final src = r['s'] as String?;
+    return TopicFreq(
+      q,
+      src == null ? '$label: ayrı soru yok' : '$label · $src',
+      null,
+      true,
+      years: [for (final y in r['y'] as List) (y as num).toDouble()],
+      kind: kind,
+      note: r['n'] as String?,
+      dep: (r['d'] as num?)?.toDouble() ?? 0,
+      depNames: r['dn'] as String?,
+    );
+  }
 }
 
 final Expando<Map<String, TopicFreq>> _freqCache = Expando();
@@ -174,6 +229,17 @@ TopicFreq topicFreq(AppState s, Topic t) {
 Map<String, TopicFreq> _buildFreq(AppState s) {
   final data = YksData.instance;
   final out = <String, TopicFreq>{};
+  final tw = TopicWeights.instance;
+  if (tw != null) {
+    for (final ex in s.curriculum.exams) {
+      for (final sb in ex.subjects) {
+        for (final t in sb.topics) {
+          final f = tw.freqOf(t.id);
+          if (f != null) out[t.id] = f;
+        }
+      }
+    }
+  }
   final bySubject = <String, List<Topic>>{};
   for (final ex in s.curriculum.exams) {
     for (final sb in ex.subjects) {

@@ -14,6 +14,7 @@ import 'lessons.dart';
 import 'util.dart';
 import 'week.dart';
 import 'rank_model.dart';
+import 'rank_sim.dart' show TopicWeights;
 import 'sport.dart';
 
 /// Tekrar aralıkları (gün): konu bittikten sonra 1, 3, 7, 21 ve 45 gün.
@@ -240,6 +241,11 @@ class AppState extends ChangeNotifier {
     final raw = await rootBundle.loadString('assets/curriculum.json');
     _builtin = Curriculum.fromJson(jsonDecode(raw));
     curriculum = _builtin!;
+    try {
+      TopicWeights.instance ??= TopicWeights.parse(await rootBundle.loadString('assets/topic_weights.json'));
+    } catch (e) {
+      debugPrint('ÇAKIR: konu soru verisi okunamadı: $e');
+    }
     try {
       YksData.instance ??= YksData.parse(await rootBundle.loadString('assets/yks_data.json'));
     } catch (e) {
