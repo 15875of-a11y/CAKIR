@@ -19,6 +19,8 @@ find . -name '*.symbols' -delete
 v=$(sha1sum main.dart.js | cut -c1-10)
 sed -i "s#\"main.dart.js\"#\"main.dart.js?v=$v\"#g" flutter_bootstrap.js
 sed -i "s#src=\"flutter_bootstrap.js\"#src=\"flutter_bootstrap.js?v=$v\"#" index.html
+sed -i "s#__BUILD__#$v#" index.html
+printf '%s' "$v" > ver.txt
 grep -q "main.dart.js?v=$v" flutter_bootstrap.js
 grep -q "flutter_bootstrap.js?v=$v" index.html
 echo "docs/cakir hazır (sürüm $v)"

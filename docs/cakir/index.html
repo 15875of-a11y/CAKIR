@@ -35,6 +35,23 @@
 <body>
   <div id="splash"><div class="logo">ÇAKIR</div><div class="bar"><i></i></div></div>
   <script>
+    // Yeni sürüm yayındaysa önbellekteki eski sayfayı bekletmeden yenisini aç.
+    (function () {
+      var build = '1f3d0d0b8c';
+      if (build.indexOf('BUILD') >= 0) return;
+      fetch('ver.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+        t = (t || '').trim();
+        if (!t || t === build) return;
+        var key = 'cakir-upd-' + t;
+        if (sessionStorage.getItem(key)) return;
+        sessionStorage.setItem(key, '1');
+        var q = new URLSearchParams(location.search);
+        q.set('u', t);
+        location.replace(location.pathname + '?' + q.toString() + location.hash);
+      }).catch(function () {});
+    })();
+  </script>
+  <script>
     window.addEventListener('flutter-first-frame', function () {
       var s = document.getElementById('splash');
       if (s) { s.style.opacity = '0'; setTimeout(function () { s.remove(); }, 400); }
