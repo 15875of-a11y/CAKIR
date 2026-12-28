@@ -11,6 +11,7 @@ import '../util.dart';
 import '../widgets/common.dart';
 import 'outlook.dart' show HoursOutlookPanel, BudgetTable;
 import 'today_log.dart';
+import 'log_edit.dart' show editLaterAction;
 
 const _warn = Color(0xFFF59E0B);
 
@@ -507,8 +508,9 @@ Future<void> stopPickAndLog(BuildContext context, StudyPick x) async {
     title: '${fmtMinutes(mins)} çalıştın 👏',
   );
   if (saved != true) {
-    s.addLog(StudyLog(id: newId(), date: DateTime.now(), topicId: x.topicId, subjectId: s.pickSubject(x)?.id, minutes: mins));
-    if (context.mounted) toast(context, '${fmtMinutes(mins)} kaydedildi');
+    final log = StudyLog(id: newId(), date: DateTime.now(), topicId: x.topicId, subjectId: s.pickSubject(x)?.id, minutes: mins);
+    s.addLog(log);
+    if (context.mounted) toast(context, '${fmtMinutes(mins)} kaydedildi', action: 'Düzenle', onAction: editLaterAction(context, [log]));
   }
 }
 

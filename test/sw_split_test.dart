@@ -117,4 +117,22 @@ void main() {
     expect(s.deleted.containsKey('x1'), isTrue);
     expect(s.statsOf(topic.id).minutes, 195);
   });
+  test('fitRuns: ±dk düzeltmeleri saate yansır', () {
+    // 2 sn basılı kaldı ama +15 dk eklendi → başlangıç 15 dk geri çekilir
+    final a = DateTime(2026, 12, 28, 21, 53, 0), b = DateTime(2026, 12, 28, 21, 53, 2);
+    final f = fitRuns([(a, b)], 15 * 60 + 2);
+    expect(f.single.$1, DateTime(2026, 12, 28, 21, 38, 0));
+    expect(f.single.$2, b);
+    // 21:00–22:00 ve 22:30–23:30 (120 dk), −40 dk → sondan kırpılır: 21:00–22:00, 22:30–22:50
+    final r = [(t(28, 21, 0), t(28, 22, 0)), (t(28, 22, 30), t(28, 23, 30))];
+    final g = fitRuns(r, 80 * 60);
+    expect(g, [(t(28, 21, 0), t(28, 22, 0)), (t(28, 22, 30), t(28, 22, 50))]);
+    // −70 dk → son aralık tamamen düşer, ilk aralıktan 10 dk kırpılır
+    expect(fitRuns(r, 50 * 60), [(t(28, 21, 0), t(28, 21, 50))]);
+    // fark yoksa aynen
+    expect(fitRuns(r, 120 * 60), r);
+    // aralık yoksa şimdi biten tek aralık
+    final now = t(28, 22, 0);
+    expect(fitRuns(const [], 30 * 60, now: now), [(t(28, 21, 30), now)]);
+  });
 }

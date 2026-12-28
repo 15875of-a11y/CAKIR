@@ -11,6 +11,7 @@ import '../widgets/place_chips.dart';
 import 'day_hours.dart';
 import 'day_journal.dart' show SubjectRuleChip, logTimeline;
 import 'log_time.dart' show showLogTimeSheet, logCrossesMidnight;
+import 'log_edit.dart' show showLogEditSheet, editLaterAction;
 import '../projections.dart' show subjectsOn;
 
 /// "Bugün yaptıkların": plan dışı da olsa bugün girilen tüm çalışmalar ve toplamları.
@@ -139,7 +140,10 @@ class _LogRow extends StatelessWidget {
     String hm(DateTime d) => fmtHm(d.hour * 60 + d.minute);
     final time = log.minutes > 0 ? '${cross ? 'dün ' : ''}${hm(start)}–${hm(end)}' : hm(end);
     const amber = Color(0xFFF59E0B);
-    return Padding(
+    return InkWell(
+      borderRadius: BorderRadius.circular(10),
+      onTap: () => showLogEditSheet(context, log),
+      child: Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(
         children: [
@@ -180,9 +184,9 @@ class _LogRow extends StatelessWidget {
             ),
           ),
           IconButton(
-            tooltip: 'Günü / saati düzelt',
-            icon: Icon(Icons.edit_calendar_rounded, size: 18, color: cross ? amber : p.faint),
-            onPressed: () => showLogTimeSheet(context, log),
+            tooltip: 'Düzenle (saat, konu, soru)',
+            icon: Icon(Icons.edit_rounded, size: 18, color: p.accent),
+            onPressed: () => showLogEditSheet(context, log),
           ),
           IconButton(
             tooltip: 'Kaydı sil',
@@ -193,6 +197,7 @@ class _LogRow extends StatelessWidget {
             },
           ),
         ],
+      ),
       ),
     );
   }
@@ -376,33 +381,37 @@ class _FreeLogSheetState extends State<_FreeLogSheet> {
                         final when = sameDay(widget.day, now)
                             ? now
                             : DateTime(widget.day.year, widget.day.month, widget.day.day, 20);
+                        final created = <StudyLog>[];
                         if (q > 0 || m > 0) {
-                          s.addLog(
-                            StudyLog(
-                              id: newId(),
-                              date: when,
-                              topicId: topicId,
-                              subjectId: subjectId,
-                              minutes: m,
-                              questions: q,
-                              correct: c.clamp(0, q),
-                              wrong: w.clamp(0, q),
-                              place: place,
-                            ),
+                          final log = StudyLog(
+                            id: newId(),
+                            date: when,
+                            topicId: topicId,
+                            subjectId: subjectId,
+                            minutes: m,
+                            questions: q,
+                            correct: c.clamp(0, q),
+                            wrong: w.clamp(0, q),
+                            place: place,
                           );
+                          created.add(log);
+                          s.addLog(log);
                         }
                         if (topicId != null && finished) {
                           s.setStatus(topicId!, TopicStatus.done);
                         } else if (topicId != null && s.statusOf(topicId!) == TopicStatus.none) {
                           s.setStatus(topicId!, TopicStatus.studying);
                         }
+                        final edit = created.isEmpty ? null : editLaterAction(context, created);
                         Navigator.pop(context, true);
                         final nSub = subjectsOn(s, widget.day).length;
                         toast(
                           context,
                           nSub > s.settings.maxSubjects
-                              ? 'Eklendi • Dikkat: bu gün $nSub farklı ders oldu, kuralın en fazla ${s.settings.maxSubjects}'
-                              : (sameDay(widget.day, now) ? 'Bugüne eklendi' : '${relativeDay(widget.day)} eklendi'),
+                              ? 'Kaydedildi • Dikkat: bu gün $nSub farklı ders oldu, kuralın en fazla ${s.settings.maxSubjects}'
+                              : (sameDay(widget.day, now) ? 'Bugüne kaydedildi' : '${relativeDay(widget.day)} kaydedildi'),
+                          action: edit == null ? null : 'Düzenle',
+                          onAction: edit,
                         );
                       },
                 icon: const Icon(Icons.check_rounded),
@@ -621,7 +630,10 @@ class _DictationSheetState extends State<_DictationSheet> {
                     ? null
                     : () {
                         speechStop();
+                        final before = {for (final l in s.logs) l.id};
                         applyDictation(s, r);
+                        final created = [for (final l in s.logs) if (!before.contains(l.id)) l];
+                        final edit = created.isEmpty ? null : editLaterAction(context, created);
                         Navigator.pop(context);
                         final pl = r.plans.length, dn = r.done.length;
                         toast(
@@ -631,6 +643,8 @@ class _DictationSheetState extends State<_DictationSheet> {
                             if (dn > 0) '${r.questions} soru • ${fmtMinutes(r.minutes)} kayda',
                             if (r.done.any((e) => e.pickId != null)) '${r.done.where((e) => e.pickId != null).length} maddeye tik',
                           ].join(', ')} yazıldı',
+                          action: edit == null ? null : 'Düzenle',
+                          onAction: edit,
                         );
                       },
                 icon: const Icon(Icons.check_rounded),

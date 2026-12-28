@@ -16,6 +16,7 @@ import '../dictation.dart' show matchStudyText;
 import 'focus_clock.dart' show openFocusClock, fmtSec, LapStrip;
 import '../projections.dart' show subjectsOn;
 import '../sw_split.dart';
+import 'log_edit.dart' show editLaterAction;
 
 String fmtClockSec(int s) {
   final h = s ~/ 3600, m = (s % 3600) ~/ 60, x = s % 60;
@@ -499,11 +500,8 @@ class _SaveSheetState extends State<_SaveSheet> {
     s = AppScope.read(context);
     if (s.swRunning) s.swToggle();
     measured = (s.swSeconds / 60).round().clamp(1, 1 << 20);
-    runs0 = s.swIntervals;
-    if (runs0.fold<int>(0, (a, r) => a + r.$2.difference(r.$1).inSeconds) <= 0) {
-      final now = DateTime.now();
-      runs0 = [(now.subtract(Duration(seconds: s.swSeconds)), now)];
-    }
+    // ±dk düzeltmeleri saate de yansısın (15 dk'lık oturum "21:53–21:53" görünmesin).
+    runs0 = fitRuns(s.swIntervals, s.swSeconds);
     final pre = widget.subjectId == null ? null : s.curriculum.subjectById[widget.subjectId];
     if (pre != null) {
       exam = pre.id.startsWith('tyt') ? 'tyt' : 'ayt';
@@ -577,6 +575,7 @@ class _SaveSheetState extends State<_SaveSheet> {
     // Her bölüm gerçek saatine göre güne yazılır; gece yarısını geçen bölüm seçime göre bölünür.
     final pcs = pieces;
     final per = minutesPerDay(pcs);
+    final created = <StudyLog>[];
     for (final pc in pcs) {
       final x = segs[pc.seg];
       final qq = x.solves && pc.main ? x.n(x.q) : 0;
@@ -584,7 +583,7 @@ class _SaveSheetState extends State<_SaveSheet> {
       final t = x.topic ?? topic!;
       final own = x.topic != null && x.topic != topic;
       final nm = x.name.text.trim();
-      s.addLog(StudyLog(
+      final log = StudyLog(
         id: newId(),
         date: pc.end,
         topicId: t.id,
@@ -599,10 +598,13 @@ class _SaveSheetState extends State<_SaveSheet> {
         rating: rating,
         note: [if (nm.isNotEmpty && segs.length > 1) nm, if (note.text.trim().isNotEmpty) note.text.trim()].join(' • '),
         place: place,
-      ));
+      );
+      created.add(log);
+      s.addLog(log);
       if (s.statusOf(t.id) == TopicStatus.none) s.setStatus(t.id, TopicStatus.studying);
     }
     s.swReset();
+    final edit = editLaterAction(context, created);
     Navigator.pop(context);
     final nSub = subjectsOn(s, today()).length;
     toast(
@@ -612,6 +614,8 @@ class _SaveSheetState extends State<_SaveSheet> {
           : per.length > 1
               ? 'Kaydedildi: ${per.map((x) => '${dayWord(x.$1)} ${fmtMinutes(x.$2)}').join(' + ')}${q > 0 ? ' • $q soru' : ''}'
               : 'Kaydedildi: ${fmtMinutes(total)}${q > 0 ? ' • $q soru' : ''} • ${per.isNotEmpty && !sameDay(per.first.$1, today()) ? '${dayWord(per.first.$1)} gününe' : 'Bugün, ajanda, konu ve haftalık hedefe'} işlendi',
+      action: 'Düzenle',
+      onAction: edit,
     );
   }
 

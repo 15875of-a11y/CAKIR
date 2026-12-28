@@ -12,6 +12,7 @@ import '../util.dart';
 import '../widgets/common.dart';
 import 'stopwatch.dart' show moods, moodNames, ratings;
 import 'log_time.dart' show showLogTimeSheet, logCrossesMidnight;
+import 'log_edit.dart' show showLogEditSheet;
 
 /// Kayıtların başlangıç–bitiş saatleri. Birlikte kaydedilen bölümler (kronometreden) arka arkaya dizilir.
 List<(StudyLog, DateTime, DateTime)> logTimeline(List<StudyLog> logs) {
@@ -231,7 +232,7 @@ class _Entry extends StatelessWidget {
     const amber = Color(0xFFF59E0B);
     return InkWell(
       borderRadius: BorderRadius.circular(10),
-      onTap: () => showLogTimeSheet(context, l),
+      onTap: () => showLogEditSheet(context, l),
       child: Padding(
         padding: const EdgeInsets.only(bottom: 10),
         child: IntrinsicHeight(
@@ -262,12 +263,21 @@ class _Entry extends StatelessWidget {
                   child: Text(l.note, style: const TextStyle(fontSize: 13, height: 1.35, fontStyle: FontStyle.italic)),
                 ),
               if (cross)
-                const Padding(
-                  padding: EdgeInsets.only(top: 3),
-                  child: Text('Önceki gün başlamış, hepsi bu güne yazılmış. Dokun: gece yarısından böl ya da taşı.',
-                      style: TextStyle(color: amber, fontSize: 11.5, fontWeight: FontWeight.w700)),
+                InkWell(
+                  onTap: () => showLogTimeSheet(context, l),
+                  child: const Padding(
+                    padding: EdgeInsets.only(top: 3),
+                    child: Text('Önceki gün başlamış, hepsi bu güne yazılmış • dokun: gece yarısından böl',
+                        style: TextStyle(color: amber, fontSize: 11.5, fontWeight: FontWeight.w700)),
+                  ),
                 ),
             ]),
+          ),
+          IconButton(
+            tooltip: 'Düzenle (saat, konu, soru)',
+            visualDensity: VisualDensity.compact,
+            icon: Icon(Icons.edit_rounded, size: 18, color: p.accent),
+            onPressed: () => showLogEditSheet(context, l),
           ),
         ]),
         ),

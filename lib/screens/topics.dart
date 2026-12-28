@@ -11,6 +11,7 @@ import '../widgets/level.dart';
 import 'coach.dart';
 import 'outlook.dart' show TopicOutlookCard, topicAccTag, SubjectBudgetCard;
 import 'level_scan.dart';
+import 'log_edit.dart' show showLogEditSheet, editLaterAction;
 import 'topic_quiz.dart';
 
 class TopicsScreen extends StatefulWidget {
@@ -920,21 +921,20 @@ class _TopicSheetState extends State<_TopicSheet> {
             onPressed: addQ == 0 && addM == 0
                 ? null
                 : () {
-                    s.addLog(
-                      StudyLog(
-                        id: newId(),
-                        date: DateTime.now(),
-                        topicId: t.id,
-                        subjectId: t.subject.id,
-                        minutes: addM,
-                        questions: addQ,
-                        correct: addC,
-                        wrong: addW,
-                      ),
+                    final log = StudyLog(
+                      id: newId(),
+                      date: DateTime.now(),
+                      topicId: t.id,
+                      subjectId: t.subject.id,
+                      minutes: addM,
+                      questions: addQ,
+                      correct: addC,
+                      wrong: addW,
                     );
+                    s.addLog(log);
                     if (s.statusOf(t.id) == TopicStatus.none) s.setStatus(t.id, TopicStatus.studying);
                     setState(() => addQ = addC = addW = addM = 0);
-                    toast(context, 'Kaydedildi');
+                    toast(context, 'Kaydedildi', action: 'Düzenle', onAction: editLaterAction(context, [log]));
                   },
             icon: const Icon(Icons.add_rounded),
             label: const Text('Kaydı ekle'),
@@ -954,10 +954,19 @@ class _TopicSheetState extends State<_TopicSheet> {
                   '${fmtDateShort(l.date)} • D ${l.correct} / Y ${l.wrong}',
                   style: TextStyle(color: p.muted),
                 ),
-                trailing: IconButton(
-                  icon: Icon(Icons.close_rounded, size: 18, color: p.faint),
-                  onPressed: () => s.removeLog(l.id),
-                ),
+                onTap: () => showLogEditSheet(context, l),
+                trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                  IconButton(
+                    tooltip: 'Düzenle (saat, konu, soru)',
+                    icon: Icon(Icons.edit_rounded, size: 18, color: p.accent),
+                    onPressed: () => showLogEditSheet(context, l),
+                  ),
+                  IconButton(
+                    tooltip: 'Kaydı sil',
+                    icon: Icon(Icons.close_rounded, size: 18, color: p.faint),
+                    onPressed: () => s.removeLog(l.id),
+                  ),
+                ]),
               ),
           ],
           const SectionTitle('Notlar', padding: EdgeInsets.fromLTRB(0, 22, 0, 10)),

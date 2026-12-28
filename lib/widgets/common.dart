@@ -445,10 +445,15 @@ class Stepper2 extends StatelessWidget {
   }
 }
 
-void toast(BuildContext context, String msg) {
+/// Kısa bildirim. [action] verilirse yanında düğme olur (ör. kaydettikten sonra "Düzenle") ve daha uzun kalır.
+void toast(BuildContext context, String msg, {String? action, VoidCallback? onAction}) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(msg), duration: const Duration(seconds: 2)));
+    ..showSnackBar(SnackBar(
+      content: Text(msg),
+      duration: Duration(seconds: action == null ? 2 : 6),
+      action: action == null || onAction == null ? null : SnackBarAction(label: action, onPressed: onAction),
+    ));
 }
 
 /// Açılır-kapanır bölüm: başlığa dokununca içerik görünür. Açık/kapalı durumu oturum boyunca hatırlanır.

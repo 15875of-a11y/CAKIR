@@ -36,6 +36,39 @@ class SwPiece {
 
 const _ms = Duration(milliseconds: 1);
 
+/// Çalışma aralıklarını kronometredeki süreye ([seconds]) uydur: ±dk düzeltmeleri saate de yansısın.
+/// Eklenen süre ("başlatmayı unuttum") ilk başlangıcı geri çeker; düşülen süre ("durdurmayı unuttum")
+/// sondan kırpılır. Aralık yoksa ya da süre 0 ise [now]'da biten tek aralık döner.
+List<(DateTime, DateTime)> fitRuns(List<(DateTime, DateTime)> runs, int seconds, {DateTime? now}) {
+  final total = runs.fold<int>(0, (a, r) => a + r.$2.difference(r.$1).inSeconds);
+  if (runs.isEmpty || total <= 0) {
+    final end = runs.isNotEmpty ? runs.last.$2 : (now ?? DateTime.now());
+    return [(end.subtract(Duration(seconds: math.max(0, seconds))), end)];
+  }
+  final diff = seconds - total;
+  if (diff == 0) return runs;
+  if (diff > 0) {
+    return [(runs.first.$1.subtract(Duration(seconds: diff)), runs.first.$2), ...runs.skip(1)];
+  }
+  var cut = -diff;
+  final out = <(DateTime, DateTime)>[];
+  for (final r in runs.reversed) {
+    final len = r.$2.difference(r.$1).inSeconds;
+    if (cut >= len && out.isEmpty && cut > 0) {
+      cut -= len;
+      continue;
+    }
+    if (cut > 0) {
+      out.add((r.$1, r.$2.subtract(Duration(seconds: cut))));
+      cut = 0;
+    } else {
+      out.add(r);
+    }
+  }
+  if (out.isEmpty) return [(runs.first.$1, runs.first.$1)];
+  return out.reversed.toList();
+}
+
 /// Oturum gece yarısını geçiyor mu?
 bool crossesMidnight(List<(DateTime, DateTime)> runs) =>
     runs.isNotEmpty && !sameDay(runs.first.$1, runs.last.$2.subtract(_ms));
