@@ -7,6 +7,7 @@ import '../theme.dart';
 import '../util.dart';
 import '../widgets/common.dart';
 import 'week_screen.dart';
+import '../week.dart' show weekStartOn;
 import '../widgets/task_tile.dart';
 import 'day_hours.dart';
 
@@ -19,13 +20,15 @@ class PlanScreen extends StatefulWidget {
 
 class _PlanScreenState extends State<PlanScreen> {
   DateTime selected = today();
-  late DateTime weekStart = _mondayOf(today());
+  late DateTime weekStart = _startOf(today());
 
-  static DateTime _mondayOf(DateTime d) => addDays(dayOf(d), -(d.weekday - 1));
+  /// Ajanda haftası hafta başı ayarından başlar (varsayılan cumartesi).
+  DateTime _startOf(DateTime d) => weekStartOn(AppScope.read(context).settings.planDay, d);
 
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context);
+    if (weekStart.weekday != s.settings.planDay) weekStart = _startOf(weekStart);
     final p = Palette.of(context);
     final dayTasks = s.tasksOn(selected);
     final total = dayTasks.fold<int>(0, (a, t) => a + t.minutes);
@@ -105,7 +108,7 @@ class _PlanScreenState extends State<PlanScreen> {
                         if (d != null) {
                           setState(() {
                             selected = d;
-                            weekStart = _mondayOf(d);
+                            weekStart = _startOf(d);
                           });
                         }
                       },
@@ -175,7 +178,7 @@ class _PlanScreenState extends State<PlanScreen> {
       if (context.mounted) toast(context, '$n görev planlandı');
       setState(() {
         selected = today();
-        weekStart = _mondayOf(today());
+        weekStart = _startOf(today());
       });
     }
   }
@@ -275,7 +278,7 @@ class _WeekStrip extends StatelessWidget {
                         child: Column(
                           children: [
                             Text(
-                              trWeekdaysShort[i],
+                              trWeekdaysShort[d.weekday - 1],
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,

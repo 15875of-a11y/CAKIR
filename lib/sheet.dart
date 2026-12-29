@@ -29,7 +29,8 @@ class SheetItem {
 
   final String id;
 
-  /// 0 Pazartesi … 6 Pazar.
+  /// Çizelgenin ilk gününden itibaren gün (0 … 6). Pazartesi başlayan çizelgede 0 Pazartesi,
+  /// cumartesi başlayanda 0 Cumartesi.
   final int day;
   final String text;
   final SheetKind kind;
@@ -41,6 +42,21 @@ class SheetItem {
 
   /// Elle "yaptım" dedin.
   bool done;
+
+  /// Aynı madde başka güne (hafta başı değişince yeniden sıralama).
+  SheetItem withDay(int d) => SheetItem(
+    id: id,
+    day: d,
+    text: text,
+    kind: kind,
+    subjectId: subjectId,
+    topicId: topicId,
+    tests: tests,
+    questions: questions,
+    video: video,
+    review: review,
+    done: done,
+  );
 
   /// Hedef: soru sayısı; soru yoksa (yalnız video / konu) dakika.
   int get targetQuestions => questions > 0 ? questions : tests * questionsPerTest;
@@ -87,7 +103,7 @@ class WeekSheet {
 
   final String id;
 
-  /// Haftanın pazartesisi.
+  /// Haftanın ilk günü (hafta başı ayarı; eski çizelgelerde pazartesi).
   final DateTime start;
   final List<SheetItem> items;
   String goals;
@@ -120,11 +136,16 @@ class WeekSheet {
 /// Pazartesi.
 DateTime mondayOf(DateTime d) => addDays(dayOf(d), -(d.weekday - 1));
 
-/// Yeni çizelge hangi hafta için: cumartesi/pazar verilen çizelge gelecek haftanındır.
-DateTime defaultSheetWeek([DateTime? now]) {
+/// Yeni çizelge hangi hafta için: hafta başından ([startDay], varsayılan cumartesi) itibaren bu hafta;
+/// haftanın son günü girilen çizelge gelecek haftanındır.
+DateTime defaultSheetWeek([DateTime? now, int startDay = DateTime.saturday]) {
   final d = dayOf(now ?? DateTime.now());
-  return d.weekday >= 6 ? mondayOf(addDays(d, 7)) : mondayOf(d);
+  final ws = addDays(d, -((d.weekday - startDay + 7) % 7));
+  return daysBetween(ws, d) >= 6 ? addDays(ws, 7) : ws;
 }
+
+/// Çizelgenin [d]. gününün adı ("Cumartesi").
+String sheetDayName(WeekSheet w, int d) => sheetDayNames[(w.start.weekday - 1 + d) % 7];
 
 // ---------------------------------------------------------------------------
 // Metin ↔ çizelge
@@ -141,7 +162,7 @@ String sheetToText(WeekSheet w) {
   for (var d = 0; d < 7; d++) {
     final list = w.itemsOn(d);
     if (list.isEmpty) continue;
-    b.writeln('${sheetDayNames[d]}:');
+    b.writeln('${sheetDayName(w, d)}:');
     for (final x in list) {
       b.writeln('- ${x.text}');
     }
@@ -242,10 +263,11 @@ WeekSheet parseSheetText(String text, AppState s, {required DateTime start, Stri
       day = null;
       continue;
     }
-    final d = _dayOfLine(f);
+    final wd = _dayOfLine(f);
     var body = line;
-    if (d != null) {
-      day = d;
+    if (wd != null) {
+      // Gün adı → çizelgenin ilk gününden itibaren sıra (cumartesi başlayan haftada Cumartesi 0).
+      day = (wd - (start.weekday - 1) + 7) % 7;
       inGoals = false;
       body = line.replaceFirst(RegExp(r'^\s*\S+\s*[:\-–]?\s*'), '');
       if (body.isEmpty) continue;
@@ -436,5 +458,5 @@ extension SheetState on AppState {
     return next;
   }
 
-  WeekSheet? sheetFor(DateTime monday) => sheets.where((w) => sameDay(w.start, monday)).firstOrNull;
+  WeekSheet? sheetFor(DateTime start) => sheets.where((w) => sameDay(w.start, start)).firstOrNull;
 }

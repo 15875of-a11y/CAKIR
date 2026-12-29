@@ -2,6 +2,7 @@ import 'models.dart';
 import 'pace.dart';
 import 'state.dart';
 import 'util.dart';
+import 'week.dart' show planWeekStart;
 
 /// Çalışma bloğunun verimli kısmı: her 50 dakikaya 10 dakika mola.
 const studyEfficiency = 5 / 6;
@@ -136,14 +137,27 @@ class WeekQuestions {
     required this.wrong,
   });
 
+  /// Haftanın ilk günü (hafta başı ayarı, varsayılan cumartesi).
   final DateTime start;
   final int target;
-  final List<int> perDay; // Pzt…Paz
+
+  /// Haftanın ilk gününden itibaren gün gün (cumartesi başlayan haftada Cmt, Paz, Pzt…).
+  final List<int> perDay;
   final Map<String?, int> bySubject;
   final int correct;
   final int wrong;
 
   int get total => perDay.fold(0, (a, b) => a + b);
+
+  /// [i]. günün kısa adı ("Cmt") ve tam adı ("Cumartesi").
+  String dayShort(int i) => trWeekdaysShort[addDays(start, i).weekday - 1];
+  String dayLong(int i) => trWeekdays[addDays(start, i).weekday - 1];
+
+  /// [day] haftanın kaçıncı günü (0 …); hafta dışındaysa -1.
+  int indexOf(DateTime day) {
+    final i = daysBetween(start, dayOf(day));
+    return i >= 0 && i < 7 ? i : -1;
+  }
   int get remaining => (target - total).clamp(0, 1 << 30);
   double get ratio => target == 0 ? 0 : (total / target).clamp(0, 1).toDouble();
 
@@ -157,8 +171,9 @@ class WeekQuestions {
   bool behind(DateTime day) => total < expectedBy(day) * 0.85;
 }
 
+/// Haftalık soru sayacı: hafta başı ayarından (dershane ödevleri gibi cumartesiden) sayılır.
 WeekQuestions weekQuestions(AppState s, [DateTime? day]) {
-  final start = weekStartOf(day ?? today());
+  final start = planWeekStart(s, day ?? today());
   final end = addDays(start, 7);
   final perDay = List<int>.filled(7, 0);
   final by = <String?, int>{};
@@ -167,7 +182,7 @@ WeekQuestions weekQuestions(AppState s, [DateTime? day]) {
     if (l.questions <= 0) continue;
     final d = dayOf(l.date);
     if (d.isBefore(start) || !d.isBefore(end)) continue;
-    perDay[d.weekday - 1] += l.questions;
+    perDay[daysBetween(start, d)] += l.questions;
     final sub = l.subjectId ?? (l.topicId == null ? null : s.curriculum.topicById[l.topicId!]?.subject.id);
     by[sub] = (by[sub] ?? 0) + l.questions;
     c += l.correct;
@@ -190,7 +205,7 @@ String weekQuestionsText(AppState s, WeekQuestions w) {
     ..writeln('Haftalık soru • ${fmtDateShort(w.start)} – ${fmtDateShort(addDays(w.start, 6))}')
     ..writeln('Toplam: ${w.total} / ${w.target}');
   for (var i = 0; i < 7; i++) {
-    if (w.perDay[i] > 0) b.writeln('${trWeekdays[i]}: ${w.perDay[i]}');
+    if (w.perDay[i] > 0) b.writeln('${w.dayLong(i)}: ${w.perDay[i]}');
   }
   b.writeln('Derslere göre:');
   final entries = w.bySubject.entries.toList()..sort((a, b) => b.value.compareTo(a.value));

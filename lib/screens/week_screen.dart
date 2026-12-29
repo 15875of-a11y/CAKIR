@@ -331,7 +331,8 @@ class _WeekPlannerScreenState extends State<WeekPlannerScreen> {
   }
 
   void _save() {
-    s.settings.planDay = planDay;
+    // Hafta başı değiştiyse eski planlar ve çizelgeler yeni haftalara taşınır (bu haftanın planı kaybolmaz).
+    s.setWeekStartDay(planDay);
     final start = planWeekStart(s, today());
     final goals = <WeekGoal>[
       if (paragraph) WeekGoal(id: newId(), kind: WeekKind.paragraph, title: 'Paragraf: günde 20 soru', target: 20),
@@ -385,7 +386,9 @@ class _WeekPlannerScreenState extends State<WeekPlannerScreen> {
                   child: Text('Geçen hafta (${weekRange(last)}): ${_reviewLine(s, last)}',
                       style: const TextStyle(fontSize: 13, height: 1.4, fontWeight: FontWeight.w600)),
                 ),
-              label('Planlama günün', 'Her hafta bu gün 5 dakika ayırıp haftayı kurarsın.'),
+              label('Hafta başlangıcı (planlama günün)',
+                  'Hafta bu gün başlar: haftalık soru sayacı, dershane çizelgesi, hedefler ve ajanda haftası bu günden sayılır. '
+                  'Dershane ödevleri cumartesiden dönüyorsa Cumartesi. Her hafta bu gün 5 dakika ayırıp haftayı kurarsın.'),
               Wrap(spacing: 6, runSpacing: 6, children: [
                 for (var d = 1; d <= 7; d++)
                   ChoiceChip(label: Text(_days[d - 1]), selected: planDay == d, onSelected: (_) => setState(() => planDay = d)),

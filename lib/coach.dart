@@ -443,7 +443,7 @@ List<Advice> buildAdvice(AppState s) {
 
   // 10) Haftalık soru hedefinin gerisinde mi?
   final wq = weekQuestions(s, now);
-  if (now.weekday >= 3 && wq.total < wq.target && wq.behind(now)) {
+  if (daysBetween(wq.start, dayOf(now)) >= 2 && wq.total < wq.target && wq.behind(now)) {
     out.add(Advice(
       kind: AdviceKind.questions,
       title: 'Haftalık soruda gerisin: ${wq.total}/${wq.target}',

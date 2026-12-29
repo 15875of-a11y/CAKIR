@@ -11,6 +11,7 @@ import '../sheet.dart';
 import '../state.dart';
 import '../theme.dart';
 import '../util.dart';
+import '../week.dart' show planWeekStart;
 import '../widgets/common.dart';
 import 'solve_screen.dart' show showGeminiKeySheet;
 
@@ -43,7 +44,7 @@ class _SheetScreenState extends State<SheetScreen> {
   void initState() {
     super.initState();
     st = AppScope.read(context);
-    week = widget.week ?? st.currentSheet?.start ?? defaultSheetWeek();
+    week = widget.week ?? st.currentSheet?.start ?? defaultSheetWeek(null, st.settings.planDay);
     note = TextEditingController(text: st.sheetFor(week)?.note ?? '');
   }
 
@@ -91,7 +92,7 @@ class _SheetScreenState extends State<SheetScreen> {
     final s = AppScope.of(context);
     final p = Palette.of(context);
     final w = s.sheetFor(week);
-    final thisMon = mondayOf(today());
+    final thisMon = planWeekStart(s, today()); // bu haftanın ilk günü (hafta başı ayarı)
     final weeks = <DateTime>{
       addDays(thisMon, -7),
       thisMon,
@@ -370,7 +371,7 @@ class _DayCard extends StatelessWidget {
           Row(
             children: [
               Text(
-                sheetDayNames[day],
+                sheetDayName(sheet, day),
                 style: TextStyle(fontWeight: FontWeight.w800, color: isToday ? p.accent : p.text),
               ),
               const SizedBox(width: 6),
@@ -765,7 +766,7 @@ class _EditorState extends State<_Editor> {
                 const SizedBox(height: 10),
                 Text(
                   '${preview.items.length} iş bulundu: ${[for (var d = 0; d < 7; d++)
-                    if (perDay[d] > 0) '${sheetDayNames[d].substring(0, 3)} ${perDay[d]}'].join(' • ')}'
+                    if (perDay[d] > 0) '${sheetDayName(preview, d).substring(0, 3)} ${perDay[d]}'].join(' • ')}'
                   '${unmatched > 0 ? '\n$unmatched işin konusu tanınmadı (yine de çizelgede durur, elle işaretlersin).' : ''}',
                   style: TextStyle(color: p.muted, fontSize: 12.5, height: 1.4),
                 ),
@@ -860,7 +861,7 @@ class SheetTodayCard extends StatelessWidget {
                   child: Text(
                     started
                         ? 'Çizelgende bugün • $done/${items.length}'
-                        : '${sheetDayNames[0]} başlıyor • ${items.length} iş',
+                        : '${sheetDayName(w, 0)} başlıyor • ${items.length} iş',
                     style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
                   ),
                 ),

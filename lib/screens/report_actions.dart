@@ -32,6 +32,25 @@ Future<void> shareExamReport(BuildContext context, {MockExam? exam}) async {
   }
 }
 
+/// Bugüne kadarki analiz: tüm çalışma kayıtlarının PDF'i ("Bugüne kadarki analiz 29.12.2026.pdf").
+Future<void> shareLifetimeReport(BuildContext context) async {
+  final s = AppScope.read(context);
+  if (s.logs.isEmpty) {
+    toast(context, 'Önce çalışma kaydı gir; analiz kayıtlarından hazırlanır.');
+    return;
+  }
+  toast(context, 'Bugüne kadarki analiz PDF\'in hazırlanıyor…');
+  try {
+    final f = await _loadFonts();
+    final now = DateTime.now();
+    final bytes = await lifetimeReportPdf(s, f, now: now);
+    final ok = await fileDownload(bytes, lifetimeFileName(now: now));
+    if (context.mounted && !ok) toast(context, 'PDF kaydedilemedi. Tarayıcıda indirmeye izin ver ve tekrar dene.');
+  } catch (e) {
+    if (context.mounted) toast(context, 'PDF hazırlanamadı: $e');
+  }
+}
+
 /// "Analiz kâğıdı (PDF)" ve "Bugüne kadar" düğmeleri.
 class ReportButtons extends StatelessWidget {
   const ReportButtons({super.key, this.exam});

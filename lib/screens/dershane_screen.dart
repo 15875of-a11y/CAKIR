@@ -174,7 +174,7 @@ class WeekQuestionsCard extends StatelessWidget {
     final done = w.total >= w.target;
     final behind = !done && w.behind(t0);
     final c = done ? p.success : (behind ? p.danger : p.info);
-    final todayIdx = t0.weekday - 1;
+    final todayIdx = w.indexOf(t0);
     final maxDay = w.perDay.fold<int>(1, (a, b) => b > a ? b : a);
 
     return Panel(
@@ -249,7 +249,7 @@ class WeekQuestionsCard extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 4),
-                          Text(trWeekdaysShort[i],
+                          Text(w.dayShort(i),
                               style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: i == todayIdx ? FontWeight.w800 : FontWeight.w600,

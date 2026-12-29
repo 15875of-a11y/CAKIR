@@ -8,11 +8,14 @@ import 'package:pdf/widgets.dart' as pw;
 
 import 'exam_analysis.dart';
 import 'goal.dart';
+import 'lifetime.dart';
 import 'models.dart';
 import 'roadmap.dart';
 import 'screens/topic_stats.dart' show topicTotals;
 import 'state.dart';
 import 'util.dart';
+
+part 'lifetime_pdf.dart';
 
 class ReportFonts {
   ReportFonts(ByteData regular, ByteData bold, ByteData heavy) : regular = pw.Font.ttf(regular), bold = pw.Font.ttf(bold), heavy = pw.Font.ttf(heavy);

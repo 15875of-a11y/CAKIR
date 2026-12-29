@@ -21,10 +21,13 @@ void main() {
     expect(tl[1].$2.minute, 27);
   });
 
-  test('tablo aralıkları: gün, hafta (Pzt–Pz), ay', () {
+  test('tablo aralıkları: gün, hafta (Pzt–Pz ya da Cmt–Cum), ay', () {
     final d = DateTime(2026, 12, 27); // Pazar
     expect(tableRange(d, 0), (d, d));
     expect(tableRange(d, 1), (DateTime(2026, 12, 21), DateTime(2026, 12, 27)));
+    // Hafta cumartesiden: pazar, cumartesi başlayan haftanın ikinci günü.
+    expect(tableRange(d, 1, weekStart: DateTime.saturday), (DateTime(2026, 12, 26), DateTime(2027, 1, 1)));
+    expect(tableRange(DateTime(2026, 12, 25), 1, weekStart: DateTime.saturday), (DateTime(2026, 12, 19), DateTime(2026, 12, 25)));
     expect(tableRange(d, 2), (DateTime(2026, 12, 1), DateTime(2026, 12, 31)));
   });
 }

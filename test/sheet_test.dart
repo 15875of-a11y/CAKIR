@@ -6,6 +6,7 @@ import 'package:cakir/models.dart';
 import 'package:cakir/sheet.dart';
 import 'package:cakir/sync_merge.dart';
 import 'package:cakir/util.dart';
+import 'package:cakir/week.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'data_test.dart' show makeTestState;
@@ -70,9 +71,80 @@ void main() {
     expect(again.goals, w.goals);
   });
 
-  test('cumartesi verilen çizelge gelecek haftanındır', () {
-    expect(defaultSheetWeek(DateTime(2026, 12, 26)), DateTime(2026, 12, 28));
-    expect(defaultSheetWeek(DateTime(2026, 12, 30)), DateTime(2026, 12, 28));
+  test('hafta cumartesiden: cumartesi verilen çizelge bu haftanındır, cuma girilen gelecek haftanın', () {
+    expect(defaultSheetWeek(DateTime(2026, 12, 26)), DateTime(2026, 12, 26)); // Cmt
+    expect(defaultSheetWeek(DateTime(2026, 12, 27)), DateTime(2026, 12, 26)); // Paz
+    expect(defaultSheetWeek(DateTime(2026, 12, 30)), DateTime(2026, 12, 26)); // Çar
+    expect(defaultSheetWeek(DateTime(2027, 1, 1)), DateTime(2027, 1, 2)); // Cuma
+    // Pazartesi başlayan düzende pazar girilen çizelge gelecek haftanın.
+    expect(defaultSheetWeek(DateTime(2026, 12, 27), DateTime.monday), DateTime(2026, 12, 28));
+  });
+
+  test('cumartesi başlayan çizelge: günler cumartesiden sıralanır; pazar soruları bu haftaya sayılır', () {
+    final s = makeTestState();
+    final sat = DateTime(2026, 12, 26);
+    final w = parseSheetText(oba, s, start: sat);
+    expect(w.items.length, 19);
+    expect([for (var d = 0; d < 7; d++) w.itemsOn(d).length], [2, 3, 3, 3, 2, 3, 3]);
+    expect(w.itemsOn(0)[1].kind, SheetKind.geometri); // Cumartesi
+    expect(sheetDayName(w, 0), 'Cumartesi');
+    expect(sheetDayName(w, 2), 'Pazartesi');
+    final txt = sheetToText(w);
+    expect(txt.indexOf('Cumartesi:') < txt.indexOf('Pazartesi:'), isTrue);
+    final again = parseSheetText(txt, s, start: sat, old: w);
+    expect([for (var d = 0; d < 7; d++) again.itemsOn(d).length], [2, 3, 3, 3, 2, 3, 3]);
+    s.saveSheet(w);
+    s.addLog(StudyLog(id: 'p1', date: DateTime(2026, 12, 27, 15), subjectId: 'tyt-tur', minutes: 25, questions: 20, note: 'paragraf'));
+    s.addLog(StudyLog(id: 'p0', date: DateTime(2026, 12, 25, 15), subjectId: 'tyt-tur', minutes: 25, questions: 20, note: 'paragraf'));
+    final r = sheetReport(s, s.sheetFor(sat)!);
+    expect(r.items[w.itemsOn(1).first.id]!.done, isTrue); // Pazar 20 paragraf
+    expect(r.items[w.itemsOn(0).first.id]!.done, isFalse); // Cumartesi paragrafı yok (cuma bu haftaya sayılmaz)
+  });
+
+  test('hafta başı cumartesiye geçince eski çizelge ve plan yeni haftaya taşınır', () {
+    final s = makeTestState();
+    s.settings.planDay = DateTime.sunday;
+    final mon = DateTime(2026, 12, 28);
+    final w = parseSheetText(oba, s, start: mon);
+    s.saveSheet(w);
+    s.weekPlans.add(WeekPlan(start: DateTime(2026, 12, 27), dailyMinutes: 180, goals: [WeekGoal(id: 'g', kind: WeekKind.custom, title: 'X')]));
+    s.setWeekStartDay(DateTime.saturday);
+    expect(s.settings.planDay, DateTime.saturday);
+    final sh = s.sheets.single;
+    expect(sh.id, w.id);
+    expect(sh.start, DateTime(2026, 12, 26));
+    expect(sh.items.length, 19);
+    final newton = sh.items.firstWhere((x) => x.id == w.itemsOn(0)[1].id);
+    expect(addDays(sh.start, newton.day), DateTime(2026, 12, 28)); // pazartesi maddesi yine pazartesi
+    final geo = sh.items.firstWhere((x) => x.kind == SheetKind.geometri);
+    expect(addDays(sh.start, geo.day), DateTime(2026, 12, 26)); // cumartesi maddesi haftanın başında
+    expect(s.weekPlans.single.start, DateTime(2026, 12, 26));
+    expect(s.weekPlans.single.from, DateTime(2026, 12, 26));
+    expect(s.weekPlans.single.goals.single.title, 'X');
+    // Bir daha çağırmak bir şey değiştirmez.
+    reanchorWeeks(s, DateTime.saturday);
+    expect(s.sheets.single.start, DateTime(2026, 12, 26));
+    expect(addDays(s.sheets.single.start, s.sheets.single.items.firstWhere((x) => x.id == newton.id).day), DateTime(2026, 12, 28));
+  });
+
+  test('eski yedek açılınca hafta bir kez cumartesiye taşınır', () {
+    final a = makeTestState();
+    a.settings.planDay = DateTime.sunday;
+    a.settings.weekStartV = 0;
+    a.saveSheet(parseSheetText(oba, a, start: DateTime(2026, 12, 28)));
+    a.weekPlans.add(WeekPlan(start: DateTime(2026, 12, 27), dailyMinutes: 120, goals: []));
+    final b = makeTestState();
+    b.importBackup(a.exportBackup());
+    expect(b.settings.planDay, DateTime.saturday);
+    expect(b.settings.weekStartV, 1);
+    expect(b.sheets.single.start, DateTime(2026, 12, 26));
+    expect(b.weekPlans.single.start, DateTime(2026, 12, 26));
+    // Kullanıcı sonra başka gün seçerse yeniden açılışta zorlanmaz.
+    b.setWeekStartDay(DateTime.monday);
+    final c = makeTestState();
+    c.importBackup(b.exportBackup());
+    expect(c.settings.planDay, DateTime.monday);
+    expect(c.sheets.single.start, DateTime(2026, 12, 21));
   });
 
   test('kayıtlar çizelgeyi doldurur, fazlası ekstra', () {

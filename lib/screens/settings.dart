@@ -14,6 +14,8 @@ import 'goal_screen.dart' show openGoalScreen;
 import 'lock_screen.dart' show lockSummary, openLockScreen;
 import 'day_hours.dart' show showHourTargetsSheet;
 import 'fresh_start.dart' show confirmFreshStart;
+import '../state.dart';
+import '../week.dart' show WeekState, weekStartName;
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -108,6 +110,12 @@ class SettingsScreen extends StatelessWidget {
                       title: 'Haftalık soru hedefi',
                       value: '${st.weeklyQuestions} soru • ödevler ve sayaç',
                       onTap: () => openDershaneScreen(context),
+                    ),
+                    _Item(
+                      icon: Icons.date_range_rounded,
+                      title: 'Hafta başlangıcı',
+                      value: '${weekStartName(s)} • soru sayacı, çizelge, hedefler ve ajanda bu günden sayılır',
+                      onTap: () => _pickWeekStart(context, s),
                     ),
                   ],
                 ),
@@ -573,3 +581,36 @@ class _SliderRow extends StatelessWidget {
     );
   }
 }
+
+/// Hafta hangi gün başlasın (dershane ödevleri cumartesiden dönüyorsa Cumartesi).
+Future<void> _pickWeekStart(BuildContext context, AppState s) => showModalBottomSheet(
+      context: context,
+      useSafeArea: true,
+      builder: (c) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(18, 16, 18, 12),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            const Text('Hafta hangi gün başlasın?', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+            const SizedBox(height: 4),
+            Text(
+              'Haftalık soru sayacı, dershane çizelgesi, haftalık hedefler ve ajanda haftası bu günden sayılır. '
+              'Eski haftaların yeni haftalara taşınır.',
+              style: TextStyle(color: Palette.of(c).muted, fontSize: 12.5, height: 1.35),
+            ),
+            const SizedBox(height: 10),
+            Wrap(spacing: 6, runSpacing: 6, children: [
+              for (var d = 1; d <= 7; d++)
+                ChoiceChip(
+                  label: Text(trWeekdays[d - 1]),
+                  selected: s.settings.planDay == d,
+                  onSelected: (_) {
+                    s.setWeekStartDay(d);
+                    Navigator.pop(c);
+                    toast(context, 'Hafta artık ${trWeekdays[d - 1]} başlıyor');
+                  },
+                ),
+            ]),
+          ]),
+        ),
+      ),
+    );

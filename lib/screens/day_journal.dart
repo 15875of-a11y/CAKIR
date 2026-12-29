@@ -407,12 +407,13 @@ class _Agg {
   }
 }
 
-/// (başlangıç, bitiş dahil) aralığı: 0 gün, 1 hafta (Pzt–Pz), 2 ay.
-(DateTime, DateTime) tableRange(DateTime day, int mode) {
+/// (başlangıç, bitiş dahil) aralığı: 0 gün, 1 hafta (hafta başı ayarından: [weekStart], 1 Pzt … 7 Paz), 2 ay.
+(DateTime, DateTime) tableRange(DateTime day, int mode, {int weekStart = DateTime.monday}) {
   final d = dayOf(day);
+  final ws = addDays(d, -((d.weekday - weekStart + 7) % 7));
   return switch (mode) {
     0 => (d, d),
-    1 => (addDays(d, -(d.weekday - 1)), addDays(d, 7 - d.weekday)),
+    1 => (ws, addDays(ws, 6)),
     _ => (DateTime(d.year, d.month), DateTime(d.year, d.month + 1, 0)),
   };
 }
@@ -432,7 +433,7 @@ class _StudyTableState extends State<StudyTable> {
   Widget build(BuildContext context) {
     final s = AppScope.of(context);
     final p = Palette.of(context);
-    final (from, to) = tableRange(widget.day, mode);
+    final (from, to) = tableRange(widget.day, mode, weekStart: s.settings.planDay);
     final bySub = <String, _Agg>{};
     final byTopic = <String, Map<String, _Agg>>{};
     final subColor = <String, Color>{};

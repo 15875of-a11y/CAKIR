@@ -1,5 +1,6 @@
 import 'daily.dart' show isParagraphTopic;
 import 'models.dart';
+import 'sheet.dart';
 import 'state.dart';
 import 'util.dart';
 
@@ -93,11 +94,44 @@ bool isParagraphLog(AppState s, StudyLog l) {
   return isParagraphTopic(l.topicId);
 }
 
-/// [day] hangi haftaya düşer: en son planlama günü.
-DateTime planWeekStart(AppState s, DateTime day) {
+/// [startDay] (1 Pzt … 7 Paz) ile başlayan haftalarda [day] gününün haftasının ilk günü.
+DateTime weekStartOn(int startDay, DateTime day) {
   final d = dayOf(day);
-  final back = (d.weekday - s.settings.planDay + 7) % 7;
-  return addDays(d, -back);
+  return addDays(d, -((d.weekday - startDay + 7) % 7));
+}
+
+/// [day] hangi haftaya düşer: hafta başı ayarındaki en son gün (varsayılan cumartesi).
+DateTime planWeekStart(AppState s, DateTime day) => weekStartOn(s.settings.planDay, day);
+
+/// Hafta başı ayarındaki gün adı ("Cumartesi").
+String weekStartName(AppState s) => trWeekdays[s.settings.planDay - 1];
+
+/// Hafta başı değişince eski haftalık planları ve dershane çizelgelerini yeni haftalara taşır.
+/// Plan: ilk gününü içeren yeni haftaya (hafta ortasında kurulduysa kurulduğu günün haftasına).
+/// Çizelge: her madde aynı haftanın aynı gününde kalır (cumartesi maddesi yeni haftanın cumartesisi).
+void reanchorWeeks(AppState s, int startDay) {
+  final plans = <WeekPlan>[];
+  for (final w in [...s.weekPlans]..sort((a, b) => a.start.compareTo(b.start))) {
+    final mid = !sameDay(w.from, w.start);
+    final st = weekStartOn(startDay, mid ? w.from : w.start);
+    plans.removeWhere((x) => sameDay(x.start, st));
+    plans.add(WeekPlan(start: st, dailyMinutes: w.dailyMinutes, goals: w.goals, note: w.note, from: mid ? w.from : st));
+  }
+  s.weekPlans
+    ..clear()
+    ..addAll(plans);
+  for (var i = 0; i < s.sheets.length; i++) {
+    final w = s.sheets[i];
+    final st = weekStartOn(startDay, w.start);
+    if (sameDay(st, w.start)) continue;
+    s.sheets[i] = WeekSheet(
+      id: w.id,
+      start: st,
+      goals: w.goals,
+      note: w.note,
+      items: [for (final x in w.items) x.withDay((addDays(w.start, x.day).weekday - st.weekday + 7) % 7)],
+    );
+  }
 }
 
 extension WeekState on AppState {
@@ -114,6 +148,14 @@ extension WeekState on AppState {
 
   /// Bugün planlama günü mü?
   bool get isPlanDay => today().weekday == settings.planDay;
+
+  /// Hafta başını değiştirir (1 Pzt … 7 Paz); planlar ve çizelgeler yeni haftalara taşınır.
+  void setWeekStartDay(int day) {
+    if (day == settings.planDay) return;
+    reanchorWeeks(this, day);
+    settings.planDay = day;
+    notifyChanged();
+  }
 
   void saveWeek(WeekPlan w) {
     weekPlans.removeWhere((x) => sameDay(x.start, w.start));

@@ -450,6 +450,13 @@ class AppState extends ChangeNotifier {
     deleted
       ..clear()
       ..addAll({for (final e in ((j['del'] ?? <String, dynamic>{}) as Map<String, dynamic>).entries) e.key: e.value as String});
+    // Hafta cumartesiden başlar (dershane ödevleri cumartesiden döner): eski pazar/pazartesi
+    // haftaları bir kez yeni haftalara taşınır.
+    if (settings.weekStartV < 1) {
+      reanchorWeeks(this, DateTime.saturday);
+      settings.planDay = DateTime.saturday;
+      settings.weekStartV = 1;
+    }
     _statsDirty = true;
   }
 
@@ -637,7 +644,7 @@ class AppState extends ChangeNotifier {
       for (final x in homework) x.id,
       for (final x in schoolExams) x.id,
     ]);
-    settings = Settings(onboarded: true);
+    settings = Settings(onboarded: true, weekStartV: 1);
     progress.clear();
     logs.clear();
     tasks.clear();

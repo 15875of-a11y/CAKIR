@@ -827,7 +827,8 @@ class Settings {
     this.starSeen = '',
     this.planMode = 0,
     this.uiVersion = 0,
-    this.planDay = DateTime.sunday,
+    this.planDay = DateTime.saturday,
+    this.weekStartV = 0,
     this.examWeekday = DateTime.sunday,
     this.mixEvery = 3,
     this.planDays = 7,
@@ -883,8 +884,12 @@ class Settings {
   /// Tek seferlik düzenlemelerin sürümü.
   int uiVersion;
 
-  /// Haftalık planlama günü (1 Pzt … 7 Paz).
+  /// Haftanın başladığı gün (1 Pzt … 7 Paz): haftalık soru sayacı, dershane çizelgesi,
+  /// haftalık hedefler ve ajanda haftası bu günden sayılır. Aynı zamanda planlama günü.
   int planDay;
+
+  /// Hafta başı geçişi yapıldı mı (1: cumartesiye taşındı).
+  int weekStartV;
   int examWeekday;
   int mixEvery;
   int planDays;
@@ -984,6 +989,7 @@ class Settings {
         planMode: (j['pm'] ?? 0) as int,
         uiVersion: (j['uv'] ?? 0) as int,
         planDay: (j['pd'] ?? DateTime.sunday) as int,
+        weekStartV: (j['wsv'] ?? 0) as int,
         examWeekday: (j['examWeekday'] ?? DateTime.sunday) as int,
         mixEvery: (j['mixEvery'] ?? 3) as int,
         planDays: (j['planDays'] ?? 7) as int,
@@ -1029,6 +1035,7 @@ class Settings {
         'pm': planMode,
         'uv': uiVersion,
         'pd': planDay,
+        if (weekStartV != 0) 'wsv': weekStartV,
         'examWeekday': examWeekday,
         'mixEvery': mixEvery,
         'planDays': planDays,

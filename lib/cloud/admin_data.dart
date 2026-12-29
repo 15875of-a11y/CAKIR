@@ -374,7 +374,7 @@ Map<String, dynamic> buildStats(AppState s) {
   final now = DateTime.now();
   final t0 = today();
   final w = weekQuestions(s);
-  final weekStart = weekStartOf(t0);
+  final weekStart = w.start;
   var wm = 0, dm = 0;
   for (final l in s.logs) {
     if (!l.date.isBefore(weekStart)) wm += l.minutes;
