@@ -42,6 +42,7 @@ Future<void> showLogsToEdit(BuildContext context, List<StudyLog> logs, {AppState
   if (live.length == 1) return showLogEditSheet(context, live.first, state: st);
   return showModalBottomSheet(
     context: context,
+    isScrollControlled: true,
     useSafeArea: true,
     builder: (c) => AppScope(
       state: st,
@@ -50,7 +51,7 @@ Future<void> showLogsToEdit(BuildContext context, List<StudyLog> logs, {AppState
         return SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(18, 16, 18, 12),
-            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               const Text('Hangi kaydı düzenleyeceksin?', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
               const SizedBox(height: 8),
               for (final l in live)
@@ -68,7 +69,7 @@ Future<void> showLogsToEdit(BuildContext context, List<StudyLog> logs, {AppState
                     showLogEditSheet(context, l, state: st);
                   },
                 ),
-            ]),
+            ])),
           ),
         );
       }),

@@ -143,7 +143,7 @@ class _LogTimeSheetState extends State<_LogTimeSheet> {
     final span = sameDay(b, eDay) ? '${dayWord(b)} • ${_hm(b)}–${_hm(e)}' : '${dayWord(b)} ${_hm(b)} → ${dayWord(eDay)} ${_hm(e)}';
     return Padding(
       padding: EdgeInsets.fromLTRB(18, 16, 18, 16 + MediaQuery.of(context).viewInsets.bottom),
-      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const Text('Kaydın günü ve saati', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
         const SizedBox(height: 4),
         Text(
@@ -214,7 +214,7 @@ class _LogTimeSheetState extends State<_LogTimeSheet> {
             ),
           ),
         ]),
-      ]),
+      ])),
     );
   }
 }

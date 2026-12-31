@@ -328,7 +328,7 @@ class _MonthDialogState extends State<_MonthDialog> {
         constraints: const BoxConstraints(maxWidth: 420),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
+          child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
             Row(children: [
               IconButton(
                 onPressed: () => setState(() => month = DateTime(month.year, month.month - 1)),
@@ -385,7 +385,7 @@ class _MonthDialogState extends State<_MonthDialog> {
                   }(),
               ],
             ),
-          ]),
+          ])),
         ),
       ),
     );

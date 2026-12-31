@@ -273,6 +273,7 @@ class WeekQuestionsCard extends StatelessWidget {
       context: context,
       builder: (c) => StatefulBuilder(
         builder: (c, set) => AlertDialog(
+          scrollable: true,
           title: const Text('Haftalık soru hedefi'),
           content: Stepper2(label: 'Soru', value: v, step: 25, min: 50, max: 3000, onChanged: (x) => set(() => v = x)),
           actions: [
@@ -360,6 +361,7 @@ Future<void> showCompleteHomework(BuildContext context, Homework h) async {
     context: context,
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, set) => AlertDialog(
+        scrollable: true,
         title: Text(h.title),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -421,7 +423,7 @@ class _LogQuestionsSheetState extends State<_LogQuestionsSheet> {
     final subs = _subjects(s);
     return Padding(
       padding: EdgeInsets.fromLTRB(18, 0, 18, 18 + MediaQuery.of(context).viewInsets.bottom),
-      child: Column(
+      child: SingleChildScrollView(child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -488,7 +490,7 @@ class _LogQuestionsSheetState extends State<_LogQuestionsSheet> {
             ),
           ),
         ],
-      ),
+      )),
     );
   }
 }

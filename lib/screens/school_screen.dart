@@ -217,6 +217,7 @@ class _CourseCard extends StatelessWidget {
       context: context,
       builder: (c) => StatefulBuilder(
         builder: (c, set) => AlertDialog(
+          scrollable: true,
           title: Text(course.name),
           content: Stepper2(label: 'Haftalık saat', value: h, min: 1, max: 12, onChanged: (v) => set(() => h = v)),
           actions: [
@@ -566,6 +567,7 @@ class _SchoolExamEditorState extends State<SchoolExamEditor> {
     return showDialog<String>(
       context: context,
       builder: (c) => AlertDialog(
+        scrollable: true,
         title: const Text('Ders adı'),
         content: TextField(controller: ctrl, autofocus: true, decoration: const InputDecoration(hintText: 'ör. Sağlık Bilgisi')),
         actions: [
@@ -594,6 +596,7 @@ Future<void> showImportSchoolDialog(BuildContext context) async {
     context: context,
     builder: (c) => StatefulBuilder(
       builder: (c, set) => AlertDialog(
+        scrollable: true,
         title: const Text('Notları metinden aktar'),
         content: SizedBox(
           width: 520,
@@ -787,6 +790,7 @@ class _AttendanceCard extends StatelessWidget {
     await showDialog(
       context: context,
       builder: (c) => AlertDialog(
+        scrollable: true,
         title: const Text('Devamsızlık (gün)'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -951,6 +955,7 @@ class DiplomaCard extends StatelessWidget {
     await showDialog(
       context: context,
       builder: (c) => AlertDialog(
+        scrollable: true,
         title: const Text('Yıl sonu ortalamaları'),
         content: Column(
           mainAxisSize: MainAxisSize.min,

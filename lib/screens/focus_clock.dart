@@ -71,6 +71,36 @@ class _FocusClockScreenState extends State<FocusClockScreen> {
     final glow = run ? _otherColor : (active ? _amber : const Color(0xFF6366F1));
     final size = MediaQuery.sizeOf(context);
     final wide = size.width > size.height;
+    // Telefon yan çevrilmiş: yükseklik kısa. Solda büyük saat, sağda günün çubuğu ve düğmeler.
+    final short = wide && size.height < 500;
+    // ── Üst satır: tarih, saat, kapat
+    final topRow = Row(
+      children: [
+        Text(
+          '${now.day} ${trMonthsShort[now.month - 1]} ${trWeekdaysShort[now.weekday - 1]}  •  '
+          '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}',
+          style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w700, fontSize: 15),
+        ),
+        const Spacer(),
+        _IconBtn(
+          icon: Icons.style_rounded,
+          tip: 'Saat modeli',
+          onTap: () {
+            HapticFeedback.selectionClick();
+            s.updateSettings((x) => x.clockStyle = (x.clockStyle + 1) % 3);
+          },
+        ),
+        _IconBtn(
+          icon: _full ? Icons.fullscreen_exit_rounded : Icons.fullscreen_rounded,
+          tip: 'Tam ekran',
+          onTap: () {
+            setState(() => _full = !_full);
+            screenFull(_full);
+          },
+        ),
+        _IconBtn(icon: Icons.close_rounded, tip: 'Kapat', onTap: () => Navigator.of(context).pop()),
+      ],
+    );
     return Scaffold(
       backgroundColor: Colors.black,
       body: AnimatedContainer(
@@ -89,38 +119,26 @@ class _FocusClockScreenState extends State<FocusClockScreen> {
         ),
         child: SafeArea(
           child: Padding(
-            padding: EdgeInsets.fromLTRB(wide ? 36 : 16, 10, wide ? 36 : 16, 12),
-            child: Column(
+            padding: short ? const EdgeInsets.fromLTRB(20, 6, 20, 8) : EdgeInsets.fromLTRB(wide ? 36 : 16, 10, wide ? 36 : 16, 12),
+            child: short
+                ? Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [topRow, Expanded(child: _ClockFace(state: s, short: true))],
+                        ),
+                      ),
+                      const SizedBox(width: 18),
+                      SizedBox(width: (size.width * 0.4).clamp(300.0, 380.0), child: _SidePanel(state: s)),
+                    ],
+                  )
+                : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // ── Üst satır: tarih, saat, kapat
-                Row(
-                  children: [
-                    Text(
-                      '${now.day} ${trMonthsShort[now.month - 1]} ${trWeekdaysShort[now.weekday - 1]}  •  '
-                      '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}',
-                      style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w700, fontSize: 15),
-                    ),
-                    const Spacer(),
-                    _IconBtn(
-                      icon: Icons.style_rounded,
-                      tip: 'Saat modeli',
-                      onTap: () {
-                        HapticFeedback.selectionClick();
-                        s.updateSettings((x) => x.clockStyle = (x.clockStyle + 1) % 3);
-                      },
-                    ),
-                    _IconBtn(
-                      icon: _full ? Icons.fullscreen_exit_rounded : Icons.fullscreen_rounded,
-                      tip: 'Tam ekran',
-                      onTap: () {
-                        setState(() => _full = !_full);
-                        screenFull(_full);
-                      },
-                    ),
-                    _IconBtn(icon: Icons.close_rounded, tip: 'Kapat', onTap: () => Navigator.of(context).pop()),
-                  ],
-                ),
+                topRow,
                 const SizedBox(height: 10),
                 // ── Mavi alan: günün yatay sayacı
                 DayBar(state: s),
@@ -404,6 +422,7 @@ Future<void> showTargetSheet(BuildContext context) {
   var week = s.settings.dailyMinutes <= 0 ? 240 : s.settings.dailyMinutes;
   return showModalBottomSheet<void>(
     context: context,
+    isScrollControlled: true,
     builder: (c) => StatefulBuilder(builder: (c, set) {
       final p = Palette.of(c);
       Widget row(String title, String sub, int v, void Function(int) on) => Padding(
@@ -426,7 +445,7 @@ Future<void> showTargetSheet(BuildContext context) {
       return SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text('Ne kadar çalışacaksın?', style: Theme.of(c).textTheme.headlineSmall),
             row('Bugün', 'Sadece bugün için', day, (v) => day = v),
             row('Her gün', 'Haftalık programdaki günlük hedef', week, (v) => week = v),
@@ -456,7 +475,7 @@ Future<void> showTargetSheet(BuildContext context) {
                 child: const Text('Kaydet'),
               ),
             ]),
-          ]),
+          ])),
         ),
       );
     }),
@@ -468,8 +487,11 @@ Future<void> showTargetSheet(BuildContext context) {
 // ---------------------------------------------------------------------------
 
 class _ClockFace extends StatelessWidget {
-  const _ClockFace({required this.state});
+  const _ClockFace({required this.state, this.short = false});
   final AppState state;
+
+  /// Yatay telefon: bölüm kartları için daha az yer, saat büyük kalsın.
+  final bool short;
 
   @override
   Widget build(BuildContext context) {
@@ -526,9 +548,9 @@ class _ClockFace extends StatelessWidget {
       Flexible(child: FittedBox(fit: BoxFit.contain, child: Padding(padding: const EdgeInsets.all(8), child: digits))),
       if (s.swActive)
         Padding(
-          padding: const EdgeInsets.only(top: 14),
+          padding: EdgeInsets.only(top: short ? 6 : 14),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxHeight: 150),
+            constraints: BoxConstraints(maxHeight: short ? 84 : 150),
             child: SingleChildScrollView(child: LapStrip(state: s)),
           ),
         ),
@@ -708,16 +730,49 @@ class _RingPainter extends CustomPainter {
 // Düğmeler
 // ---------------------------------------------------------------------------
 
-class _ControlDeck extends StatelessWidget {
-  const _ControlDeck({required this.state});
+/// Yatay telefonda sağ sütun: günün çubuğu ve düğmeler. Sığmazsa kayar.
+class _SidePanel extends StatelessWidget {
+  const _SidePanel({required this.state});
   final AppState state;
 
   @override
   Widget build(BuildContext context) {
     final s = state;
+    return LayoutBuilder(
+      builder: (context, c) {
+        if (c.maxHeight >= 330) {
+          return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            const SizedBox(height: 6),
+            DayBar(state: s),
+            const Spacer(),
+            _ControlDeck(state: s, compact: true),
+          ]);
+        }
+        return SingleChildScrollView(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            DayBar(state: s),
+            _ControlDeck(state: s, compact: true),
+          ]),
+        );
+      },
+    );
+  }
+}
+
+class _ControlDeck extends StatelessWidget {
+  const _ControlDeck({required this.state, this.compact = false});
+  final AppState state;
+
+  /// Dar sütun (yatay telefon): iki sıra, biraz daha küçük düğmeler.
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = state;
     final run = s.swRunning, active = s.swActive;
+    final d = compact ? 50.0 : 62.0;
     Widget small(IconData icon, String label, VoidCallback? on, {Color color = Colors.white}) => Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6),
+          padding: EdgeInsets.symmetric(horizontal: compact ? 2 : 6),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Material(
               color: color.withValues(alpha: on == null ? 0.04 : 0.12),
@@ -730,67 +785,89 @@ class _ControlDeck extends StatelessWidget {
                         HapticFeedback.selectionClick();
                         on();
                       },
-                child: SizedBox(width: 62, height: 62, child: Icon(icon, color: on == null ? Colors.white24 : color, size: 26)),
+                child: SizedBox(width: d, height: d, child: Icon(icon, color: on == null ? Colors.white24 : color, size: compact ? 23 : 26)),
               ),
             ),
-            const SizedBox(height: 6),
-            Text(label, style: TextStyle(color: on == null ? Colors.white24 : Colors.white70, fontSize: 12, fontWeight: FontWeight.w700)),
+            SizedBox(height: compact ? 4 : 6),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(label, style: TextStyle(color: on == null ? Colors.white24 : Colors.white70, fontSize: compact ? 11.5 : 12, fontWeight: FontWeight.w700)),
+            ),
           ]),
         );
     final mainColor = run ? _amber : _otherColor;
+    final undo = small(
+      Icons.undo_rounded,
+      'Geri al',
+      s.swCanUndo
+          ? () {
+              ScaffoldMessenger.of(context).hideCurrentSnackBar();
+              s.swUndo();
+            }
+          : null,
+    );
+    final reset = small(Icons.restart_alt_rounded, 'Sıfırla', active ? () => _reset(context) : null);
+    final lap = small(Icons.flag_rounded, 'Bölüm ayır', active ? s.swLap : null);
+    final back5 = small(Icons.replay_5_rounded, '5 dk geri', active ? () => s.swAdjust(-300) : null);
+    final bigD = compact ? 72.0 : 84.0;
+    final start = Padding(
+      padding: EdgeInsets.symmetric(horizontal: compact ? 4 : 10),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Material(
+          color: mainColor,
+          shape: const CircleBorder(),
+          elevation: 0,
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: () {
+              HapticFeedback.mediumImpact();
+              s.swToggle();
+            },
+            child: SizedBox(
+              width: bigD,
+              height: bigD,
+              child: Icon(run ? Icons.pause_rounded : Icons.play_arrow_rounded, color: Colors.black, size: compact ? 40 : 46),
+            ),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(run ? 'Duraklat' : (active ? 'Devam et' : 'Başlat'),
+            style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w800)),
+      ]),
+    );
+    final add5 = small(Icons.forward_5_rounded, '5 dk ekle', active ? () => s.swAdjust(300) : null);
+    final finish = small(Icons.check_rounded, 'Bitir', active ? () => _finish(context) : null, color: const Color(0xFFF87171));
     return Container(
       margin: const EdgeInsets.only(top: 8),
-      padding: const EdgeInsets.fromLTRB(10, 14, 10, 10),
+      padding: compact ? const EdgeInsets.fromLTRB(6, 12, 6, 10) : const EdgeInsets.fromLTRB(10, 14, 10, 10),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.04),
         borderRadius: BorderRadius.circular(28),
         border: Border.all(color: Colors.white10),
       ),
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Row(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          small(
-            Icons.undo_rounded,
-            'Geri al',
-            s.swCanUndo
-                ? () {
-                    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                    s.swUndo();
-                  }
-                : null,
-          ),
-          small(Icons.restart_alt_rounded, 'Sıfırla', active ? () => _reset(context) : null),
-          small(Icons.flag_rounded, 'Bölüm ayır', active ? s.swLap : null),
-          small(Icons.replay_5_rounded, '5 dk geri', active ? () => s.swAdjust(-300) : null),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Material(
-                color: mainColor,
-                shape: const CircleBorder(),
-                elevation: 0,
-                child: InkWell(
-                  customBorder: const CircleBorder(),
-                  onTap: () {
-                    HapticFeedback.mediumImpact();
-                    s.swToggle();
-                  },
-                  child: SizedBox(
-                    width: 84,
-                    height: 84,
-                    child: Icon(run ? Icons.pause_rounded : Icons.play_arrow_rounded, color: Colors.black, size: 46),
-                  ),
-                ),
+      child: compact
+          ? Column(mainAxisSize: MainAxisSize.min, children: [
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(child: undo),
+                Expanded(flex: 2, child: start),
+                Expanded(child: finish),
+              ]),
+              const SizedBox(height: 8),
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(child: reset),
+                Expanded(child: lap),
+                Expanded(child: back5),
+                Expanded(child: add5),
+              ]),
+            ])
+          : FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [undo, reset, lap, back5, start, add5, finish],
               ),
-              const SizedBox(height: 6),
-              Text(run ? 'Duraklat' : (active ? 'Devam et' : 'Başlat'),
-                  style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w800)),
-            ]),
-          ),
-          small(Icons.forward_5_rounded, '5 dk ekle', active ? () => s.swAdjust(300) : null),
-          small(Icons.check_rounded, 'Bitir', active ? () => _finish(context) : null, color: const Color(0xFFF87171)),
-        ]),
-      ),
+            ),
     );
   }
 
@@ -907,7 +984,7 @@ class _LapChip extends StatelessWidget {
             border: Border.all(color: current ? accent.withValues(alpha: 0.6) : fg.withValues(alpha: 0.15)),
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+            Flexible(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
               Text(
                 '${index + 1}. bölüm${current ? ' (şimdi)' : ''} • ${fmtSec(from)}–${fmtSec(to)}',
                 style: TextStyle(color: fg.withValues(alpha: 0.6), fontSize: 11.5, fontWeight: FontWeight.w700),
@@ -922,7 +999,7 @@ class _LapChip extends StatelessWidget {
                   fontStyle: name == null ? FontStyle.italic : null,
                 ),
               ),
-            ]),
+            ])),
             const SizedBox(width: 6),
             Icon(Icons.edit_rounded, size: 15, color: fg.withValues(alpha: 0.5)),
           ]),
@@ -948,6 +1025,7 @@ Future<void> showLapEditor(BuildContext context, AppState s, int i) async {
     context: context,
     builder: (c) => StatefulBuilder(
       builder: (c, set) => AlertDialog(
+        scrollable: true,
         title: Text('${i + 1}. bölüm • $range'),
         content: SizedBox(
           width: 420,

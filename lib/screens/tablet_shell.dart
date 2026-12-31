@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../backlog.dart';
 import '../models.dart';
+import '../state.dart';
 import '../motivation.dart';
 import '../theme.dart';
 import '../util.dart';
@@ -119,7 +120,7 @@ class DeviceModeScreen extends StatelessWidget {
                       card('tablet', Icons.tablet_mac_rounded, 'Tablet',
                           'Yatay, kocaman ekran. Yanlarda bugün yapman gerekenler, biriktirdiklerin ve motivasyon.'),
                       card('phone', Icons.phone_iphone_rounded, 'Telefon',
-                          'Dikey, tek sütun. Alttan menü, her şey kaydırarak.'),
+                          'Dikey tutunca alttan menü, tek sütun. Yan çevirince menü sola geçer, ekran genişler.'),
                     ].map((w) => size.width >= 560 ? w : (w as Expanded).child).toList(),
                   ),
                 ],
@@ -127,6 +128,80 @@ class DeviceModeScreen extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Telefon yatay düzeni
+// ---------------------------------------------------------------------------
+
+/// Telefon modunda ekran yan çevrilmiş mi (ve yatay düzen açık mı)? Yükseklik kısa, genişlik fazla.
+bool phoneLandscape(BuildContext context, AppState s) {
+  if (s.deviceMode == 'tablet' || !s.landscapeLayout) return false;
+  final size = MediaQuery.sizeOf(context);
+  return size.width > size.height && size.height < 600;
+}
+
+/// Yatay telefonda soldaki dar menü: en üstte kronometre, altında sekmeler. Kısa ekranda sığmazsa kayar.
+class PhoneRail extends StatelessWidget {
+  const PhoneRail({super.key, required this.index, required this.onSelect});
+  final int index;
+  final ValueChanged<int> onSelect;
+
+  static const width = 88.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Palette.of(context);
+    Widget item(int i, double h) => SizedBox(
+          height: h,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+            child: Material(
+              color: i == index ? p.accent.withValues(alpha: 0.14) : Colors.transparent,
+              borderRadius: BorderRadius.circular(14),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(14),
+                onTap: () => onSelect(i),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(i == index ? shellTabs[i].selectedIcon : shellTabs[i].icon, color: i == index ? p.accent : p.muted, size: 23),
+                    if (h >= 46) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        shellTabs[i].phoneLabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.fade,
+                        softWrap: false,
+                        style: TextStyle(fontSize: 10.5, fontWeight: i == index ? FontWeight.w800 : FontWeight.w600, color: i == index ? p.text : p.muted),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+    return SizedBox(
+      width: width,
+      child: Column(
+        children: [
+          const Padding(padding: EdgeInsets.only(top: 6), child: StopwatchNav(extended: false)),
+          // Sekmeler kalan yüksekliğe yayılır; çok kısa ekranda kayar.
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, c) {
+                final n = shellTabs.length;
+                final h = (c.maxHeight / n).clamp(42.0, 60.0);
+                final col = Column(mainAxisSize: MainAxisSize.min, children: [for (var i = 0; i < n; i++) item(i, h)]);
+                return h * n <= c.maxHeight ? col : SingleChildScrollView(child: col);
+              },
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -976,10 +976,11 @@ class _NumBoxState extends State<_NumBox> {
 void _addMenu(BuildContext context, String kind) {
   showModalBottomSheet(
     context: context,
+    isScrollControlled: true,
     builder: (c) => SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-        child: Column(
+        child: SingleChildScrollView(child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
@@ -1001,7 +1002,7 @@ void _addMenu(BuildContext context, String kind) {
               },
             ),
           ],
-        ),
+        )),
       ),
     ),
   );

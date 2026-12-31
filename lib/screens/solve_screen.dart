@@ -224,7 +224,7 @@ Future<String?> showGeminiKeySheet(BuildContext context, {String purpose = 'Vide
       final p = Palette.of(c);
       return Padding(
         padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(c).bottom),
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text('$purpose için Gemini', style: Theme.of(c).textTheme.headlineSmall),
           const SizedBox(height: 6),
           Text(
@@ -266,7 +266,7 @@ Future<String?> showGeminiKeySheet(BuildContext context, {String purpose = 'Vide
             label: const Text('Kaydet ve devam et'),
           ),
           TextButton(onPressed: () => Navigator.pop(c, 'paste'), child: const Text('Anahtarsız: Gemini sitesinden kopyala-yapıştır')),
-        ]),
+        ])),
       );
     },
   );
@@ -282,7 +282,7 @@ Future<String?> _pasteScriptSheet(BuildContext context, SolveSet set, int index)
       final p = Palette.of(c);
       return Padding(
         padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(c).bottom),
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text('$n. soru için video senaryosu', style: Theme.of(c).textTheme.headlineSmall),
           const SizedBox(height: 6),
           Text('1) Görseli kaydet  2) İstemi kopyala  3) Gemini\'de görseli ekleyip istemi yapıştır  4) Gelen cevabın tamamını buraya yapıştır.',
@@ -322,7 +322,7 @@ Future<String?> _pasteScriptSheet(BuildContext context, SolveSet set, int index)
             icon: const Icon(Icons.movie_creation_rounded),
             label: const Text('Videoyu yap'),
           ),
-        ]),
+        ])),
       );
     },
   );
@@ -627,7 +627,7 @@ class _SolveSetScreenState extends State<SolveSetScreen> {
       isScrollControlled: true,
       builder: (c) => Padding(
         padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(c).bottom),
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(only == null ? 'Çözümleri yapıştır' : '$only. sorunun çözümünü yapıştır', style: Theme.of(c).textTheme.headlineSmall),
           const SizedBox(height: 4),
           Text('Gemini\'nin cevabını olduğu gibi yapıştır. "SORU 1, SORU 2…" başlıklarına göre sorulara dağıtırım.',
@@ -636,7 +636,7 @@ class _SolveSetScreenState extends State<SolveSetScreen> {
           TextField(controller: ctrl, minLines: 6, maxLines: 14, decoration: const InputDecoration(hintText: 'SORU 1\nCEVAP: C\nADIM: … | …')),
           const SizedBox(height: 12),
           FilledButton.icon(onPressed: () => Navigator.pop(c, ctrl.text), icon: const Icon(Icons.check_rounded), label: const Text('Ekle')),
-        ]),
+        ])),
       ),
     );
     if (text == null || text.trim().isEmpty || !mounted) return;

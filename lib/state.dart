@@ -45,6 +45,15 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Telefon yan çevrilince yatay düzen (soldan menü). Cihaza özeldir, yedeğe girmez.
+  bool landscapeLayout = true;
+
+  void setLandscapeLayout(bool on) {
+    landscapeLayout = on;
+    _prefs?.setBool('cakir_landscape', on);
+    notifyListeners();
+  }
+
   void markMotivationSeen(int hash) {
     motivationSeen.add(hash);
     if (motivationSeen.length > 20000) {
@@ -311,6 +320,7 @@ class AppState extends ChangeNotifier {
     try {
       _prefs = await SharedPreferences.getInstance();
       deviceMode = _prefs!.getString('cakir_device');
+      landscapeLayout = _prefs!.getBool('cakir_landscape') ?? true;
       motivationSeen.addAll([for (final h in _prefs!.getStringList('cakir_motiv') ?? const <String>[]) ?int.tryParse(h)]);
       final custom = _prefs!.getString(_curKey);
       if (custom != null) {

@@ -21,6 +21,7 @@ Future<void> editTopicVideo(BuildContext context, Topic t) async {
   await showDialog(
     context: context,
     builder: (c) => AlertDialog(
+      scrollable: true,
       title: const Text('Konu videosu'),
       content: SizedBox(
         width: 460,

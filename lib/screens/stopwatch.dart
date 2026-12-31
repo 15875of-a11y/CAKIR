@@ -344,48 +344,84 @@ class _Controls extends StatelessWidget {
   }
 }
 
-/// Telefon / küçük menü: kronometre penceresi.
+/// Telefon / küçük menü: kronometre penceresi. Telefon yan çevrilmişse iki sütun: solda saat, sağda düğmeler.
 Future<void> showStopwatchSheet(BuildContext context) => showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
       builder: (c) => AppScope(
         state: AppScope.read(context),
         child: Builder(builder: (c) {
           final s = AppScope.of(c);
           final p = Palette.of(c);
+          final size = MediaQuery.sizeOf(c);
+          final wide = size.width > size.height && size.height < 600;
+          const title = Text('Kronometre', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16));
+          final clock = _Ticker(
+            builder: (_, sec) => Text(fmtClockSec(sec),
+                style: TextStyle(fontSize: wide ? 48 : 52, fontWeight: FontWeight.w900, fontFeatures: const [FontFeature.tabularFigures()])),
+          );
+          const since = Padding(padding: EdgeInsets.only(bottom: 6), child: SwSinceLine(center: true));
+          final laps = Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: wide ? 120 : 160),
+              child: SingleChildScrollView(child: LapStrip(state: s, dark: false)),
+            ),
+          );
+          final adjust = Wrap(spacing: 6, alignment: WrapAlignment.center, children: [
+            for (final d in [-5, -1, 1, 5])
+              ActionChip(label: Text('${d > 0 ? '+' : ''}$d dk'), onPressed: () => s.swAdjust(d * 60)),
+          ]);
+          final full = TextButton.icon(
+            onPressed: () {
+              Navigator.pop(c);
+              openFocusClock(context);
+            },
+            icon: const Icon(Icons.fullscreen_rounded),
+            label: const Text('Ekran saatini aç (tam ekran)'),
+          );
+          final hint = Text('Bayrak: bölüm ayır (ör. video bitti, soruya geçtim). Kırmızı: bitir ve kaydet.',
+              textAlign: TextAlign.center, style: TextStyle(color: p.muted, fontSize: 12));
+          if (wide) {
+            return SafeArea(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(18, 14, 18, 10),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                  Expanded(
+                    child: Column(mainAxisSize: MainAxisSize.min, children: [
+                      title,
+                      const SizedBox(height: 4),
+                      clock,
+                      if (s.swActive) since,
+                      adjust,
+                    ]),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(mainAxisSize: MainAxisSize.min, children: [
+                      if (s.swActive) laps,
+                      const _Controls(),
+                      full,
+                      hint,
+                    ]),
+                  ),
+                ]),
+              ),
+            );
+          }
           return SafeArea(
-            child: Padding(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(18, 18, 18, 12),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                const Text('Kronometre', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                title,
                 const SizedBox(height: 8),
-                _Ticker(
-                  builder: (_, sec) => Text(fmtClockSec(sec),
-                      style: const TextStyle(fontSize: 52, fontWeight: FontWeight.w900, fontFeatures: [FontFeature.tabularFigures()])),
-                ),
-                if (s.swActive) const Padding(padding: EdgeInsets.only(bottom: 6), child: SwSinceLine(center: true)),
-                if (s.swActive)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxHeight: 160),
-                      child: SingleChildScrollView(child: LapStrip(state: s, dark: false)),
-                    ),
-                  ),
-                Wrap(spacing: 6, alignment: WrapAlignment.center, children: [
-                  for (final d in [-5, -1, 1, 5])
-                    ActionChip(label: Text('${d > 0 ? '+' : ''}$d dk'), onPressed: () => s.swAdjust(d * 60)),
-                ]),
+                clock,
+                if (s.swActive) since,
+                if (s.swActive) laps,
+                adjust,
                 const _Controls(),
-                TextButton.icon(
-                  onPressed: () {
-                    Navigator.pop(c);
-                    openFocusClock(context);
-                  },
-                  icon: const Icon(Icons.fullscreen_rounded),
-                  label: const Text('Ekran saatini aç (tam ekran)'),
-                ),
-                Text('Bayrak: bölüm ayır (ör. video bitti, soruya geçtim). Kırmızı: bitir ve kaydet.',
-                    textAlign: TextAlign.center, style: TextStyle(color: p.muted, fontSize: 12)),
+                full,
+                hint,
               ]),
             ),
           );

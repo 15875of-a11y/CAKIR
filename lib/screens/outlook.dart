@@ -654,7 +654,7 @@ Future<void> _showDeathDay(BuildContext context) => showDialog(
           onTap: () => Navigator.pop(c),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(28, 34, 28, 30),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
+            child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
               TweenAnimationBuilder<double>(
                 tween: Tween(begin: .2, end: 1),
                 duration: const Duration(milliseconds: 900),
@@ -665,7 +665,7 @@ Future<void> _showDeathDay(BuildContext context) => showDialog(
               const Text('ÖLÜM GÜNÜ', style: TextStyle(color: _purple, fontSize: 30, fontWeight: FontWeight.w900, letterSpacing: 3)),
               const SizedBox(height: 6),
               const Text('6 yıldız. Bu haftayı kimse durduramadı.', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFFE9D5FF))),
-            ]),
+            ])),
           ),
         ),
       ),

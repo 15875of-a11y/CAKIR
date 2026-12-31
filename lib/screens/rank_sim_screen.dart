@@ -172,7 +172,7 @@ Future<void> editObp(BuildContext context) async {
         final p = Palette.of(ctx);
         return Padding(
           padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.of(ctx).viewInsets.bottom + 20),
-          child: Column(
+          child: SingleChildScrollView(child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -217,7 +217,7 @@ Future<void> editObp(BuildContext context) async {
               const SizedBox(height: 8),
               FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Kaydet')),
             ],
-          ),
+          )),
         );
       },
     ),
@@ -445,7 +445,7 @@ Future<void> _editTargets(BuildContext context, SimResult r) async {
     showDragHandle: true,
     builder: (ctx) => Padding(
       padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.of(ctx).viewInsets.bottom + 20),
-      child: Column(
+      child: SingleChildScrollView(child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -469,7 +469,7 @@ Future<void> _editTargets(BuildContext context, SimResult r) async {
           const SizedBox(height: 14),
           FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Hesapla')),
         ],
-      ),
+      )),
     ),
   );
   if (ok != true) return;

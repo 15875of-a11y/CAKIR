@@ -49,6 +49,7 @@ class _UserDetailScreenState extends State<UserDetailScreen> {
     return showDialog<String>(
       context: context,
       builder: (d) => AlertDialog(
+        scrollable: true,
         title: Text(title),
         content: TextField(controller: c, autofocus: true, minLines: lines, maxLines: lines + 3),
         actions: [

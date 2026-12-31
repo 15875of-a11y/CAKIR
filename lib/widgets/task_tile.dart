@@ -251,7 +251,7 @@ class _CompleteSheetState extends State<_CompleteSheet> {
       padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
       child: SafeArea(
         top: false,
-        child: Column(
+        child: SingleChildScrollView(child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -337,7 +337,7 @@ class _CompleteSheetState extends State<_CompleteSheet> {
               child: const Text('Kaydet'),
             ),
           ],
-        ),
+        )),
       ),
     );
   }
@@ -376,7 +376,7 @@ class _TaskSheetState extends State<_TaskSheet> {
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
       child: SafeArea(
         top: false,
-        child: Column(
+        child: SingleChildScrollView(child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -483,7 +483,7 @@ class _TaskSheetState extends State<_TaskSheet> {
               child: Text(t.done ? 'Tamamlanmadı olarak işaretle' : 'Tamamla'),
             ),
           ],
-        ),
+        )),
       ),
     );
   }

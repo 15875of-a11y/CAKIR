@@ -387,7 +387,7 @@ class _BlockEditorState extends State<_BlockEditor> {
     final valid = b.end > b.start;
     return Padding(
       padding: EdgeInsets.fromLTRB(18, 0, 18, 18 + MediaQuery.of(context).viewInsets.bottom),
-      child: Column(
+      child: SingleChildScrollView(child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -476,7 +476,7 @@ class _BlockEditorState extends State<_BlockEditor> {
             ],
           ),
         ],
-      ),
+      )),
     );
   }
 }

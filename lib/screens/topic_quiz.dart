@@ -93,7 +93,7 @@ Future<String?> _pasteQuizSheet(BuildContext context, Topic t, List<String> item
       final p = Palette.of(c);
       return Padding(
         padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(c).bottom),
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text('${t.name} testi', style: Theme.of(c).textTheme.headlineSmall),
           const SizedBox(height: 6),
           Text('1) İstemi kopyala  2) Gemini\'ye yapıştır  3) Gelen cevabın tamamını buraya yapıştır.', style: TextStyle(color: p.muted, fontSize: 13)),
@@ -127,7 +127,7 @@ Future<String?> _pasteQuizSheet(BuildContext context, Topic t, List<String> item
             icon: const Icon(Icons.play_arrow_rounded),
             label: const Text('Teste başla'),
           ),
-        ]),
+        ])),
       );
     },
   );

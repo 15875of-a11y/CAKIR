@@ -7,7 +7,7 @@
   "background_color": "#090D16",
   "theme_color": "#090D16",
   "description": "Kişisel YKS ajandası: geri sayım, Maarif konu ağacı, karma çalışma planı ve deneme netleri.",
-  "orientation": "portrait-primary",
+  "orientation": "any",
   "lang": "tr",
   "prefer_related_applications": false,
   "icons": [

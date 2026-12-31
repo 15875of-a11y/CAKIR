@@ -107,6 +107,9 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   int index = 0;
 
+  /// Sekmeler telefon dikey/yatay düzen arasında geçerken aynı kalır (açık sayfa, kaydırma yeri kaybolmaz).
+  final _tabsKey = GlobalKey(debugLabel: 'tabs');
+
   void go(int i) => setState(() => index = i);
 
   @override
@@ -132,21 +135,43 @@ class _HomeShellState extends State<HomeShell> {
         ),
       );
     }
+    final tabs = IndexedStack(key: _tabsKey, index: index, children: _tabs);
+    void select(int i) {
+      HapticFeedback.selectionClick();
+      go(i);
+    }
+
+    // Telefon yan çevrilince: alt menü yerine solda dar menü, içerik tüm yükseklikte.
+    if (phoneLandscape(context, s)) {
+      return AnnotatedRegion<SystemUiOverlayStyle>(
+        value: dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+        child: AlarmWatcher(
+          child: Scaffold(
+            body: SafeArea(
+              child: Row(
+                children: [
+                  PhoneRail(index: index, onSelect: select),
+                  VerticalDivider(width: 1, color: p.border),
+                  Expanded(child: tabs),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
       child: AlarmWatcher(
         child: Scaffold(
-          body: IndexedStack(index: index, children: _tabs),
+          body: tabs,
           bottomNavigationBar: DecoratedBox(
             decoration: BoxDecoration(
               border: Border(top: BorderSide(color: p.border)),
             ),
             child: NavigationBar(
               selectedIndex: index,
-              onDestinationSelected: (i) {
-                HapticFeedback.selectionClick();
-                go(i);
-              },
+              onDestinationSelected: select,
               destinations: [
                 for (final t in shellTabs) NavigationDestination(icon: Icon(t.icon), selectedIcon: Icon(t.selectedIcon), label: t.phoneLabel),
               ],

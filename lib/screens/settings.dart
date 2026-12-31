@@ -279,6 +279,20 @@ class SettingsScreen extends StatelessWidget {
                   ),
                 ),
               ),
+              if (s.deviceMode != 'tablet') ...[
+                const SizedBox(height: 10),
+                Panel(
+                  padding: const EdgeInsets.fromLTRB(16, 6, 8, 6),
+                  child: SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    secondary: Icon(Icons.screen_rotation_rounded, color: p.accent),
+                    title: const Text('Yan çevirince yatay düzen', style: TextStyle(fontWeight: FontWeight.w700)),
+                    subtitle: Text('Telefonu yatay tutunca menü sola geçer, ekran genişler; kronometre menünün en üstünde.', style: TextStyle(color: p.muted, fontSize: 12.5)),
+                    value: s.landscapeLayout,
+                    onChanged: s.setLandscapeLayout,
+                  ),
+                ),
+              ],
               const SectionTitle('Konu listesi'),
               Panel(
                 padding: const EdgeInsets.symmetric(vertical: 4),
@@ -370,8 +384,9 @@ class SettingsScreen extends StatelessWidget {
     final s = AppScope.read(context);
     await showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
       builder: (ctx) => SafeArea(
-        child: Column(
+        child: SingleChildScrollView(child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             for (final e in fieldNames.entries)
@@ -387,7 +402,7 @@ class SettingsScreen extends StatelessWidget {
               ),
             const SizedBox(height: 12),
           ],
-        ),
+        )),
       ),
     );
   }
@@ -399,6 +414,7 @@ class SettingsScreen extends StatelessWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+        scrollable: true,
         title: const Text('Konu ekle'),
         content: SizedBox(
           width: 520,
@@ -449,6 +465,7 @@ class SettingsScreen extends StatelessWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+        scrollable: true,
         title: const Text('Yedekten geri yükle'),
         content: SizedBox(
           width: 520,
@@ -481,6 +498,7 @@ Future<String?> _prompt(BuildContext context, String title, String initial) {
   return showDialog<String>(
     context: context,
     builder: (ctx) => AlertDialog(
+      scrollable: true,
       title: Text(title),
       content: TextField(controller: ctrl, autofocus: true),
       actions: [
@@ -585,11 +603,12 @@ class _SliderRow extends StatelessWidget {
 /// Hafta hangi gün başlasın (dershane ödevleri cumartesiden dönüyorsa Cumartesi).
 Future<void> _pickWeekStart(BuildContext context, AppState s) => showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
       useSafeArea: true,
       builder: (c) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(18, 16, 18, 12),
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             const Text('Hafta hangi gün başlasın?', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
             const SizedBox(height: 4),
             Text(
@@ -610,7 +629,7 @@ Future<void> _pickWeekStart(BuildContext context, AppState s) => showModalBottom
                   },
                 ),
             ]),
-          ]),
+          ])),
         ),
       ),
     );

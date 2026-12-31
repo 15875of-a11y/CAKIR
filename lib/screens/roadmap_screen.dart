@@ -530,6 +530,7 @@ Future<void> _pasteVideos(BuildContext context) async {
   await showDialog(
     context: context,
     builder: (c) => AlertDialog(
+      scrollable: true,
       title: const Text('Videoları yapıştır'),
       content: SizedBox(
         width: 520,

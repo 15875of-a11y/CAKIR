@@ -289,12 +289,13 @@ class _ExerciseCard extends StatelessWidget {
 
 void _showExercise(BuildContext context, Exercise e) => showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       builder: (c) {
         final p = Palette.of(c);
         return SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
-            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Row(children: [
                 Icon(e.icon, color: _fire, size: 28),
                 const SizedBox(width: 10),
@@ -315,7 +316,7 @@ void _showExercise(BuildContext context, Exercise e) => showModalBottomSheet<voi
                 icon: const Icon(Icons.play_arrow_rounded),
                 label: const Text('Sadece bunu yap'),
               ),
-            ]),
+            ])),
           ),
         );
       },
@@ -821,6 +822,7 @@ Future<void> _addBody(BuildContext context) async {
   final ok = await showDialog<bool>(
     context: context,
     builder: (c) => AlertDialog(
+      scrollable: true,
       title: const Text('Bugünkü ölçüm'),
       content: Column(mainAxisSize: MainAxisSize.min, children: [
         TextField(controller: kg, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Kilo (kg)')),
@@ -844,6 +846,7 @@ Future<void> _importBody(BuildContext context) async {
   final ok = await showDialog<bool>(
     context: context,
     builder: (c) => AlertDialog(
+      scrollable: true,
       title: const Text('Verileri toplu yükle'),
       content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const Text('Her satıra: tarih  kilo  bel  yağ%\nÖrn: 01.12.2026 72,4 84 18', style: TextStyle(fontSize: 13, height: 1.4)),
