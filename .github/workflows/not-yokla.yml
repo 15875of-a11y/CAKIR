@@ -1,0 +1,24 @@
+name: ÇAKIR Not yoklama
+
+# Hangi Mac'in ne kadar beklediğini ölçer; elle başlatılır.
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/not-yokla.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  yokla:
+    strategy:
+      fail-fast: false
+      matrix:
+        makine: [macos-26, xcode-27]
+    runs-on: ${{ matrix.makine }}
+    timeout-minutes: 5
+    steps:
+      - run: |
+          sw_vers; ls -d /Applications/Xcode*.app; sysctl -n hw.ncpu hw.memsize
+          xcrun simctl list devices available | grep -i ipad | head -20
