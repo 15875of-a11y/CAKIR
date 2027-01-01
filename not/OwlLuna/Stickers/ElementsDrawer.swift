@@ -200,6 +200,7 @@ struct ArtTile: View {
     }
 }
 
+@MainActor
 func shelfHeading(_ title: String) -> some View {
     Text(title).metaStyle(.footnote).accessibilityAddTraits(.isHeader)
 }

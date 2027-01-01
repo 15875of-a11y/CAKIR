@@ -4,14 +4,6 @@
     "Continue writing in ${applicationName}" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "de" : {
-          "stringSet" : {
-            "state" : "translated",
-            "values" : [
-              "In ${applicationName} weiterschreiben"
-            ]
-          }
-        },
         "en" : {
           "stringSet" : {
             "state" : "new",
@@ -20,35 +12,11 @@
             ]
           }
         },
-        "es" : {
+        "tr" : {
           "stringSet" : {
             "state" : "translated",
             "values" : [
-              "Seguir escribiendo en ${applicationName}"
-            ]
-          }
-        },
-        "fr" : {
-          "stringSet" : {
-            "state" : "translated",
-            "values" : [
-              "Continuer à écrire dans ${applicationName}"
-            ]
-          }
-        },
-        "zh-Hans" : {
-          "stringSet" : {
-            "state" : "translated",
-            "values" : [
-              "在 ${applicationName} 中继续书写"
-            ]
-          }
-        },
-        "zh-Hant" : {
-          "stringSet" : {
-            "state" : "translated",
-            "values" : [
-              "在 ${applicationName} 繼續書寫"
+              "${applicationName} ile yazmaya devam et"
             ]
           }
         }
@@ -57,15 +25,6 @@
     "New quick note in ${applicationName}" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "de" : {
-          "stringSet" : {
-            "state" : "translated",
-            "values" : [
-              "Neue Schnellnotiz in ${applicationName}",
-              "Notiz in ${applicationName} beginnen"
-            ]
-          }
-        },
         "en" : {
           "stringSet" : {
             "state" : "new",
@@ -75,39 +34,12 @@
             ]
           }
         },
-        "es" : {
+        "tr" : {
           "stringSet" : {
             "state" : "translated",
             "values" : [
-              "Nueva nota rápida en ${applicationName}",
-              "Empezar una nota en ${applicationName}"
-            ]
-          }
-        },
-        "fr" : {
-          "stringSet" : {
-            "state" : "translated",
-            "values" : [
-              "Nouvelle note rapide dans ${applicationName}",
-              "Commencer une note dans ${applicationName}"
-            ]
-          }
-        },
-        "zh-Hans" : {
-          "stringSet" : {
-            "state" : "translated",
-            "values" : [
-              "在 ${applicationName} 中新建快速笔记",
-              "在 ${applicationName} 中开始写笔记"
-            ]
-          }
-        },
-        "zh-Hant" : {
-          "stringSet" : {
-            "state" : "translated",
-            "values" : [
-              "在 ${applicationName} 新增快速筆記",
-              "在 ${applicationName} 開始寫筆記"
+              "${applicationName} ile yeni hızlı not",
+              "${applicationName} ile not başlat"
             ]
           }
         }
@@ -116,15 +48,6 @@
     "Open a notebook in ${applicationName}" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "de" : {
-          "stringSet" : {
-            "state" : "translated",
-            "values" : [
-              "Notizbuch in ${applicationName} öffnen",
-              "${notebook} in ${applicationName} öffnen"
-            ]
-          }
-        },
         "en" : {
           "stringSet" : {
             "state" : "new",
@@ -134,39 +57,12 @@
             ]
           }
         },
-        "es" : {
+        "tr" : {
           "stringSet" : {
             "state" : "translated",
             "values" : [
-              "Abrir un cuaderno en ${applicationName}",
-              "Abrir ${notebook} en ${applicationName}"
-            ]
-          }
-        },
-        "fr" : {
-          "stringSet" : {
-            "state" : "translated",
-            "values" : [
-              "Ouvrir un carnet dans ${applicationName}",
-              "Ouvrir ${notebook} dans ${applicationName}"
-            ]
-          }
-        },
-        "zh-Hans" : {
-          "stringSet" : {
-            "state" : "translated",
-            "values" : [
-              "在 ${applicationName} 中打开笔记本",
-              "在 ${applicationName} 中打开${notebook}"
-            ]
-          }
-        },
-        "zh-Hant" : {
-          "stringSet" : {
-            "state" : "translated",
-            "values" : [
-              "在 ${applicationName} 打開筆記本",
-              "在 ${applicationName} 打開 ${notebook}"
+              "${applicationName} ile defter aç",
+              "${applicationName} ile ${notebook} aç"
             ]
           }
         }
@@ -175,15 +71,6 @@
     "Open today's page in ${applicationName}" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "de" : {
-          "stringSet" : {
-            "state" : "translated",
-            "values" : [
-              "Heutige Seite in ${applicationName} öffnen",
-              "In mein ${applicationName} Tagebuch schreiben"
-            ]
-          }
-        },
         "en" : {
           "stringSet" : {
             "state" : "new",
@@ -193,39 +80,12 @@
             ]
           }
         },
-        "es" : {
+        "tr" : {
           "stringSet" : {
             "state" : "translated",
             "values" : [
-              "Abrir la página de hoy en ${applicationName}",
-              "Escribir en mi diario de ${applicationName}"
-            ]
-          }
-        },
-        "fr" : {
-          "stringSet" : {
-            "state" : "translated",
-            "values" : [
-              "Ouvrir la page du jour dans ${applicationName}",
-              "Écrire dans mon journal ${applicationName}"
-            ]
-          }
-        },
-        "zh-Hans" : {
-          "stringSet" : {
-            "state" : "translated",
-            "values" : [
-              "在 ${applicationName} 中打开今日页面",
-              "在我的 ${applicationName} 日记中书写"
-            ]
-          }
-        },
-        "zh-Hant" : {
-          "stringSet" : {
-            "state" : "translated",
-            "values" : [
-              "在 ${applicationName} 打開今天的頁面",
-              "在我的 ${applicationName} 日記本中書寫"
+              "${applicationName} ile bugünün sayfasını aç",
+              "${applicationName} günlüğüme yaz"
             ]
           }
         }
