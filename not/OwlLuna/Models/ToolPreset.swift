@@ -383,14 +383,14 @@ extension Eraser {
 
 /// Something from the Add menu or the page's helpers that can be kept in the tray, beside the tools.
 enum ToolExtra: String, Codable, CaseIterable, Identifiable, Sendable {
-    case sticker, picture, text, link, voice, tape, ruler, zoomWindow, typing, shapes, underline, cut
+    case sticker, picture, text, speak, link, voice, tape, ruler, zoomWindow, typing, shapes, underline, cut
     var id: String { rawValue }
 
-    static let starters: [ToolExtra] = [.sticker, .picture, .text, .shapes, .underline, .cut]
+    static let starters: [ToolExtra] = [.sticker, .picture, .text, .speak, .shapes, .underline, .cut]
     /// The Tools card's first run: helpers that stay on until they are turned off.
     static let helpers: [ToolExtra] = [.shapes, .underline, .cut, .ruler, .typing, .zoomWindow]
     /// Its second run: things put on the page.
-    static let additions: [ToolExtra] = [.sticker, .picture, .text, .link, .voice, .tape]
+    static let additions: [ToolExtra] = [.sticker, .picture, .text, .speak, .link, .voice, .tape]
 
     /// The strips, the ruler and Handwriting to Text change what the pen does while they are on.
     var changesThePen: Bool { hasStrip || self == .ruler || self == .typing }
@@ -401,6 +401,7 @@ enum ToolExtra: String, Codable, CaseIterable, Identifiable, Sendable {
         switch self {
         case .picture: String(localized: "Picture")
         case .text: String(localized: "Text Box")
+        case .speak: String(localized: "Speak to Write")
         case .sticker: String(localized: "Sticker")
         case .link: String(localized: "Link")
         case .voice: String(localized: "Voice Note")
@@ -418,6 +419,7 @@ enum ToolExtra: String, Codable, CaseIterable, Identifiable, Sendable {
         switch self {
         case .picture: "photo"
         case .text: "character.textbox"
+        case .speak: "mic"
         case .sticker: "seal"
         case .link: "link"
         case .voice: "waveform.badge.mic"
@@ -612,7 +614,7 @@ final class Toolbox {
         case .typing: typesHandwriting
         case .zoomWindow: zoomWindowOpen
         case .voice: recordingNote
-        case .picture, .text, .sticker, .link, .tape: false
+        case .picture, .text, .speak, .sticker, .link, .tape: false
         }
     }
 

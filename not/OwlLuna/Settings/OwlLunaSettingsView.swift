@@ -8,7 +8,7 @@ struct OwlLunaSettingsView: View {
     @AppStorage(SettingsKey.drawingInput) private var drawingInput: DrawingInput = .initial
     @AppStorage(SettingsKey.defaultTemplate) private var template: PaperTemplate = .narrowRuled
     @AppStorage(SettingsKey.defaultPaperColor) private var color: PaperColor = .white
-    @AppStorage(SettingsKey.defaultPageSize) private var size: PageSize = .letter
+    @AppStorage(SettingsKey.defaultPageSize) private var size: PageSize = .usual
     @AppStorage(SettingsKey.defaultPaper) private var ownPaper = ""
     @State private var ownPaperName: String?
     @AppStorage(SettingsKey.darkPaper) private var darkPaper = true

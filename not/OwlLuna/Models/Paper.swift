@@ -95,6 +95,9 @@ enum PageSize: String, Codable, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    /// What paper is cut to where the iPad is used.
+    static var usual: PageSize { Locale.current.measurementSystem == .us ? .letter : .a4 }
+
     var displayName: String {
         switch self {
         case .letter: String(localized: "US Letter")

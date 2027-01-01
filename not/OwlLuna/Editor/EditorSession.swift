@@ -581,6 +581,18 @@ final class EditorSession {
         canvas?.editText()
     }
 
+    /// Places words that are already there, as on a page of their own: no wider than they need to be, and wider where they would run off its foot.
+    func addText(_ words: String) {
+        guard !document.isReadOnly, let page = shownPage, !words.isEmpty else { return }
+        let box = TextBox(string: words), sheet = page.sheetSize
+        var width: CGFloat = 0
+        for share in [0.6, 0.75, 0.9] as [CGFloat] {
+            width = max(box.naturalWidth(limit: (sheet.width * share).rounded()), 60)
+            if box.height(width: width) <= sheet.height * 0.7 { break }
+        }
+        addItem(.text(box), size: CGSize(width: width, height: box.height(width: width)), actionName: Self.addTextAction)
+    }
+
     /// With a `run`, every change made under it is one undo step: a new `UUID` for each slide of a knob.
     func updateText(run: UUID? = nil, _ change: (inout TextBox) -> Void) {
         updateSelectedItem(actionName: String(localized: "Text Style"), run: run) { item in

@@ -143,6 +143,7 @@ enum SettingsKey {
     static let syncSetAsideJournals = "syncSetAsideJournals"
     static let tapeColor = "tapeColor"
     static let transcriptLanguage = "transcriptLanguage"
+    static let dictationLanguage = "dictationLanguage"
     static let indexSchema = "libraryIndexSchema"
     static let journalAgenda = "journalAgenda"
     static let spotlight = "showsInSpotlight"
@@ -171,7 +172,7 @@ extension UserDefaults {
     /// The paper Settings chose for new notebooks.
     var defaultTemplate: PaperTemplate { string(forKey: SettingsKey.defaultTemplate).flatMap(PaperTemplate.init(rawValue:)) ?? .narrowRuled }
     var defaultPaperColor: PaperColor { string(forKey: SettingsKey.defaultPaperColor).flatMap(PaperColor.init(rawValue:)) ?? .white }
-    var defaultPageSize: PageSize { string(forKey: SettingsKey.defaultPageSize).flatMap(PageSize.init(rawValue:)) ?? .letter }
+    var defaultPageSize: PageSize { string(forKey: SettingsKey.defaultPageSize).flatMap(PageSize.init(rawValue:)) ?? .usual }
 }
 
 extension Notification.Name {

@@ -199,7 +199,7 @@ enum CoverRenderer {
         let title = NSAttributedString(string: request.title, attributes: [
             .font: titleFont, .foregroundColor: UIColor(hex: 0x1B2230), .paragraphStyle: paragraph(lineHeight: 1.08),
         ])
-        let meta = NSAttributedString(string: request.meta.uppercased(), attributes: [
+        let meta = NSAttributedString(string: request.meta.uppercased(with: .current), attributes: [
             .font: metaFont, .kern: w * 0.004,
             .foregroundColor: UIColor(hex: 0x444A59),
         ])
@@ -450,7 +450,7 @@ enum CoverRenderer {
     private static func drawPrintTitle(_ title: String, in ctx: CGContext, bounds: CGRect) {
         let w = bounds.width
         let font = OwlLunaFonts.printTitle(size: w * 0.14) as UIFont
-        let text = NSAttributedString(string: title.uppercased(), attributes: [
+        let text = NSAttributedString(string: title.uppercased(with: .current), attributes: [
             .font: font, .foregroundColor: UIColor(hex: 0x1C1C21), .paragraphStyle: paragraph(lineHeight: 0.92),
         ])
         let maxWidth = w * 0.72, pad = w * 0.035

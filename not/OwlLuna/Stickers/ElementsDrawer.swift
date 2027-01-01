@@ -295,12 +295,13 @@ struct EmptyDrawer: View {
 
 // MARK: Rules, graphs, tables
 
-/// The rule cards of one lesson, or those that hold what is looked for.
-private struct RuleCardShelf: View {
-    let pick: (StickerPick) -> Void
+/// The rule cards of one lesson, or those that hold what is looked for. Without a page to put one on, a tap opens it large.
+struct RuleCardShelf: View {
+    let pick: ((StickerPick) -> Void)?
     @AppStorage("elements.lesson") private var lesson: RuleLesson = .maths
     @State private var query = ""
     @FocusState private var searching: Bool
+    @State private var viewing: RuleCard?
 
     private var cards: [RuleCard] {
         query.trimmingCharacters(in: .whitespaces).isEmpty ? RuleCard.all.filter { $0.lesson == lesson } : RuleCard.all.filter { $0.matches(query) }
@@ -328,15 +329,19 @@ private struct RuleCardShelf: View {
                 ScrollView {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: Space.x3, alignment: .top)], spacing: Space.x3) {
                         ForEach(cards) { card in
-                            Button { pick(.art(.ready(.rule(card)))) } label: {
+                            Button { if let pick { pick(.art(.ready(.rule(card)))) } else { viewing = card } } label: {
                                 ArtImage(art: .ready(.rule(card)))
                                     .aspectRatio(card.size.width / card.size.height, contentMode: .fit)
                                     .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
                             .hoverEffect(.lift)
+                            .heldMenu(Text(card.title)) {
+                                if let pick { Button { pick(.art(.ready(.rule(card)))) } label: { Label("Add to Page", systemImage: "plus.square") } }
+                                Button { viewing = card } label: { Label("View Large", systemImage: "arrow.up.left.and.arrow.down.right") }
+                            }
                             .accessibilityLabel(Text(card.title))
-                            .accessibilityHint(Text("Adds this card to the page"))
+                            .accessibilityHint(pick == nil ? Text("Opens this card large") : Text("Adds this card to the page"))
                             .accessibilityIdentifier("sticker.rule.\(card.id)")
                         }
                     }
@@ -346,6 +351,13 @@ private struct RuleCardShelf: View {
                 .scrollDismissesKeyboard(.immediately)
                 .accessibilityIdentifier("sticker.drawer")
             }
+        }
+        .sheet(item: $viewing) { card in
+            RuleCardViewer(list: cards, start: card, pick: pick)
+                .presentationCornerRadius(Radius.sheet)
+                .presentationBackground(Color.surface)
+                .presentationSizing(.page)
+                .appModels()
         }
     }
 }

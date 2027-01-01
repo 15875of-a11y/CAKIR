@@ -44,7 +44,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "OwlLuna reads today's events to print them on a page when you ask it to. They are read on this device, and once printed they are part of the notebook."
+            "value" : "ÇAKIR Not reads today's events to print them on a page when you ask it to. They are read on this device, and once printed they are part of the notebook."
           }
         },
         "tr" : {
@@ -62,7 +62,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "OwlLuna uses the camera to scan paper and take photos for your notebooks."
+            "value" : "ÇAKIR Not uses the camera to scan paper and take photos for your notebooks."
           }
         },
         "tr" : {
@@ -80,7 +80,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "OwlLuna uses Face ID to open the notebooks you have locked."
+            "value" : "ÇAKIR Not uses Face ID to open the notebooks you have locked."
           }
         },
         "tr" : {
@@ -98,7 +98,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "OwlLuna records audio alongside your notes when you tap the record button or add a voice note."
+            "value" : "ÇAKIR Not uses the microphone when you record, add a voice note or speak onto a page."
           }
         },
         "tr" : {
@@ -116,7 +116,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "OwlLuna saves the pictures and videos you export to your photo library when you choose to."
+            "value" : "ÇAKIR Not saves the pictures and videos you export to your photo library when you choose to."
           }
         },
         "tr" : {
@@ -134,7 +134,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "OwlLuna adds photos you pick as pages or pictures in your notebooks."
+            "value" : "ÇAKIR Not adds photos you pick as pages or pictures in your notebooks."
           }
         },
         "tr" : {
@@ -152,7 +152,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "OwlLuna writes down what was said in a recording when you ask it to. The recording is transcribed on this device."
+            "value" : "ÇAKIR Not uses speech recognition when you speak onto a page or ask for a recording to be written down."
           }
         },
         "tr" : {
@@ -168,7 +168,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "OwlLuna backup"
+            "value" : "ÇAKIR Not backup"
           }
         },
         "tr" : {
@@ -184,7 +184,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "OwlLuna folder"
+            "value" : "ÇAKIR Not folder"
           }
         },
         "tr" : {
@@ -200,7 +200,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "OwlLuna notebook"
+            "value" : "ÇAKIR Not notebook"
           }
         },
         "tr" : {
@@ -216,7 +216,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "OwlLuna notebooks"
+            "value" : "ÇAKIR Not notebooks"
           }
         },
         "tr" : {
@@ -232,7 +232,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "OwlLuna page"
+            "value" : "ÇAKIR Not page"
           }
         },
         "tr" : {
@@ -248,7 +248,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "OwlLuna tab"
+            "value" : "ÇAKIR Not tab"
           }
         },
         "tr" : {

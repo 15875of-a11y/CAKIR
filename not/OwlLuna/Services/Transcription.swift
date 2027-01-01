@@ -113,13 +113,16 @@ enum Transcription {
         return DeviceTranscriber()
     }
 
-    /// The languages offered: the one chosen in Settings, the iPad's own, then the ones the app is written in.
+    /// The languages offered: the one chosen in Settings, the iPad's own, then Turkish and a few others.
     /// The first is what a transcription starts in.
     static var languages: [Locale] { languages(preferring: UserDefaults.standard.string(forKey: SettingsKey.transcriptLanguage) ?? "") }
 
     static func languages(preferring chosen: String, supported: Set<String> = Set(SFSpeechRecognizer.supportedLocales().map { $0.identifier(.bcp47) })) -> [Locale] {
         var seen = Set<String>(), result: [Locale] = []
-        for identifier in [chosen, Locale.current.identifier(.bcp47), "en-US", "es-ES", "fr-FR", "de-DE"] where supported.contains(identifier) && seen.insert(identifier).inserted {
+        let own = Locale.current.identifier(.bcp47)
+        // Turkish on an iPad set to another country is still Turkish.
+        let sameLanguage = supported.contains(own) ? nil : supported.sorted().first { Locale(identifier: $0).language.languageCode == Locale.current.language.languageCode }
+        for identifier in [chosen, own, sameLanguage ?? "", "tr-TR", "en-US", "es-ES", "fr-FR", "de-DE"] where supported.contains(identifier) && seen.insert(identifier).inserted {
             result.append(Locale(identifier: identifier))
         }
         return result.isEmpty ? [Locale(identifier: "en-US")] : result

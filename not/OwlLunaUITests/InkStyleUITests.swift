@@ -121,7 +121,7 @@ final class InkStyleUITests: XCTestCase {
 
         // Colour: a tap gives the ink that colour and leaves both cards open, so another can be tried.
         colourRow.tap()
-        let red = app.buttons["editor.ink.colour.C9452F"], ink = app.buttons["editor.ink.colour.1B2230"]
+        let red = app.buttons["editor.ink.colour.C9452F"], ink = app.buttons["editor.ink.colour.000000"]
         XCTAssertTrue(red.waitForExistence(timeout: 8), "the colours open beside the card")
         XCTAssertTrue(ink.isSelected, "the ink's colour is ringed")
         XCTAssertEqual(red.label, "Red")
@@ -224,7 +224,7 @@ final class InkStyleUITests: XCTestCase {
         expectHittable(widthRow, "the Width row")
 
         colourRow.tap()
-        let ink = app.buttons["editor.ink.colour.1B2230"], custom = app.buttons["editor.ink.colour.custom"]
+        let ink = app.buttons["editor.ink.colour.000000"], custom = app.buttons["editor.ink.colour.custom"]
         XCTAssertTrue(ink.waitForExistence(timeout: 8))
         attach("colour-drawer-dark")
         let blots = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'editor.ink.colour.'")).allElementsBoundByIndex
@@ -234,7 +234,7 @@ final class InkStyleUITests: XCTestCase {
             expectHittable(blot, blot.identifier)
             XCTAssertTrue(window.frame.contains(blot.frame), "\(blot.identifier) is on screen")
         }
-        XCTAssertEqual(blots.filter(\.isSelected).map(\.identifier), ["editor.ink.colour.1B2230"], "only the ink's colour is selected")
+        XCTAssertEqual(blots.filter(\.isSelected).map(\.identifier), ["editor.ink.colour.000000"], "only the ink's colour is selected")
         custom.tap()
         XCTAssertTrue(app.sliders["Hue"].waitForExistence(timeout: 8))
         XCTAssertTrue(app.sliders["Shade"].exists)
@@ -296,7 +296,7 @@ final class InkStyleUITests: XCTestCase {
         XCTAssertTrue(custom.waitForExistence(timeout: 8))
         XCTAssertTrue(window.frame.contains(custom.frame))
         attach("colour-drawer-largest-text")
-        closeCards(clearOf: [cardFrame, custom.frame, app.buttons["editor.ink.colour.1B2230"].frame])
+        closeCards(clearOf: [cardFrame, custom.frame, app.buttons["editor.ink.colour.000000"].frame])
 
         openCard(at: line)
         widthRow.tap()
@@ -373,7 +373,7 @@ final class InkStyleUITests: XCTestCase {
                 (drawer == "colour" ? colourRow : widthRow).tap()
                 XCTAssertTrue((drawer == "colour" ? app.buttons["editor.ink.colour.custom"] : app.buttons["editor.ink.width.plus"]).waitForExistence(timeout: 8))
                 let shown = drawer == "colour"
-                    ? app.buttons["editor.ink.colour.1B2230"].frame.union(app.buttons["editor.ink.colour.custom"].frame)
+                    ? app.buttons["editor.ink.colour.000000"].frame.union(app.buttons["editor.ink.colour.custom"].frame)
                     : app.element("editor.ink.width.strip").frame.union(app.buttons["editor.ink.width.minus"].frame).union(app.buttons["editor.ink.width.plus"].frame)
                 XCTAssertTrue(window.frame.contains(shown), "\(name) \(corner): the \(drawer) drawer is on screen")
                 let covers = [card.intersects(ink) ? "card" : nil, shown.intersects(ink) ? "\(drawer) drawer" : nil].compactMap { $0 }

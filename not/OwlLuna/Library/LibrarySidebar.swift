@@ -8,6 +8,7 @@ struct LibrarySidebar: View {
     var hideSidebar: (() -> Void)?
     @Environment(LibraryStore.self) private var store
     @Environment(LibraryChangeCenter.self) private var changes
+    @Environment(StickerLibrary.self) private var stickers
     @Environment(\.libraryUndo) private var undoManager
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.locale) private var locale
@@ -16,6 +17,7 @@ struct LibrarySidebar: View {
     @Query(filter: #Predicate<NotebookRecord> { $0.deletedAt == nil }) private var notebooks: [NotebookRecord]
     @State private var folderDesk = FolderDesk()
     @State private var shelfDraft: SmartShelfDraft?
+    @State private var showingStickers = false
     @State private var renamingTag: String?
     @State private var removingTag: String?
     @State private var tagName = ""
@@ -47,6 +49,14 @@ struct LibrarySidebar: View {
                 row(String(localized: "All notebooks"), icon: "books.vertical", count: notebooks.count).scoped(.all, chosen: scope)
                 row(String(localized: "Favourites"), icon: "star", count: counts.favorites).scoped(.favorites, chosen: scope)
                 row(String(localized: "Recently deleted"), icon: "trash", count: nil, bounces: changes.trashBumps).scoped(.trash, chosen: scope)
+            }
+            Section {
+                Button { showingStickers = true } label: {
+                    row(String(localized: "Stickers and Rules"), icon: "seal", count: stickers.stickers.count).sidebarInset()
+                }
+                .accessibilityIdentifier("sidebar.stickers")
+                .background(CellFocusRing(shown: true))
+                .listRowBackground(Color.clear)
             }
             Section {
                 ForEach(rows, id: \.row.id) { row, folder in
@@ -145,6 +155,14 @@ struct LibrarySidebar: View {
                 store.renameTag(tag, to: nil)
             }
         }
+        .sheet(isPresented: $showingStickers) {
+            StickerDesk()
+                .presentationCornerRadius(Radius.sheet)
+                .presentationBackground(Color.surface)
+                .presentationSizing(.page)
+                .appModels()
+        }
+        .task { await stickers.load() }
         .sheet(item: $shelfDraft) { draft in
             SmartShelfEditor(draft: draft) { name, tags, match in
                 if let shelf = draft.shelf {

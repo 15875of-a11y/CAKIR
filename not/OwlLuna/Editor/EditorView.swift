@@ -254,6 +254,7 @@ fileprivate struct EditorContent: View {
     @State private var knownPages: Set<UUID> = []
     @State private var photoBecomesPage = true
     @State private var showingStickers = false
+    @State private var speaking: Dictation?
     @State private var stickerDraft: StickerDraft?
     /// A cut to be made a sticker of once its own sheet has gone.
     @State private var cutDraft: StickerDraft?
@@ -587,6 +588,7 @@ fileprivate struct EditorContent: View {
             photoBecomesPage = false
             showingPhotoPicker = true
         case .text: session.addText()
+        case .speak: speaking = Dictation()
         case .sticker: showingStickers = true
         case .link: pickingLink = true
         case .voice: session.toggleVoiceNote()
@@ -686,7 +688,7 @@ fileprivate struct EditorContent: View {
         }
     }
 
-    /// The drawer of things to put on a page, and the sheet that makes a sticker.
+    /// The drawer of things to put on a page, the sheet that writes down what is said, and the one that makes a sticker.
     private func stickerSheets<Content: View>(_ content: Content) -> some View {
         content
         .sheet(isPresented: $showingStickers) {
@@ -695,6 +697,16 @@ fileprivate struct EditorContent: View {
                 .appModels()
                 .presentationDetents([.medium, .large])
                 .presentationBackground(Color.surface)
+        }
+        .sheet(item: $speaking) { dictation in
+            DictationSheet(dictation: dictation) { text in
+                session.addText(text)
+                announce(String(localized: "Text added to the page"))
+            }
+            .presentationCornerRadius(Radius.sheet)
+            .appModels()
+            .presentationDetents([.medium, .large])
+            .presentationBackground(Color.surface)
         }
         .sheet(item: $stickerDraft) { draft in
             StickerSheet(draft: draft) { sticker in madeSticker = sticker }
@@ -911,7 +923,7 @@ fileprivate struct EditorContent: View {
 
     private var hasSheet: Bool {
         showingPages || showingBoardGuide || showingRecordings || showingRecordingsSheet || pickingBeside || export != nil || importingPDF || showingPhotoPicker || renaming || goToPage || paperMode != nil
-            || editingCover != nil || namingBookmark != nil || showingStickers || stickerDraft != nil || session.pageCut != nil || pickingLink || renamingLink || noteBusy || editingNotes != nil || readingInk != nil
+            || editingCover != nil || namingBookmark != nil || showingStickers || speaking != nil || stickerDraft != nil || session.pageCut != nil || pickingLink || renamingLink || noteBusy || editingNotes != nil || readingInk != nil
             || scanning || takingPhotos || showingDeck || cardDraft != nil || studyGuide != nil || (pane != .secondary && window?.pickingTab == true) || tagging != nil
             || confirmingDelete || hasError || pdfImport?.isAsking == true
     }
@@ -1892,6 +1904,8 @@ fileprivate struct EditorContent: View {
             Button { session.showsTools = true; use(.cut) } label: { Label("Cut an Area…", systemImage: ToolExtra.cut.symbol) }
                 .accessibilityIdentifier("editor.add.cut")
             Button { session.addText() } label: { Label("Text Box", systemImage: "character.textbox") }
+            Button { speaking = Dictation() } label: { Label("Speak to Write…", systemImage: ToolExtra.speak.symbol) }
+                .accessibilityIdentifier("editor.add.speak")
             Button { pickingLink = true } label: { Label("Link…", systemImage: "link") }
             Button { session.toggleVoiceNote() } label: { Label("Voice Note", systemImage: ToolExtra.voice.symbol) }
                 .disabled(session.recorder.isRecording)

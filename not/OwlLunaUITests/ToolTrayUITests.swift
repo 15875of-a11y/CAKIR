@@ -165,16 +165,18 @@ final class ToolTrayUITests: XCTestCase {
         let notebook = app.buttons["notebook.Studio Notes 2"]
         XCTAssertTrue(notebook.waitForExistence(timeout: 30))
         notebook.tap()
-        let black = app.buttons["editor.tools.1"], canvas = app.element("page.canvas.1")
-        XCTAssertTrue(black.waitForExistence(timeout: 20))
+        let red = app.buttons["editor.tools.3"], canvas = app.element("page.canvas.1")
+        XCTAssertTrue(red.waitForExistence(timeout: 20))
         func close(_ element: XCUIElement) {
             canvas.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.1)).tap()
             XCTAssertTrue(element.waitForNonExistence(timeout: 5))
         }
 
         // The pen in hand opens; its opacity is a bar of its own under the width.
-        XCTAssertEqual(black.value as? String, "Width 2.7")
-        black.tap()
+        red.tap()
+        waitUntilSelected(red)
+        XCTAssertEqual(red.value as? String, "Width 2.7")
+        red.tap()
         let opacity = app.sliders["editor.tools.pen.opacity"]
         XCTAssertTrue(opacity.waitForExistence(timeout: 5))
         XCTAssertEqual(opacity.value as? String, "100%")
@@ -183,12 +185,12 @@ final class ToolTrayUITests: XCTestCase {
         let faint = try XCTUnwrap(opacity.value as? String)
         XCTAssertNotEqual(faint, "100%", "the knob slides along the wash")
         XCTAssertTrue(faint.hasSuffix("0%") || faint.hasSuffix("5%"), "in steps of a twentieth: \(faint)")
-        XCTAssertEqual(black.value as? String, "Width 2.7, opacity \(faint)")
+        XCTAssertEqual(red.value as? String, "Width 2.7, opacity \(faint)")
         attach(app, "pen-opacity")
         try audit(app, screen: "pen options with opacity", popover: true)
         // Another colour is as faint as the last, and is still told as the chosen one.
         app.buttons["Blue"].tap()
-        wait(for: black, until: NSPredicate(format: "label == 'Pen, Blue'"), timeout: 5)
+        wait(for: red, until: NSPredicate(format: "label == 'Pen, Blue'"), timeout: 5)
         XCTAssertEqual(opacity.value as? String, faint)
         XCTAssertTrue(app.buttons["Blue"].isSelected)
         close(opacity)
@@ -447,16 +449,16 @@ final class ToolTrayUITests: XCTestCase {
         add.tap()
         let fifth = app.buttons["editor.tools.5"]
         XCTAssertTrue(fifth.waitForExistence(timeout: 5))
-        XCTAssertEqual(fifth.label, "Pen, Grey")
+        XCTAssertEqual(fifth.label, "Pen, Black")
         XCTAssertTrue(fifth.isSelected)
         XCTAssertTrue(remove.waitForExistence(timeout: 5), "the new pen opens")
         // From its options it is moved along the tray, and taken off it.
         XCTAssertFalse(app.buttons["editor.tools.pen.right"].isEnabled, "the last pen has nowhere to go on the right")
         app.buttons["editor.tools.pen.left"].tap()
-        wait(for: highlighter, until: NSPredicate(format: "label == 'Pen, Grey'"), timeout: 5)
+        wait(for: highlighter, until: NSPredicate(format: "label == 'Pen, Black'"), timeout: 5)
         attach(app, "pen-moved")
         app.buttons["editor.tools.pen.right"].tap()
-        wait(for: fifth, until: NSPredicate(format: "label == 'Pen, Grey'"), timeout: 5)
+        wait(for: fifth, until: NSPredicate(format: "label == 'Pen, Black'"), timeout: 5)
         remove.tap()
         XCTAssertTrue(fifth.waitForNonExistence(timeout: 5))
         waitUntilSelected(highlighter)

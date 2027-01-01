@@ -312,56 +312,111 @@ struct StickerViewer: View {
         _shown = State(initialValue: start.id)
     }
 
-    private var place: Int { (list.firstIndex { $0.id == shown } ?? 0) + 1 }
     private var sticker: CustomSticker? { list.first { $0.id == shown } }
+
+    var body: some View {
+        LargePager(title: sticker.map { stickers.title(of: $0) } ?? "", list: list, shown: $shown) { sticker in
+            LargeSticker(sticker: sticker, isDark: stickers.isLight(sticker))
+        } place: {
+            if let pick {
+                Button("Add to Page") {
+                    guard let sticker else { return }
+                    dismiss()
+                    pick(stickers.placing(sticker))
+                }
+                .buttonStyle(.owlLuna(.primary, inBar: true))
+                .accessibilityIdentifier("sticker.viewer.add")
+            }
+        }
+    }
+}
+
+/// Things one after another, each as large as it goes, with steps from one to the next. They can be covered, to be remembered
+/// by their names first and looked at with a tap.
+struct LargePager<Item: Identifiable, Page: View, Place: View>: View where Item.ID == String {
+    let title: String
+    let list: [Item]
+    @Binding var shown: String
+    @ViewBuilder let page: (Item) -> Page
+    /// What can be done with the one shown, in the bar.
+    @ViewBuilder let place: Place
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage("stickerviewer.covers") private var covers = false
+    @State private var uncovered: String?
+
+    private var number: Int { (list.firstIndex { $0.id == shown } ?? 0) + 1 }
+    private var motion: Animation { Motion.adaptive(Motion.standard, reduceMotion: reduceMotion) }
 
     var body: some View {
         NavigationStack {
             VStack(spacing: Space.x3) {
                 TabView(selection: $shown) {
-                    ForEach(list) { sticker in LargeSticker(sticker: sticker, isDark: stickers.isLight(sticker)).tag(sticker.id) }
+                    ForEach(list) { item in
+                        page(item)
+                            .overlay { if covers, uncovered != item.id { cover(item) } }
+                            .tag(item.id)
+                    }
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
-                if list.count > 1 {
-                    HStack(spacing: Space.x4) {
-                        Button { step(-1) } label: { Label("Previous Sticker", systemImage: "chevron.left") }.disabled(place <= 1)
-                        Text("\(place) of \(list.count)").font(.subheadline.monospacedDigit()).foregroundStyle(Color.textSecondary)
-                        Button { step(1) } label: { Label("Next Sticker", systemImage: "chevron.right") }.disabled(place >= list.count)
+                HStack(spacing: Space.x2) {
+                    Button { withAnimation(motion) { covers.toggle() } } label: { Label("Quiz Yourself", systemImage: covers ? "eye.slash" : "eye") }
+                        .buttonStyle(.owlLuna(covers ? .primary : .secondary, compact: true))
+                        .accessibilityAddTraits(covers ? .isSelected : [])
+                        .accessibilityIdentifier("sticker.viewer.covers")
+                    Spacer(minLength: Space.x2)
+                    if list.count > 1 {
+                        Button { step(-1) } label: { Label("Previous", systemImage: "chevron.left") }
+                            .disabled(number <= 1)
+                            .accessibilityIdentifier("sticker.viewer.previous")
+                        Text("\(number) of \(list.count)").font(.subheadline.monospacedDigit()).foregroundStyle(Color.textSecondary)
+                        Button { step(1) } label: { Label("Next", systemImage: "chevron.right") }
+                            .disabled(number >= list.count)
+                            .accessibilityIdentifier("sticker.viewer.next")
                     }
-                    .buttonStyle(.barIcon)
                 }
+                .buttonStyle(.barIcon)
             }
             .padding(Space.x5)
             .background(Color.surface)
-            .navigationTitle(sticker.map { stickers.title(of: $0) } ?? "")
+            .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .barGround(.surface)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Close") { dismiss() }.buttonStyle(.owlLuna(.secondary, inBar: true))
+                    Button("Close") { dismiss() }.buttonStyle(.owlLuna(.secondary, inBar: true)).accessibilityIdentifier("sticker.viewer.close")
                 }
                 .boardBackground()
-                if let pick {
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button("Add to Page") {
-                            guard let sticker else { return }
-                            dismiss()
-                            pick(stickers.placing(sticker))
-                        }
-                        .buttonStyle(.owlLuna(.primary, inBar: true))
-                        .accessibilityIdentifier("sticker.viewer.add")
-                    }
-                    .boardBackground()
-                }
+                ToolbarItem(placement: .confirmationAction) { place }.boardBackground()
             }
         }
+        .onChange(of: shown) { uncovered = nil }
+        .onChange(of: covers) { uncovered = nil }
         .accessibilityIdentifier("sticker.viewer")
     }
 
+    /// Over one that is to be remembered first.
+    private func cover(_ item: Item) -> some View {
+        Button { withAnimation(motion) { uncovered = item.id } } label: {
+            VStack(spacing: Space.x3) {
+                Image(systemName: "eye.slash").font(.title.weight(.light)).foregroundStyle(Color.accentColor)
+                Text("What does it say? Tap to look.").font(.headline).foregroundStyle(Color.ink)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color.paper, in: RoundedRectangle.bar)
+            .overlay { RoundedRectangle.bar.strokeBorder(Color.hairline) }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, Space.x1)
+        .transition(.opacity)
+        .accessibilityIdentifier("sticker.viewer.cover")
+    }
+
     private func step(_ by: Int) {
-        let next = place - 1 + by
+        let next = number - 1 + by
         guard list.indices.contains(next) else { return }
-        withAnimation(Motion.standard) { shown = list[next].id }
+        withAnimation(motion) { shown = list[next].id }
     }
 }
 

@@ -317,10 +317,10 @@ enum Sticker: String, CaseIterable, Identifiable, Sendable {
             ctx.setStrokeColor(UIColor(hex: 0xFFC61A, alpha: 0.28).cgColor)
             ctx.setLineWidth(6)
             ctx.strokePath()
-        case .stampImportant: tag("IMPORTANT", Self.rose, height: height, in: ctx)
-        case .stampToDo: tag("TO DO", Self.sky, height: height, in: ctx)
-        case .stampDone: tag("DONE", Self.mint, height: height, in: ctx)
-        case .stampIdea: tag("IDEA", Self.butter, height: height, in: ctx)
+        case .stampImportant: tag(String(localized: "IMPORTANT", comment: "On a small stamp"), Self.rose, height: height, in: ctx)
+        case .stampToDo: tag(String(localized: "TO DO", comment: "On a small stamp"), Self.sky, height: height, in: ctx)
+        case .stampDone: tag(String(localized: "DONE", comment: "On a small stamp"), Self.mint, height: height, in: ctx)
+        case .stampIdea: tag(String(localized: "IDEA", comment: "On a small stamp"), Self.butter, height: height, in: ctx)
         }
     }
 

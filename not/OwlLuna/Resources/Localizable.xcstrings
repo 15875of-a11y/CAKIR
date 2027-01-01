@@ -20278,16 +20278,6 @@
         }
       }
     },
-    "Next Sticker" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sonraki Etiket"
-          }
-        }
-      }
-    },
     "No Category" : {
       "localizations" : {
         "tr" : {
@@ -20424,16 +20414,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Etiketin önizlemesi"
-          }
-        }
-      }
-    },
-    "Previous Sticker" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Önceki Etiket"
           }
         }
       }
@@ -21350,6 +21330,276 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Şekiller, seçtiğin şekli sürüklediğin yere çizer. Dilersen şekli elle çizip kalemi kaldırmadan biraz beklet, kendiliğinden düzelir."
+          }
+        }
+      }
+    },
+    "Speak to Write" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sesle Yaz"
+          }
+        }
+      }
+    },
+    "Speak to Write…" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sesle Yaz…"
+          }
+        }
+      }
+    },
+    "What was said" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Söylenenler"
+          }
+        }
+      }
+    },
+    "Start speaking. Your words appear here as you say them." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konuşmaya başla. Söylediklerin burada yazıya dönüşür."
+          }
+        }
+      }
+    },
+    "%@ can't be turned into text right now. Check the internet connection, or choose another language." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ şu anda yazıya çevrilemiyor. İnternet bağlantını kontrol et ya da başka bir dil seç."
+          }
+        }
+      }
+    },
+    "A notebook is recording. Stop that recording first, then speak." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir defter ses kaydı alıyor. Önce o kaydı durdur, sonra konuş."
+          }
+        }
+      }
+    },
+    "Apple's speech service didn't answer. Check the internet connection and try again." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple'ın konuşma hizmeti yanıt vermedi. İnternet bağlantını kontrol edip yeniden dene."
+          }
+        }
+      }
+    },
+    "No microphone was found." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mikrofon bulunamadı."
+          }
+        }
+      }
+    },
+    "The words are found on this device; the sound isn't sent anywhere." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sözlerin bu cihazda yazıya çevrilir, ses hiçbir yere gönderilmez."
+          }
+        }
+      }
+    },
+    "Apple's speech service finds the words, so the sound is sent to it and the internet is needed." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sözlerini Apple'ın konuşma hizmeti yazıya çevirir. Ses ona gönderilir, internet gerekir."
+          }
+        }
+      }
+    },
+    "One moment…" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir saniye…"
+          }
+        }
+      }
+    },
+    "Listening. Say “new line” to start a new line." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dinliyorum. Alt satıra geçmek için “yeni satır” de."
+          }
+        }
+      }
+    },
+    "Writing down the last words…" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son sözlerin yazılıyor…"
+          }
+        }
+      }
+    },
+    "Tap the microphone and speak." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mikrofona dokun ve konuş."
+          }
+        }
+      }
+    },
+    "Tap the microphone to go on, or tap the text to correct it." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devam etmek için mikrofona, düzeltmek için yazıya dokun."
+          }
+        }
+      }
+    },
+    "Stop Listening" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dinlemeyi Bitir"
+          }
+        }
+      }
+    },
+    "Start Listening" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dinlemeye Başla"
+          }
+        }
+      }
+    },
+    "Text added to the page" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yazı sayfaya eklendi"
+          }
+        }
+      }
+    },
+    "Previous" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önceki"
+          }
+        }
+      }
+    },
+    "Quiz Yourself" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kendini Dene"
+          }
+        }
+      }
+    },
+    "What does it say? Tap to look." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne yazıyordu? Bakmak için dokun."
+          }
+        }
+      }
+    },
+    "Stickers and Rules" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etiketler ve Kurallar"
+          }
+        }
+      }
+    },
+    "Opens this card large" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu kartı büyük açar"
+          }
+        }
+      }
+    },
+    "IMPORTANT" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ÖNEMLİ"
+          }
+        }
+      }
+    },
+    "TO DO" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YAPILACAK"
+          }
+        }
+      }
+    },
+    "DONE" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YAPILDI"
+          }
+        }
+      }
+    },
+    "IDEA" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FİKİR"
           }
         }
       }
