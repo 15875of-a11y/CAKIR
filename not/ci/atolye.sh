@@ -27,6 +27,7 @@ xcodebuild build-for-testing \
   -project OwlLuna.xcodeproj -scheme OwlLuna \
   -destination 'generic/platform=iOS Simulator' \
   -derivedDataPath "$RUNNER_TEMP/DD" \
+  -IDEBuildingContinueBuildingAfterErrors=YES \
   ARCHS="$(uname -m)" COMPILER_INDEX_STORE_ENABLE=NO \
   > "$RUNNER_TEMP/derleme.log" 2>&1
 durum=$?

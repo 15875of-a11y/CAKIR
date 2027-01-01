@@ -21,7 +21,8 @@ private func scribble(_ ink: PKInk.InkType, color: UIColor = .black, origin: CGP
     let points = (0..<60).map { i -> PKStrokePoint in
         let t = Double(i) / 59, angle = t * 8 * .pi
         let width = widths.lowerBound + (widths.upperBound - widths.lowerBound) * CGFloat(0.5 + 0.5 * sin(t * 7))
-        return PKStrokePoint(location: CGPoint(x: origin.x + CGFloat(t * 220 + cos(angle) * 9), y: origin.y + CGFloat(sin(angle) * 14 + sin(t * 5) * 6)),
+        let across: Double = t * 220 + cos(angle) * 9, down: Double = sin(angle) * 14 + sin(t * 5) * 6
+        return PKStrokePoint(location: CGPoint(x: origin.x + CGFloat(across), y: origin.y + CGFloat(down)),
                              timeOffset: t, size: CGSize(width: width, height: width), opacity: opacity, force: 1, azimuth: azimuth + (turning ? CGFloat(t) : 0),
                              altitude: 1)
     }

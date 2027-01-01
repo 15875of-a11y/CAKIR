@@ -143,10 +143,14 @@ final class LineSmoothingTests: XCTestCase {
             while j < n - 2, t[j + 1] < time { j += 1 }
             let f = CGFloat((time - t[j]) / max(t[j + 1] - t[j], 1e-9)), dir = Self.unit(dense[j + 1], dense[j])
             let fade = min(1, CGFloat(time) * 30, CGFloat(t[n - 1] - time) * 30)
-            let wobble = 0.12 * fade * (sin(2 * .pi * 9 * CGFloat(time) + phase) + 0.5 * sin(2 * .pi * 5.3 * CGFloat(time) + 2 * phase)) / 1.5
-            let noise = 0.03 * fade * sin(CGFloat(k) * 12.9898 + phase)
-            let place = CGPoint(x: dense[j].x + (dense[j + 1].x - dense[j].x) * f - dir.y * wobble + noise,
-                                y: dense[j].y + (dense[j + 1].y - dense[j].y) * f + dir.x * wobble - noise)
+            let seconds = CGFloat(time), turn = 2 * CGFloat.pi
+            let quick: CGFloat = sin(turn * 9 * seconds + phase), slow: CGFloat = sin(turn * 5.3 * seconds + 2 * phase)
+            let wobble: CGFloat = 0.12 * fade * (quick + 0.5 * slow) / 1.5
+            let noise: CGFloat = 0.03 * fade * sin(CGFloat(k) * 12.9898 + phase)
+            let here = dense[j], next = dense[j + 1]
+            let x: CGFloat = here.x + (next.x - here.x) * f - dir.y * wobble + noise
+            let y: CGFloat = here.y + (next.y - here.y) * f + dir.x * wobble - noise
+            let place = CGPoint(x: x, y: y)
             let isLast = time >= t[n - 1]
             if points.isEmpty || isLast || hypot(place.x - last.x, place.y - last.y) >= merge {
                 if isLast, merge > 0, points.count > 1, hypot(place.x - last.x, place.y - last.y) < merge { points.removeLast() }
@@ -407,14 +411,18 @@ final class LineSmoothingTests: XCTestCase {
             PKStrokePoint(location: CGPoint(x: x, y: y), timeOffset: t, size: CGSize(width: 3.2, height: 3.2), opacity: 1, force: 0, azimuth: 0, altitude: .pi / 2)
         }
         let date = Date(timeIntervalSince1970: 1_790_000_000)
-        var odd: [(String, [PKStrokePoint])] = [
-            ("coincident", (0..<12).map { point(50, 50, Double($0) / 60) }),
-            ("a tap", [point(50, 50, 0)]),
-            ("a tap held", (0..<6).map { point(50 + CGFloat($0 % 2) * 0.01, 50, Double($0) / 60) }),
-            ("straight", (0...30).map { point(10 + 3 * CGFloat($0), 20, Double($0) / 60) }),
-            ("back and forth", (0...40).map { point(10 + 20 * CGFloat($0 % 2), 20 + 0.2 * CGFloat($0), Double($0) / 60) }),
-            ("repeated points", (0...30).flatMap { i in Array(repeating: point(10 + 2 * CGFloat(i / 3), 10 + 2 * CGFloat(i % 7), Double(i) / 60), count: 3) }),
-        ]
+        let coincident = (0..<12).map { index -> PKStrokePoint in point(50, 50, Double(index) / 60) }
+        let held = (0..<6).map { index -> PKStrokePoint in point(50 + CGFloat(index % 2) * 0.01, 50, Double(index) / 60) }
+        let straight = (0...30).map { index -> PKStrokePoint in point(10 + 3 * CGFloat(index), 20, Double(index) / 60) }
+        let backAndForth = (0...40).map { index -> PKStrokePoint in
+            point(10 + 20 * CGFloat(index % 2), 20 + 0.2 * CGFloat(index), Double(index) / 60)
+        }
+        let repeated = (0...30).flatMap { index -> [PKStrokePoint] in
+            let one = point(10 + 2 * CGFloat(index / 3), 10 + 2 * CGFloat(index % 7), Double(index) / 60)
+            return [one, one, one]
+        }
+        var odd: [(String, [PKStrokePoint])] = [("coincident", coincident), ("a tap", [point(50, 50, 0)]), ("a tap held", held),
+                                                ("straight", straight), ("back and forth", backAndForth), ("repeated points", repeated)]
         let block = letters(16, at: CGPoint(x: 20_000, y: 20_000), only: ["M", "e", "a"])
         odd += block.map { ("\($0.name) on a whiteboard", Array(written($0.line, hz: 240, pencil: true).path)) }
         for (name, points) in odd {

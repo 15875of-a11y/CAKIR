@@ -677,7 +677,10 @@ final class LineSmoothnessCanvasTests: XCTestCase {
 
     func testATileLeftOutsideTheCanvassWindowHoldsNothingUpAndAsksForNoRepair() async throws {
         set(.standard)
-        let ink = (0..<24).map { zigzag(at: CGPoint(x: 60 + CGFloat($0 % 4) * 130, y: 60 + CGFloat($0 / 4) * 120), stamp: Double($0)) }
+        let ink = (0..<24).map { index -> PKStroke in
+            let corner = CGPoint(x: 60 + CGFloat(index % 4) * 130, y: 60 + CGFloat(index / 4) * 120)
+            return zigzag(at: corner, stamp: Double(index))
+        }
         let open = try await OpenPage.open(self, ink: ink)
         let more = (1..<5).map { _ in open.document.newPage(after: 0) }
         open.document.insertPages(more, at: 1, ink: Dictionary(uniqueKeysWithValues: more.map { ($0.id, PKDrawing(strokes: ink)) }))
