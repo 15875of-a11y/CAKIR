@@ -12,6 +12,7 @@ import '../util.dart';
 import '../widgets/common.dart';
 import 'topics.dart' show showTopicSheet;
 import 'exam_analysis_screen.dart';
+import 'pdf_mark.dart';
 import 'report_actions.dart';
 
 /// "22 Ara 14:05"
@@ -82,6 +83,8 @@ class ExamMenuButton extends StatelessWidget {
             onEdit();
           case 'files':
             showExamFilesSheet(context, exam);
+          case 'mark':
+            openPdfMark(context, key: exam.fileKey);
           case 'pdf':
             shareExamReport(context, exam: exam);
           case 'del':
@@ -94,6 +97,11 @@ class ExamMenuButton extends StatelessWidget {
           value: 'files',
           child: ListTile(leading: Icon(Icons.attach_file_rounded), title: Text('PDF / video çözüm')),
         ),
+        if (examPdfMarkable(exam))
+          const PopupMenuItem(
+            value: 'mark',
+            child: ListTile(leading: Icon(Icons.border_color_rounded), title: Text('Kitapçığı işaretle')),
+          ),
         const PopupMenuItem(
           value: 'pdf',
           child: ListTile(leading: Icon(Icons.picture_as_pdf_rounded), title: Text('Analiz kâğıdı (PDF)')),
@@ -280,6 +288,12 @@ class ExamFilesPanel extends StatelessWidget {
                     icon: const Icon(Icons.picture_as_pdf_rounded, size: 18),
                     label: Text(m.fileName ?? 'Sınav PDF\'i'),
                   ),
+                if (examPdfMarkable(m))
+                  FilledButton.tonalIcon(
+                    onPressed: () => openPdfMark(context, key: m.fileKey),
+                    icon: const Icon(Icons.border_color_rounded, size: 18),
+                    label: const Text('Vurgula, altını çiz'),
+                  ),
                 if (hasVideo)
                   FilledButton.tonalIcon(
                     onPressed: () => _openLink(context, m.videoUrl),
@@ -389,6 +403,12 @@ class _FilesSheetState extends State<_FilesSheet> {
                       Expanded(
                         child: Text(m.fileName ?? 'Dosya', maxLines: 1, overflow: TextOverflow.ellipsis),
                       ),
+                      if (examPdfMarkable(m))
+                        IconButton(
+                          tooltip: 'Vurgula, altını çiz',
+                          icon: const Icon(Icons.border_color_rounded, size: 20),
+                          onPressed: () => openPdfMark(context, key: m.fileKey),
+                        ),
                       IconButton(
                         tooltip: 'Aç',
                         icon: const Icon(Icons.open_in_new_rounded, size: 20),

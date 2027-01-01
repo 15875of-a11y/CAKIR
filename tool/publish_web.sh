@@ -13,6 +13,10 @@ fi
 flutter build web --release --no-web-resources-cdn --base-href /CAKIR/cakir/ "${defines[@]}"
 rm -rf docs/cakir
 cp -r build/web docs/cakir
+# PDF işaretleme bölümü kendi adresinde durur (/CAKIR/pdf/): ayrı uygulama olarak da kurulabilsin diye
+# ÇAKIR'ın klasörünün dışında. ÇAKIR onu ../pdf/ adresinden açar.
+rm -rf docs/pdf
+mv docs/cakir/pdf docs/pdf
 cd docs/cakir
 rm -rf canvaskit/webparagraph canvaskit/skwasm* canvaskit/wimp* flutter.js.map .last_build_id
 find . -name '*.symbols' -delete
@@ -23,4 +27,5 @@ sed -i "s#__BUILD__#$v#" index.html
 printf '%s' "$v" > ver.txt
 grep -q "main.dart.js?v=$v" flutter_bootstrap.js
 grep -q "flutter_bootstrap.js?v=$v" index.html
-echo "docs/cakir hazır (sürüm $v)"
+test -f ../pdf/index.html
+echo "docs/cakir ve docs/pdf hazır (sürüm $v)"

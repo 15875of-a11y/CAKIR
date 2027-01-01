@@ -336,6 +336,75 @@
     })();
   </script>
   <script>
+    // PDF işaretleme bölümü (../pdf/): ÇAKIR'ın içinde tam ekran açılır. Aynı adreste olduğu için temayı ve
+    // denemelerin PDF'lerini kendi okur; hazır bir PDF elden de verilebilir. Ayrı uygulama olarak da kurulabilir.
+    (function () {
+      var kutu = null, dosya = null, yut = false;
+      function ic() { try { return kutu.querySelector('iframe').contentWindow; } catch (e) { return null; } }
+      function kaldir() {
+        var k = kutu, c = ic(), bitti = Promise.resolve();
+        if (!k) return;
+        try { if (c && c.cakirPdfKapan) bitti = c.cakirPdfKapan(); } catch (e) {} // son işaretler kaydedilsin
+        kutu = dosya = null;
+        k.style.opacity = '0';
+        k.style.pointerEvents = 'none';
+        var git = function () { k.remove(); };
+        setTimeout(function () { Promise.race([bitti, new Promise(function (r) { setTimeout(r, 1500); })]).then(git, git); }, 230);
+        window.focus();
+      }
+      // Geri tuşu önce bu bölümü kapatır. Flutter bu adımı kendi sayfası sanmasın diye olay burada biter.
+      window.addEventListener('popstate', function (e) {
+        if (yut) { yut = false; e.stopImmediatePropagation(); return; }
+        if (!kutu) return;
+        e.stopImmediatePropagation();
+        var kal = false, c = ic();
+        try { kal = !!(c && c.cakirPdfGeri && c.cakirPdfGeri()); } catch (x) {}
+        if (kal) history.pushState({ cakirPdf: 1 }, ''); else kaldir();
+      });
+      window.cakirPdf = {
+        // bytes + name: hazır PDF · key: cakirFiles'taki dosya · hiçbiri: bölümün ana sayfası
+        open: function (bytes, name, key) {
+          if (kutu) return true;
+          dosya = bytes ? { blob: new Blob([bytes], { type: 'application/pdf' }), name: name || 'belge.pdf' } : key ? { key: key } : null;
+          kutu = document.createElement('div');
+          kutu.id = 'cakir-pdf';
+          kutu.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:' + (getComputedStyle(document.body).backgroundColor || '#060A16') + ';opacity:0;transition:opacity .2s ease';
+          var f = document.createElement('iframe');
+          f.title = 'ÇAKIR PDF';
+          f.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent';
+          f.onload = function () {
+            var c = ic(), hazir = false;
+            try { hazir = typeof c.cakirPdfGeri === 'function'; } catch (e) {}
+            if (hazir) { c.focus(); return; }
+            if (!kutu) return;
+            f.remove();
+            var d = document.createElement('div');
+            d.style.cssText = 'position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:16px;padding:24px;text-align:center;color:#F1F4FC;background:#060A16;font:600 16px/1.5 JakartaX,-apple-system,"Segoe UI",sans-serif';
+            d.innerHTML = '<div>PDF bölümü açılamadı.<br>İnternetini kontrol edip yeniden dene.</div><button style="font:inherit;color:#050B1C;background:#5B8CFF;border:0;border-radius:14px;padding:12px 26px;cursor:pointer">Kapat</button>';
+            d.querySelector('button').onclick = window.cakirPdf.close;
+            kutu.appendChild(d);
+          };
+          f.src = new URL('../pdf/', document.baseURI).href;
+          kutu.appendChild(f);
+          document.documentElement.appendChild(kutu);
+          void kutu.offsetWidth;
+          kutu.style.opacity = '1';
+          history.pushState({ cakirPdf: 1 }, '');
+          return true;
+        },
+        // Bölüm açılırken verilen dosyayı bir kez alır.
+        al: function () { var d = dosya; dosya = null; return d; },
+        close: function () {
+          if (!kutu) return;
+          kaldir();
+          yut = true;
+          setTimeout(function () { yut = false; }, 1200);
+          history.back();
+        }
+      };
+    })();
+  </script>
+  <script>
     // Ekran saati: ekran kararmasın (Wake Lock), tam ekran.
     (function () {
       var lock = null, want = false;

@@ -17,6 +17,7 @@ import 'goal_screen.dart' show GoalCard;
 import 'fresh_start.dart' show confirmResetBacklog;
 import 'sheet_screen.dart' show SheetTodayCard;
 import 'outlook.dart' show StarBadge;
+import 'pdf_mark.dart' show openPdfMark;
 import '../widgets/refresh_button.dart';
 
 /// Alt menü / yan menü sekmeleri.
@@ -244,7 +245,9 @@ class _TabletShellState extends State<TabletShell> {
     final w = mq.size.width;
     // Bölünmüş ekranda pencere dikey görünür; uyarıyı yalnız tam ekran dikeyde göster.
     final portrait = mq.size.height > w && w >= 740;
-    final wideLeft = w >= 1150; // sol menü yazılı + sol alt motivasyon
+    final wideLeft = w >= 1150; // sol menü yazılı
+    final h = mq.size.height - mq.padding.vertical;
+    final motivLeft = wideLeft && h >= 900; // motivasyon sol altta; kısa ekranda (dizüstü) oraya sığmaz, ortaya geçer
     final showRight = w >= 920; // sağ panel
     final content = IndexedStack(
       index: widget.index,
@@ -267,6 +270,8 @@ class _TabletShellState extends State<TabletShell> {
             widget.onSelect(i);
           },
           extended: wideLeft,
+          height: h,
+          motivation: motivLeft,
         ),
         VerticalDivider(width: 1, color: p.border),
         Expanded(
@@ -274,8 +279,8 @@ class _TabletShellState extends State<TabletShell> {
             children: [
               if (portrait) const _RotateHint(),
               Expanded(child: content),
-              // Tek motivasyon kartı: sol menü genişse onun altında, değilse burada (sol alt).
-              if (!wideLeft)
+              // Tek motivasyon kartı: sol menüde yer varsa onun altında, yoksa burada (sol alt).
+              if (!motivLeft)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
                   child: MotivationCard(compact: true, period: const Duration(seconds: 45)),
@@ -343,14 +348,59 @@ class _RotateHint extends StatelessWidget {
 }
 
 class _SideNav extends StatelessWidget {
-  const _SideNav({required this.index, required this.onSelect, required this.extended});
+  const _SideNav({required this.index, required this.onSelect, required this.extended, required this.height, required this.motivation});
   final int index;
   final ValueChanged<int> onSelect;
-  final bool extended;
+  final bool extended, motivation;
+
+  /// Ekran yüksekliği: kısa ekranda (dizüstü) satırlar sıkışır, yine sığmazsa menü kayar.
+  final double height;
 
   @override
   Widget build(BuildContext context) {
     final p = Palette.of(context);
+    final pad = height >= 760 ? 13.0 : height >= 640 ? 8.0 : 6.0;
+    Widget item(IconData icon, String label, bool on, VoidCallback tap) => Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+          child: Material(
+            color: on ? p.accent.withValues(alpha: 0.14) : Colors.transparent,
+            borderRadius: BorderRadius.circular(14),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: () {
+                HapticFeedback.selectionClick();
+                tap();
+              },
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: extended ? 14 : 0, vertical: pad),
+                child: extended
+                    ? Row(
+                        children: [
+                          Icon(icon, color: on ? p.accent : p.muted, size: 26),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Text(label,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: on ? FontWeight.w800 : FontWeight.w600,
+                                  color: on ? p.text : p.muted,
+                                )),
+                          ),
+                        ],
+                      )
+                    : Column(
+                        children: [
+                          Icon(icon, color: on ? p.accent : p.muted, size: 26),
+                          const SizedBox(height: 3),
+                          Text(label, style: TextStyle(fontSize: 11, color: on ? p.text : p.muted)),
+                        ],
+                      ),
+              ),
+            ),
+          ),
+        );
     return SizedBox(
       width: extended ? 250 : 88,
       child: Column(
@@ -365,52 +415,22 @@ class _SideNav extends StatelessWidget {
             ),
           ),
           StopwatchNav(extended: extended),
-          for (var i = 0; i < shellTabs.length; i++)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-              child: Material(
-                color: i == index ? p.accent.withValues(alpha: 0.14) : Colors.transparent,
-                borderRadius: BorderRadius.circular(14),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(14),
-                  onTap: () {
-                    HapticFeedback.selectionClick();
-                    onSelect(i);
-                  },
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: extended ? 14 : 0, vertical: 13),
-                    child: extended
-                        ? Row(
-                            children: [
-                              Icon(i == index ? shellTabs[i].selectedIcon : shellTabs[i].icon,
-                                  color: i == index ? p.accent : p.muted, size: 26),
-                              const SizedBox(width: 14),
-                              Text(shellTabs[i].label,
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: i == index ? FontWeight.w800 : FontWeight.w600,
-                                    color: i == index ? p.text : p.muted,
-                                  )),
-                            ],
-                          )
-                        : Column(
-                            children: [
-                              Icon(i == index ? shellTabs[i].selectedIcon : shellTabs[i].icon,
-                                  color: i == index ? p.accent : p.muted, size: 26),
-                              const SizedBox(height: 3),
-                              Text(shellTabs[i].label,
-                                  style: TextStyle(fontSize: 11, color: i == index ? p.text : p.muted)),
-                            ],
-                          ),
-                  ),
-                ),
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < shellTabs.length; i++)
+                    item(i == index ? shellTabs[i].selectedIcon : shellTabs[i].icon, shellTabs[i].label, i == index, () => onSelect(i)),
+                  item(Icons.border_color_outlined, extended ? 'PDF işaretle' : 'PDF', false, () => openPdfMark(context)),
+                ],
               ),
             ),
-          const Spacer(),
-          if (extended)
-            const Padding(
-              padding: EdgeInsets.fromLTRB(12, 0, 12, 14),
-              child: MotivationCard(period: Duration(seconds: 50)),
+          ),
+          if (motivation)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 14),
+              child: MotivationCard(compact: height < 1000, period: const Duration(seconds: 50)),
             ),
         ],
       ),

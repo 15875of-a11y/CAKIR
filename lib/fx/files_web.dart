@@ -14,7 +14,23 @@ extension type _Files(JSObject _) implements JSObject {
   external JSBoolean touch();
 }
 
+@JS('cakirPdf')
+external _Pdf? get _pdf;
+
+extension type _Pdf(JSObject _) implements JSObject {
+  external JSBoolean open(JSUint8Array? bytes, JSString? name, JSString? key);
+}
+
 bool filesSupported() => _files != null;
+
+/// PDF işaretleme bölümünü (web/pdf) tam ekran açar.
+bool pdfMark({Uint8List? bytes, String? name, String? key}) {
+  try {
+    return _pdf!.open(bytes?.toJS, name?.toJS, key?.toJS).toDart;
+  } catch (_) {
+    return false;
+  }
+}
 
 String _typeOf(String name) {
   final n = name.toLowerCase();

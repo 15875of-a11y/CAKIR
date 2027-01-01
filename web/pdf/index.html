@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="ÇAKIR PDF — metni seç, sağ tıkla, vurgula ya da altını çiz">
+  <meta name="theme-color" content="#060A16">
+  <meta name="google" content="notranslate">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ÇAKIR PDF">
+  <title>ÇAKIR PDF</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icons/favicon.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <script src="js/theme.js"></script>
+  <link rel="stylesheet" href="vendor/pdfjs-6.5.438/pdf_viewer.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body class="ev">
+  <div id="splash" aria-hidden="true">
+    <svg viewBox="0 0 120 120" width="92" height="92">
+      <defs>
+        <linearGradient id="tb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#172650"/><stop offset="1" stop-color="#0A1022"/></linearGradient>
+        <linearGradient id="ey" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8FB3FF"/><stop offset="1" stop-color="#5EEAD4"/></linearGradient>
+        <radialGradient id="ir"><stop offset="0" stop-color="#67E8F9"/><stop offset="1" stop-color="#3B6BFF"/></radialGradient>
+      </defs>
+      <rect x="4" y="4" width="112" height="112" rx="32" fill="url(#tb)" stroke="#30447A" stroke-width="1.5"/>
+      <path class="boya" d="M18 92 Q60 86 102 90" fill="none" stroke="#FFEB3B" stroke-width="13" stroke-linecap="round"/>
+      <path class="goz" d="M20 56 Q60 18 100 56 Q60 94 20 56 Z" fill="none" stroke="url(#ey)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <g class="iris"><circle cx="60" cy="56" r="17" fill="url(#ir)"/><circle cx="60" cy="56" r="7" fill="#050A16"/><circle cx="65" cy="50" r="3" fill="#fff" fill-opacity=".95"/></g>
+    </svg>
+    <div class="soz">ÇAKIR <b>PDF</b></div>
+  </div>
+
+  <header id="ust"></header>
+  <main id="ana">
+    <aside id="sol" class="panel" aria-label="Sayfalar"></aside>
+    <section id="sahne">
+      <div id="kap"><div id="viewer" class="pdfViewer"></div></div>
+      <div id="sayfa" class="hap" role="group" aria-label="Sayfa ve yakınlık"></div>
+      <div id="arac" role="toolbar" aria-label="İşaretleme araçları"></div>
+      <div id="bant"></div>
+    </section>
+    <aside id="sag" class="panel" aria-label="İşaretlerim"></aside>
+  </main>
+  <div id="evim"></div>
+  <div id="birak"><div><span></span><b>PDF'i buraya bırak</b></div></div>
+  <div id="katman"></div>
+  <div id="tost" role="status" aria-live="polite"></div>
+  <input id="sec" type="file" accept="application/pdf,.pdf" hidden>
+  <noscript>Bu sayfa için JavaScript açık olmalı.</noscript>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -88,6 +88,7 @@ Bulut kurulmadan Ayarlar → **Admin paneli (önizleme)** ile örnek verilerle g
 ## Koç ve konu rehberleri
 
 - **Koç sekmesi:** durum raporu ("böyle gidersek konular ne zaman biter?"), okulda bu hafta işlenen konular, editörün önerileri (geciken tekrarlar, zayıf ve yarım kalan konular, sıradaki konu, deneme analizi) ve kaynak yol haritası.
+- **PDF işaretle:** Analiz PDF'lerini ve kitapçıkları fosforlu kalemle çalışma bölümü (`web/pdf`). Yazıyı seç, sağ tıkla, Vurgula ya da Altını çiz de; not ekle, işaretli hâlini PDF olarak kaydet. Kendi adresinde de açılır ve bilgisayara ayrı uygulama olarak kurulur: `/CAKIR/pdf/`.
 - **Konu rehberi:** her konu için ders öncesi bilmen gerekenler, hoca anlatırken dikkat edeceklerin, hocaya sorabileceğin sorular, sık hatalar ve işaretlenebilir kontrol listesi. Şu an 11. sınıfın 82 konusu yazılı; diğer konularda genel çalışma adımları çıkar.
 - Rehberler `data/guides/*.txt` dosyalarında düz metin olarak durur. Düzenledikten sonra `python3 tool/build_guides.py` çalıştır.
 

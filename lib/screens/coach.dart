@@ -20,6 +20,7 @@ import 'today.dart' show ExamMasteryCard;
 import 'goal_screen.dart' show GoalCard;
 import 'insights.dart';
 import 'lifetime_screen.dart' show LifetimeCard;
+import 'pdf_mark.dart' show PdfMarkCard;
 import 'mistakes_screen.dart' show MistakesCard;
 import 'growth_screen.dart' show GrowthCard;
 
@@ -56,6 +57,8 @@ class CoachScreen extends StatelessWidget {
               const GrowthCard(),
               const SizedBox(height: 12),
               const LifetimeCard(),
+              const SizedBox(height: 12),
+              const PdfMarkCard(),
               const SizedBox(height: 12),
               const MistakesCard(),
               const SectionTitle('Konu hakimiyetin'),

@@ -6,6 +6,7 @@ import '../models.dart';
 import '../report_pdf.dart';
 import '../widgets/common.dart';
 import 'lifetime_pdf_dialog.dart';
+import 'pdf_mark.dart' show openPdfMark;
 
 ReportFonts? _fonts;
 
@@ -28,8 +29,15 @@ Future<void> shareExamReport(BuildContext context, {MockExam? exam}) async {
   try {
     final f = await _loadFonts();
     final bytes = exam == null ? await allExamsReportPdf(s, f) : await examReportPdf(s, exam, f);
-    final ok = await fileDownload(bytes, reportFileName(exam));
-    if (context.mounted && !ok) toast(context, 'PDF kaydedilemedi. Tarayıcıda indirmeye izin ver ve tekrar dene.');
+    final name = reportFileName(exam);
+    final ok = await fileDownload(bytes, name);
+    if (!context.mounted) return;
+    toast(
+      context,
+      ok ? 'Analiz kâğıdı hazır.' : 'PDF kaydedilemedi. Tarayıcıda indirmeye izin ver ve tekrar dene.',
+      action: ok ? 'Vurgula, altını çiz' : null,
+      onAction: () => openPdfMark(context, bytes: bytes, name: name),
+    );
   } catch (e) {
     if (context.mounted) toast(context, 'PDF hazırlanamadı: $e');
   }

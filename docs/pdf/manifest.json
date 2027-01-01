@@ -1,0 +1,25 @@
+{
+  "id": "./",
+  "name": "ÇAKIR PDF",
+  "short_name": "ÇAKIR PDF",
+  "description": "PDF'te yazıyı seç, sağ tıkla, vurgula ya da altını çiz.",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#060A16",
+  "theme_color": "#060A16",
+  "categories": ["education", "productivity"],
+  "prefer_related_applications": false,
+  "icons": [
+    { "src": "icons/Icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/Icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/Icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/Icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "file_handlers": [
+    { "action": "./", "accept": { "application/pdf": [".pdf"] }, "launch_type": "single-client" }
+  ],
+  "launch_handler": { "client_mode": "focus-existing" }
+}

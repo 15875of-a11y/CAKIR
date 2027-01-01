@@ -6,6 +6,7 @@ import '../fx/files.dart';
 import '../theme.dart';
 import '../widgets/common.dart' show toast;
 import '../widgets/intro.dart' show CakirLogo;
+import 'pdf_mark.dart' show openPdfMark;
 
 /// PDF'i üreten iş: ilerlemeyi (0–1) ve sayfa sayısını bildirir.
 typedef PdfMaker = Future<Uint8List> Function(void Function(double done) onStep, void Function(int pages) onPages);
@@ -64,14 +65,22 @@ class _LifetimePdfDialogState extends State<LifetimePdfDialog> {
     final r = await (widget.give ?? fileGive)(bytes!, widget.name);
     if (!mounted) return;
     if (r == 'ok' && touch) {
+      // Düğmeye bu pencere kapandıktan sonra basılır: onun yerine uygulamanın kendi bağlamı kullanılır.
+      final app = ScaffoldMessenger.of(context), b = bytes!, name = widget.name;
+      toast(context, 'Analiz defterin hazır.', action: 'İşaretle', onAction: () => openPdfMark(app.context, bytes: b, name: name));
       Navigator.pop(context);
-      toast(context, 'Analiz defterin hazır.');
       return;
     }
     setState(() {
       saved = saved || r == 'ok';
       blocked = r == 'no';
     });
+  }
+
+  /// Defteri işaretleme bölümünde açar; bu pencere kapanır.
+  void _mark() {
+    openPdfMark(context, bytes: bytes, name: widget.name);
+    Navigator.pop(context);
   }
 
   String get _phase => switch (done) {
@@ -150,6 +159,15 @@ class _LifetimePdfDialogState extends State<LifetimePdfDialog> {
                       ),
                     ),
                   const SizedBox(height: 14),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.tonalIcon(
+                      onPressed: _mark,
+                      icon: const Icon(Icons.border_color_rounded, size: 18),
+                      label: const Text('Vurgula, altını çiz'),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
                   Row(
                     children: [
                       Expanded(

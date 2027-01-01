@@ -302,6 +302,7 @@ ThemeData _buildTheme(Brightness b, int colors) {
       behavior: SnackBarBehavior.floating,
       backgroundColor: p.cardHi,
       contentTextStyle: TextStyle(fontFamily: _font, color: p.text, fontWeight: FontWeight.w600),
+      actionTextColor: p.accent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
     ),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
