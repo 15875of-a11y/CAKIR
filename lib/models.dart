@@ -1053,7 +1053,7 @@ class Settings {
         dailyMin: DailyMinCfg.fromJson(j['dmn'] as Map<String, dynamic>?),
         dailyMinShown: _date(j['dms']),
         lessonMin: (j['lm'] ?? 40) as int,
-        clockStyle: (j['cs'] ?? 0) as int,
+        clockStyle: (j['clk'] ?? 0) as int,
         targetNets: {
           for (final e in ((j['tn'] ?? <String, dynamic>{}) as Map<String, dynamic>).entries) e.key: (e.value as num).toDouble(),
         },
@@ -1093,7 +1093,7 @@ class Settings {
         'dmn': dailyMin.toJson(),
         if (dailyMinShown != null) 'dms': dailyMinShown!.toIso8601String(),
         if (lessonMin != 40) 'lm': lessonMin,
-        if (clockStyle != 0) 'cs': clockStyle,
+        if (clockStyle != 0) 'clk': clockStyle,
         if (targetNets.isNotEmpty) 'tn': targetNets,
       };
 }

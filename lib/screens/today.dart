@@ -19,6 +19,7 @@ import '../widgets/common.dart';
 import '../widgets/task_tile.dart';
 import 'day_flow.dart';
 import 'mistakes_screen.dart' show MistakesPreview;
+import 'growth_screen.dart' show LevelStrip;
 import '../routine.dart';
 import 'settings.dart';
 import 'tablet_shell.dart';
@@ -193,7 +194,7 @@ class TodayScreen extends StatelessWidget {
                       return x.minutes == 0 ? null : '${fmtMinutes(x.minutes)} • ${x.questions} soru';
                     }(),
                   ),
-                  if (mistakesLeft > 0) fold('Yanlışların', 'today-mistakes', const MistakesPreview(), summary: '$mistakesLeft bekliyor'),
+                  if (mistakesLeft > 0) fold('Yanlışların', 'today-mistakes', const MistakesPreview(), summary: '${fmtInt(mistakesLeft)} bekliyor'),
                   fold('Günün akışı', 'today-flow', DayFlowCard(day: t0)),
                   if (phone) pad(top: 16, const MotivationCard(compact: true)),
                   const SliverToBoxAdapter(child: SizedBox(height: 90)),
@@ -325,6 +326,8 @@ class TodayHero extends StatelessWidget {
               stat('${fmtInt(wq.total)}/${fmtInt(wq.target)}', 'hafta soru', p.text),
             ],
           ),
+          const SizedBox(height: 12),
+          const LevelStrip(),
         ],
       ),
     );

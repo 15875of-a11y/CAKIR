@@ -18,6 +18,8 @@ String _typeOf(String name) {
   if (n.endsWith('.png')) return 'image/png';
   if (n.endsWith('.jpg') || n.endsWith('.jpeg')) return 'image/jpeg';
   if (n.endsWith('.heic')) return 'image/heic';
+  if (n.endsWith('.json')) return 'application/json';
+  if (n.endsWith('.csv')) return 'text/csv';
   return 'application/pdf';
 }
 

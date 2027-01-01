@@ -231,13 +231,17 @@ class Tag extends StatelessWidget {
             Icon(icon, size: 12.5, color: filled ? p.accentInk : c),
             const SizedBox(width: 4),
           ],
-          Text(
-            text,
-            style: TextStyle(
-              fontSize: 11.5,
-              fontWeight: FontWeight.w700,
-              color: filled ? p.accentInk : c,
-              letterSpacing: 0.1,
+          Flexible(
+            child: Text(
+              text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+                color: filled ? p.accentInk : c,
+                letterSpacing: 0.1,
+              ),
             ),
           ),
         ],

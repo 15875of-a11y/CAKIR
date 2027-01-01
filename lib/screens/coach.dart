@@ -21,6 +21,7 @@ import 'goal_screen.dart' show GoalCard;
 import 'insights.dart';
 import 'lifetime_screen.dart' show LifetimeCard;
 import 'mistakes_screen.dart' show MistakesCard;
+import 'growth_screen.dart' show GrowthCard;
 
 /// Koç sekmesi: durum raporu, okulda bu hafta, editörün önerileri, kaynak yol haritası.
 class CoachScreen extends StatelessWidget {
@@ -51,6 +52,8 @@ class CoachScreen extends StatelessWidget {
               ReportCard(report: report),
               const SizedBox(height: 12),
               const GoalCard(),
+              const SizedBox(height: 12),
+              const GrowthCard(),
               const SizedBox(height: 12),
               const LifetimeCard(),
               const SizedBox(height: 12),

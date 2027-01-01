@@ -13,11 +13,13 @@ import 'screens/onboarding.dart';
 import 'screens/plan.dart';
 import 'screens/tablet_shell.dart';
 import 'screens/lock_screen.dart' show AlarmWatcher;
+import 'screens/game_watcher.dart';
 import 'screens/today.dart';
 import 'screens/topics.dart';
 import 'state.dart';
 import 'theme.dart';
 import 'widgets/common.dart';
+import 'widgets/intro.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -51,6 +53,7 @@ class CakirApp extends StatelessWidget {
             theme: buildTheme(Brightness.light, s.settings.colorScheme),
             darkTheme: buildTheme(Brightness.dark, s.settings.colorScheme),
             themeMode: mode,
+            builder: (context, child) => IntroGate(child: child ?? const SizedBox.shrink()),
             locale: const Locale('tr', 'TR'),
             supportedLocales: const [Locale('tr', 'TR')],
             localizationsDelegates: const [
@@ -83,15 +86,7 @@ class _Splash extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = Palette.of(context);
-    return Scaffold(
-      body: Center(
-        child: Text(
-          'ÇAKIR',
-          style: TextStyle(fontSize: 34, fontWeight: FontWeight.w800, letterSpacing: 6, color: p.accent),
-        ),
-      ),
-    );
+    return const Scaffold(body: Center(child: CakirLogo(size: 96)));
   }
 }
 
@@ -130,12 +125,12 @@ class _HomeShellState extends State<HomeShell> {
     if (s.deviceMode == 'tablet') {
       return AnnotatedRegion<SystemUiOverlayStyle>(
         value: dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
-        child: AlarmWatcher(
+        child: GameWatcher(child: AlarmWatcher(
           child: TabletShell(index: index, onSelect: go, children: _tabs),
-        ),
+        ),)
       );
     }
-    final tabs = IndexedStack(key: _tabsKey, index: index, children: _tabs);
+    final tabs = TabFade(index: index, child: IndexedStack(key: _tabsKey, index: index, children: _tabs));
     void select(int i) {
       HapticFeedback.selectionClick();
       go(i);
@@ -145,7 +140,7 @@ class _HomeShellState extends State<HomeShell> {
     if (phoneLandscape(context, s)) {
       return AnnotatedRegion<SystemUiOverlayStyle>(
         value: dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
-        child: AlarmWatcher(
+        child: GameWatcher(child: AlarmWatcher(
           child: Scaffold(
             body: SafeArea(
               child: Row(
@@ -157,12 +152,12 @@ class _HomeShellState extends State<HomeShell> {
               ),
             ),
           ),
-        ),
+        ),)
       );
     }
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
-      child: AlarmWatcher(
+      child: GameWatcher(child: AlarmWatcher(
         child: Scaffold(
           body: tabs,
           bottomNavigationBar: DecoratedBox(
@@ -178,7 +173,7 @@ class _HomeShellState extends State<HomeShell> {
             ),
           ),
         ),
-      ),
+      ),)
     );
   }
 }

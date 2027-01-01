@@ -1,3 +1,4 @@
+import '../widgets/session_xp.dart';
 import 'dart:async';
 
 import 'package:flutter/services.dart';
@@ -161,6 +162,7 @@ class _SideStopwatch extends StatelessWidget {
                 : Text('Çalışmaya başlarken bas', style: TextStyle(color: p.muted, fontSize: 11.5)),
           ),
           if (active) const SwSinceLine(),
+          if (active) const Padding(padding: EdgeInsets.only(top: 8), child: SessionXp(compact: true)),
           const SizedBox(height: 10),
           // Günlük hedef
           ClipRRect(
@@ -393,6 +395,7 @@ Future<void> showStopwatchSheet(BuildContext context) => showModalBottomSheet(
                       const SizedBox(height: 4),
                       clock,
                       if (s.swActive) since,
+                      if (s.swActive) const Padding(padding: EdgeInsets.only(bottom: 8), child: SessionXp()),
                       adjust,
                     ]),
                   ),
@@ -417,6 +420,7 @@ Future<void> showStopwatchSheet(BuildContext context) => showModalBottomSheet(
                 const SizedBox(height: 8),
                 clock,
                 if (s.swActive) since,
+                if (s.swActive) const Padding(padding: EdgeInsets.only(bottom: 10), child: SessionXp()),
                 if (s.swActive) laps,
                 adjust,
                 const _Controls(),

@@ -1,3 +1,4 @@
+import '../widgets/session_xp.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -535,6 +536,7 @@ class _ClockFace extends StatelessWidget {
     final began = s.swBegan;
     return Column(mainAxisAlignment: MainAxisAlignment.center, children: [
       status,
+      if (s.swActive) Padding(padding: EdgeInsets.only(top: short ? 4 : 10), child: const SessionXp(dark: true, compact: true)),
       if (began != null && dayOf(began).isBefore(today()))
         Padding(
           padding: const EdgeInsets.only(top: 4),

@@ -114,3 +114,42 @@ class Reveal extends StatelessWidget {
     );
   }
 }
+
+/// Sekme değişince yeni sekme hafifçe aşağıdan belirir.
+class TabFade extends StatefulWidget {
+  const TabFade({super.key, required this.index, required this.child});
+  final int index;
+  final Widget child;
+
+  @override
+  State<TabFade> createState() => _TabFadeState();
+}
+
+class _TabFadeState extends State<TabFade> with SingleTickerProviderStateMixin {
+  late final AnimationController c = AnimationController(vsync: this, duration: const Duration(milliseconds: 260), value: 1);
+
+  @override
+  void didUpdateWidget(TabFade old) {
+    super.didUpdateWidget(old);
+    if (old.index != widget.index && !calmMotion(context)) c.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: c,
+        child: widget.child,
+        builder: (_, ch) {
+          final k = Motion.curve.transform(c.value);
+          return Opacity(
+            opacity: 0.25 + 0.75 * k,
+            child: Transform.translate(offset: Offset(0, (1 - k) * 12), child: ch),
+          );
+        },
+      );
+}

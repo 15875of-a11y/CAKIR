@@ -89,7 +89,7 @@ class _CelebrationLayer extends StatefulWidget {
 class _CelebrationLayerState extends State<_CelebrationLayer> with SingleTickerProviderStateMixin {
   late final AnimationController c = AnimationController(
     vsync: this,
-    duration: Duration(milliseconds: widget.big ? 3200 : 2000),
+    duration: Duration(milliseconds: widget.big ? (widget.hero != null ? 4400 : 3200) : 2000),
   )
     ..addStatusListener((s) {
       if (s == AnimationStatus.completed) widget.onDone();

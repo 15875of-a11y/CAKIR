@@ -1,6 +1,11 @@
+import 'dart:convert';
+
 import 'package:flutter/services.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../export_csv.dart';
+import '../fx/files.dart' show fileDownload;
 import '../theme.dart';
 import 'account_panel.dart';
 import '../util.dart';
@@ -293,6 +298,18 @@ class SettingsScreen extends StatelessWidget {
                   ),
                 ),
               ],
+              const SizedBox(height: 10),
+              Panel(
+                padding: const EdgeInsets.fromLTRB(16, 6, 8, 6),
+                child: SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  secondary: Icon(Icons.motion_photos_off_rounded, color: p.accent),
+                  title: const Text('Animasyonları azalt', style: TextStyle(fontWeight: FontWeight.w700)),
+                  subtitle: Text('Konfeti, sayaç akışı ve sayfa geçişleri kapanır; kutlama kartı yalnız görünür. Pil tasarrufu.', style: TextStyle(color: p.muted, fontSize: 12.5)),
+                  value: s.calmMotion,
+                  onChanged: s.setCalmMotion,
+                ),
+              ),
               const SectionTitle('Konu listesi'),
               Panel(
                 padding: const EdgeInsets.symmetric(vertical: 4),
@@ -334,9 +351,29 @@ class SettingsScreen extends StatelessWidget {
                       },
                     ),
                     _Item(
+                      icon: Icons.download_rounded,
+                      title: 'Yedeği dosya olarak indir',
+                      value: 'JSON dosyası: Dosyalar\'a kaydet ya da Drive\'a at',
+                      onTap: () async {
+                        final text = s.exportBackup();
+                        final ok = await fileDownload(Uint8List.fromList(utf8.encode(text)), 'cakir-yedek-${fileStamp()}.json');
+                        if (!ok) await Clipboard.setData(ClipboardData(text: text));
+                        if (context.mounted) toast(context, ok ? 'Yedek dosyası hazır' : 'Dosya açılamadı; yedek panoya kopyalandı');
+                      },
+                    ),
+                    _Item(
+                      icon: Icons.table_view_rounded,
+                      title: 'Kayıtları Excel\'e aktar (CSV)',
+                      value: 'Tarih, süre, ders, konu, soru, doğru, yanlış',
+                      onTap: () async {
+                        final ok = await fileDownload(Uint8List.fromList(utf8.encode(logsCsv(s))), 'cakir-kayitlar-${fileStamp()}.csv');
+                        if (context.mounted) toast(context, ok ? '${s.logs.length} kayıt CSV olarak hazır' : 'Dosya açılamadı');
+                      },
+                    ),
+                    _Item(
                       icon: Icons.settings_backup_restore_rounded,
                       title: 'Yedekten geri yükle',
-                      value: 'Kopyaladığın yedeği yapıştır',
+                      value: 'Yedek metnini yapıştır ya da dosyasını seç',
                       onTap: () => _restore(context),
                     ),
                     _Item(
@@ -464,28 +501,56 @@ class SettingsScreen extends StatelessWidget {
     final ctrl = TextEditingController();
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        scrollable: true,
-        title: const Text('Yedekten geri yükle'),
-        content: SizedBox(
-          width: 520,
-          child: TextField(
-            controller: ctrl,
-            minLines: 6,
-            maxLines: 12,
-            decoration: const InputDecoration(hintText: 'Yedek metnini yapıştır…'),
-          ),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Vazgeç')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Geri yükle')),
-        ],
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setD) {
+          final info = backupSummary(ctrl.text);
+          return AlertDialog(
+            scrollable: true,
+            title: const Text('Yedekten geri yükle'),
+            content: SizedBox(
+              width: 520,
+              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                TextField(
+                  controller: ctrl,
+                  minLines: 6,
+                  maxLines: 12,
+                  onChanged: (_) => setD(() {}),
+                  decoration: const InputDecoration(hintText: 'Yedek metnini yapıştır…'),
+                ),
+                const SizedBox(height: 8),
+                TextButton.icon(
+                  onPressed: () async {
+                    try {
+                      final files = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: ['json', 'txt']);
+                      if (files.isEmpty) return;
+                      ctrl.text = utf8.decode(await files.first.readAsBytes(), allowMalformed: true);
+                      setD(() {});
+                    } catch (_) {}
+                  },
+                  icon: const Icon(Icons.file_open_rounded),
+                  label: const Text('Yedek dosyası seç'),
+                ),
+                if (ctrl.text.trim().isNotEmpty)
+                  Text(info ?? 'Bu metin bir ÇAKIR yedeği gibi görünmüyor.',
+                      style: TextStyle(color: info == null ? Palette.of(ctx).danger : Palette.of(ctx).success, fontWeight: FontWeight.w700, fontSize: 13)),
+                const SizedBox(height: 6),
+                Text('Geri yüklemeden önce şu anki verin saklanır; beğenmezsen "Geri al" ile dönersin.',
+                    style: TextStyle(color: Palette.of(ctx).muted, fontSize: 12.5)),
+              ]),
+            ),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Vazgeç')),
+              FilledButton(onPressed: info == null ? null : () => Navigator.pop(ctx, true), child: const Text('Geri yükle')),
+            ],
+          );
+        },
       ),
     );
     if (ok == true && context.mounted) {
+      final before = s.exportBackup();
       try {
         s.importBackup(ctrl.text);
-        toast(context, 'Yedek geri yüklendi');
+        toast(context, 'Yedek geri yüklendi', action: 'Geri al', onAction: () => s.importBackup(before));
       } catch (e) {
         toast(context, 'Yüklenemedi: ${e is FormatException ? e.message : 'geçersiz metin'}');
       }

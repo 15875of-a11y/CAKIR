@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'widgets/ambient.dart';
+import 'widgets/motion.dart' show calmMotion;
+
 const _font = 'Jakarta';
 
 /// Uygulamanın renk paleti (koyu / açık).
@@ -19,22 +22,28 @@ class Palette extends ThemeExtension<Palette> {
     required this.success,
     required this.danger,
     required this.info,
+    required this.accent2,
+    required this.warn,
   });
 
   final Color bg, surface, card, cardHi, border, text, muted, faint;
   final Color accent, accentInk, success, danger, info;
 
-  /// Renk temaları (ad, koyu vurgu, açık vurgu, koyu zemin tonu).
-  static const schemes = <(String, Color, Color, Color)>[
-    ('Gece', Color(0xFFA78BFA), Color(0xFF7C3AED), Color(0xFF0A0A14)),
-    ('Klasik', Color(0xFFFFB547), Color(0xFFF59E0B), Color(0xFF090D16)),
-    ('Okyanus', Color(0xFF2DD4BF), Color(0xFF0D9488), Color(0xFF071318)),
-    ('Orman', Color(0xFF4ADE80), Color(0xFF16A34A), Color(0xFF08110B)),
-    ('Gül', Color(0xFFF472B6), Color(0xFFDB2777), Color(0xFF140A10)),
+  /// İkincil vurgu (geçişler, ışık) ve uyarı (turuncu).
+  final Color accent2, warn;
+
+  /// Renk temaları (ad, koyu vurgu, açık vurgu, koyu zemin tonu, ikincil vurgu).
+  static const schemes = <(String, Color, Color, Color, Color)>[
+    ('Gece', Color(0xFF5B8CFF), Color(0xFF2563EB), Color(0xFF060A16), Color(0xFF2DD4BF)),
+    ('Klasik', Color(0xFFFFB547), Color(0xFFF59E0B), Color(0xFF090D16), Color(0xFFFF7A59)),
+    ('Okyanus', Color(0xFF2DD4BF), Color(0xFF0D9488), Color(0xFF071318), Color(0xFF60A5FA)),
+    ('Orman', Color(0xFF4ADE80), Color(0xFF16A34A), Color(0xFF08110B), Color(0xFFA3E635)),
+    ('Gül', Color(0xFFF472B6), Color(0xFFDB2777), Color(0xFF140A10), Color(0xFFA78BFA)),
+    ('Mor', Color(0xFFA78BFA), Color(0xFF7C3AED), Color(0xFF0A0A14), Color(0xFFF472B6)),
   ];
 
   static Palette build(Brightness b, int scheme) {
-    final (_, accD, accL, bg) = schemes[scheme.clamp(0, schemes.length - 1)];
+    final (_, accD, accL, bg, acc2) = schemes[scheme.clamp(0, schemes.length - 1)];
     if (b == Brightness.light) {
       return Palette(
         bg: Color.lerp(const Color(0xFFF4F5FA), accL, 0.03)!,
@@ -48,25 +57,29 @@ class Palette extends ThemeExtension<Palette> {
         accent: accL,
         accentInk: const Color(0xFFFFFFFF),
         success: const Color(0xFF10B981),
-        danger: const Color(0xFFEF4444),
+        danger: const Color(0xFFE5484D),
         info: const Color(0xFF3B82F6),
+        accent2: Color.lerp(acc2, const Color(0xFF000000), 0.18)!,
+        warn: const Color(0xFFEA7A12),
       );
     }
     Color tint(double t) => Color.lerp(bg, accD, t)!;
     return Palette(
       bg: bg,
-      surface: Color.lerp(tint(0.025), const Color(0xFF151824), 0.45)!,
-      card: Color.lerp(tint(0.04), const Color(0xFF181B29), 0.55)!,
-      cardHi: Color.lerp(tint(0.07), const Color(0xFF20243A), 0.55)!,
-      border: Color.lerp(tint(0.12), const Color(0xFF262B42), 0.55)!,
-      text: const Color(0xFFF1F2F8),
-      muted: const Color(0xFF9097AE),
-      faint: const Color(0xFF4F5672),
+      surface: Color.lerp(tint(0.03), const Color(0xFF111729), 0.5)!,
+      card: Color.lerp(tint(0.05), const Color(0xFF141B2E), 0.55)!,
+      cardHi: Color.lerp(tint(0.08), const Color(0xFF1B2440), 0.55)!,
+      border: Color.lerp(tint(0.13), const Color(0xFF232E4A), 0.55)!,
+      text: const Color(0xFFF1F4FC),
+      muted: const Color(0xFF93A0BD),
+      faint: const Color(0xFF4D5878),
       accent: accD,
-      accentInk: const Color(0xFF120B22),
+      accentInk: const Color(0xFF050B1C),
       success: const Color(0xFF34D399),
       danger: const Color(0xFFF87171),
       info: const Color(0xFF60A5FA),
+      accent2: acc2,
+      warn: const Color(0xFFFB923C),
     );
   }
 
@@ -96,11 +109,18 @@ class Palette extends ThemeExtension<Palette> {
       success: l(success, other.success),
       danger: l(danger, other.danger),
       info: l(info, other.info),
+      accent2: l(accent2, other.accent2),
+      warn: l(warn, other.warn),
     );
   }
 }
 
-ThemeData buildTheme(Brightness b, [int colors = 0]) {
+final _themes = <(Brightness, int), ThemeData>{};
+
+/// Tema bir kez kurulur, sonra aynısı döner: durum her değiştiğinde bütün uygulama yeniden çizilmez.
+ThemeData buildTheme(Brightness b, [int colors = 0]) => _themes[(b, colors)] ??= _buildTheme(b, colors);
+
+ThemeData _buildTheme(Brightness b, int colors) {
   final p = Palette.build(b, colors);
   final scheme = ColorScheme.fromSeed(
     seedColor: p.accent,
@@ -124,8 +144,18 @@ ThemeData buildTheme(Brightness b, [int colors = 0]) {
     brightness: b,
     colorScheme: scheme,
     fontFamily: _font,
-    scaffoldBackgroundColor: p.bg,
+    // Sayfa zemini geçiş katmanında çizilir (hafif ışıklı arka plan): iskeletler saydam.
+    scaffoldBackgroundColor: Colors.transparent,
+    canvasColor: p.bg,
     extensions: [p],
+    pageTransitionsTheme: const PageTransitionsTheme(builders: {
+      TargetPlatform.android: CakirPageTransitions(),
+      TargetPlatform.iOS: CakirPageTransitions(),
+      TargetPlatform.macOS: CakirPageTransitions(),
+      TargetPlatform.windows: CakirPageTransitions(),
+      TargetPlatform.linux: CakirPageTransitions(),
+      TargetPlatform.fuchsia: CakirPageTransitions(),
+    }),
   );
 
   final text = base.textTheme.apply(bodyColor: p.text, displayColor: p.text);
@@ -142,7 +172,7 @@ ThemeData buildTheme(Brightness b, [int colors = 0]) {
       labelLarge: text.labelLarge?.copyWith(fontWeight: FontWeight.w700),
     ),
     appBarTheme: AppBarTheme(
-      backgroundColor: p.bg,
+      backgroundColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
       foregroundColor: p.text,
       elevation: 0,
@@ -157,9 +187,10 @@ ThemeData buildTheme(Brightness b, [int colors = 0]) {
       ),
     ),
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: p.surface,
+      backgroundColor: p.surface.withValues(alpha: 0.97),
       surfaceTintColor: Colors.transparent,
-      indicatorColor: p.accent.withValues(alpha: 0.16),
+      indicatorColor: p.accent.withValues(alpha: 0.18),
+      indicatorShape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       height: 68,
       labelTextStyle: WidgetStateProperty.resolveWith(
         (s) => TextStyle(
@@ -293,4 +324,38 @@ ThemeData buildTheme(Brightness b, [int colors = 0]) {
       ),
     ),
   );
+}
+
+/// Sayfa geçişi: yeni sayfa hafifçe aşağıdan kayarak ve belirerek gelir, alttaki biraz geri çekilir.
+/// Her sayfanın zemini (ışıklı arka plan) burada çizilir.
+class CakirPageTransitions extends PageTransitionsBuilder {
+  const CakirPageTransitions();
+
+  @override
+  Duration get transitionDuration => const Duration(milliseconds: 340);
+
+  @override
+  Duration get reverseTransitionDuration => const Duration(milliseconds: 260);
+
+  @override
+  Widget buildTransitions<T>(PageRoute<T> route, BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation, Widget child) {
+    final page = AmbientBackground(child: child);
+    if (calmMotion(context)) return page;
+    final inC = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic);
+    final outC = CurvedAnimation(parent: secondaryAnimation, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic);
+    return AnimatedBuilder(
+      animation: Listenable.merge([inC, outC]),
+      child: page,
+      builder: (context, c) {
+        final a = inC.value, b = outC.value;
+        return Opacity(
+          opacity: a.clamp(0.0, 1.0),
+          child: Transform.translate(
+            offset: Offset(0, (1 - a) * 28),
+            child: Transform.scale(scale: (0.985 + 0.015 * a) * (1 - 0.02 * b), child: c),
+          ),
+        );
+      },
+    );
+  }
 }

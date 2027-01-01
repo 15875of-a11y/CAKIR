@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,6 +10,7 @@ import '../models.dart';
 import '../quiz.dart';
 import '../state.dart';
 import '../theme.dart';
+import '../widgets/celebrate.dart';
 import '../widgets/common.dart';
 import '../widgets/level.dart';
 import 'solve_screen.dart' show showGeminiKeySheet;
@@ -162,10 +164,25 @@ class _TopicQuizScreenState extends State<TopicQuizScreen> {
     before = AppScope.read(context).masteryOf(widget.topic);
   }
 
+  int streak = 0;
+
   void _answer(int? choice) {
     if (revealed) return;
-    HapticFeedback.selectionClick();
+    final ok = choice != null && choice == qs[i].answer;
     setState(() => answers[i] = choice);
+    if (ok) {
+      streak++;
+      HapticFeedback.mediumImpact();
+      celebrate(
+        context,
+        title: streak >= 3 ? '$streak doğru üst üste!' : 'Doğru!',
+        subtitle: streak >= 3 ? 'Seri devam ediyor' : null,
+        chip: '+2 XP',
+      );
+    } else {
+      streak = 0;
+      HapticFeedback.selectionClick();
+    }
   }
 
   void _next() {
@@ -184,6 +201,13 @@ class _TopicQuizScreenState extends State<TopicQuizScreen> {
     s.recordQuiz(widget.topic, result, minutes: mins);
     after = s.masteryOf(widget.topic);
     setState(() => finished = true);
+    final c = result.values.fold<int>(0, (a, r) => a + r.correct);
+    final n = result.values.fold<int>(0, (a, r) => a + r.asked);
+    if (n > 0 && c / n >= 0.8) {
+      celebrate(context, title: 'Harika test: $c/$n', subtitle: '${widget.topic.name} oturuyor.', big: true, icon: Icons.workspace_premium_rounded, chip: '+${n + c} XP');
+    } else if (n > 0 && c / n >= 0.5) {
+      celebrate(context, title: 'Test bitti: $c/$n', subtitle: 'Eksik maddeler aşağıda.', chip: '+${n + c} XP');
+    }
   }
 
   Future<bool> _confirmLeave() async {
@@ -279,23 +303,30 @@ class _TopicQuizScreenState extends State<TopicQuizScreen> {
             label: const Text('Bilmiyorum (tahmin etme)'),
           )
         else ...[
-          Container(
+          Reveal(
+            key: ValueKey('fb-$i'),
+            child: Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: (chosen == q.answer ? p.success : p.danger).withValues(alpha: 0.1),
+              color: (chosen == q.answer ? p.success : (chosen == null ? p.info : p.warn)).withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: (chosen == q.answer ? p.success : p.danger).withValues(alpha: 0.5)),
+              border: Border.all(color: (chosen == q.answer ? p.success : (chosen == null ? p.info : p.warn)).withValues(alpha: 0.5)),
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(
-                chosen == q.answer ? '✓ Doğru' : chosen == null ? 'Cevap: ${'ABCDE'[q.answer]}' : '✗ Yanlış • doğru cevap ${'ABCDE'[q.answer]}',
-                style: TextStyle(fontWeight: FontWeight.w800, color: chosen == q.answer ? p.success : p.danger),
+                chosen == q.answer
+                    ? '✓ Doğru'
+                    : chosen == null
+                        ? 'Cevap: ${'ABCDE'[q.answer]} • bilmediğini söylemen de bir bilgi'
+                        : 'Bu sefer olmadı, sorun değil • doğru cevap ${'ABCDE'[q.answer]}',
+                style: TextStyle(fontWeight: FontWeight.w800, color: chosen == q.answer ? p.success : (chosen == null ? p.info : p.warn)),
               ),
               if (q.explain.isNotEmpty) ...[
                 const SizedBox(height: 6),
                 Text(q.explain, style: const TextStyle(height: 1.4)),
               ],
             ]),
+          ),
           ),
           const SizedBox(height: 14),
           FilledButton.icon(
@@ -331,11 +362,19 @@ class _TopicQuizScreenState extends State<TopicQuizScreen> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('Ne kadar biliyorum?', style: TextStyle(color: p.muted, fontSize: 12.5, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 4),
-                Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Text('%${(before * 100).round()}', style: TextStyle(color: p.faint, fontSize: 20, fontWeight: FontWeight.w800)),
-                  Padding(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4), child: Icon(Icons.arrow_forward_rounded, size: 18, color: p.muted)),
-                  Text('%${(after * 100).round()}', style: TextStyle(color: masteryColor(after), fontSize: 34, fontWeight: FontWeight.w800, height: 1)),
-                ]),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
+                    Text('%${(before * 100).round()}', style: TextStyle(color: p.faint, fontSize: 20, fontWeight: FontWeight.w800)),
+                    Padding(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4), child: Icon(Icons.arrow_forward_rounded, size: 18, color: p.muted)),
+                    AnimatedCount(
+                      value: (after * 100).round(),
+                      format: (v) => '%$v',
+                      style: TextStyle(color: masteryColor(after), fontSize: 34, fontWeight: FontWeight.w800, height: 1),
+                    ),
+                  ]),
+                ),
               ]),
             ),
             Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
@@ -390,16 +429,52 @@ class _TopicQuizScreenState extends State<TopicQuizScreen> {
   String _short(String x) => x.length > 34 ? '${x.substring(0, 32)}…' : x;
 }
 
-class _Option extends StatelessWidget {
+class _Option extends StatefulWidget {
   const _Option({required this.letter, required this.text, required this.state, required this.onTap});
   final String letter, text;
   final int state; // 0 seçilebilir, 1 doğru, 2 senin yanlışın, 3 soluk
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
+  State<_Option> createState() => _OptionState();
+}
+
+/// Doğru şık yaylanarak büyür; yanlış seçilen şık hafifçe sallanır (ceza değil, işaret).
+class _OptionState extends State<_Option> with SingleTickerProviderStateMixin {
+  late final AnimationController c = AnimationController(vsync: this, duration: const Duration(milliseconds: 520));
+
+  @override
+  void didUpdateWidget(_Option old) {
+    super.didUpdateWidget(old);
+    if (old.state == 0 && (widget.state == 1 || widget.state == 2) && !calmMotion(context)) c.forward(from: 0);
+    if (widget.state == 0 && old.state != 0) c.value = 0;
+  }
+
+  @override
+  void dispose() {
+    c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: c,
+        builder: (_, child) {
+          final t = c.value;
+          if (t == 0 || t == 1) return child!;
+          if (widget.state == 1) {
+            final k = math.sin(t * math.pi) * (1 - t * 0.4);
+            return Transform.scale(scale: 1 + 0.045 * k, child: child);
+          }
+          return Transform.translate(offset: Offset(math.sin(t * math.pi * 5) * 7 * (1 - t), 0), child: child);
+        },
+        child: _face(context),
+      );
+
+  Widget _face(BuildContext context) {
+    final state = widget.state, letter = widget.letter, text = widget.text, onTap = widget.onTap;
     final p = Palette.of(context);
-    final col = switch (state) { 1 => p.success, 2 => p.danger, _ => p.border };
+    final col = switch (state) { 1 => p.success, 2 => p.warn, _ => p.border };
     return InkWell(
       borderRadius: BorderRadius.circular(14),
       onTap: state == 0 ? onTap : null,
@@ -424,7 +499,7 @@ class _Option extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(child: Text(text, style: const TextStyle(fontSize: 15, height: 1.35))),
             if (state == 1) Icon(Icons.check_circle_rounded, color: p.success),
-            if (state == 2) Icon(Icons.cancel_rounded, color: p.danger),
+            if (state == 2) Icon(Icons.refresh_rounded, color: p.warn),
           ]),
         ),
       ),

@@ -63,6 +63,19 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Kutlaması gösterilmiş son seviye ve rozetler (yeni olanı kutlamak için). Cihaza özeldir.
+  int? seenLevel;
+  final Set<String> seenBadges = {};
+
+  void markGameSeen(int level, Iterable<String> badges) {
+    seenLevel = level;
+    seenBadges
+      ..clear()
+      ..addAll(badges);
+    _prefs?.setInt('cakir_seen_lv', level);
+    _prefs?.setStringList('cakir_seen_bd', seenBadges.toList());
+  }
+
   /// Açılış animasyonu bir kez uzun oynar, sonra kısa.
   bool introSeen = false;
 
@@ -341,6 +354,8 @@ class AppState extends ChangeNotifier {
       landscapeLayout = _prefs!.getBool('cakir_landscape') ?? true;
       calmMotion = _prefs!.getBool('cakir_calm') ?? false;
       introSeen = _prefs!.getBool('cakir_intro') ?? false;
+      seenLevel = _prefs!.getInt('cakir_seen_lv');
+      seenBadges.addAll(_prefs!.getStringList('cakir_seen_bd') ?? const <String>[]);
       motivationSeen.addAll([for (final h in _prefs!.getStringList('cakir_motiv') ?? const <String>[]) ?int.tryParse(h)]);
       final custom = _prefs!.getString(_curKey);
       if (custom != null) {
