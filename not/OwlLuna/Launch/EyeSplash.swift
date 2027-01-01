@@ -247,6 +247,14 @@ private enum SplashPencil {
     private static let paint = [Color(hex: 0xFFD56B), Color(hex: 0xF5B83D), Color(hex: 0xD9942A)]
     private static let end: CGFloat = 236
 
+    /// One of the three sides that show of its six, the light one on top: from `top` to `foot`, its paint ending in a
+    /// scallop between `upper` and `lower`.
+    private struct Side {
+        let top, foot, upper, lower: CGFloat
+    }
+    private static let sides = [Side(top: -33, foot: -12, upper: 64, lower: 58), Side(top: -12, foot: 12, upper: 58, lower: 58),
+                                Side(top: 12, foot: 33, upper: 58, lower: 64)]
+
     static func draw(_ context: GraphicsContext) {
         context.fill(Path { path in
             path.addLines([.zero, CGPoint(x: 70, y: -33), CGPoint(x: 70, y: 33)])
@@ -257,16 +265,15 @@ private enum SplashPencil {
             path.addCurve(to: CGPoint(x: 24, y: 12.4), control1: CGPoint(x: 28, y: -6), control2: CGPoint(x: 28, y: 6))
             path.closeSubpath()
         }, with: .color(lead))
-        // Three of its six sides, the light one on top; the paint ends in a scallop on each.
-        for (index, side) in [(top: -33.0, foot: -12.0, edge: (64.0, 58.0)), (-12, 12, (58, 58)), (12, 33, (58, 64))].enumerated() {
+        for (side, paint) in zip(sides, paint) {
             context.fill(Path { path in
-                path.move(to: CGPoint(x: side.edge.0, y: side.top))
+                path.move(to: CGPoint(x: side.upper, y: side.top))
                 path.addLine(to: CGPoint(x: end, y: side.top))
                 path.addLine(to: CGPoint(x: end, y: side.foot))
-                path.addLine(to: CGPoint(x: side.edge.1, y: side.foot))
-                path.addQuadCurve(to: CGPoint(x: side.edge.0, y: side.top), control: CGPoint(x: 51, y: (side.top + side.foot) / 2))
+                path.addLine(to: CGPoint(x: side.lower, y: side.foot))
+                path.addQuadCurve(to: CGPoint(x: side.upper, y: side.top), control: CGPoint(x: 51, y: (side.top + side.foot) / 2))
                 path.closeSubpath()
-            }, with: .color(paint[index]))
+            }, with: .color(paint))
         }
         context.fill(Path(CGRect(x: end - 1, y: -33, width: 27, height: 66)), with: .color(Color(hex: 0xC7D0E4)))
         context.fill(Path(CGRect(x: end + 7, y: -33, width: 4, height: 66)), with: .color(Color(hex: 0x93A0BD)))
