@@ -419,6 +419,7 @@ html[data-tema=acik] .rozet.ayt { color: #7C3AED; }
   #birak div { padding: 40px 30px; }
 }
 @media (hover: none) {
+  .menu kbd { display: none; } /* dokunmatikte klavye kısayolu yazmasın */
   .isaret .ne .ik, .belge > .ik { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {

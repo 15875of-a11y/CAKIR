@@ -17,7 +17,8 @@ export function el(spec, props, ...kids) {
   add(n, kids);
   return n;
 }
-function add(n, kids) {
+// Koşullu çocuklar (`x && el(…)`) için: false, null ve undefined yazıya dönüşmez. Çıplak append bunları "false" diye yazar.
+export function add(n, kids) {
   for (const k of kids) {
     if (k === undefined || k === null || k === false) continue;
     if (Array.isArray(k)) add(n, k);

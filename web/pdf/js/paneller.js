@@ -6,7 +6,7 @@ import { ayar, ayarla } from "./store.js";
 import { viewer, katman, kap, git, yakin, yakinlikDegeri, isareteGit, ara, aramayiKapat, basliklar, basligaGit, kucukResim, motor } from "./gorunum.js";
 import { aracSec, renkSec, renkKumesi, etiketOf, isaretCubugu, notKarti, silSor, dene, deneBitir, deneHepsi, deneSayi } from "./araclar.js";
 import { menu, renkler, tost } from "./arayuz.js";
-import { el, tus, adi, debounce, kopyala, sakin, dokunmatik, tarif } from "./util.js";
+import { el, add, tus, adi, debounce, kopyala, sakin, dokunmatik, tarif } from "./util.js";
 import { icon } from "./icons.js";
 import { ozetMetni } from "./kaydet.js";
 import { gomulu } from "./gomulu.js";
@@ -26,14 +26,14 @@ function ustKur() {
   ust.say = el("span.say.gizli");
   ust.sag = ik("liste", "İşaretlerim", () => panel("sag"), "I");
   ust.sag.append(ust.say);
-  $("ust").append(
+  add($("ust"), [
     gomulu && ik("okgeri", "Geri", () => emit("geriDon"), ""),
     el("button.logo", { title: "Ana sayfa", "aria-label": "Ana sayfa", html: logo("u"), onclick: () => emit("eve") }),
     ust.sol, el("div.ad", {}, ust.ad, ust.alt),
     ik("ara", "Belgede ara", () => bulAc(), "Ctrl+F"), ust.sag,
     el("button.dg.ana", { title: `İşaretli PDF'i kaydet (${tus("Ctrl+S")})`, html: icon("indir", 18, 2.3), onclick: () => emit("kaydetPenceresi") }, el("span", {}, "Kaydet")),
     ik("nokta3", "Diğer", (e) => { const b = e.currentTarget.getBoundingClientRect(); dahaMenusu(b.right, b.bottom + 6); }),
-  );
+  ]);
 }
 function dahaMenusu(x, y) {
   const k = (v, ad, simge) => ({ simge, ad, sec: ayar.kagit === v, yap: () => { ayarla({ kagit: v }); document.body.dataset.kagit = v; } });

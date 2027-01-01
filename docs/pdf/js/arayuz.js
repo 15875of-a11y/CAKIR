@@ -1,5 +1,5 @@
 // Açılır menü, küçük çubuk, pencere, ileti.
-import { el, clamp } from "./util.js";
+import { el, add, clamp } from "./util.js";
 import { icon } from "./icons.js";
 
 const layer = () => document.getElementById("katman");
@@ -163,7 +163,7 @@ export function pencere({ baslik, alt, govde, dugmeler, genis, onclose }) {
   }
   box.append(el("h2", {}, baslik));
   if (alt) box.append(el("p", {}, alt));
-  if (govde) box.append(...[govde].flat());
+  add(box, [govde]);
   if (dugmeler) {
     box.append(el("div.dugmeler", {}, dugmeler.map((d) => el("button.dg" + (d.ana ? ".ana" : "") + (d.tehlike ? ".tehlike" : ""), {
       onclick: async () => { const r = d.yap ? await d.yap() : undefined; if (r !== false) bitir(r); }, html: d.simge ? icon(d.simge, 18) : undefined,
