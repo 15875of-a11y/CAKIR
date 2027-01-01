@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../mistakes.dart' show buildMistakes;
 import '../lessons.dart' show LessonState;
 import 'lessons_screen.dart' show LessonsTodayCard;
 import 'sheet_screen.dart' show SheetTodayCard;
@@ -17,6 +18,7 @@ import '../util.dart';
 import '../widgets/common.dart';
 import '../widgets/task_tile.dart';
 import 'day_flow.dart';
+import 'mistakes_screen.dart' show MistakesPreview;
 import '../routine.dart';
 import 'settings.dart';
 import 'tablet_shell.dart';
@@ -54,6 +56,7 @@ class TodayScreen extends StatelessWidget {
         ? 'İyi çalışmalar'
         : 'İyi akşamlar';
 
+    final mistakesLeft = buildMistakes(s).left;
     Widget pad(Widget w, {double top = 12}) => SliverPadding(
       padding: EdgeInsets.fromLTRB(18, top, 18, 0),
       sliver: SliverToBoxAdapter(child: w),
@@ -190,6 +193,7 @@ class TodayScreen extends StatelessWidget {
                       return x.minutes == 0 ? null : '${fmtMinutes(x.minutes)} • ${x.questions} soru';
                     }(),
                   ),
+                  if (mistakesLeft > 0) fold('Yanlışların', 'today-mistakes', const MistakesPreview(), summary: '$mistakesLeft bekliyor'),
                   fold('Günün akışı', 'today-flow', DayFlowCard(day: t0)),
                   if (phone) pad(top: 16, const MotivationCard(compact: true)),
                   const SliverToBoxAdapter(child: SizedBox(height: 90)),

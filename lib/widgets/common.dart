@@ -5,6 +5,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../state.dart';
 import '../theme.dart';
+import 'motion.dart';
+
+export 'motion.dart';
 
 /// Uygulama durumunu ağaç boyunca paylaşır.
 class AppScope extends InheritedNotifier<AppState> {
@@ -43,7 +46,7 @@ class Panel extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = Palette.of(context);
     final r = BorderRadius.circular(radius);
-    return Material(
+    final card = Material(
       color: Colors.transparent,
       child: Ink(
         decoration: BoxDecoration(
@@ -59,6 +62,7 @@ class Panel extends StatelessWidget {
         ),
       ),
     );
+    return onTap == null ? card : Pressable(child: card);
   }
 }
 
@@ -178,13 +182,21 @@ class Bar extends StatelessWidget {
             Positioned.fill(child: ColoredBox(color: p.border)),
             TweenAnimationBuilder<double>(
               tween: Tween(begin: 0, end: value.clamp(0, 1)),
-              duration: const Duration(milliseconds: 600),
+              duration: motionDuration(context, const Duration(milliseconds: 800)),
               curve: Curves.easeOutCubic,
               builder: (context, v, _) => FractionallySizedBox(
                 alignment: Alignment.centerLeft,
                 widthFactor: v,
                 heightFactor: 1,
-                child: ColoredBox(color: color ?? p.accent),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(height),
+                    gradient: LinearGradient(colors: [
+                      Color.lerp(color ?? p.accent, Colors.white, 0.18)!.withValues(alpha: 0.85),
+                      color ?? p.accent,
+                    ]),
+                  ),
+                ),
               ),
             ),
           ],

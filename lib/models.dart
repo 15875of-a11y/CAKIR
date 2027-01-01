@@ -478,6 +478,42 @@ class StudyLog {
       };
 }
 
+/// Yanlış kontrolü: bir çalışma kaydının ya da denemenin yanlış + boş sorularından kaçını kontrol
+/// ettin, neden yanlış yaptın, ne öğrendin. Kayıttan ayrı, kayıt kimliğiyle tutulur.
+class WrongReview {
+  WrongReview({this.done = 0, Map<String, int>? why, this.note = '', DateTime? at})
+      : why = why ?? {},
+        at = at ?? DateTime.now();
+
+  /// Kontrol edilen yanlış / boş soru sayısı.
+  int done;
+
+  /// Neden yanlış: 'bilgi', 'islem', 'dikkat', 'sure' → soru sayısı.
+  final Map<String, int> why;
+
+  /// Ne öğrendin (kısa not).
+  String note;
+
+  /// Son değişiklik: iki cihaz birleşirken en son değiştirilen kalır.
+  DateTime at;
+
+  int get whyTotal => why.values.fold(0, (a, b) => a + b);
+
+  factory WrongReview.fromJson(Map<String, dynamic> j) => WrongReview(
+        done: ((j['n'] ?? 0) as num).toInt(),
+        why: {for (final e in ((j['y'] ?? const <String, dynamic>{}) as Map).entries) '${e.key}': (e.value as num).toInt()},
+        note: (j['no'] ?? '') as String,
+        at: DateTime.tryParse('${j['at'] ?? ''}'),
+      );
+
+  Map<String, dynamic> toJson() => {
+        'n': done,
+        if (why.isNotEmpty) 'y': {for (final e in why.entries) if (e.value > 0) e.key: e.value},
+        if (note.isNotEmpty) 'no': note,
+        'at': at.toIso8601String(),
+      };
+}
+
 enum TaskKind { study, review, mixed, exam, custom }
 
 class PlanTask {

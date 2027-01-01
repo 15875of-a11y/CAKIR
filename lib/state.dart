@@ -54,6 +54,24 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Animasyonları azalt (kutlama parçacıkları, sayaçlar, geçişler). Cihaza özeldir.
+  bool calmMotion = false;
+
+  void setCalmMotion(bool on) {
+    calmMotion = on;
+    _prefs?.setBool('cakir_calm', on);
+    notifyListeners();
+  }
+
+  /// Açılış animasyonu bir kez uzun oynar, sonra kısa.
+  bool introSeen = false;
+
+  void markIntroSeen() {
+    if (introSeen) return;
+    introSeen = true;
+    _prefs?.setBool('cakir_intro', true);
+  }
+
   void markMotivationSeen(int hash) {
     motivationSeen.add(hash);
     if (motivationSeen.length > 20000) {
@@ -321,6 +339,8 @@ class AppState extends ChangeNotifier {
       _prefs = await SharedPreferences.getInstance();
       deviceMode = _prefs!.getString('cakir_device');
       landscapeLayout = _prefs!.getBool('cakir_landscape') ?? true;
+      calmMotion = _prefs!.getBool('cakir_calm') ?? false;
+      introSeen = _prefs!.getBool('cakir_intro') ?? false;
       motivationSeen.addAll([for (final h in _prefs!.getStringList('cakir_motiv') ?? const <String>[]) ?int.tryParse(h)]);
       final custom = _prefs!.getString(_curKey);
       if (custom != null) {
@@ -392,6 +412,12 @@ class AppState extends ChangeNotifier {
     mockExams
       ..clear()
       ..addAll([for (final m in (j['exams'] ?? const [])) MockExam.fromJson(m)]);
+    reviews
+      ..clear()
+      ..addAll({
+        for (final e in ((j['rv'] ?? const <String, dynamic>{}) as Map).entries)
+          '${e.key}': WrongReview.fromJson(Map<String, dynamic>.from(e.value as Map)),
+      });
     final sw = j['sw'] as Map<String, dynamic>?;
     swStart = sw == null ? null : DateTime.tryParse((sw['s'] ?? '') as String);
     swAcc = sw == null ? 0 : (sw['a'] ?? 0) as int;
@@ -490,6 +516,11 @@ class AppState extends ChangeNotifier {
     'tasks': [for (final t in tasks) t.toJson()],
     if (picks.isNotEmpty) 'in': [for (final x in picks) x.toJson()],
     'exams': [for (final m in mockExams) m.toJson()],
+    // Silinen kaydın / denemenin kontrolü yazılmaz (geri alınırsa bellekte durur, yeniden yazılır).
+    if (reviews.isNotEmpty) 'rv': () {
+      final ids = {for (final l in logs) l.id, for (final m in mockExams) m.id};
+      return {for (final e in reviews.entries) if (ids.contains(e.key)) e.key: e.value.toJson()};
+    }(),
     'school': {for (final e in school.entries) e.key: e.value.toJson()},
     'sx': [for (final x in schoolExams) x.toJson()],
     if (courseHours.isNotEmpty) 'ch': courseHours,
@@ -1169,6 +1200,16 @@ class AppState extends ChangeNotifier {
     _changed();
   }
 
+  /// Yanlış kontrolü: kayıt / deneme kimliği → kaçı kontrol edildi, neden, not.
+  final Map<String, WrongReview> reviews = {};
+
+  /// Kontrolü kaydeder. Sıfırlansa da silinmez (öbür cihazdaki eski hali geri gelmesin).
+  void setReview(String id, WrongReview r) {
+    r.at = DateTime.now();
+    reviews[id] = r;
+    _changed();
+  }
+
   void removeLog(String id) {
     logs.removeWhere((l) => l.id == id);
     _forget([id]);
@@ -1179,6 +1220,23 @@ class AppState extends ChangeNotifier {
   /// sayılır, yeniler yeni kimlikle eklenir: eşitlemede öbür cihazdaki eski hali geri gelmez.
   void replaceLogs(List<String> oldIds, List<StudyLog> fresh) {
     final ids = oldIds.toSet();
+    // Yanlış kontrolü yeni kayda geçer (düzenleyince kaybolmasın): yanlışı en çok olan parçaya.
+    final moved = [for (final id in ids) ?reviews.remove(id)];
+    if (moved.isNotEmpty && fresh.isNotEmpty) {
+      int todo(StudyLog l) => l.correct + l.wrong == 0 ? 0 : l.wrong + math.max(0, l.questions - l.correct - l.wrong);
+      final to = fresh.reduce((a, b) => todo(b) > todo(a) ? b : a);
+      final why = <String, int>{};
+      for (final r in moved) {
+        for (final e in r.why.entries) {
+          why[e.key] = (why[e.key] ?? 0) + e.value;
+        }
+      }
+      reviews[to.id] = WrongReview(
+        done: moved.fold(0, (a, r) => a + r.done),
+        why: why,
+        note: [for (final r in moved) if (r.note.isNotEmpty) r.note].join(' • '),
+      );
+    }
     logs.removeWhere((l) => ids.contains(l.id));
     _forget(ids.toList());
     logs.addAll(fresh);

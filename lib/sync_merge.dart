@@ -6,6 +6,7 @@ import 'dart:convert';
 ///   birleşir (ikisinde de varsa bitmiş / daha çok çalışılmış olan kalır).
 /// - Konu ilerlemesinde daha ileri durum kazanır.
 /// - Silinen kayıtlar ('del') iki taraftan da silinir.
+/// - Yanlış kontrolü ('rv') kayıt kimliğine göre birleşir; en son değiştirilen kalır.
 /// - Ayarlar, haftalık program, notlar gibi tek parça veriler en son kaydedilen
 ///   cihazdan alınır.
 Map<String, dynamic> mergeBackups(Map<String, dynamic> a, Map<String, dynamic> b) {
@@ -136,6 +137,20 @@ Map<String, dynamic> mergeBackups(Map<String, dynamic> a, Map<String, dynamic> b
   out.remove('swt');
   if (swFrom['sw'] != null) out['sw'] = swFrom['sw'];
   if (swFrom['swt'] != null) out['swt'] = swFrom['swt'];
+  // Yanlış kontrolü: kayıt kimliğine göre birleşir, en son değiştirilen kalır; silinen kayıtlarınki düşer.
+  final rv = <String, dynamic>{};
+  DateTime rat(Map m) => DateTime.tryParse('${m['at'] ?? ''}') ?? DateTime(2000);
+  for (final m in [older, newer]) {
+    for (final e in ((m['rv'] ?? const <String, dynamic>{}) as Map).entries) {
+      final k = '${e.key}';
+      if (del.containsKey(k)) continue;
+      final v = Map<String, dynamic>.from(e.value as Map);
+      final cur = rv[k] as Map?;
+      if (cur == null || !rat(cur).isAfter(rat(v))) rv[k] = v;
+    }
+  }
+  out.remove('rv');
+  if (rv.isNotEmpty) out['rv'] = rv;
   // Güne özel hedefler birleşir (yeni cihazınki üstün).
   final dt = {...((older['dt'] ?? const {}) as Map), ...((newer['dt'] ?? const {}) as Map)};
   out.remove('dt');
