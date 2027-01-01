@@ -1,6 +1,6 @@
 import XCTest
 
-/// The app in its other languages. German is the long one, so it is the one looked at for text that no longer fits.
+/// The app in Turkish, the language it is written for.
 @MainActor
 final class LocalizationUITests: XCTestCase {
     override func setUpWithError() throws {
@@ -54,23 +54,7 @@ final class LocalizationUITests: XCTestCase {
         attach(app, "\(tag)-settings-end")
     }
 
-    func testTheAppSpeaksGerman() throws {
-        tour(launch("de", locale: "de_DE"), "de", settings: "Einstellungen", allNotebooks: "Alle Notizbücher", undo: "Widerrufen")
-    }
-
-    func testTheAppSpeaksSpanish() throws {
-        tour(launch("es", locale: "es_ES"), "es", settings: "Ajustes", allNotebooks: "Todos los cuadernos", undo: "Deshacer")
-    }
-
-    func testTheAppSpeaksFrench() throws {
-        tour(launch("fr", locale: "fr_FR"), "fr", settings: "Réglages", allNotebooks: "Tous les carnets", undo: "Annuler")
-    }
-
-    func testTheAppSpeaksSimplifiedChinese() throws {
-        tour(launch("zh-Hans", locale: "zh_CN"), "zh-Hans", settings: "设置", allNotebooks: "所有笔记本", undo: "撤销")
-    }
-
-    func testTheAppSpeaksTraditionalChinese() throws {
-        tour(launch("zh-Hant", locale: "zh_TW"), "zh-Hant", settings: "設定", allNotebooks: "所有筆記本", undo: "還原")
+    func testTheAppSpeaksTurkish() throws {
+        tour(launch("tr", locale: "tr_TR"), "tr", settings: "Ayarlar", allNotebooks: "Bütün defterler", undo: "Geri Al")
     }
 }

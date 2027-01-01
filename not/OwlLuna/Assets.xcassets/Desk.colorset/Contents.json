@@ -1,78 +1,78 @@
 {
-  "colors": [
+  "colors" : [
     {
-      "color": {
-        "color-space": "srgb",
-        "components": {
-          "alpha": "1.000",
-          "red": "0xE7",
-          "green": "0xE2",
-          "blue": "0xD7"
+      "color" : {
+        "color-space" : "srgb",
+        "components" : {
+          "alpha" : "1.000",
+          "blue" : "0xF6",
+          "green" : "0xED",
+          "red" : "0xE9"
         }
       },
-      "idiom": "universal"
+      "idiom" : "universal"
     },
     {
-      "color": {
-        "color-space": "srgb",
-        "components": {
-          "alpha": "1.000",
-          "red": "0x12",
-          "green": "0x11",
-          "blue": "0x10"
+      "color" : {
+        "color-space" : "srgb",
+        "components" : {
+          "alpha" : "1.000",
+          "blue" : "0x0F",
+          "green" : "0x08",
+          "red" : "0x05"
         }
       },
-      "idiom": "universal",
-      "appearances": [
+      "idiom" : "universal",
+      "appearances" : [
         {
-          "appearance": "luminosity",
-          "value": "dark"
+          "appearance" : "luminosity",
+          "value" : "dark"
         }
       ]
     },
     {
-      "color": {
-        "color-space": "srgb",
-        "components": {
-          "alpha": "1.000",
-          "red": "0xE4",
-          "green": "0xDE",
-          "blue": "0xD2"
+      "color" : {
+        "color-space" : "srgb",
+        "components" : {
+          "alpha" : "1.000",
+          "blue" : "0xF0",
+          "green" : "0xE4",
+          "red" : "0xDF"
         }
       },
-      "idiom": "universal",
-      "appearances": [
+      "idiom" : "universal",
+      "appearances" : [
         {
-          "appearance": "contrast",
-          "value": "high"
+          "appearance" : "contrast",
+          "value" : "high"
         }
       ]
     },
     {
-      "color": {
-        "color-space": "srgb",
-        "components": {
-          "alpha": "1.000",
-          "red": "0x0E",
-          "green": "0x0D",
-          "blue": "0x0C"
+      "color" : {
+        "color-space" : "srgb",
+        "components" : {
+          "alpha" : "1.000",
+          "blue" : "0x0B",
+          "green" : "0x05",
+          "red" : "0x03"
         }
       },
-      "idiom": "universal",
-      "appearances": [
+      "idiom" : "universal",
+      "appearances" : [
         {
-          "appearance": "luminosity",
-          "value": "dark"
+          "appearance" : "luminosity",
+          "value" : "dark"
         },
         {
-          "appearance": "contrast",
-          "value": "high"
+          "appearance" : "contrast",
+          "value" : "high"
         }
       ]
     }
   ],
-  "info": {
-    "author": "xcode",
-    "version": 1
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
   }
 }

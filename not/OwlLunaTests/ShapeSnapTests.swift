@@ -4,6 +4,14 @@ import PencilKit
 
 /// Draw and hold: reading a shape out of a wobbly stroke, and redrawing the stroke as that shape.
 final class ShapeSnapTests: XCTestCase {
+    /// Half a circle of 150 about (200, 300), from its right end over the top.
+    private var halfCircle: [CGPoint] {
+        (0...40).map { index -> CGPoint in
+            let angle = CGFloat(index) / 40 * CGFloat.pi
+            return CGPoint(x: 200 + 150 * cos(angle), y: 300 - 150 * sin(angle))
+        }
+    }
+
     /// The same wobble every run.
     private func wobble(_ index: Int, _ amount: CGFloat) -> CGPoint {
         CGPoint(x: sin(CGFloat(index) * 12.9898) * amount, y: cos(CGFloat(index) * 78.233) * amount)
@@ -105,7 +113,7 @@ final class ShapeSnapTests: XCTestCase {
         guard case .polyline(let points)? = ShapeRecognizer.recognize(corner) else { return XCTFail("an L wasn't read as two straight lines") }
         XCTAssertEqual(points.count, 3)
 
-        let arc = (0...40).map { CGPoint(x: 200 + 150 * cos(CGFloat($0) / 40 * .pi), y: 300 - 150 * sin(CGFloat($0) / 40 * .pi)) }
+        let arc = halfCircle
         XCTAssertNil(ShapeRecognizer.recognize(arc), "a curve stays as it was drawn")
         let scribble = (0...120).map { step -> CGPoint in
             let t = CGFloat(step)
@@ -230,7 +238,7 @@ final class ShapeSnapTests: XCTestCase {
         for point in circle.stroke.path.interpolatedPoints(by: .distance(6)).map(\.location) {
             XCTAssertEqual(ShapeRecognizer.distance(point, CGPoint(x: 300, y: 300)), 100, accuracy: 6)
         }
-        XCTAssertNil(ShapeSnap.snapped(pencilStroke((0...40).map { CGPoint(x: 200 + 150 * cos(CGFloat($0) / 40 * .pi), y: 300 - 150 * sin(CGFloat($0) / 40 * .pi)) })))
+        XCTAssertNil(ShapeSnap.snapped(pencilStroke(halfCircle)))
     }
 
     /// Begun at any corner and drawn either way round, a figure is redrawn starting at the corner nearest where the hand began.
@@ -397,7 +405,8 @@ final class ShapeSnapTests: XCTestCase {
             XCTAssertTrue(PencilGestures.keepsFigure(ShapeRecognizer.recognize(figure)), "a box, a triangle and a diamond are kept")
         }
         XCTAssertFalse(PencilGestures.keepsFigure(ShapeRecognizer.recognize(ellipse(centre: CGPoint(x: 300, y: 300), a: 160, b: 70))))
-        XCTAssertFalse(PencilGestures.keepsFigure(.polygon((0..<5).map { CGPoint(x: cos(CGFloat($0)), y: sin(CGFloat($0))) })))
+        let corners = (0..<5).map { index -> CGPoint in CGPoint(x: cos(CGFloat(index)), y: sin(CGFloat(index))) }
+        XCTAssertFalse(PencilGestures.keepsFigure(.polygon(corners)))
         XCTAssertFalse(PencilGestures.keepsFigure(.line(.zero, CGPoint(x: 100, y: 0))))
         XCTAssertFalse(PencilGestures.keepsFigure(nil))
     }

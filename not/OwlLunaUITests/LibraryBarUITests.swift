@@ -17,8 +17,8 @@ final class LibraryBarUITests: XCTestCase {
     /// iOS swaps bar actions that don't fit for a button that opens nothing, so the bar has to shorten itself first.
     func testTheBarKeepsItsActionsInLongWordsAndLargeText() {
         XCUIDevice.shared.orientation = .portrait
-        let cases: [(language: String, textSize: String?)] = [("en", nil), ("en", "XL"), ("en", "AccessibilityL"), ("fr", nil),
-                                                              ("de", "XXXL"), ("es", "AccessibilityL")]
+        let cases: [(language: String, textSize: String?)] = [("en", nil), ("en", "XL"), ("en", "AccessibilityL"), ("tr", nil),
+                                                              ("tr", "XXXL"), ("tr", "AccessibilityL")]
         for (language, textSize) in cases {
             let tag = "\(language)-\(textSize ?? "default")"
             let app = XCUIApplication()

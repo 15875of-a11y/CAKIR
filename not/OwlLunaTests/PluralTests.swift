@@ -19,29 +19,24 @@ final class PluralTests: XCTestCase {
         XCTAssertEqual(try text("\(1) pages", "en"), "1 page")
         XCTAssertEqual(try text("\(0) pages", "en"), "0 pages")
         XCTAssertEqual(try text("\(12) pages", "en"), "12 pages")
-        XCTAssertEqual(try text("\(0) pages", "fr"), "0 page", "French counts nought as one")
-        XCTAssertEqual(try text("\(1) pages", "es"), "1 página")
-        XCTAssertEqual(try text("\(5) pages", "de"), "5 Seiten")
+        XCTAssertEqual(try text("\(1) pages", "tr"), "1 sayfa")
+        XCTAssertEqual(try text("\(5) pages", "tr"), "5 sayfa", "Turkish keeps the noun singular after a number")
         XCTAssertEqual(try text("\(1) strokes. Drag to move, tap for more.", "en"), "1 stroke. Drag to move, tap for more.")
-        XCTAssertEqual(try text("\(1) notebooks waiting until they're closed", "de"), "1 Notizbuch wartet, bis es geschlossen ist")
+        XCTAssertEqual(try text("\(2) notebooks waiting until they're closed", "tr"), "2 defter kapatılmayı bekliyor")
         XCTAssertEqual(try text("\(1) more matches", "en"), "1 more match")
         XCTAssertEqual(try text("\(12) more matches", "en"), "12 more matches")
-        XCTAssertEqual(try text("\(1) more matches", "de"), "1 weiterer Treffer")
-        XCTAssertEqual(try text("\(3) more matches", "fr"), "3 autres résultats")
-        XCTAssertEqual(try text("\(1) pages", "zh-Hans"), "1 页", "Chinese has one form for every number")
-        XCTAssertEqual(try text("\(3) more matches", "zh-Hant"), "還有 3 個相符項目")
+        XCTAssertEqual(try text("\(3) more matches", "tr"), "3 eşleşme daha")
     }
 
     func testCountsInsideSentencesAgreeToo() throws {
         XCTAssertEqual(try text("\("Physics"), folder, \(1) notebooks", "en"), "Physics, folder, 1 notebook")
-        XCTAssertEqual(try text("\("Physique"), folder, \(3) notebooks", "fr"), "Physique, dossier, 3 carnets")
+        XCTAssertEqual(try text("\("Fizik"), folder, \(3) notebooks", "tr"), "Fizik, klasör, 3 defter")
         XCTAssertEqual(try text("\(1) pages on \(1) days", "en"), "1 page on 1 day")
         XCTAssertEqual(try text("\(3) pages on \(1) days", "en"), "3 pages on 1 day")
-        XCTAssertEqual(try text("\(3) pages on \(2) days", "de"), "3 Seiten an 2 Tagen")
-        XCTAssertEqual(try text("Moved \(1) notebooks to \("Biology")", "es"), "1 cuaderno movido a Biology")
+        XCTAssertEqual(try text("\(3) pages on \(2) days", "tr"), "2 günde 3 sayfa", "Turkish names the days first")
+        XCTAssertEqual(try text("Moved \(1) notebooks to \("Biyoloji")", "tr"), "1 defter Biyoloji rafına taşındı")
         XCTAssertEqual(try text("\(0) of \(1) strokes written", "en"), "0 of 1 stroke written")
-        XCTAssertEqual(try text("\(1) of \(5) strokes written", "fr"), "1 trait écrit sur 5", "in French the strokes written are counted")
-        XCTAssertEqual(try text("\(1) of \(5) strokes written", "de"), "1 von 5 Strichen geschrieben")
+        XCTAssertEqual(try text("\(1) of \(5) strokes written", "tr"), "5 çizgiden 1 tanesi yazıldı")
     }
 
     func testTheWidgetsWordUnderTheWeeksCountAgreesWithIt() throws {
@@ -51,11 +46,10 @@ final class PluralTests: XCTestCase {
         }
         XCTAssertEqual(try caption(1, "en"), "page")
         XCTAssertEqual(try caption(4, "en"), "pages")
-        XCTAssertEqual(try caption(1, "de"), "Seite")
-        XCTAssertEqual(try caption(0, "fr"), "page")
-        XCTAssertEqual(try caption(1, "zh-Hant"), "頁")
-        XCTAssertEqual(String(localized: "This week: \(1) pages on \(1) days", bundle: try language("es", in: widgets), locale: Locale(identifier: "es")),
-                       "Esta semana: 1 página en 1 día")
+        XCTAssertEqual(try caption(1, "tr"), "sayfa")
+        XCTAssertEqual(try caption(4, "tr"), "sayfa")
+        XCTAssertEqual(String(localized: "This week: \(3) pages on \(2) days", bundle: try language("tr", in: widgets), locale: Locale(identifier: "tr")),
+                       "Bu hafta: 2 günde 3 sayfa")
     }
 
     /// A count spelled out as "1 page" beside "%lld pages" only has the two forms English needs.

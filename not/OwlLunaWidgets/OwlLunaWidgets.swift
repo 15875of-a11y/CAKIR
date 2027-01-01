@@ -337,8 +337,8 @@ extension Color {
         Color(uiColor: UIColor { traits in UIColor(hex: traits.userInterfaceStyle == .dark ? dark : light) })
     }
 
-    static let widgetPaper = adaptive(light: 0xF1EDE4, dark: 0x181613)
-    static let widgetInk = adaptive(light: 0x1B2230, dark: 0xECE6DA)
-    static let widgetSecondary = adaptive(light: 0x5A6070, dark: 0xA8A194)
-    static let widgetAccent = adaptive(light: 0x2747B8, dark: 0x8FA8FF)
+    static let widgetPaper = adaptive(light: 0xF4F5FA, dark: 0x0B1020)
+    static let widgetInk = adaptive(light: 0x0E1222, dark: 0xF1F4FC)
+    static let widgetSecondary = adaptive(light: 0x5B6379, dark: 0x9AA7C4)
+    static let widgetAccent = adaptive(light: 0x1F5AE0, dark: 0x7FA6FF)
 }

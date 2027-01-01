@@ -50,8 +50,8 @@ final class LibrarySelectionBarUITests: XCTestCase {
     /// iOS moves bottom-bar actions that don't fit behind a button that lists only some of them, so a narrow screen has a strip of the app's own.
     func testEverySelectionActionIsInReachInLongWordsAndLargeText() {
         XCUIDevice.shared.orientation = .portrait
-        let cases: [(language: String, textSize: String?)] = [("en", nil), ("en", "XL"), ("de", "XXXL"), ("fr", "XXXL"), ("es", "AccessibilityL"),
-                                                                ("de", "AccessibilityXXXL")]
+        let cases: [(language: String, textSize: String?)] = [("en", nil), ("en", "XL"), ("tr", "XXXL"), ("tr", "AccessibilityL"),
+                                                                ("tr", "AccessibilityXXXL")]
         for (language, textSize) in cases {
             let tag = "\(language)-\(textSize ?? "default")"
             let app = launch("selectionbar", language: language, textSize: textSize)

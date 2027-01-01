@@ -28,7 +28,7 @@ final class NewNotebookTests: XCTestCase {
 
     func testAPairOfInksIsJoinedInTheLanguageItIsSaidIn() throws {
         XCTAssertEqual(RisoInk.name(of: RisoInk.pairs[0]), "Teal and Riso blue")
-        for (code, pair) in [("es", "Verde azulado y Azul riso"), ("fr", "Bleu canard et Bleu riso"), ("de", "Petrol und Riso-Blau")] {
+        for (code, pair) in [("tr", "Turkuaz ve Baskı mavisi")] {
             let bundle = try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj").flatMap(Bundle.init(path:)), code)
             let teal = String(localized: "Teal", bundle: bundle), blue = String(localized: "Riso blue", bundle: bundle)
             XCTAssertEqual(String(localized: "\(teal) and \(blue)", bundle: bundle, locale: Locale(identifier: code)), pair)
@@ -37,9 +37,7 @@ final class NewNotebookTests: XCTestCase {
 
     func testAPapersKindAndColourAreJoinedInTheLanguageTheyAreSaidIn() throws {
         for (code, starter, preview) in [
-            ("de", "Startvorlage Tagebuch: Papier Gepunktet in Elfenbein, Leinen in Moos", "Vorschau: Leinen als Einband für Physik, Papier Eng liniert in Weiß"),
-            ("zh-Hans", "日记起步模板：象牙白点阵纸张，苔绿色布面", "预览：“Physik”的布面封面，白色窄横线纸张"),
-            ("zh-Hant", "「日記」起始範本：象牙白點格紙張，苔蘚綠布面", "預覽：「Physik」的布面封面，白色窄橫線紙張"),
+            ("tr", "Günlük defteri: Noktalı, Fildişi kâğıt, Yosun kumaş", "Önizleme: Physik için Kumaş kapak, Dar Çizgili Beyaz kâğıt"),
         ] {
             let bundle = try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj").flatMap(Bundle.init(path:)), code)
             func text(_ value: String.LocalizationValue) -> String { String(localized: value, bundle: bundle, locale: Locale(identifier: code)) }

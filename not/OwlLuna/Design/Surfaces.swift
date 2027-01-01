@@ -3,9 +3,9 @@ import SwiftUI
 /// Controls are bound like the notebooks: boards stand on the desk, wells are pressed into it, plates are ruled onto a bar,
 /// and the finishing action is cloth.
 enum Elevation {
-    /// Shadows on the desk are a warm umber by day and plain black at night.
-    static func shade(_ dark: Bool) -> Color { dark ? .black : umber }
-    private static let umber = Color(hex: 0x2A2116)
+    /// Shadows on the desk are a deep blue by day and plain black at night.
+    static func shade(_ dark: Bool) -> Color { dark ? .black : indigo }
+    private static let indigo = Color(hex: 0x101830)
 }
 
 /// The covers' two-way weave at the shelf cover's scale, for filled buttons.

@@ -122,7 +122,7 @@ final class FindUITests: XCTestCase {
             XCUIDevice.shared.orientation = .portrait
         }
 
-        for (language, textSize, leftHanded) in [("es", "L", true), ("fr", "AccessibilityXXXL", false)] {
+        for (language, textSize, leftHanded) in [("tr", "L", true), ("tr", "AccessibilityXXXL", false)] {
             XCUIDevice.shared.press(.home)
             app.terminate()
             app.launchArguments = arguments + ["-AppleLanguages", "(\(language))", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategory\(textSize)",

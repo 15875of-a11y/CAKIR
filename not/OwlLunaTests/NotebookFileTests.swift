@@ -477,7 +477,7 @@ final class NotebookFileTests: XCTestCase {
             "Import Notebooks…",
             "\(1) of \(3) files imported",
         ]
-        for code in ["de", "es", "fr", "zh-Hans", "zh-Hant"] {
+        for code in ["tr"] {
             let bundle = try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj").flatMap(Bundle.init(path:)))
             for message in messages {
                 let english = String(localized: message, bundle: .main, locale: Locale(identifier: "en"))
@@ -496,10 +496,7 @@ final class NotebookFileTests: XCTestCase {
         XCTAssertEqual(["Added 1 notebook.", "1 notebook was already here."].asSentences, "Added 1 notebook. 1 notebook was already here.")
         XCTAssertEqual([String]().commaJoined, "")
         XCTAssertEqual(["One."].asSentences, "One.")
-        for code in ["zh-Hans", "zh-Hant"] {
-            let bundle = try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj").flatMap(Bundle.init(path:)), code)
-            XCTAssertEqual(String(localized: "\("已发送") \("已接收")", bundle: bundle), "已发送已接收", "\(code): nothing between two sentences")
-            XCTAssertEqual(String(localized: "\("窄横线"), \("象牙白")", bundle: bundle), "窄横线，象牙白", "\(code): its own comma")
-        }
+        let turkish = try XCTUnwrap(Bundle.main.path(forResource: "tr", ofType: "lproj").flatMap(Bundle.init(path:)))
+        XCTAssertEqual(String(localized: "\("Dar Çizgili"), \("Fildişi")", bundle: turkish), "Dar Çizgili, Fildişi")
     }
 }

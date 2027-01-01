@@ -142,7 +142,10 @@ final class HeldStrokeTests: XCTestCase {
             let angle = 0.4 + 2.05 * CGFloat.pi * CGFloat(index) / 70
             return CGPoint(x: 400 + 70 * cos(angle), y: 500 + 70 * sin(angle))
         }
-        let arch = (0...40).map { CGPoint(x: 300 + 120 * cos(CGFloat($0) / 40 * .pi), y: 500 - 120 * sin(CGFloat($0) / 40 * .pi)) }
+        let arch = (0...40).map { index -> CGPoint in
+            let angle = CGFloat(index) / 40 * CGFloat.pi
+            return CGPoint(x: 300 + 120 * cos(angle), y: 500 - 120 * sin(angle))
+        }
         let strokes: [(name: String, points: [CGPoint])] = [
             ("line", along([CGPoint(x: 100, y: 300), CGPoint(x: 380, y: 420)])),
             ("level line", along([CGPoint(x: 100, y: 300), CGPoint(x: 380, y: 304)])),
@@ -156,7 +159,8 @@ final class HeldStrokeTests: XCTestCase {
         var foretold: [String] = []
         for (name, points) in strokes {
             let open = try await OpenPage.open(self, ink: written)
-            let resting = points + (0..<60).map { CGPoint(x: (points.last?.x ?? 0) + 0.4 * sin(CGFloat($0)), y: points.last?.y ?? 0) }
+            let end = points.last ?? .zero
+            let resting = points + (0..<60).map { index -> CGPoint in CGPoint(x: end.x + 0.4 * sin(CGFloat(index)), y: end.y) }
             let held = open.controller.heldStroke(through: resting, on: open.canvas)
             await open.draw(pen(points), resting: 0.6)
             switch held {

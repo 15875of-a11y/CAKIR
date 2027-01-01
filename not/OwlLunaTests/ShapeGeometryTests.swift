@@ -199,7 +199,11 @@ final class ShapeGeometryTests: XCTestCase {
                                                                 CGPoint(x: 100, y: 300), CGPoint(x: 100, y: 100)], wobble: 0))), "an exact square drawn evenly")
         XCTAssertNil(ShapeGeometry.shape(of: pencilStroke(ellipse(centre: CGPoint(x: 300, y: 300), a: 100, b: 100, wobble: 0.2))))
         XCTAssertNil(ShapeGeometry.shape(of: pencilStroke(ellipse(centre: CGPoint(x: 300, y: 300), a: 100, b: 100, wobble: 0, overshoot: 0))), "a perfect ring drawn once round")
-        XCTAssertNil(ShapeGeometry.shape(of: pencilStroke((0..<80).map { CGPoint(x: 300 + 100 * cos(CGFloat($0) * .pi / 38), y: 300 + 100 * sin(CGFloat($0) * .pi / 38)) })),
+        let twiceRound = (0..<80).map { index -> CGPoint in
+            let angle = CGFloat(index) * CGFloat.pi / 38
+            return CGPoint(x: 300 + 100 * cos(angle), y: 300 + 100 * sin(angle))
+        }
+        XCTAssertNil(ShapeGeometry.shape(of: pencilStroke(twiceRound)),
                      "even steps that run on past the start, but not three steps")
 
         let square = ShapeKind.rectangle.shape(from: CGPoint(x: 100, y: 100), to: CGPoint(x: 300, y: 300))
@@ -320,7 +324,10 @@ final class ShapeGeometryTests: XCTestCase {
         let onCorner = corners(ShapeGeometry.moving(top, of: triangle, to: CGPoint(x: 301, y: 299)))
         XCTAssertGreaterThanOrEqual(ShapeRecognizer.distance(onCorner[0], CGPoint(x: 300, y: 300)), ShapeGeometry.minimumSize - 1e-9)
 
-        let pentagon = SnappedShape.polygon((0..<5).map { CGPoint(x: 200 + 100 * cos(CGFloat($0) * 2 * .pi / 5), y: 200 + 100 * sin(CGFloat($0) * 2 * .pi / 5)) })
+        let pentagon = SnappedShape.polygon((0..<5).map { index -> CGPoint in
+            let angle = CGFloat(index) * 2 * CGFloat.pi / 5
+            return CGPoint(x: 200 + 100 * cos(angle), y: 200 + 100 * sin(angle))
+        })
         let second = ShapeGeometry.handles(of: pentagon)[2]
         XCTAssertEqual(corners(ShapeGeometry.moving(second, of: pentagon, to: CGPoint(x: 10, y: 20)))[2], CGPoint(x: 10, y: 20))
         let polyline = SnappedShape.polyline([CGPoint(x: 0, y: 0), CGPoint(x: 0, y: 100), CGPoint(x: 100, y: 100)])
