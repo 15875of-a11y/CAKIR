@@ -6437,7 +6437,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ex libris"
+            "value" : "Kitaplığımdan"
           }
         }
       }
@@ -21160,6 +21160,196 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ simgesi"
+          }
+        }
+      }
+    },
+    "Underline Words" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altını Çiz"
+          }
+        }
+      }
+    },
+    "Underline on. Drag along the words." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altını çizme açık. Sözcüklerin altından sürükle."
+          }
+        }
+      }
+    },
+    "Underlined" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altı çizildi"
+          }
+        }
+      }
+    },
+    "Single Line" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Düz Çizgi"
+          }
+        }
+      }
+    },
+    "Double Line" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çift Çizgi"
+          }
+        }
+      }
+    },
+    "Wavy Line" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dalgalı Çizgi"
+          }
+        }
+      }
+    },
+    "Dashed Line" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kesik Çizgi"
+          }
+        }
+      }
+    },
+    "Drag a box round what you want to cut out." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kesmek istediğin yeri çerçeve içine al."
+          }
+        }
+      }
+    },
+    "Cut an Area" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alan Kes"
+          }
+        }
+      }
+    },
+    "Cut an Area…" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alan Kes…"
+          }
+        }
+      }
+    },
+    "Cut Out" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kesilen Parça"
+          }
+        }
+      }
+    },
+    "The piece you cut out" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kestiğin parça"
+          }
+        }
+      }
+    },
+    "Place on Page" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sayfaya Koy"
+          }
+        }
+      }
+    },
+    "Elbow Connector" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Köşeli Bağlayıcı"
+          }
+        }
+      }
+    },
+    "Curved Connector" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kıvrımlı Bağlayıcı"
+          }
+        }
+      }
+    },
+    "Rounded Rectangle" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yuvarlak Köşeli Dikdörtgen"
+          }
+        }
+      }
+    },
+    "Diamond" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eşkenar Dörtgen"
+          }
+        }
+      }
+    },
+    "%@ put away" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kapatıldı"
+          }
+        }
+      }
+    },
+    "Shapes draws the figure you pick where you drag. Or draw one by hand and rest the pen a moment before lifting to straighten it." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şekiller, seçtiğin şekli sürüklediğin yere çizer. Dilersen şekli elle çizip kalemi kaldırmadan biraz beklet, kendiliğinden düzelir."
           }
         }
       }

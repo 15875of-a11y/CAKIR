@@ -111,13 +111,13 @@ final class ToolTrayUITests: XCTestCase {
             close(part)
 
             app.buttons["editor.tools.customise"].tap()
-            let zoom = app.buttons["editor.tools.shortcut.zoomWindow"]
-            XCTAssertTrue(zoom.waitForExistence(timeout: 5))
-            if mode.name != "largest" { XCTAssertTrue(zoom.isHittable, "every tag fits on the screen") }
+            let last = app.buttons["editor.tools.shortcut.cut"]
+            XCTAssertTrue(last.waitForExistence(timeout: 5))
+            if mode.name != "largest" { XCTAssertTrue(last.isHittable, "every tag fits on the screen") }
             attach(app, "\(mode.name)-shortcut-tags")
             try audit(app, mode.checks, screen: "\(mode.name) shortcut tags", popover: true, largeText: large)
-            XCTAssertTrue(reachLastTag(zoom), "the last tag is reached")
-            close(zoom)
+            XCTAssertTrue(reachLastTag(last), "the last tag is reached")
+            close(last)
 
             canvas.twoFingerTap()
             let dish = app.element("editor.dish")
@@ -145,9 +145,9 @@ final class ToolTrayUITests: XCTestCase {
                 XCTAssertTrue(app.buttons["editor.tools.shortcut.picture"].waitForExistence(timeout: 5))
                 sleep(2)
                 try audit(app, mode.checks, screen: "largest shortcut tags on its side", popover: true, largeText: true)
-                XCTAssertTrue(reachLastTag(zoom), "the last tag is reached on a screen on its side")
+                XCTAssertTrue(reachLastTag(last), "the last tag is reached on a screen on its side")
                 // On a 13-inch screen the card lies over the usual place.
-                close(zoom, at: 0.05)
+                close(last, at: 0.05)
             }
             app.terminate()
         }
@@ -361,7 +361,7 @@ final class ToolTrayUITests: XCTestCase {
         XCTAssertTrue(cobalt.waitForExistence(timeout: 10), "the pens are in the tray")
         XCTAssertTrue(black.isSelected)
         XCTAssertEqual(cobalt.label, "Pen, Blue")
-        XCTAssertEqual(highlighter.label, "Highlighter, Mustard")
+        XCTAssertEqual(highlighter.label, "Highlighter, Yellow")
         XCTAssertFalse(app.buttons["editor.tools.5"].exists)
         // It takes nothing from the page's width, and is one slim board at the foot of the window.
         let canvas = app.element("page.canvas.1"), window = app.windows.firstMatch, tray = app.element("editor.tools.tray")

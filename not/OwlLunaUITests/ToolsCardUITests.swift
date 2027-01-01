@@ -55,7 +55,7 @@ final class ToolsCardUITests: XCTestCase {
         XCTAssertGreaterThan(plate.frame.minY, app.buttons["editor.tools.lasso"].frame.minY, "after the lasso")
 
         plate.tap()
-        let rows = ["ruler", "shapes", "typing", "zoomWindow", "picture", "text", "sticker", "link", "tape"].map { app.buttons["editor.tools.card.\($0)"] }
+        let rows = ["shapes", "underline", "cut", "ruler", "typing", "zoomWindow", "sticker", "picture", "text", "link", "tape"].map { app.buttons["editor.tools.card.\($0)"] }
         XCTAssertTrue(rows[0].waitForExistence(timeout: 5))
         let tops = rows.map(\.frame.minY)
         XCTAssertEqual(tops, tops.sorted(), "helpers first, then what is added")

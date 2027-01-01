@@ -17,7 +17,7 @@ struct TrayDock: View {
         GeometryReader { proxy in
             let size = CGSize(width: proxy.size.width, height: max(proxy.size.height - session.zoomPanelLift, 0))
             let places = TrayPlaces(area: CGRect(origin: proxy.frame(in: .global).origin, size: size), room: min(room, size.width),
-                                    pens: toolbox.shelf.usable.count, extras: ToolTray.shortcuts(of: toolbox).count, kept: toolbox.shape == nil ? 0 : 1,
+                                    pens: toolbox.shelf.usable.count, extras: ToolTray.shortcuts(of: toolbox).count, kept: toolbox.drag == nil ? 0 : 1,
                                     isRightToLeft: direction == .rightToLeft, drop: session.trayDrop)
             let edge = toolbox.edge, stand = places.frame(at: edge)
             ZStack {

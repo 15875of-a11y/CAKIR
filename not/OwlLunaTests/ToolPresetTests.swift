@@ -125,7 +125,7 @@ final class ToolPresetTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(toolbox.pen).opacity, 0.4, accuracy: 0.005)
         let new = try XCTUnwrap(toolbox.addPen().flatMap { id in toolbox.shelf.usable.first { $0.id == id } })
         XCTAssertEqual(new.opacity, 0.4, accuracy: 0.005)
-        XCTAssertEqual(new.tint, 0x6E73_7CFF, "black, blue and red are taken, however faint the black is")
+        XCTAssertEqual(new.tint, 0x6E73_7CFF, "black is taken, however faint it is")
 
         XCTAssertFalse(toolbox.typesHandwriting)
         toolbox.setExtra(.typing, shown: true)
@@ -201,7 +201,8 @@ final class ToolPresetTests: XCTestCase {
         let toolbox = Toolbox(defaults: defaults)
         let pens = toolbox.shelf.usable
         XCTAssertEqual(toolbox.choice, .pen(pens[0].id), "a new toolbox starts with its first pen in hand")
-        XCTAssertEqual((toolbox.tool as? PKInkingTool)?.inkType, .pen)
+        XCTAssertEqual((toolbox.tool as? PKInkingTool)?.inkType, .pencil, "the pencil")
+        XCTAssertEqual(try XCTUnwrap((toolbox.tool as? PKInkingTool)?.width), PKInkingTool.InkType.pencil.defaultWidth, accuracy: 0.01, "as wide as Apple Notes has it")
 
         toolbox.take(.pen(pens[3].id))
         XCTAssertEqual((toolbox.tool as? PKInkingTool)?.inkType, .marker)
@@ -218,7 +219,7 @@ final class ToolPresetTests: XCTestCase {
         let again = Toolbox(defaults: defaults)
         XCTAssertEqual(again.choice, .eraser)
         XCTAssertEqual(again.eraser, Eraser(kind: .part, width: 40))
-        XCTAssertEqual(again.extras, [.picture, .ruler])
+        XCTAssertEqual(again.extras, [.sticker, .picture, .ruler, .shapes, .underline, .cut])
         XCTAssertFalse(again.isRulerActive, "the ruler is put away between launches")
     }
 
@@ -242,15 +243,15 @@ final class ToolPresetTests: XCTestCase {
     func testAPenIsChangedAddedAndRemovedWhereItStands() throws {
         let toolbox = Toolbox(defaults: try freshDefaults())
         let first = toolbox.shelf.usable[0]
-        toolbox.changePen(first.id) { $0.color = 0x2F8F_4EFF; $0.width = ToolPreset.width(at: 0.5, of: .pen) }
+        toolbox.changePen(first.id) { $0.color = 0x2F8F_4EFF; $0.width = ToolPreset.width(at: 0.5, of: .pencil) }
         XCTAssertEqual(toolbox.pen?.color, 0x2F8F_4EFF)
         XCTAssertEqual(try XCTUnwrap(toolbox.pen).widthTravel, 0.5, accuracy: 0.001, "the slider comes back to where it was let go")
         XCTAssertEqual((toolbox.tool as? PKInkingTool).flatMap { ToolPreset($0) }?.color, 0x2F8F_4EFF, "and the pen in hand writes with it")
 
         let added = try XCTUnwrap(toolbox.addPen())
         XCTAssertEqual(toolbox.choice, .pen(added), "a new pen is taken up")
-        XCTAssertEqual(toolbox.pen?.inkType, .pen)
-        XCTAssertEqual(toolbox.pen?.color, 0x1B22_30FF, "in the first of the palette's colours no pen of its kind has")
+        XCTAssertEqual(toolbox.pen?.inkType, .pencil)
+        XCTAssertEqual(toolbox.pen?.color, 0x0000_00FF, "in the first of the palette's colours no pen of its kind has")
         toolbox.removePen(added)
         XCTAssertEqual(toolbox.choice, .pen(toolbox.shelf.usable[3].id), "taken off while in hand, the pen beside it is taken up")
 
@@ -333,7 +334,7 @@ final class ToolPresetTests: XCTestCase {
         addTeardownBlock { @MainActor in window.isHidden = true }
         controller.view.layoutIfNeeded()
         let canvas = try XCTUnwrap(controller.canvas(forPage: 0))
-        XCTAssertEqual((canvas.tool as? PKInkingTool)?.inkType, .pen)
+        XCTAssertEqual((canvas.tool as? PKInkingTool)?.inkType, .pencil)
 
         let marker = toolbox.shelf.usable[3]
         toolbox.take(.pen(marker.id))

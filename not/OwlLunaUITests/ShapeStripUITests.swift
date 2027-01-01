@@ -30,7 +30,7 @@ final class ShapeStripUITests: XCTestCase {
             .press(forDuration: 0.05, thenDragTo: canvas.coordinate(withNormalizedOffset: to), withVelocity: 600, thenHoldForDuration: 0.1)
     }
 
-    /// Opens a notebook and ties Shapes on from Customise Tools.
+    /// Opens a notebook. Shapes is in the tray from the start; Customise Tools says how draw and hold works.
     private func openWithShapes(_ app: XCUIApplication, appearance: String) -> XCUIElement {
         app.launchArguments = ["-storageRoot", "shapes", "-resetStorage", "-seedLibrary", "3", "-drawingInput", "anyInput", "-freshToolPresets",
                                "-appearance", appearance]
@@ -40,16 +40,14 @@ final class ShapeStripUITests: XCTestCase {
         notebook.tap()
         let canvas = app.element("page.canvas.1")
         XCTAssertTrue(canvas.waitForExistence(timeout: 20))
-        XCTAssertFalse(app.buttons["editor.tools.extra.shapes"].exists, "Shapes isn't in the tray until it is tied on")
+        XCTAssertTrue(app.buttons["editor.tools.extra.shapes"].isHittable, "Shapes is one tap away")
 
         app.buttons["editor.tools.customise"].tap()
         let tag = app.buttons["editor.tools.shortcut.shapes"]
         XCTAssertTrue(tag.waitForExistence(timeout: 5))
-        XCTAssertFalse(tag.isSelected)
+        XCTAssertTrue(tag.isSelected)
         let hint = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "rest the pen a moment before lifting")).firstMatch
         XCTAssertTrue(hint.exists, "the tags say how draw and hold works")
-        tag.tap()
-        waitUntilSelected(tag)
         attach(app, "\(appearance)-customise")
         canvas.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.1)).tap()
         XCTAssertTrue(tag.waitForNonExistence(timeout: 5))

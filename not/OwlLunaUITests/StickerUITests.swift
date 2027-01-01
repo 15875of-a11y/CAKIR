@@ -8,7 +8,7 @@ final class StickerUITests: XCTestCase {
     }
 
     private func open(_ app: XCUIApplication, root: String, _ arguments: [String] = []) -> XCUIElement {
-        app.launchArguments = ["-storageRoot", root, "-resetStorage", "-seedLibrary", "3", "-seedReplay", "-drawingInput", "anyInput"] + arguments
+        app.launchArguments = ["-storageRoot", root, "-resetStorage", "-seedLibrary", "3", "-seedReplay", "-drawingInput", "anyInput", "-freshToolPresets"] + arguments
         app.launch()
         let notebook = app.buttons["notebook.Lecture Replay"]
         XCTAssertTrue(notebook.waitForExistence(timeout: 30))
@@ -31,10 +31,9 @@ final class StickerUITests: XCTestCase {
     }
 
     private func openDrawer(_ app: XCUIApplication, section: String) {
-        app.buttons["editor.tools.add"].firstMatch.tap()
-        let row = app.buttons["editor.tools.card.sticker"]
-        XCTAssertTrue(row.waitForExistence(timeout: 5))
-        row.tap()
+        let shortcut = app.buttons["editor.tools.extra.sticker"]
+        XCTAssertTrue(shortcut.waitForExistence(timeout: 5), "stickers are one tap away")
+        shortcut.tap()
         let tab = app.buttons["sticker.section.\(section)"]
         XCTAssertTrue(tab.waitForExistence(timeout: 10))
         tab.tap()

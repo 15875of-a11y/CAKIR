@@ -269,7 +269,7 @@ private final class SlipView: UIView {
         sample.isUserInteractionEnabled = false
         sample.isAccessibilityElement = false
         sample.accessibilityElementsHidden = true
-        canvas.tool = ToolShelf.starters[0].tool ?? PKInkingTool(.pen, color: .black, width: 2.7)
+        canvas.tool = ToolShelf.starters[1].tool ?? PKInkingTool(.pen, color: .black, width: 2.7)
         canvas.isAccessibilityElement = true
         canvas.accessibilityTraits = .allowsDirectInteraction
         canvas.accessibilityLabel = String(localized: "Writing Slip")

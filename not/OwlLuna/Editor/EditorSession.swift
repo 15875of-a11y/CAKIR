@@ -129,6 +129,8 @@ final class EditorSession {
     /// Opens the sheet that makes a sticker of the caught ink. Set by the chrome.
     @ObservationIgnored var makeSticker: (() -> Void)?
     var isEditingText = false
+    /// What was just cut out of a page, for the sheet that asks where it goes.
+    var pageCut: PageCut?
     /// The notebook is behind its lock, so nothing of it is shown on a second screen either.
     @ObservationIgnored var isCovered: Bool {
         didSet { if isCovered != oldValue { canvas?.coverDidChange() } }

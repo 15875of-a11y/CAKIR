@@ -51,12 +51,6 @@ final class ShapePointsUITests: XCTestCase {
         notebook.tap()
         let canvas = app.element("page.canvas.1")
         XCTAssertTrue(canvas.waitForExistence(timeout: 20))
-        app.buttons["editor.tools.customise"].tap()
-        let shortcut = app.buttons["editor.tools.shortcut.shapes"]
-        XCTAssertTrue(shortcut.waitForExistence(timeout: 5))
-        shortcut.tap()
-        canvas.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.1)).tap()
-        XCTAssertTrue(shortcut.waitForNonExistence(timeout: 5))
         app.buttons["editor.tools.extra.shapes"].tap()
 
         let before = strokeCount(canvas)

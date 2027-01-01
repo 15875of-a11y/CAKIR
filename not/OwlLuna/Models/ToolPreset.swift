@@ -124,7 +124,7 @@ struct ToolPreset: Codable, Hashable, Identifiable, Sendable {
     }
 
     /// The app's inks, and four tints for the highlighter.
-    static let inks: [UInt32] = [0x1B22_30FF, 0x6E73_7CFF, 0x7A52_30FF, 0xC945_2FFF, 0xE07A_1FFF, 0xE8B0_23FF,
+    static let inks: [UInt32] = [0x0000_00FF, 0x6E73_7CFF, 0x7A52_30FF, 0xC945_2FFF, 0xE07A_1FFF, 0xE8B0_23FF,
                                  0x2F8F_4EFF, 0x1F8A_8AFF, 0x2747_B8FF, 0x3D8F_D9FF, 0x7A3E_9DFF, 0xD957_8CFF]
     static let tints: [UInt32] = [0xFFD4_26FF, 0x7ED9_8BFF, 0xFF8F_B8FF, 0x7CC4_FFFF]
 
@@ -222,9 +222,11 @@ struct SyncedPens: Sendable, Equatable {
 final class ToolShelf {
     nonisolated static let limit = 8
 
-    /// A new shelf starts with the app's own inks.
-    nonisolated static let starters = [ToolPreset(ink: .pen, color: 0x1B22_30FF, width: 2.7), ToolPreset(ink: .pen, color: 0x2747_B8FF, width: 2.7),
-                           ToolPreset(ink: .pen, color: 0xC945_2FFF, width: 2.7), ToolPreset(ink: .marker, color: 0xE8B0_23FF, width: 20)]
+    /// A new shelf starts with what a pencil case holds: the pencil as Apple Notes has it, in black at its own width, then a blue pen,
+    /// a red one and a yellow highlighter.
+    nonisolated static let starters = [ToolPreset(ink: .pencil, color: 0x0000_00FF, width: Double(PKInkingTool.InkType.pencil.defaultWidth)),
+                           ToolPreset(ink: .pen, color: 0x2747_B8FF, width: 2.7), ToolPreset(ink: .pen, color: 0xC945_2FFF, width: 2.7),
+                           ToolPreset(ink: .marker, color: 0xFFD4_26FF, width: 20)]
 
     private(set) var presets: [ToolPreset]
     /// When the pens were last changed here, or on the device they came from.
@@ -381,17 +383,19 @@ extension Eraser {
 
 /// Something from the Add menu or the page's helpers that can be kept in the tray, beside the tools.
 enum ToolExtra: String, Codable, CaseIterable, Identifiable, Sendable {
-    case picture, text, sticker, link, voice, tape, ruler, zoomWindow, typing, shapes
+    case sticker, picture, text, link, voice, tape, ruler, zoomWindow, typing, shapes, underline, cut
     var id: String { rawValue }
 
-    static let starters: [ToolExtra] = [.picture, .text]
+    static let starters: [ToolExtra] = [.sticker, .picture, .text, .shapes, .underline, .cut]
     /// The Tools card's first run: helpers that stay on until they are turned off.
-    static let helpers: [ToolExtra] = [.ruler, .shapes, .typing, .zoomWindow]
+    static let helpers: [ToolExtra] = [.shapes, .underline, .cut, .ruler, .typing, .zoomWindow]
     /// Its second run: things put on the page.
-    static let additions: [ToolExtra] = [.picture, .text, .sticker, .link, .voice, .tape]
+    static let additions: [ToolExtra] = [.sticker, .picture, .text, .link, .voice, .tape]
 
-    /// The ruler, the shapes and Handwriting to Text change what the pen does while they are on.
-    var changesThePen: Bool { self == .ruler || self == .shapes || self == .typing }
+    /// The strips, the ruler and Handwriting to Text change what the pen does while they are on.
+    var changesThePen: Bool { hasStrip || self == .ruler || self == .typing }
+    /// Whether it brings a strip out beside the tray and takes the drags on the page.
+    var hasStrip: Bool { self == .shapes || self == .underline || self == .cut }
 
     var title: String {
         switch self {
@@ -405,6 +409,8 @@ enum ToolExtra: String, Codable, CaseIterable, Identifiable, Sendable {
         case .zoomWindow: String(localized: "Zoom Window")
         case .typing: String(localized: "Handwriting to Text")
         case .shapes: String(localized: "Shapes")
+        case .underline: String(localized: "Underline Words")
+        case .cut: String(localized: "Cut an Area")
         }
     }
 
@@ -420,6 +426,8 @@ enum ToolExtra: String, Codable, CaseIterable, Identifiable, Sendable {
         case .zoomWindow: "plus.magnifyingglass"
         case .typing: "character.cursor.ibeam"
         case .shapes: "square.on.circle"
+        case .underline: "underline"
+        case .cut: "scissors"
         }
     }
 }
@@ -445,6 +453,7 @@ final class Toolbox {
         var eraser: Eraser?
         var extras: [String]?
         var edge: String?
+        var underline: Underline?
     }
 
     let shelf: ToolShelf
@@ -457,8 +466,8 @@ final class Toolbox {
     var isRulerActive = false {
         didSet {
             guard isRulerActive != oldValue else { return }
-            // The ruler and the shapes both take the drags on the page.
-            if isRulerActive { shape = nil }
+            // The ruler and the strips both take the drags on the page.
+            if isRulerActive { drag = nil }
             post()
         }
     }
@@ -467,11 +476,20 @@ final class Toolbox {
     var typesHandwriting = false {
         didSet { if typesHandwriting != oldValue { post() } }
     }
-    /// What a drag on the page draws while the strip of shapes is out over the tray; nil while it is put away. Like
+    /// What a drag on the page does while one of the strips is out over the tray; nil while they are put away. Like
     /// the ruler, it lasts as long as the app does.
-    private(set) var shape: ShapeKind? {
-        didSet { if shape != oldValue { post() } }
+    private(set) var drag: PageDrag? {
+        didSet { if drag != oldValue { post() } }
     }
+    /// The shape a drag draws, while that is what it does.
+    var shape: ShapeKind? {
+        if case .shape(let kind)? = drag { return kind }
+        return nil
+    }
+    /// Whether the pen waits while a drag does something else. A tap on it goes back to writing.
+    var isPenResting: Bool { drag == .underline || drag == .cut }
+    /// How the underline draws.
+    private(set) var underline: Underline
     /// The shape the strip comes out with: the one last picked.
     @ObservationIgnored private var lastShape = ShapeKind.circle
     /// Saved shortcuts a later build added, kept so that saving here doesn't lose them.
@@ -495,6 +513,7 @@ final class Toolbox {
         extras = saved?.extras.map { Set($0.compactMap(ToolExtra.init(rawValue:))) } ?? Set(ToolExtra.starters)
         unknownExtras = saved?.extras?.filter { ToolExtra(rawValue: $0) == nil } ?? []
         edge = saved?.edge.flatMap(TrayEdge.init(rawValue:)) ?? .bottom
+        underline = saved?.underline ?? Underline()
         let pens = shelf.usable
         switch saved?.choice {
         case .pen(let id)? where pens.contains { $0.id == id }: choice = .pen(id)
@@ -522,11 +541,12 @@ final class Toolbox {
 
     func take(_ new: ToolChoice) {
         if case .pen(let id) = new, !shelf.usable.contains(where: { $0.id == id }) { return }
+        if isPenResting { drag = nil }
         guard new != choice else { return }
         if case .pen(let id) = choice { lastPen = id }
         memory.select(new, isEraser: new == .eraser)
         // A shape is drawn in a pen's ink.
-        if new == .eraser || new == .lasso { shape = nil }
+        if new == .eraser || new == .lasso { drag = nil }
         choice = new
         save()
         post()
@@ -588,7 +608,7 @@ final class Toolbox {
     func isOn(_ extra: ToolExtra, zoomWindowOpen: Bool = false, recordingNote: Bool = false) -> Bool {
         switch extra {
         case .ruler: isRulerActive
-        case .shapes: shape != nil
+        case .shapes, .underline, .cut: drag?.extra == extra
         case .typing: typesHandwriting
         case .zoomWindow: zoomWindowOpen
         case .voice: recordingNote
@@ -605,7 +625,7 @@ final class Toolbox {
         // A helper taken off the tray is put away, or it would stay on with nothing to turn it off.
         if !shown, extra == .ruler { isRulerActive = false }
         if !shown, extra == .typing { typesHandwriting = false }
-        if !shown, extra == .shapes { shape = nil }
+        if !shown, drag?.extra == extra { drag = nil }
         save()
     }
 
@@ -617,18 +637,31 @@ final class Toolbox {
 
     /// Brings the strip of shapes out with the shape last picked, taking up a pen if the eraser or the lasso was in
     /// hand, or puts it away.
-    func setShapesOut(_ out: Bool) {
-        guard out != (shape != nil) else { return }
-        guard out else { return shape = nil }
+    func setShapesOut(_ out: Bool) { setStrip(.shapes, out: out) }
+
+    /// The same for any of the strips. One of them at a time is out.
+    func setStrip(_ extra: ToolExtra, out: Bool) {
+        guard extra.hasStrip, out != (drag?.extra == extra) else { return }
+        guard out else { return drag = nil }
         takePen()
         isRulerActive = false
-        shape = lastShape
+        drag = switch extra {
+        case .underline: .underline
+        case .cut: .cut
+        default: .shape(lastShape)
+        }
     }
 
     func pick(_ kind: ShapeKind) {
         lastShape = kind
         if shape == nil { setShapesOut(true) }
-        shape = kind
+        drag = .shape(kind)
+    }
+
+    func setUnderline(_ new: Underline) {
+        guard new != underline else { return }
+        underline = new
+        save()
     }
 
     /// Takes the pens another device changed, unless they were changed here since the sync read them. A pen in hand
@@ -671,7 +704,7 @@ final class Toolbox {
 
     private func save() {
         let saved = Saved(choice: choice, eraser: eraser, extras: ToolExtra.allCases.filter(extras.contains).map(\.rawValue) + unknownExtras,
-                          edge: edge.rawValue)
+                          edge: edge.rawValue, underline: underline)
         guard let defaults, let data = try? JSONEncoder().encode(saved) else { return }
         defaults.set(data, forKey: SettingsKey.toolbox)
     }

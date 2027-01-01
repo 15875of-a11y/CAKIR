@@ -255,6 +255,8 @@ fileprivate struct EditorContent: View {
     @State private var photoBecomesPage = true
     @State private var showingStickers = false
     @State private var stickerDraft: StickerDraft?
+    /// A cut to be made a sticker of once its own sheet has gone.
+    @State private var cutDraft: StickerDraft?
     /// The sticker made last, while the note that says so is up.
     @State private var madeSticker: CustomSticker?
     @State private var pickingLink = false
@@ -562,7 +564,7 @@ fileprivate struct EditorContent: View {
         switch session.showsToolTray ? trayLane : nil {
         case .leading: EdgeInsets(top: 0, leading: ToolTray.lane, bottom: 0, trailing: 0)
         case .trailing: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: ToolTray.lane)
-        case .top: EdgeInsets(top: session.trayDrop + ToolTray.lane * (Toolbox.shared.shape == nil ? 1 : 2), leading: 0, bottom: 0, trailing: 0)
+        case .top: EdgeInsets(top: session.trayDrop + ToolTray.lane * (Toolbox.shared.drag == nil ? 1 : 2), leading: 0, bottom: 0, trailing: 0)
         case .bottom, nil: EdgeInsets()
         }
     }
@@ -570,12 +572,12 @@ fileprivate struct EditorContent: View {
     /// What stands at the foot of the pages: the zoom window, and a tray there with its strip of shapes.
     private var foot: CGFloat {
         let hasTray = session.showsToolTray && !inStrip && trayLane == nil
-        return session.zoomPanelLift + (hasTray ? ToolTray.lane * (Toolbox.shared.shape == nil ? 1 : 2) + ToolTray.gap : 0)
+        return session.zoomPanelLift + (hasTray ? ToolTray.lane * (Toolbox.shared.drag == nil ? 1 : 2) + ToolTray.gap : 0)
     }
 
     /// On an iPhone on its side the column of shapes beside the tray is as tall as the pages, ribbons and all.
     private var shapesReachRibbons: Bool {
-        heightClass == .compact && session.showsToolTray && Toolbox.shared.shape != nil && trayLane?.side == side.edge
+        heightClass == .compact && session.showsToolTray && Toolbox.shared.drag != nil && trayLane?.side == side.edge
     }
 
     /// A shortcut in the tool tray: the same things the Add and More menus do.
@@ -596,11 +598,10 @@ fileprivate struct EditorContent: View {
                 ? String(localized: "Handwriting to Text on. What you write with a pen is set as text when you pause.")
                 : String(localized: "Handwriting to Text off")).post()
         case .zoomWindow: session.setZoomWindow(!session.isZoomWindowOpen)
-        case .shapes:
+        case .shapes, .underline, .cut:
             let toolbox = Toolbox.shared
-            toolbox.setShapesOut(toolbox.shape == nil)
-            AccessibilityNotification.Announcement(toolbox.shape.map { String(localized: "Shapes: \($0.title). Drag on the page to draw it.") }
-                ?? String(localized: "Shapes put away")).post()
+            toolbox.setStrip(extra, out: !toolbox.isOn(extra))
+            AccessibilityNotification.Announcement(toolbox.drag?.announcement ?? String(localized: "\(extra.title) put away")).post()
         }
     }
 
@@ -702,10 +703,22 @@ fileprivate struct EditorContent: View {
                 .presentationDetents([.medium, .large])
                 .presentationBackground(Color.surface)
         }
-        .overlay(alignment: trayLane == .top ? .bottom : .top) {
+        .sheet(item: Bindable(session).pageCut, onDismiss: {
+            stickerDraft = cutDraft
+            cutDraft = nil
+        }) { cut in
+            CutSheet(cut: cut) { use(cut, as: $0) }
+                .presentationCornerRadius(Radius.sheet)
+                .appModels()
+                .presentationDetents([.medium, .large])
+                .presentationBackground(Color.surface)
+        }
+        // At the foot, clear of the bar for caught ink, and over a tray that stands there.
+        .overlay(alignment: .bottom) {
             if let madeSticker {
                 StickerMadeNote(sticker: madeSticker) { showingStickers = true } dismiss: { self.madeSticker = nil }
                     .id(madeSticker.id)
+                    .padding(.bottom, foot)
             }
         }
     }
@@ -854,6 +867,24 @@ fileprivate struct EditorContent: View {
         }
     }
 
+    /// A cut becomes a sticker in the sheet that follows its own, or a picture on the page.
+    private func use(_ cut: PageCut, as use: CutSheet.Use) {
+        switch use {
+        case .sticker:
+            cutDraft = StickerDraft(picture: cut.picture, width: cut.width)
+        case .page:
+            document.perform {
+                do {
+                    try await session.place(cut)
+                    announce(String(localized: "Picture added to the page"))
+                } catch {
+                    errorMessage = error.localizedDescription
+                }
+            }
+        }
+        session.pageCut = nil
+    }
+
     private func makeSticker(from picture: PageItem) {
         document.perform {
             guard let draft = await session.pictureSticker(picture) else { return errorMessage = ImportError.unreadable.localizedDescription }
@@ -880,7 +911,7 @@ fileprivate struct EditorContent: View {
 
     private var hasSheet: Bool {
         showingPages || showingBoardGuide || showingRecordings || showingRecordingsSheet || pickingBeside || export != nil || importingPDF || showingPhotoPicker || renaming || goToPage || paperMode != nil
-            || editingCover != nil || namingBookmark != nil || showingStickers || stickerDraft != nil || pickingLink || renamingLink || noteBusy || editingNotes != nil || readingInk != nil
+            || editingCover != nil || namingBookmark != nil || showingStickers || stickerDraft != nil || session.pageCut != nil || pickingLink || renamingLink || noteBusy || editingNotes != nil || readingInk != nil
             || scanning || takingPhotos || showingDeck || cardDraft != nil || studyGuide != nil || (pane != .secondary && window?.pickingTab == true) || tagging != nil
             || confirmingDelete || hasError || pdfImport?.isAsking == true
     }
@@ -1858,6 +1889,8 @@ fileprivate struct EditorContent: View {
             }
             Button { photoBecomesPage = false; showingPhotoPicker = true } label: { Label("Picture on This Page…", systemImage: "photo.on.rectangle.angled") }
             Button { showingStickers = true } label: { Label("Sticker…", systemImage: "seal") }
+            Button { session.showsTools = true; use(.cut) } label: { Label("Cut an Area…", systemImage: ToolExtra.cut.symbol) }
+                .accessibilityIdentifier("editor.add.cut")
             Button { session.addText() } label: { Label("Text Box", systemImage: "character.textbox") }
             Button { pickingLink = true } label: { Label("Link…", systemImage: "link") }
             Button { session.toggleVoiceNote() } label: { Label("Voice Note", systemImage: ToolExtra.voice.symbol) }

@@ -11,11 +11,11 @@ final class ToolsCardTests: XCTestCase {
     }
 
     func testTheCardHoldsEveryShortcutOnceHelpersFirst() {
-        XCTAssertEqual(ToolExtra.helpers, [.ruler, .shapes, .typing, .zoomWindow])
-        XCTAssertEqual(ToolExtra.additions, [.picture, .text, .sticker, .link, .voice, .tape])
+        XCTAssertEqual(ToolExtra.helpers, [.shapes, .underline, .cut, .ruler, .typing, .zoomWindow])
+        XCTAssertEqual(ToolExtra.additions, [.sticker, .picture, .text, .link, .voice, .tape])
         XCTAssertEqual(Set(ToolExtra.helpers + ToolExtra.additions), Set(ToolExtra.allCases), "nothing is left to customise")
         XCTAssertEqual((ToolExtra.helpers + ToolExtra.additions).count, ToolExtra.allCases.count)
-        XCTAssertEqual(ToolExtra.allCases.filter(\.changesThePen), [.ruler, .typing, .shapes], "the zoom window leaves the pen as it is")
+        XCTAssertEqual(ToolExtra.allCases.filter(\.changesThePen), [.ruler, .typing, .shapes, .underline, .cut], "the zoom window leaves the pen as it is")
     }
 
     func testThePlateIsMustardWhileAHelperChangesThePen() throws {
@@ -53,7 +53,7 @@ final class ToolsCardTests: XCTestCase {
 
     func testTheHelpersNeedNoShortcutsTiedOn() throws {
         let toolbox = Toolbox(defaults: try freshDefaults())
-        XCTAssertFalse(toolbox.extras.contains(.shapes))
+        toolbox.setExtra(.shapes, shown: false)
         toolbox.setShapesOut(true)
         toolbox.isRulerActive = true
         XCTAssertEqual(toolbox.penHelpersOn, [.ruler], "the card turns them on whatever the iPad's tray holds")
@@ -62,7 +62,7 @@ final class ToolsCardTests: XCTestCase {
 
     func testTheStripStandsLevelWithThePlateAndWithinItsRoom() {
         let length = ShapeStrip.length()
-        XCTAssertEqual(length, 6 * 44 + 1 + 32, "five shapes and Undo, a rule and the board's ends")
+        XCTAssertEqual(length, 10 * 44 + 1 + 32, "nine shapes and Undo, a rule and the board's ends")
         XCTAssertEqual(ShapeStrip.start(at: 300, length: length, within: 600), 300 - length / 2, "centred where there is room")
         XCTAssertEqual(ShapeStrip.start(at: 40, length: length, within: 600), 0, "never above the rail's top")
         XCTAssertEqual(ShapeStrip.start(at: 580, length: length, within: 600), 600 - length, "nor past its foot")

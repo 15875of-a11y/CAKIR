@@ -1037,7 +1037,7 @@ final class PageStackController: UIViewController, UIScrollViewDelegate, PKCanva
     /// How far below the app's bar the bar for a selected item and the page ribbons reach over the pages, under a tray at the top.
     private var barsDepth: CGFloat {
         let isAtTop = session.showsToolTray && session.trayLane(at: toolbox.edge) == .top
-        return 62 + (isAtTop ? session.trayDrop + ToolTray.lane * (toolbox.shape == nil ? 1 : 2) : 0)
+        return 62 + (isAtTop ? session.trayDrop + ToolTray.lane * (toolbox.drag == nil ? 1 : 2) : 0)
     }
 
     /// What the tool tray takes of the foot of the view while it shows: itself, the gap under it and what it stands on,
@@ -3009,9 +3009,9 @@ final class PageStackController: UIViewController, UIScrollViewDelegate, PKCanva
 
     // MARK: Drawing shapes
 
-    /// The overlay lies over the pages while a shape is picked and the tray is out; the canvases under it see no drags.
+    /// The overlay lies over the pages while one of the strips and the tray are out; the canvases under it see no drags.
     private func updateShapeOverlay() {
-        let wanted = toolbox.shape != nil && session.showsToolTray && !document.isReadOnly
+        let wanted = toolbox.drag != nil && session.showsToolTray && !document.isReadOnly
         guard isViewLoaded, wanted != (shapeOverlay != nil) else { return }
         shapeDrag = nil
         guard wanted else {
@@ -3032,10 +3032,10 @@ final class PageStackController: UIViewController, UIScrollViewDelegate, PKCanva
         shapeOverlay = overlay
     }
 
-    /// A drag on a page draws the picked shape there in the pen's ink, from where the pen came down to where it is,
-    /// kept to the page. Letting go puts it on the page as one undo step.
+    /// A drag on a page draws the picked shape there in the pen's ink or a line under the words, or takes in the area to cut
+    /// out, from where the pen came down to where it is, kept to the page. What letting go puts on the page is one undo step.
     @objc private func shapePanned(_ gesture: GripPan) {
-        guard let overlay = shapeOverlay, let kind = toolbox.shape, let tool = toolbox.pen?.tool, bakedScale > 0 else { return }
+        guard let overlay = shapeOverlay, let drag = toolbox.drag, let tool = toolbox.pen?.tool, bakedScale > 0 else { return }
         let point = stackPoint(gesture)
         switch gesture.state {
         case .began:
@@ -3049,30 +3049,53 @@ final class PageStackController: UIViewController, UIScrollViewDelegate, PKCanva
             if session.selection != nil { select(nil) }
             fallthrough
         case .changed:
-            guard let (shape, frame, _) = draggedShape(kind, to: point, width: tool.width) else { return }
-            let points = shape.controlPoints(startingNear: .zero).map { CGPoint(x: ($0.x + frame.minX) * bakedScale, y: ($0.y + frame.minY) * bakedScale) }
-            overlay.show(points, color: shapeColor(tool), width: ShapeSnap.drawnWidth(for: tool) * bakedScale)
+            guard let (start, end, frame, _) = dragged(to: point) else { return }
+            let scale = bakedScale
+            func placed(_ points: [CGPoint]) -> [CGPoint] { points.map { CGPoint(x: ($0.x + frame.minX) * scale, y: ($0.y + frame.minY) * scale) } }
+            switch drag {
+            case .shape(let kind):
+                overlay.show([placed(kind.points(from: start, to: end, width: tool.width))], color: shapeColor(tool), width: ShapeSnap.drawnWidth(for: tool) * scale)
+            case .underline:
+                let line = toolbox.underline, tool = line.tool
+                overlay.show(line.lines(from: start, to: end).map(placed), color: shapeColor(tool), width: ShapeSnap.drawnWidth(for: tool) * scale)
+            case .cut:
+                let area = PageCut.area(from: start, to: end)
+                overlay.show(cutting: CGRect(x: (area.minX + frame.minX) * scale, y: (area.minY + frame.minY) * scale, width: area.width * scale, height: area.height * scale),
+                             of: CGRect(x: frame.minX * scale, y: frame.minY * scale, width: frame.width * scale, height: frame.height * scale))
+            }
         case .ended:
             overlay.clear()
             defer { shapeDrag = nil }
-            guard let (shape, _, id) = draggedShape(kind, to: point, width: tool.width), let start = shapeDrag?.start, let ink = document.loadedInk(id) else { return }
-            let stroke = ShapeSnap.stroke(shape, tool: tool, startingNear: start)
-            guard document.updateInk([id: PKDrawing(strokes: ink.strokes + [stroke])], actionName: String(localized: "Draw Shape")) else { return }
-            UIImpactFeedbackGenerator(style: .light).impactOccurred()
-            AccessibilityNotification.Announcement(String(localized: "\(kind.title) drawn")).post()
+            guard let (start, end, _, id) = dragged(to: point) else { return }
+            switch drag {
+            case .shape(let kind):
+                draw([ShapeSnap.stroke(through: kind.points(from: start, to: end, width: tool.width), tool: tool)], on: id,
+                     actionName: String(localized: "Draw Shape"), announcement: String(localized: "\(kind.title) drawn"))
+            case .underline:
+                draw(toolbox.underline.strokes(from: start, to: end), on: id, actionName: String(localized: "Underline Words"), announcement: String(localized: "Underlined"))
+            case .cut:
+                session.cut(PageCut.area(from: start, to: end), ofPage: id)
+            }
         default:
             overlay.clear()
             shapeDrag = nil
         }
     }
 
-    /// The shape from where the drag began to `point`, in its page's points, with the page's frame in the stack.
+    /// Adds strokes to a page's ink as one undo step.
+    private func draw(_ strokes: [PKStroke], on id: UUID, actionName: String, announcement: String) {
+        guard !strokes.isEmpty, let ink = document.loadedInk(id), document.updateInk([id: PKDrawing(strokes: ink.strokes + strokes)], actionName: actionName) else { return }
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        AccessibilityNotification.Announcement(announcement).post()
+    }
+
+    /// Where the drag began and where it is at `point`, in its page's points, with the page's frame in the stack.
     /// Nothing smaller than a tap.
-    private func draggedShape(_ kind: ShapeKind, to point: CGPoint, width: CGFloat) -> (SnappedShape, CGRect, UUID)? {
+    private func dragged(to point: CGPoint) -> (start: CGPoint, end: CGPoint, frame: CGRect, page: UUID)? {
         guard let drag = shapeDrag, let frame = stackFrames[drag.pageID] else { return nil }
         let end = CGPoint(x: min(max(point.x - frame.minX, 0), frame.width), y: min(max(point.y - frame.minY, 0), frame.height))
         guard hypot(end.x - drag.start.x, end.y - drag.start.y) >= 4 else { return nil }
-        return (kind.shape(from: drag.start, to: end, width: width), frame, drag.pageID)
+        return (drag.start, end, frame, drag.pageID)
     }
 
     /// The pen's ink as the page shows it: lighter where the page is dark.

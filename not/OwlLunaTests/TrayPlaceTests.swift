@@ -159,6 +159,14 @@ final class TrayPlaceTests: XCTestCase {
         XCTAssertEqual(ToolTray.plan(pens: 8, extras: 1, room: 320), ToolTray.Plan(pens: 106, extras: 0))
         XCTAssertEqual(ToolTray.plan(pens: 8, extras: 1, kept: 1, room: 320), ToolTray.Plan(pens: 62, extras: 1))
 
+        // The underline and the cut have strips of their own, which stand in the same place.
+        tie([.picture, .text, .ruler])
+        toolbox.setStrip(.cut, out: true)
+        XCTAssertEqual(ToolTray.shortcuts(of: toolbox, upTo: 2), [.picture, .cut])
+        toolbox.setStrip(.underline, out: true)
+        XCTAssertEqual(ToolTray.shortcuts(of: toolbox), [.picture, .text, .ruler, .underline], "one strip puts the other away")
+        XCTAssertEqual(ToolTray.shortcuts(of: toolbox, upTo: 0), [], "a tray with no room at all is not given one too many")
+
         for extras in [[], [.shapes], ToolExtra.starters, ToolExtra.allCases] {
             tie(extras)
             XCTAssertEqual(ToolTray.shortcuts(of: toolbox), extras)

@@ -121,12 +121,6 @@ final class UndoWheelUITests: XCTestCase {
         XCTAssertFalse(dish.exists, "the tap puts the dish away with it")
         XCTAssertEqual(strokes, 3)
 
-        app.buttons["editor.tools.customise"].tap()
-        let tag = app.buttons["editor.tools.shortcut.shapes"]
-        XCTAssertTrue(tag.waitForExistence(timeout: 5))
-        tag.tap()
-        canvas.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.1)).tap()
-        XCTAssertTrue(tag.waitForNonExistence(timeout: 5))
         app.buttons["editor.tools.extra.shapes"].tap()
         let undo = app.buttons["editor.tools.shapes.undo"]
         XCTAssertTrue(undo.waitForExistence(timeout: 5))

@@ -65,12 +65,13 @@ struct ToolTray: View {
         return Plan(pens: min(need, space), extras: min(max(Int((space - need) / button), 0) + kept, extras))
     }
 
-    /// The shortcuts in the tray, or the first `count` of them. While the strip of shapes is out the last place is Shapes', which puts it away.
+    /// The shortcuts in the tray, or the first `count` of them. While a strip is out its shortcut, which puts it away, is one of them,
+    /// in the last place if need be.
     static func shortcuts(of toolbox: Toolbox, upTo count: Int = .max) -> [ToolExtra] {
-        let isOut = toolbox.shape != nil
-        let all = ToolExtra.allCases.filter { toolbox.extras.contains($0) || isOut && $0 == .shapes }
-        guard isOut, all.count > count else { return Array(all.prefix(count)) }
-        return all.filter { $0 != .shapes }.prefix(max(count - 1, 0)) + [.shapes]
+        let out = toolbox.drag?.extra
+        let all = ToolExtra.allCases.filter { toolbox.extras.contains($0) || $0 == out }, first = Array(all.prefix(count))
+        guard let out, count > 0, !first.contains(out) else { return first }
+        return first.dropLast() + [out]
     }
 
     /// The strip of shapes keeps within the pane while the tray does, its buttons narrowing as far as their wells when they must.
@@ -153,7 +154,7 @@ struct ToolTray: View {
         // Pens that all fit have no edge to fade at, whatever the scroll view last said: its word on a first
         // layout, when the tray has no width yet, isn't always taken back.
         let scrolls = plan.pens < Self.need(pens.count) - 0.5
-        // While the tray is carried its strip of shapes is put away.
+        // While the tray is carried its strip is put away.
         let stripEdge = lift.landing == nil ? edge : nil
         return Group {
             if plan.scrolls {
@@ -178,8 +179,9 @@ struct ToolTray: View {
         .overlay {
             // The strip is as thick as the tray and stands a gap from it, on the pages' side.
             ZStack {
-                if toolbox.shape != nil, let stripEdge {
-                    ShapeStrip(session: session, toolbox: toolbox, button: across ? Self.shapeButton(room: room) : Self.button, axis: axis, room: places.depth)
+                if toolbox.drag != nil, let stripEdge {
+                    PageStrip(session: session, toolbox: toolbox, button: across ? Self.shapeButton(room: room) : Self.button, axis: axis,
+                              room: across ? max(room - Self.margin * 2, 0) : places.depth)
                         .offset(x: stripEdge == .leading ? Self.lane : stripEdge == .trailing ? -Self.lane : 0,
                                 y: stripEdge == .top ? Self.lane : stripEdge == .bottom ? -Self.lane : 0)
                         .id(stripEdge)
@@ -189,7 +191,7 @@ struct ToolTray: View {
             .animation(Motion.adaptive(Motion.standard, reduceMotion: reduceMotion), value: stripEdge)
         }
         .environment(\.panelsOpenBeside, opensBeside)
-        .animation(Motion.adaptive(Motion.standard, reduceMotion: reduceMotion), value: toolbox.shape == nil)
+        .animation(Motion.adaptive(Motion.standard, reduceMotion: reduceMotion), value: toolbox.drag?.extra)
         // The buttons are other views once everything scrolls, and a card can't pass from one to the other.
         .onChange(of: plan.scrolls) { (editing, editingEraser, customising) = (nil, false, false) }
     }
@@ -300,17 +302,17 @@ struct ToolTray: View {
             // A tray that turns starts again from its first pen, and an upright one that has less room may no longer show them all.
             .onChange(of: axis) { showPenInHand(proxy) }
             .onChange(of: places?.area.size) { if isUpright { showPenInHand(proxy) } }
-            .onChange(of: toolbox.shape == nil) { if isUpright { showPenInHand(proxy) } }
+            .onChange(of: toolbox.drag == nil) { if isUpright { showPenInHand(proxy) } }
             .onAppear { if isUpright { showPenInHand(proxy) } }
             // The rail of an iPhone Duo starts from the tool in hand where everything scrolls, and a recording's Stop button takes some of its room.
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { _ in if vertical, After.self != EmptyView.self { showPenInHand(proxy) } }
         }
     }
 
-    /// Shapes comes before it where it scrolls with the pens, for its strip to be put away.
+    /// The shortcut whose strip is out comes before it where it scrolls with the pens, for the strip to be put away.
     private func showPenInHand(_ proxy: ScrollViewProxy) {
         showToolInHand(proxy)
-        if toolbox.shape != nil { proxy.scrollTo(ToolExtra.shapes.id) }
+        if let out = toolbox.drag?.extra { proxy.scrollTo(out.id) }
     }
 
     /// The eraser and the lasso scroll only down the rail of an iPhone Duo. Anywhere else nothing moves for them.
@@ -319,8 +321,8 @@ struct ToolTray: View {
     }
 
     private func penButton(_ pen: ToolPreset, at index: Int, of count: Int) -> some View {
-        let inHand = toolbox.choice == .pen(pen.id), name = pen.name(light: InkStyle.inkIsLight(session))
-        // The pen in hand opens; any other is taken up.
+        let inHand = toolbox.choice == .pen(pen.id) && !toolbox.isPenResting, name = pen.name(light: InkStyle.inkIsLight(session))
+        // The pen in hand opens; any other, or one that rests while the underline is out, is taken up.
         return Button { if inHand { editing = pen.id } else { take(.pen(pen.id), named: name) } } label: {
             ToolSwatch(preset: pen, inUse: inHand, onDark: session.inkIsLight, turned: session.paperIsNight)
         }
@@ -436,24 +438,11 @@ struct ShapeStrip: View {
     let toolbox: Toolbox
     var button = ToolTray.button
     var axis = Axis.horizontal
-    /// The height a column of them has. A longer one scrolls.
+    /// The length there is for them. A longer strip scrolls.
     var room = CGFloat.infinity
 
     var body: some View {
-        let across = axis == .horizontal, scrolls = !across && Self.length() > room
-        Group {
-            if scrolls { ScrollView { buttons }.scrollIndicators(.hidden) } else { buttons }
-        }
-        .frame(width: across ? nil : ToolTray.height, height: across ? ToolTray.height : scrolls ? room : nil)
-        .board(in: RoundedRectangle.bar)
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(Text("Shapes"))
-        .accessibilityIdentifier("editor.tools.shapes")
-    }
-
-    private var buttons: some View {
-        let across = axis == .horizontal
-        return (across ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))) {
+        StripBoard(axis: axis, length: Self.length(button: axis == .horizontal ? button : ToolTray.button), room: room) {
             ForEach(ShapeKind.allCases) { kind in
                 let chosen = toolbox.shape == kind
                 Button { pick(kind) } label: { Label(kind.title, systemImage: kind.symbol) }
@@ -461,14 +450,15 @@ struct ShapeStrip: View {
                     .accessibilityAddTraits(chosen ? .isSelected : [])
                     .accessibilityIdentifier("editor.tools.shape.\(kind.rawValue)")
             }
-            Rectangle().fill(Color.hairline).frame(width: across ? 1 : 24, height: across ? 24 : 1).padding(across ? .horizontal : .vertical, Space.x2)
+            StripRule(axis: axis)
             Button { session.document.undoManager.undo() } label: { Label("Undo", systemImage: "arrow.uturn.backward") }
                 .buttonStyle(TrayIconStyle(width: button))
                 .disabled(!session.canUndo)
-                .undoHold(session, beside: !across)
+                .undoHold(session, beside: axis == .vertical)
                 .accessibilityIdentifier("editor.tools.shapes.undo")
         }
-        .padding(across ? .horizontal : .vertical, Space.x2)
+        .accessibilityLabel(Text("Shapes"))
+        .accessibilityIdentifier("editor.tools.shapes")
     }
 
     private func pick(_ kind: ShapeKind) {

@@ -58,7 +58,7 @@ extension ShapeStrip {
 }
 
 extension View {
-    /// While Shapes is out, stands its strip as a column on the page beside the rail, level with the Tools plate, or as a
+    /// While a strip is out, stands it as a column on the page beside the rail, level with the Tools plate, or as a
     /// row hanging under the band, past the `clearing` points that the Pages column or the running head takes.
     func shapeStripBeside(session: EditorSession, rail: VerticalBar?, band: TopBand?, clearing: CGFloat = 0) -> some View {
         modifier(ShapeStripBeside(session: session, rail: rail, band: band, clearing: clearing))
@@ -74,7 +74,7 @@ private struct ShapeStripBeside: ViewModifier {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func body(content: Content) -> some View {
-        let out = toolbox.shape != nil
+        let out = toolbox.drag != nil
         content.overlayPreferenceValue(ToolsPlateKey.self) { anchor in
             GeometryReader { proxy in
                 if out, let anchor { strip(plate: proxy[anchor], in: proxy.size).transition(.opacity) }
@@ -85,17 +85,17 @@ private struct ShapeStripBeside: ViewModifier {
 
     @ViewBuilder
     private func strip(plate: CGRect, in size: CGSize) -> some View {
-        let length = ShapeStrip.length()
+        let length = PageStrip.length(of: toolbox.drag)
         if let rail {
             let top = ShapeStrip.start(at: plate.midY, length: length, within: size.height)
             let away = ToolTray.height + ShapeStrip.gap + clearing
-            ShapeStrip(session: session, toolbox: toolbox, axis: .vertical)
+            PageStrip(session: session, toolbox: toolbox, axis: .vertical, room: size.height)
                 .offset(x: rail.edge == .trailing ? -away : away, y: top)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: rail.edge == .trailing ? .topLeading : .topTrailing)
         } else if let band {
             // The row stands in the middle of the band's region, so what is under it is what is over it.
             let drop = max(band.height - band.top - ToolTray.button, 0) / 2
-            ShapeStrip(session: session, toolbox: toolbox)
+            PageStrip(session: session, toolbox: toolbox, room: size.width)
                 .offset(x: ShapeStrip.start(at: plate.midX, length: length, within: size.width), y: plate.maxY + drop + clearing + ShapeStrip.gap)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }

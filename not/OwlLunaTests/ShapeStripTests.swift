@@ -132,8 +132,8 @@ final class ShapeStripTests: XCTestCase {
 
     func testTheStripKeepsWithinANarrowPane() {
         XCTAssertEqual(ToolTray.shapeButton(room: 1024), ToolTray.button)
-        XCTAssertEqual(ToolTray.shapeButton(room: 320), 42.5, accuracy: 0.01, "six buttons, a rule and the padding fill the pane's width within its margins")
-        XCTAssertEqual(ToolTray.shapeButton(room: 200), ToolSwatch.side, "never narrower than a button's well")
+        XCTAssertEqual(ToolTray.shapeButton(room: 402), 33.7, accuracy: 0.01, "ten buttons, a rule and the padding fill the pane's width within its margins")
+        XCTAssertEqual(ToolTray.shapeButton(room: 320), ToolSwatch.side, "never narrower than a button's well, and the strip scrolls")
     }
 
     func testTheStripComesOutWithTheLastShapeAndAPen() throws {
@@ -189,8 +189,8 @@ final class ShapeStripTests: XCTestCase {
         let known: Set = ["picture", "text", "sticker", "link", "tape", "ruler", "zoomWindow", "typing"]
         let data = try XCTUnwrap(defaults.data(forKey: SettingsKey.toolbox))
         let older = try JSONDecoder().decode(Older.self, from: data)
-        XCTAssertEqual(older.extras, ["picture", "text", "ruler", "shapes"])
-        XCTAssertEqual(older.extras?.filter(known.contains), ["picture", "text", "ruler"])
+        XCTAssertEqual(older.extras, ["sticker", "picture", "text", "ruler", "shapes", "underline", "cut"])
+        XCTAssertEqual(older.extras?.filter(known.contains), ["sticker", "picture", "text", "ruler"])
         XCTAssertEqual(older.choice, .eraser)
         XCTAssertEqual(older.eraser, Eraser(kind: .part, width: 30))
     }

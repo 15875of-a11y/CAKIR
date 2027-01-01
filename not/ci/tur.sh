@@ -16,6 +16,7 @@ ac -splashFreeze 1600; cek acilis-koyu 4
 ac -storageRoot tur; cek kitaplik-koyu 6
 xcrun simctl ui "$SIMULATOR_UDID" appearance light
 xcrun simctl terminate "$SIMULATOR_UDID" $kimlik
-dene -only-testing:OwlLunaUITests/StickerUITests
-dene -only-testing:OwlLunaTests/DesignTokenTests -only-testing:OwlLunaTests/EyeSplashTests -only-testing:OwlLunaTests/LaunchOverlayTests -only-testing:OwlLunaTests/AppIconTests \
-  -only-testing:OwlLunaTests/PluralTests -only-testing:OwlLunaTests/NewNotebookTests -only-testing:OwlLunaTests/PageItemTests -only-testing:OwlLunaTests/StickerCutoutTests
+dene -only-testing:OwlLunaUITests/StickerUITests -only-testing:OwlLunaUITests/PageDragUITests -only-testing:OwlLunaUITests/ShapeStripUITests
+dene -only-testing:OwlLunaTests/PageDragTests -only-testing:OwlLunaTests/ToolsCardTests -only-testing:OwlLunaTests/ShapeStripTests -only-testing:OwlLunaTests/ToolPresetTests \
+  -only-testing:OwlLunaTests/TrayPlaceTests -only-testing:OwlLunaTests/EyeSplashTests -only-testing:OwlLunaTests/LaunchOverlayTests -only-testing:OwlLunaTests/AppIconTests \
+  -only-testing:OwlLunaTests/PageItemTests -only-testing:OwlLunaTests/StickerCutoutTests -only-testing:OwlLunaTests/FunctionPlotTests
