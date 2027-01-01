@@ -4,6 +4,7 @@ import CoreGraphics
 enum PaperTemplate: String, Codable, CaseIterable, Identifiable {
     case blank, narrowRuled, wideRuled, grid, dotted, cornell, music
     case engineering, isometric, checklist, penmanship, dayPlanner, weekPlanner, storyboard
+    case topicSheet, questionSheet, mistakeLog, examSheet
 
     var id: String { rawValue }
 
@@ -23,6 +24,10 @@ enum PaperTemplate: String, Codable, CaseIterable, Identifiable {
         case .dayPlanner: String(localized: "Day Planner")
         case .weekPlanner: String(localized: "Week Planner")
         case .storyboard: String(localized: "Storyboard")
+        case .topicSheet: String(localized: "Topic Sheet")
+        case .questionSheet: String(localized: "Question and Solution")
+        case .mistakeLog: String(localized: "Mistake Log")
+        case .examSheet: String(localized: "Exam Analysis")
         }
     }
 
@@ -31,12 +36,13 @@ enum PaperTemplate: String, Codable, CaseIterable, Identifiable {
 
 /// How paper is grouped wherever it's listed.
 enum PaperFamily: String, CaseIterable, Identifiable {
-    case writing, grids, planning, creative
+    case studying, writing, grids, planning, creative
 
     var id: String { rawValue }
 
     var displayName: String {
         switch self {
+        case .studying: String(localized: "Studying")
         case .writing: String(localized: "Writing")
         case .grids: String(localized: "Grids")
         case .planning: String(localized: "Planning")
@@ -46,6 +52,7 @@ enum PaperFamily: String, CaseIterable, Identifiable {
 
     var templates: [PaperTemplate] {
         switch self {
+        case .studying: [.topicSheet, .questionSheet, .mistakeLog, .examSheet]
         case .writing: [.blank, .narrowRuled, .wideRuled, .penmanship, .checklist]
         case .grids: [.grid, .engineering, .dotted, .isometric]
         case .planning: [.cornell, .dayPlanner, .weekPlanner]

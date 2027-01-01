@@ -358,7 +358,7 @@ final class MicrophoneListener: SpeechListening, @unchecked Sendable {
             } else if !heard.formattedString.isEmpty {
                 events.yield(.guess(heard.formattedString))
             }
-            if !words.isEmpty { lock.withLock { empty = 0 } }
+            if !words.isEmpty { lock.withLock { self.empty = 0 } }
             guard result.isFinal else { return }
         } else if error == nil {
             return

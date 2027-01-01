@@ -8,6 +8,8 @@ struct TemplateInk {
     let strong: UIColor
     var grid: CGFloat = 0.35
     var dots: CGFloat = 0.9
+    /// What is printed in words, each kind at its own alpha.
+    var word = UIColor(hex: 0x1B2230)
 
     /// At `night` light paper is shown dark, and is ruled as Charcoal is.
     static func `for`(_ color: PaperColor, night: Bool = false) -> TemplateInk {
@@ -17,7 +19,7 @@ struct TemplateInk {
                         accent: UIColor(red: 0.9, green: 0.35, blue: 0.35, alpha: 0.45), strong: UIColor(white: 0.35, alpha: 0.7))
         case .charcoal:
             TemplateInk(line: UIColor(white: 1, alpha: 0.16), accent: UIColor(red: 1, green: 0.45, blue: 0.45, alpha: 0.35),
-                        strong: UIColor(white: 1, alpha: 0.3), grid: 0.12, dots: 0.35)
+                        strong: UIColor(white: 1, alpha: 0.3), grid: 0.12, dots: 0.35, word: .white)
         case .kraft:
             TemplateInk(line: UIColor(red: 0.42, green: 0.31, blue: 0.19, alpha: 0.45), accent: UIColor(red: 0.72, green: 0.24, blue: 0.18, alpha: 0.45),
                         strong: UIColor(red: 0.3, green: 0.21, blue: 0.12, alpha: 0.72), grid: 0.3, dots: 0.6)
@@ -29,7 +31,7 @@ struct TemplateInk {
                         strong: UIColor(red: 0.42, green: 0.22, blue: 0.24, alpha: 0.72), grid: 0.32, dots: 0.7)
         case .chalkboard:
             TemplateInk(line: UIColor(white: 1, alpha: 0.2), accent: UIColor(red: 0.91, green: 0.69, blue: 0.14, alpha: 0.45),
-                        strong: UIColor(white: 1, alpha: 0.5), grid: 0.12, dots: 0.35)
+                        strong: UIColor(white: 1, alpha: 0.5), grid: 0.12, dots: 0.35, word: .white)
         }
     }
 }
@@ -173,6 +175,8 @@ extension PageRenderer {
             drawWeekPlanner(rules, ink: ink, unit: unit)
         case .storyboard:
             drawStoryboard(rules, ink: ink, unit: unit)
+        case .topicSheet, .questionSheet, .mistakeLog, .examSheet:
+            drawStudySheet(template, rules, ink: ink, isDark: color.isDark || night, unit: unit)
         }
         ctx.restoreGState()
     }
@@ -300,6 +304,68 @@ extension PageRenderer {
         rules.boxes(frames, corner: 0)
         rules.stroke(ink.strong)
     }
+
+    private static let studySheets = LRUCache<[StudyPaper.Mark]>(capacity: 12)
+
+    /// A study sheet's marks, each in the colour its kind has on this paper.
+    private static func drawStudySheet(_ template: PaperTemplate, _ rules: TemplateRules, ink: TemplateInk, isDark: Bool, unit: CGFloat) {
+        let ctx = rules.ctx, height = rules.size.height / unit
+        let marks = studySheets.value("\(template.rawValue)|\(Int(height.rounded()))|\(Locale.current.identifier)") {
+            StudyPaper.marks(template, height: height) { String(localized: String.LocalizationValue($0.rawValue)) }
+        } ?? []
+        func colour(_ tone: StudyPaper.Tone) -> UIColor {
+            switch tone {
+            case .title: ink.word.withAlphaComponent(0.9)
+            case .label: ink.word.withAlphaComponent(0.62)
+            case .hint: ink.word.withAlphaComponent(0.4)
+            case .line: ink.line
+            case .edge: ink.line.faded(1.4)
+            case .wash: ink.line.faded(isDark ? 0.34 : 0.2)
+            case .shade: ink.line.faded(isDark ? 0.4 : 0.3)
+            case .field: ink.line.faded(isDark ? 1.5 : 0.6)
+            }
+        }
+        func placed(_ rect: CGRect) -> CGRect { rect.applying(CGAffineTransform(scaleX: unit, y: unit)) }
+        for mark in marks {
+            switch mark {
+            case .rule(let start, let end, let tone):
+                if start.y == end.y {
+                    rules.hLines([start.y * unit], from: start.x * unit, to: end.x * unit)
+                } else {
+                    rules.vLines([start.x * unit], from: start.y * unit, to: end.y * unit)
+                }
+                rules.stroke(colour(tone))
+            case .box(let rect, let corner, let tone):
+                rules.boxes([placed(rect)], corner: corner * unit)
+                rules.stroke(colour(tone))
+            case .fill(let rect, let corner, let round, let tone):
+                let area = placed(rect)
+                guard area.intersects(rules.visible) else { continue }
+                let corners: UIRectCorner = switch round {
+                case .all: .allCorners
+                case .left: [.topLeft, .bottomLeft]
+                case .top: [.topLeft, .topRight]
+                case .bottom: [.bottomLeft, .bottomRight]
+                }
+                ctx.addPath(UIBezierPath(roundedRect: area, byRoundingCorners: corners, cornerRadii: CGSize(width: corner * unit, height: corner * unit)).cgPath)
+                ctx.setFillColor(colour(tone).cgColor)
+                ctx.fillPath()
+            case .dots(let rect, let gap):
+                let area = placed(rect), step = gap * unit
+                ctx.setFillColor(ink.line.withAlphaComponent(ink.dots).cgColor)
+                rules.dotGrid(xs: rules.steps(from: area.minX + step / 2, by: step) { $0 < area.maxX },
+                              ys: rules.steps(from: area.minY + step / 2, by: step) { $0 < area.maxY }, radius: max(0.7, 1.3 * unit))
+            case .words(let text, let point, let size, let align, let tone, let isBold, let spread):
+                let alignment: TemplateText.Alignment = switch align {
+                case .left: .left
+                case .middle: .middle
+                case .right: .right
+                }
+                TemplateText.draw(text, size: size * unit, color: colour(tone), at: CGPoint(x: point.x * unit, y: point.y * unit), alignment: alignment,
+                                  isBold: isBold, spread: spread * unit, in: rules)
+            }
+        }
+    }
 }
 
 /// Adds only the rules that reach the context's clip, padded so antialiased edges and dots still meet at tile seams.
@@ -405,9 +471,9 @@ enum TemplateText {
         let days: [String]
     }
 
-    enum Alignment { case left, right }
+    enum Alignment { case left, middle, right }
 
-    private static let lines = LRUCache<SharedLine>(capacity: 128)
+    private static let lines = LRUCache<SharedLine>(capacity: 256)
     private static let cachedLabels = LRUCache<Labels>(capacity: 4)
 
     /// Hours 7 to 21 and the week from the calendar's first weekday, plus Notes, in the current locale.
@@ -426,10 +492,16 @@ enum TemplateText {
         } ?? Labels(hours: [], days: [])
     }
 
-    static func draw(_ string: String, size: CGFloat, color: UIColor, at point: CGPoint, alignment: Alignment, in rules: TemplateRules) {
-        guard let line = line(string, size: size, color: color)?.line else { return }
-        let width = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
-        let x = alignment == .right ? point.x - width : point.x
+    /// `spread` is the space put between the letters, as it is between small capitals.
+    static func draw(_ string: String, size: CGFloat, color: UIColor, at point: CGPoint, alignment: Alignment, isBold: Bool = false, spread: CGFloat = 0,
+                     in rules: TemplateRules) {
+        guard let line = line(string, size: size, color: color, isBold: isBold, spread: spread)?.line else { return }
+        let width = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil)) - spread
+        let x = switch alignment {
+        case .left: point.x
+        case .middle: point.x - width / 2
+        case .right: point.x - width
+        }
         guard CGRect(x: x, y: point.y - size, width: width, height: size * 1.3).intersects(rules.visible) else { return }
         let ctx = rules.ctx
         ctx.saveGState()
@@ -441,15 +513,16 @@ enum TemplateText {
         ctx.restoreGState()
     }
 
-    private static func line(_ string: String, size: CGFloat, color: UIColor) -> SharedLine? {
+    private static func line(_ string: String, size: CGFloat, color: UIColor, isBold: Bool, spread: CGFloat) -> SharedLine? {
         let components = color.cgColor.components?.map { String(format: "%.3f", $0) }.joined(separator: ",") ?? ""
-        return lines.value("\(string)|\(size)|\(components)") {
-            guard let base = CTFontCreateUIFontForLanguage(.system, size, nil) else { return nil }
+        return lines.value("\(string)|\(size)|\(components)|\(isBold)|\(spread)") {
+            guard let base = CTFontCreateUIFontForLanguage(isBold ? .emphasizedSystem : .system, size, nil) else { return nil }
             let descriptor = CTFontDescriptorCreateCopyWithFeature(CTFontCopyFontDescriptor(base), NSNumber(value: kNumberSpacingType),
                                                                    NSNumber(value: kMonospacedNumbersSelector))
             let font = CTFontCreateWithFontDescriptor(descriptor, size, nil)
-            let attributes: [NSAttributedString.Key: Any] = [NSAttributedString.Key(kCTFontAttributeName as String): font,
+            var attributes: [NSAttributedString.Key: Any] = [NSAttributedString.Key(kCTFontAttributeName as String): font,
                                                              NSAttributedString.Key(kCTForegroundColorAttributeName as String): color.cgColor]
+            if spread != 0 { attributes[NSAttributedString.Key(kCTKernAttributeName as String)] = spread }
             return SharedLine(line: CTLineCreateWithAttributedString(NSAttributedString(string: string, attributes: attributes)))
         }
     }
