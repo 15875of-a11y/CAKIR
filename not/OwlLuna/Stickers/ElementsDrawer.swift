@@ -257,7 +257,7 @@ private struct RecentShelf: View {
 
     var body: some View {
         if used.isEmpty {
-            EmptyShelf(symbol: "clock", title: "Nothing used yet", text: "What you put on your pages gathers here, so the next time it is one tap away.")
+            EmptyDrawer(symbol: "clock", title: "Nothing used yet", text: "What you put on your pages gathers here, so the next time it is one tap away.")
         } else {
             ScrollView {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: Space.x3)], spacing: Space.x3) {
@@ -275,7 +275,7 @@ private struct RecentShelf: View {
     }
 }
 
-struct EmptyShelf: View {
+struct EmptyDrawer: View {
     let symbol: String
     let title: LocalizedStringKey
     let text: LocalizedStringKey
@@ -322,7 +322,7 @@ private struct RuleCardShelf: View {
             .scrollIndicators(.hidden)
             .padding(.vertical, Space.x1)
             if cards.isEmpty {
-                EmptyShelf(symbol: "magnifyingglass", title: "No rule found", text: "Try another word, such as derivative or Ohm.")
+                EmptyDrawer(symbol: "magnifyingglass", title: "No rule found", text: "Try another word, such as derivative or Ohm.")
             } else {
                 ScrollView {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: Space.x3, alignment: .top)], spacing: Space.x3) {

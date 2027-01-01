@@ -169,12 +169,12 @@ struct OwnStickerShelf: View {
     @ViewBuilder
     private var nothing: some View {
         if !query.isEmpty {
-            EmptyShelf(symbol: "magnifyingglass", title: "No sticker found", text: "Names, categories and the handwriting on the stickers are searched.")
+            EmptyDrawer(symbol: "magnifyingglass", title: "No sticker found", text: "Names, categories and the handwriting on the stickers are searched.")
         } else if stickers.stickers.isEmpty {
-            EmptyShelf(symbol: "lasso.badge.sparkles", title: "Turn your handwriting into stickers",
+            EmptyDrawer(symbol: "lasso.badge.sparkles", title: "Turn your handwriting into stickers",
                        text: "Circle a formula, a drawing or a solution with the lasso, then tap Make Sticker. It waits here in its category, ready for every page.")
         } else {
-            EmptyShelf(symbol: "tray", title: "This category is empty", text: "Choose it when you make a sticker, or move one here by holding it.")
+            EmptyDrawer(symbol: "tray", title: "This category is empty", text: "Choose it when you make a sticker, or move one here by holding it.")
         }
     }
 

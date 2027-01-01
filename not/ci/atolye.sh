@@ -33,7 +33,7 @@ durum=$?
 echo "derleme: $durum, $(( $(date +%s) - basla )) sn" | tee -a "$cikti/tur.txt"
 grep -E '(error|warning): ' "$RUNNER_TEMP/derleme.log" | sed "s#$GITHUB_WORKSPACE/##" | sort -u | head -200 > "$cikti/derleme-hatalari.txt"
 if [ $durum -ne 0 ]; then
-  tail -60 "$RUNNER_TEMP/derleme.log" > "$cikti/derleme-sonu.txt"; cat "$cikti/derleme-hatalari.txt"; exit 0
+  gzip -c "$RUNNER_TEMP/derleme.log" > "$cikti/derleme.log.gz"; cat "$cikti/derleme-hatalari.txt"; exit 0
 fi
 export XCTESTRUN=$(ls "$RUNNER_TEMP"/DD/Build/Products/*.xctestrun | head -1)
 export APP="$RUNNER_TEMP/DD/Build/Products/Debug-iphonesimulator/OwlLuna.app" CIKTI="$cikti"

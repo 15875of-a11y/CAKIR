@@ -21,7 +21,7 @@ final class StickerLibrary {
     private(set) var isLoaded = false
 
     @ObservationIgnored private var writing: Task<Void, Never>?
-    @ObservationIgnored private static let log = Logger(category: "stickers")
+    private nonisolated static let log = Logger(category: "stickers")
 
     init(root: StorageRoot) {
         self.root = root
