@@ -360,7 +360,16 @@ struct PageItem: Sendable, Hashable, Identifiable {
     var isOverInk: Bool { tape != nil || voice != nil }
 
     /// The files in `assets/` the item can't be shown or played without.
-    var files: [String] { [assetFile, voice?.file].compactMap { $0 } }
+    var files: [String] { [assetFile, nightFile, voice?.file].compactMap { $0 } }
+
+    /// The same picture drawn for dark paper: a sticker made of ink with nothing behind it has one.
+    var nightFile: String? {
+        get { assetFile == nil ? nil : raw["night"]?.stringValue }
+        set { raw["night"] = newValue.map(JSONValue.string) }
+    }
+
+    /// The picture's file for the paper it is on.
+    func shownFile(onDark: Bool) -> String? { onDark ? nightFile ?? assetFile : assetFile }
 
     /// The sticker of your own this picture was placed from, so placing it again reuses the same file.
     var source: String? {

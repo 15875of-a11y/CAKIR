@@ -112,5 +112,6 @@ enum StickerShelf {
     /// Pages that already carry the sticker keep their own copy.
     static func remove(_ sticker: CustomSticker) {
         try? FileManager.default.removeItem(at: sticker.url)
+        try? FileManager.default.removeItem(at: sticker.inkURL)
     }
 }

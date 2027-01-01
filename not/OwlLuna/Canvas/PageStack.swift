@@ -3859,7 +3859,7 @@ final class PageStackController: UIViewController, UIScrollViewDelegate, PKCanva
     // MARK: Ink on the clipboard
 
     /// What the lasso caught as one drawing, in the stack's points, so ink from two pages keeps its distance.
-    private func caughtInk() -> PKDrawing? {
+    func caughtInk() -> PKDrawing? {
         let frames = stackFrames
         let strokes = selectedInkByPage().flatMap { piece in
             let origin = frames[piece.pageID]?.origin ?? .zero
@@ -3926,18 +3926,24 @@ final class PageStackController: UIViewController, UIScrollViewDelegate, PKCanva
         return true
     }
 
-    /// Puts the clipboard's ink on the page, about `point` in the stack or the middle of what shows, as one undo
-    /// step. It is caught at once, with the lasso taken up if it wasn't in hand, so it can be moved to its place.
     @discardableResult
     func pasteInk(at point: CGPoint? = nil) -> Bool {
-        guard let target = pasteTarget(at: point), let pasted = InkClipboard.ink() else { return false }
+        guard pasteTarget(at: point) != nil, let pasted = InkClipboard.ink() else { return false }
+        return placeInk(pasted, at: point, actionName: String(localized: "Paste Ink"))
+    }
+
+    /// Puts `placed` on the page, about `point` in the stack or the middle of what shows, as one undo step. It is caught
+    /// at once, with the lasso taken up if it wasn't in hand, so it can be moved to its place.
+    @discardableResult
+    func placeInk(_ placed: PKDrawing, at point: CGPoint? = nil, actionName: String) -> Bool {
+        guard let target = pasteTarget(at: point) else { return false }
         settleInkTrial()
         guard let ink = document.loadedInk(target.pageID) else { return false }
         let frame = layout.frames[target.index]
         let center = point.map { CGPoint(x: $0.x - frame.minX, y: $0.y - frame.minY) } ?? visibleCenter(ofPage: target.index) ?? CGPoint(x: frame.width / 2, y: frame.height / 2)
-        let strokes = ink.strokes + InkClipboard.placed(pasted, at: center, onPageOf: frame.size)
+        let strokes = ink.strokes + InkClipboard.placed(placed, at: center, onPageOf: frame.size)
         isMovingInk = true
-        let done = document.updateInk([target.pageID: PKDrawing(strokes: strokes)], actionName: String(localized: "Paste Ink"))
+        let done = document.updateInk([target.pageID: PKDrawing(strokes: strokes)], actionName: actionName)
         isMovingInk = false
         guard done else { return false }
         if inkLasso == nil { toolbox.take(.lasso) }

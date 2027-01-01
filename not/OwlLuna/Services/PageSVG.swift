@@ -92,7 +92,7 @@ enum PageSVG {
     /// A picture from its own file's pixels, cropped as it shows; anything else drawn upright on its own, as large as it is.
     private static func picture(of item: PageItem, assets: URL, onDark: Bool, links: LinkTitles?) -> Picture? {
         if case .image(let file) = item.content {
-            guard let image = PageItemRenderer.image(file, assets: assets, crop: item.crop) else { return nil }
+            guard let image = PageItemRenderer.image(item.shownFile(onDark: onDark) ?? file, assets: assets, crop: item.crop) else { return nil }
             let pixels = CGSize(width: image.width, height: image.height)
             let factor = min(1, photoLimit * item.size.width / pixels.width, photoLimit * item.size.height / pixels.height,
                              pixelLimit / max(pixels.width, pixels.height))

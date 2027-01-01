@@ -15,6 +15,7 @@ final class AppModel {
     let library: LibraryStore
     let activity: WritingActivity
     let flashcards: FlashcardLibrary
+    let stickers: StickerLibrary
     let sync: SyncCenter
     let spotlight: SpotlightIndexer
     let trash: TrashPurge
@@ -35,6 +36,7 @@ final class AppModel {
         library = LibraryStore(root: root, context: container.mainContext)
         activity = WritingActivity(root: root)
         flashcards = FlashcardLibrary(root: root)
+        stickers = StickerLibrary(root: root)
         sync = SyncCenter(root: root)
         spotlight = SpotlightIndexer(container: container)
         trash = TrashPurge(library: library, sync: sync)

@@ -119,7 +119,8 @@ extension View {
     /// what it presents before the environment it inherits arrives, and a view reading one of these would stop the app.
     @MainActor
     func appModels(_ app: AppModel = .shared) -> some View {
-        environment(app).environment(app.library).environment(app.activity).environment(app.flashcards).modelContainer(app.container)
+        environment(app).environment(app.library).environment(app.activity).environment(app.flashcards).environment(app.stickers)
+            .modelContainer(app.container)
             // A style set at the root doesn't reach a sheet or a cover.
             .progressViewStyle(.thread)
     }

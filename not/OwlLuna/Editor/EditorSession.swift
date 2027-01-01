@@ -63,6 +63,10 @@ protocol EditorCanvasControlling: AnyObject {
     func cutInkSelection()
     @discardableResult func pasteInk(at point: CGPoint?) -> Bool
     @discardableResult func pastePicture(at point: CGPoint, placing: PicturePlacing) -> Bool
+    /// What the lasso caught as one drawing. Nil with nothing caught.
+    func caughtInk() -> PKDrawing?
+    /// Puts ink on the page about a point in the stack, or in the middle of what shows, and catches it with the lasso. One undo step.
+    @discardableResult func placeInk(_ ink: PKDrawing, at point: CGPoint?, actionName: String) -> Bool
     func selectedInk() -> [PKDrawing]
     func selectedInkByPage() -> [(pageID: UUID, ink: PKDrawing)]
     func replaceInkSelection(with text: String) -> ItemSelection?
@@ -122,6 +126,8 @@ final class EditorSession {
     var redoesStyle = false
     /// The picture, sticker, text box or link being arranged. The canvas owns it; it's mirrored here for the chrome.
     var selection: ItemSelection?
+    /// Opens the sheet that makes a sticker of the caught ink. Set by the chrome.
+    @ObservationIgnored var makeSticker: (() -> Void)?
     var isEditingText = false
     /// The notebook is behind its lock, so nothing of it is shown on a second screen either.
     @ObservationIgnored var isCovered: Bool {
@@ -603,12 +609,13 @@ final class EditorSession {
 
     /// Places a new item and selects it: where it was dropped, or in the middle of what's showing of the current page.
     func addItem(_ content: PageItem.Content, size: CGSize, onPage index: Int? = nil, at point: CGPoint? = nil,
-                 actionName: String = String(localized: "Add to Page"), source: String? = nil) {
+                 actionName: String = String(localized: "Add to Page"), source: String? = nil, night: String? = nil) {
         let index = index ?? currentPage
         guard !document.isReadOnly, document.pages.indices.contains(index) else { return }
         let page = document.pages[index]
         var item = PageItem(content: content, center: spot(onPage: index, at: point), size: size)
         item.source = source
+        item.nightFile = night
         document.updateItems(onPage: page.id, actionName: actionName) { $0.append(item) }
         // A picture can take a while to load, and by then the notebook beside this one may be typed in.
         if canvas?.isBeingTypedIn != true { onTouchDown?() }
@@ -656,26 +663,6 @@ final class EditorSession {
         }
         guard !pages.isEmpty, !document.isReadOnly else { return }
         insert(pages, at: position, actionName: String(localized: "Paste Picture"))
-    }
-
-    /// Places one of the user's own stickers. The notebook keeps its own copy, and one copy serves every placement.
-    func addSticker(_ sticker: CustomSticker) async throws {
-        guard document.pages.indices.contains(currentPage) else { return }
-        let placed = document.pages.lazy.filter(\.hasItems).flatMap(\.items).first { $0.source == sticker.id && $0.assetFile != nil }
-        var file = placed?.assetFile, shape = placed?.cropped(to: nil).size
-        if let name = file, !FileManager.default.fileExists(atPath: document.package.assetURL(name).path(percentEncoded: false)) { file = nil }
-        if file == nil {
-            let url = sticker.url
-            let picture = try await Task.detached(priority: .userInitiated) {
-                guard let image = UIImage(contentsOfFile: url.path(percentEncoded: false)) else { throw ImportError.unreadable }
-                return try PhotoImport.picture(image)
-            }.value
-            file = try await document.package.writeAsset(picture.data, ext: picture.ext)
-            shape = picture.size
-        }
-        guard let file, let shape, let page = shownPage?.sheetSize else { return }
-        let fit = min(150, page.width * 0.4) / max(shape.width, shape.height, 1)
-        addItem(.image(file: file), size: CGSize(width: (shape.width * fit).rounded(), height: (shape.height * fit).rounded()), source: sticker.id)
     }
 
     // MARK: Photos from the camera

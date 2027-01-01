@@ -54,13 +54,14 @@ enum CardClipping {
     }
 
     /// `region` of the page. Tape named in `lifted` is taken off; `revealed` is left as the outline of where it was.
-    static func image(of page: NotebookPage, ink: PKDrawing, assets: URL, region: CGRect, lifted: Set<UUID> = [], revealed: PageItem? = nil) -> UIImage {
+    static func image(of page: NotebookPage, ink: PKDrawing, assets: URL, region: CGRect, lifted: Set<UUID> = [], revealed: PageItem? = nil,
+                      scale: CGFloat = scale) -> UIImage {
         if page.isBoard, page.cut == nil {
             // Only the piece is drawn: a whiteboard is far too large to draw whole and cut down.
             var moved = revealed
             moved?.center = CGPoint(x: (revealed?.center.x ?? 0) - region.minX, y: (revealed?.center.y ?? 0) - region.minY)
             return image(of: Whiteboard.piece(of: page, in: region), ink: ink, assets: assets, region: CGRect(origin: .zero, size: region.size),
-                         lifted: lifted, revealed: moved)
+                         lifted: lifted, revealed: moved, scale: scale)
         }
         let whole = PageRenderer.image(of: page, ink: ink, assets: assets, width: page.size.width, scale: scale, lifted: lifted)
         let format = UIGraphicsImageRendererFormat(scale: scale, opaque: true)

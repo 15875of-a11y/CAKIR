@@ -1,0 +1,655 @@
+# ÇAKIR Not: hazır kural kartları.
+# Her kart "== kimlik | ders | başlık | kağıt | şekil" satırıyla başlar; altındaki satırlar karta yazılır.
+# Dersler: mat geo fiz kim biy tur. Kağıtlar: yellow mint pink blue white night. Şekil boş kalabilir.
+# $ işaretleri arası formüldür (TeX). Kimlikler defterlere yazılır: bir kartın metni düzeltilebilir, kimliği değiştirilemez.
+
+== mat.ozdeslik | mat | Özdeşlikler | yellow
+$(a+b)^2=a^2+2ab+b^2$
+$(a-b)^2=a^2-2ab+b^2$
+$a^2-b^2=(a-b)(a+b)$
+$a^3+b^3=(a+b)(a^2-ab+b^2)$
+$a^3-b^3=(a-b)(a^2+ab+b^2)$
+
+== mat.uslu | mat | Üslü Sayılar | yellow
+$a^m\cdot a^n=a^{m+n}$
+$\frac{a^m}{a^n}=a^{m-n}$
+$(a^m)^n=a^{m\cdot n}$
+$a^m\cdot b^m=(a\cdot b)^m$
+$a^{-n}=\frac{1}{a^n}\qquad a^0=1$
+$a\neq 0$ olmalı.
+
+== mat.koklu | mat | Köklü Sayılar | yellow
+$\sqrt[n]{a^m}=a^{\frac{m}{n}}$
+$\sqrt{a}\cdot\sqrt{b}=\sqrt{a\cdot b}$
+$\sqrt{a^2}=|a|\qquad(a,b\geq 0)$
+$\frac{1}{\sqrt{a}-\sqrt{b}}=\frac{\sqrt{a}+\sqrt{b}}{a-b}$
+
+== mat.mutlak | mat | Mutlak Değer | yellow
+$|x|=a\Rightarrow x=a$ veya $x=-a$
+$|x|<a\Rightarrow -a<x<a$
+$|x|>a\Rightarrow x>a$ veya $x<-a$
+($a>0$ için)
+$|x-a|$: $x$ ile $a$ arasındaki uzaklık
+
+== mat.esitsizlik | mat | Eşitsizlik | yellow
+Negatif sayıyla çarpınca ya da bölünce eşitsizlik yön değiştirir.
+$a<b\Rightarrow -a>-b$
+Aynı işaretli $a<b$ için $\frac{1}{a}>\frac{1}{b}$
+
+== mat.ikinci-derece | mat | İkinci Derece Denklem | yellow
+$ax^2+bx+c=0$
+$\Delta=b^2-4ac$
+$x_{1,2}=\frac{-b\pm\sqrt{\Delta}}{2a}$
+$\Delta>0$: iki farklı kök
+$\Delta=0$: eşit iki kök
+$\Delta<0$: gerçek kök yok
+
+== mat.kok-katsayi | mat | Kök ve Katsayı | yellow
+$x_1+x_2=-\frac{b}{a}$
+$x_1\cdot x_2=\frac{c}{a}$
+$|x_1-x_2|=\frac{\sqrt{\Delta}}{|a|}$
+
+== mat.parabol | mat | Parabol | yellow | parabola
+$f(x)=a(x-r)^2+k$
+Tepe noktası $T(r,k)$
+$r=-\frac{b}{2a}\qquad k=f(r)$
+$a>0$ kollar yukarı, $a<0$ aşağı
+
+== mat.fonksiyon | mat | Fonksiyon | yellow
+Tanım kümesindeki her eleman tam bir kez eşlenir.
+Birebir: farklı elemanların görüntüsü farklı
+Örten: değer kümesinde boşta eleman yok
+$(f\circ g)(x)=f(g(x))$
+$f(x)=y\Leftrightarrow f^{-1}(y)=x$
+
+== mat.logaritma | mat | Logaritma | yellow
+$\log_a b=x\Leftrightarrow a^x=b$
+$\log_a (x\cdot y)=\log_a x+\log_a y$
+$\log_a \frac{x}{y}=\log_a x-\log_a y$
+$\log_a x^n=n\cdot\log_a x$
+$\log_a b=\frac{\log_c b}{\log_c a}$
+$a>0,\ a\neq 1,\ b>0$
+
+== mat.sayma | mat | Permütasyon ve Kombinasyon | yellow
+$P(n,r)=\frac{n!}{(n-r)!}$
+$C(n,r)=\frac{n!}{r!\,(n-r)!}$
+Sıralama varsa $P$, seçme varsa $C$
+$C(n,r)=C(n,n-r)$
+Çembere dizilme: $(n-1)!$
+
+== mat.binom | mat | Binom | yellow
+$(x+y)^n$ açılımında $n+1$ terim var.
+Baştan $(r+1)$. terim:
+$\binom{n}{r}\,x^{n-r}\,y^r$
+Katsayılar toplamı: $x=y=1$ yaz.
+Sabit terim: $x=y=0$ yaz.
+
+== mat.olasilik | mat | Olasılık | yellow
+$P(A)=\frac{s(A)}{s(E)}$
+$P(A')=1-P(A)$
+$P(A\cup B)=P(A)+P(B)-P(A\cap B)$
+$P(A|B)=\frac{P(A\cap B)}{P(B)}$
+Bağımsızsa $P(A\cap B)=P(A)\cdot P(B)$
+
+== mat.aritmetik-dizi | mat | Aritmetik Dizi | yellow
+$a_n=a_1+(n-1)\cdot d$
+$a_n=a_p+(n-p)\cdot d$
+$S_n=\frac{n}{2}(a_1+a_n)$
+Ortadaki terim, eşit uzaktakilerin ortalamasıdır.
+
+== mat.geometrik-dizi | mat | Geometrik Dizi | yellow
+$a_n=a_1\cdot r^{n-1}$
+$S_n=a_1\cdot\frac{1-r^n}{1-r}$
+$a_k^2=a_{k-p}\cdot a_{k+p}$
+($r\neq 1$)
+
+== mat.toplamlar | mat | Ardışık Toplamlar | yellow
+$1+2+\dots+n=\frac{n(n+1)}{2}$
+$2+4+\dots+2n=n(n+1)$
+$1+3+\dots+(2n-1)=n^2$
+Terim sayısı $=\frac{\text{son}-\text{ilk}}{\text{artış}}+1$
+
+== mat.bolunebilme | mat | Bölünebilme | yellow
+2: son basamak çift
+3: rakamlar toplamı 3'ün katı
+4: son iki basamak 4'ün katı
+5: son basamak 0 ya da 5
+8: son üç basamak 8'in katı
+9: rakamlar toplamı 9'un katı
+11: sağdan $+\,-\,+\,-$ ile toplam 11'in katı
+
+== mat.ebob-ekok | mat | EBOB ve EKOK | yellow
+$a\cdot b=\text{EBOB}(a,b)\cdot\text{EKOK}(a,b)$
+Parçalara ayırma, en büyük kutu: EBOB
+Birleştirme, tekrar buluşma: EKOK
+Aralarında asalsa EBOB 1'dir.
+
+== mat.kume | mat | Kümeler | yellow
+$s(A\cup B)=s(A)+s(B)-s(A\cap B)$
+$(A\cup B)'=A'\cap B'$
+$(A\cap B)'=A'\cup B'$
+$n$ elemanlı kümenin alt küme sayısı $2^n$
+Öz alt küme sayısı $2^n-1$
+
+== mat.mantik | mat | Mantık | yellow
+$p\Rightarrow q\equiv p'\vee q$
+$(p\wedge q)'\equiv p'\vee q'$
+$(p\vee q)'\equiv p'\wedge q'$
+Karşıt ters: $p\Rightarrow q\equiv q'\Rightarrow p'$
+$p\Rightarrow q$ yalnız $1\Rightarrow 0$ iken yanlıştır.
+
+== mat.hareket | mat | Hız Problemleri | yellow
+$\text{yol}=\text{hız}\cdot\text{zaman}$
+Ortalama hız $=\frac{\text{toplam yol}}{\text{toplam zaman}}$
+Karşılıklı gidişte hızlar toplanır.
+Aynı yönde gidişte hızlar çıkarılır.
+
+== mat.isci | mat | İşçi Problemleri | yellow
+İşi $a$ günde bitiren, 1 günde $\frac{1}{a}$'sını yapar.
+Birlikte çalışınca:
+$\left(\frac{1}{a}+\frac{1}{b}\right)\cdot t=1$
+
+== mat.yuzde | mat | Yüzde, Kâr ve Zarar | yellow
+$A$'nın %$x$'i: $A\cdot\frac{x}{100}$
+%$x$ artış: $A\cdot\frac{100+x}{100}$
+%$x$ azalış: $A\cdot\frac{100-x}{100}$
+Satış = Maliyet + Kâr
+
+== mat.trig-ucgen | mat | sin, cos, tan | yellow | rightTriangle
+$\sin\alpha=\frac{\text{karşı}}{\text{hipotenüs}}$
+$\cos\alpha=\frac{\text{komşu}}{\text{hipotenüs}}$
+$\tan\alpha=\frac{\text{karşı}}{\text{komşu}}$
+$\cot\alpha=\frac{\text{komşu}}{\text{karşı}}$
+
+== mat.ozel-acilar | mat | Özel Açılar | yellow
+$\sin 30°=\frac{1}{2}\qquad\cos 30°=\frac{\sqrt{3}}{2}$
+$\sin 45°=\frac{\sqrt{2}}{2}\quad\ \ \cos 45°=\frac{\sqrt{2}}{2}$
+$\sin 60°=\frac{\sqrt{3}}{2}\quad\ \ \cos 60°=\frac{1}{2}$
+$\tan 30°=\frac{\sqrt{3}}{3}\quad\ \ \tan 45°=1$
+$\tan 60°=\sqrt{3}$
+
+== mat.trig-ozdeslik | mat | Trigonometrik Özdeşlikler | yellow
+$\sin^2 x+\cos^2 x=1$
+$\tan x=\frac{\sin x}{\cos x}\qquad\cot x=\frac{\cos x}{\sin x}$
+$\tan x\cdot\cot x=1$
+$1+\tan^2 x=\sec^2 x$
+$1+\cot^2 x=\csc^2 x$
+
+== mat.trig-toplam | mat | Toplam ve Fark Formülleri | yellow
+$\sin(a\pm b)=\sin a\cos b\pm\cos a\sin b$
+$\cos(a\pm b)=\cos a\cos b\mp\sin a\sin b$
+$\tan(a\pm b)=\frac{\tan a\pm\tan b}{1\mp\tan a\tan b}$
+
+== mat.trig-iki-kat | mat | İki Kat Açı | yellow
+$\sin 2x=2\sin x\cos x$
+$\cos 2x=\cos^2 x-\sin^2 x$
+$\cos 2x=2\cos^2 x-1=1-2\sin^2 x$
+$\tan 2x=\frac{2\tan x}{1-\tan^2 x}$
+
+== mat.trig-isaret | mat | Bölgelere Göre İşaret | yellow
+1. bölge: hepsi $+$
+2. bölge: $\sin$ $+$
+3. bölge: $\tan$ ve $\cot$ $+$
+4. bölge: $\cos$ $+$
+
+== mat.limit | mat | Limit | yellow
+Sağdan ve soldan limit eşitse limit vardır.
+$\lim_{x\to 0}\frac{\sin x}{x}=1$
+$\lim_{x\to 0}\frac{\sin ax}{bx}=\frac{a}{b}$
+Süreklilik: $\lim_{x\to a}f(x)=f(a)$
+
+== mat.turev | mat | Türev Kuralları | yellow
+$(x^n)'=n\cdot x^{n-1}$
+$(f\cdot g)'=f'\cdot g+f\cdot g'$
+$\left(\frac{f}{g}\right)'=\frac{f'\cdot g-f\cdot g'}{g^2}$
+$(f(g(x)))'=f'(g(x))\cdot g'(x)$
+Türev, teğetin eğimidir.
+
+== mat.integral | mat | İntegral | yellow
+$\int x^n\,dx=\frac{x^{n+1}}{n+1}+C$
+($n\neq -1$)
+$\int_a^b f(x)\,dx=F(b)-F(a)$
+Alan $=\int_a^b |f(x)|\,dx$
+
+== geo.z | geo | Z Kuralı | yellow | zRule
+$d_1\parallel d_2$ ise iç ters açılar eşittir.
+
+== geo.yondes | geo | Yöndeş Açılar | yellow | fRule
+$d_1\parallel d_2$ ise aynı yöne bakan açılar eşittir.
+
+== geo.u | geo | U Kuralı | yellow | uRule
+$d_1\parallel d_2$ ise karşı durumlu açıların toplamı $180°$ olur.
+$\alpha+\beta=180°$
+
+== geo.m | geo | M Kuralı | yellow | mRule
+$d_1\parallel d_2$ ise içe bakan açı, diğer ikisinin toplamıdır.
+$x=\alpha+\beta$
+
+== geo.kalem | geo | Kalem Kuralı | yellow | pencilRule
+$d_1\parallel d_2$ ve tek kırılma varsa
+$\alpha+\beta+\theta=360°$
+
+== geo.ucgen-aci | geo | Üçgende Açılar | yellow | exteriorAngle
+İç açılar toplamı $180°$, dış açılar toplamı $360°$
+Dış açı, kendisine komşu olmayan iki iç açının toplamıdır: $x=\alpha+\beta$
+
+== geo.pisagor | geo | Pisagor | yellow | pythagoras
+$a^2+b^2=c^2$
+$3-4-5\qquad 5-12-13$
+$8-15-17\qquad 7-24-25$
+Katları da olur.
+
+== geo.ozel-ucgen | geo | Özel Üçgenler | yellow | specialTriangles
+$30°-60°-90°$: $\ a,\ a\sqrt{3},\ 2a$
+$45°-45°-90°$: $\ a,\ a,\ a\sqrt{2}$
+
+== geo.oklid | geo | Öklid | yellow | euclid
+$h^2=p\cdot k$
+$c^2=p\cdot a$
+$b^2=k\cdot a$
+$a\cdot h=b\cdot c$
+
+== geo.aciortay | geo | Açıortay | yellow
+İç açıortay $[AN]$ için
+$\frac{|AB|}{|AC|}=\frac{|BN|}{|NC|}$
+$|AN|^2=|AB|\cdot|AC|-|BN|\cdot|NC|$
+Açıortaydan kollara inen dikler eşittir.
+
+== geo.kenarortay | geo | Kenarortay | yellow
+Kenarortaylar $G$ ağırlık merkezinde kesişir.
+$G$, köşeden $2k$, kenardan $k$ uzaklıktadır.
+$2V_a^2=b^2+c^2-\frac{a^2}{2}$
+Dik üçgende hipotenüse inen kenarortay, hipotenüsün yarısıdır.
+
+== geo.ucgen-alan | geo | Üçgende Alan | yellow
+Alan $=\frac{a\cdot h_a}{2}=\frac{1}{2}\,b\,c\,\sin A$
+Alan $=u\cdot r=\frac{a\,b\,c}{4R}$
+Alan $=\sqrt{u(u-a)(u-b)(u-c)}$
+$u=\frac{a+b+c}{2}$
+
+== geo.benzerlik | geo | Benzerlik | yellow
+İki açısı eşit olan üçgenler benzerdir.
+Kenar oranı $k$ ise
+çevre oranı $k$, alan oranı $k^2$
+Yükseklik ve kenarortay oranı da $k$
+
+== geo.sin-cos-teorem | geo | Sinüs ve Kosinüs Teoremi | yellow
+$\frac{a}{\sin A}=\frac{b}{\sin B}=\frac{c}{\sin C}=2R$
+$a^2=b^2+c^2-2bc\cos A$
+
+== geo.cokgen | geo | Çokgenler | yellow
+İç açılar toplamı: $(n-2)\cdot 180°$
+Dış açılar toplamı: $360°$
+Köşegen sayısı: $\frac{n(n-3)}{2}$
+Düzgün çokgende bir dış açı: $\frac{360°}{n}$
+
+== geo.dortgen-alan | geo | Dörtgen Alanları | yellow
+Kare: $a^2$
+Dikdörtgen: $a\cdot b$
+Paralelkenar: $a\cdot h_a$
+Eşkenar dörtgen ve deltoid: $\frac{e\cdot f}{2}$
+Yamuk: $\frac{(a+c)\cdot h}{2}$
+
+== geo.cember-aci | geo | Çemberde Açılar | yellow | circleAngles
+Merkez açı, gördüğü yaya eşittir.
+Çevre açı, gördüğü yayın yarısıdır.
+Çapı gören çevre açı $90°$ olur.
+
+== geo.cember-kuvvet | geo | Çemberde Kuvvet | yellow
+İçte: $|PA|\cdot|PB|=|PC|\cdot|PD|$
+Dışta: $|PT|^2=|PA|\cdot|PB|$
+Aynı noktadan çizilen teğetler eşittir.
+Merkezden kirişe inen dik, kirişi ortalar.
+
+== geo.daire | geo | Daire | yellow
+Çevre: $2\pi r$
+Alan: $\pi r^2$
+Yay: $2\pi r\cdot\frac{\alpha}{360°}$
+Dilim alanı: $\pi r^2\cdot\frac{\alpha}{360°}$
+
+== geo.dogru | geo | Doğrunun Analitiği | yellow
+$|AB|=\sqrt{(x_2-x_1)^2+(y_2-y_1)^2}$
+$m=\frac{y_2-y_1}{x_2-x_1}=\tan\alpha$
+$y-y_1=m(x-x_1)$
+Paralelse $m_1=m_2$
+Dikse $m_1\cdot m_2=-1$
+
+== geo.nokta-dogru | geo | Noktanın Doğruya Uzaklığı | yellow
+$d=\frac{|ax_0+by_0+c|}{\sqrt{a^2+b^2}}$
+Paralel iki doğru arası:
+$d=\frac{|c_1-c_2|}{\sqrt{a^2+b^2}}$
+
+== geo.donme | geo | Dönme | yellow | rotation
+Orijin etrafında, saatin tersi yönünde:
+$90°$: $(x,y)\to(-y,x)$
+$180°$: $(x,y)\to(-x,-y)$
+$270°$: $(x,y)\to(y,-x)$
+
+== geo.yansima | geo | Yansıma | yellow
+$x$ eksenine göre: $(x,-y)$
+$y$ eksenine göre: $(-x,y)$
+Orijine göre: $(-x,-y)$
+$y=x$ doğrusuna göre: $(y,x)$
+$y=-x$ doğrusuna göre: $(-y,-x)$
+
+== geo.cember-denklem | geo | Çemberin Denklemi | yellow
+$(x-a)^2+(y-b)^2=r^2$
+Merkez $M(a,b)$
+$x^2+y^2+Dx+Ey+F=0$ için
+$M\left(-\frac{D}{2},-\frac{E}{2}\right)$
+$r=\frac{1}{2}\sqrt{D^2+E^2-4F}$
+
+== geo.kati | geo | Katı Cisimler | yellow
+Prizma ve silindir: $V=\text{taban}\cdot h$
+Piramit ve koni: $V=\frac{1}{3}\,\text{taban}\cdot h$
+Küre: $V=\frac{4}{3}\pi r^3$
+Küre yüzeyi: $4\pi r^2$
+Silindir yan yüzü: $2\pi r h$
+Koni yan yüzü: $\pi r\ell$
+
+== fiz.ivmeli | fiz | Sabit İvmeli Hareket | blue
+$v=v_0+a\cdot t$
+$\Delta x=v_0 t+\frac{1}{2}at^2$
+$v^2=v_0^2+2a\,\Delta x$
+$\Delta x=\frac{v_0+v}{2}\cdot t$
+
+== fiz.grafik | fiz | Hareket Grafikleri | blue
+$x-t$ grafiğinin eğimi: hız
+$v-t$ grafiğinin eğimi: ivme
+$v-t$ altındaki alan: yer değiştirme
+$a-t$ altındaki alan: hız değişimi
+
+== fiz.dusme | fiz | Serbest Düşme | blue
+$v=g\cdot t$
+$h=\frac{1}{2}g\,t^2$
+$v^2=2gh$
+Eşit sürelerde alınan yollar: $1:3:5:7$
+
+== fiz.dusey-atis | fiz | Düşey Atış | blue
+Aşağı atış: $v=v_0+g\cdot t$
+$h=v_0t+\frac{1}{2}gt^2$
+Yukarı atış: $v=v_0-g\cdot t$
+$t_{\text{çıkış}}=\frac{v_0}{g}\qquad h_{\max}=\frac{v_0^2}{2g}$
+
+== fiz.yatay-atis | fiz | Yatay Atış | blue
+Yatayda sabit hız: $x=v_0\cdot t$
+Düşeyde serbest düşme: $h=\frac{1}{2}gt^2$
+$v_y=g\cdot t$
+$v=\sqrt{v_0^2+v_y^2}$
+
+== fiz.egik-atis | fiz | Eğik Atış | blue
+$v_{0x}=v_0\cos\alpha\qquad v_{0y}=v_0\sin\alpha$
+$t_{\text{uçuş}}=\frac{2v_{0y}}{g}$
+$h_{\max}=\frac{v_{0y}^2}{2g}$
+$x_{\text{menzil}}=v_{0x}\cdot t_{\text{uçuş}}$
+
+== fiz.newton | fiz | Newton Yasaları | blue
+1) $F_{\text{net}}=0$ ise duran cisim durur, giden sabit hızla gider.
+2) $F_{\text{net}}=m\cdot a$
+3) Etki ve tepki eşit, zıt yönlü ve farklı cisimler üzerindedir.
+
+== fiz.surtunme | fiz | Sürtünme ve Eğik Düzlem | blue
+Kinetik: $f_k=\mu_k\cdot N$
+Statik: $f_s\leq\mu_s\cdot N$
+Eğik düzlemde $N=mg\cos\alpha$
+Kaydıran kuvvet $mg\sin\alpha$
+
+== fiz.enerji | fiz | İş, Güç, Enerji | blue
+$W=F\cdot\Delta x\cdot\cos\theta$
+$E_k=\frac{1}{2}mv^2\qquad E_p=mgh$
+$E_{\text{yay}}=\frac{1}{2}kx^2$
+$P=\frac{W}{t}$
+Net iş, kinetik enerji değişimidir.
+
+== fiz.yay | fiz | Yaylar | blue
+$F=k\cdot x$
+Paralel: $k_{\text{eş}}=k_1+k_2$
+Seri: $\frac{1}{k_{\text{eş}}}=\frac{1}{k_1}+\frac{1}{k_2}$
+
+== fiz.momentum | fiz | İtme ve Momentum | blue
+$\vec{p}=m\cdot\vec{v}$
+$\vec{I}=\vec{F}\cdot\Delta t=\Delta\vec{p}$
+Dış kuvvet yoksa toplam momentum korunur.
+
+== fiz.tork | fiz | Tork ve Denge | blue
+$\tau=F\cdot d\cdot\sin\theta$
+Denge için $\sum F=0$ ve $\sum\tau=0$
+Basit makinede kuvvetten kazanç, yoldan kayıptır.
+
+== fiz.cembersel | fiz | Düzgün Çembersel Hareket | blue
+$v=\frac{2\pi r}{T}=\omega\cdot r$
+$\omega=\frac{2\pi}{T}\qquad f=\frac{1}{T}$
+$a_m=\frac{v^2}{r}=\omega^2 r$
+$F_m=\frac{mv^2}{r}$
+
+== fiz.ohm | fiz | Ohm ve Dirençler | blue
+$V=I\cdot R$
+Seri: $R_{\text{eş}}=R_1+R_2$
+Paralel: $\frac{1}{R_{\text{eş}}}=\frac{1}{R_1}+\frac{1}{R_2}$
+$P=V\cdot I=I^2R=\frac{V^2}{R}$
+Seride akım, paralelde gerilim aynıdır.
+
+== fiz.elektrik | fiz | Elektriksel Kuvvet ve Alan | blue
+$F=k\cdot\frac{q_1\cdot q_2}{d^2}$
+$E=k\cdot\frac{q}{d^2}$
+$V=k\cdot\frac{q}{d}$
+$F=q\cdot E$
+
+== fiz.manyetik | fiz | Manyetizma | blue
+Düz tel: $B=\frac{\mu_0 I}{2\pi d}$
+Tele etkiyen: $F=B\cdot I\cdot\ell\cdot\sin\theta$
+Yüke etkiyen: $F=q\cdot v\cdot B\cdot\sin\theta$
+Akı: $\Phi=B\cdot A\cdot\cos\theta$
+$\varepsilon=-\frac{\Delta\Phi}{\Delta t}$
+
+== fiz.basinc | fiz | Basınç ve Kaldırma | blue
+Katı: $P=\frac{F}{A}$
+Sıvı: $P=h\cdot d\cdot g$
+Kaldırma: $F_k=V_{\text{batan}}\cdot d_{\text{sıvı}}\cdot g$
+Yüzen ve askıda kalan için $F_k=G$
+
+== fiz.isi | fiz | Isı ve Sıcaklık | blue
+$Q=m\cdot c\cdot\Delta T$
+Hâl değişiminde $Q=m\cdot L$
+Alınan ısı verilen ısıya eşittir.
+$\Delta\ell=\ell_0\cdot\lambda\cdot\Delta T$
+
+== fiz.dalga | fiz | Dalgalar | blue
+$v=\lambda\cdot f\qquad f=\frac{1}{T}$
+Hızı ortam, frekansı kaynak belirler.
+Ortam değişince frekans değişmez.
+
+== fiz.optik | fiz | Ayna ve Mercek | blue
+$\frac{1}{f}=\frac{1}{d_c}+\frac{1}{d_g}$
+Büyütme: $\frac{h_g}{h_c}=\frac{d_g}{d_c}$
+Kırılma: $n_1\sin i=n_2\sin r$
+Küresel aynada $f=\frac{R}{2}$
+
+== fiz.cekim | fiz | Kütle Çekimi | blue
+$F=G\cdot\frac{m_1\cdot m_2}{r^2}$
+$g=G\cdot\frac{M}{r^2}$
+Kepler: $\frac{r^3}{T^2}=\text{sabit}$
+
+== fiz.modern | fiz | Modern Fizik | blue
+$E=h\cdot f=\frac{h\cdot c}{\lambda}$
+Fotoelektrik: $E_{\text{foton}}=E_b+E_k$
+$\lambda=\frac{h}{m\cdot v}$
+$E=m\cdot c^2$
+
+== kim.mol | kim | Mol Kavramı | mint
+$n=\frac{m}{M_A}$
+$n=\frac{N}{6{,}02\cdot 10^{23}}$
+$n=\frac{V}{22{,}4}$ (gaz, $0°C$ ve 1 atm)
+
+== kim.gaz | kim | İdeal Gaz | mint
+$P\cdot V=n\cdot R\cdot T$
+$T(K)=t(°C)+273$
+$\frac{P_1V_1}{n_1T_1}=\frac{P_2V_2}{n_2T_2}$
+$R=\frac{22{,}4}{273}\approx 0{,}082$
+
+== kim.derisim | kim | Derişim | mint
+$M=\frac{n}{V(L)}$
+Seyreltme: $M_1\cdot V_1=M_2\cdot V_2$
+Kütlece yüzde:
+$\frac{\text{çözünen}}{\text{çözelti}}\cdot 100$
+
+== kim.ph | kim | pH ve pOH | mint
+$pH=-\log[H^+]$
+$pOH=-\log[OH^-]$
+$pH+pOH=14$ ($25°C$)
+$pH<7$ asit, $pH>7$ baz
+
+== kim.tepkime-isi | kim | Tepkime Isısı | mint
+$\Delta H=\sum\Delta H_{\text{ürün}}-\sum\Delta H_{\text{giren}}$
+Bağ enerjisiyle:
+$\Delta H=\sum E_{\text{kırılan}}-\sum E_{\text{oluşan}}$
+$\Delta H<0$ ısı verir, $\Delta H>0$ ısı alır
+
+== kim.hiz | kim | Tepkime Hızı | mint
+$r=k\cdot[A]^m\cdot[B]^n$
+Hızı en yavaş adım belirler.
+Katalizör eşik enerjisini düşürür, $\Delta H$ değişmez.
+$k$; sıcaklık, katalizör ve temas yüzeyiyle değişir.
+
+== kim.denge | kim | Kimyasal Denge | mint
+$aA+bB\rightleftharpoons cC+dD$
+$K_c=\frac{[C]^c\cdot[D]^d}{[A]^a\cdot[B]^b}$
+$K_p=K_c\cdot(RT)^{\Delta n}$
+Saf katı ve saf sıvılar yazılmaz.
+$K$'yı yalnız sıcaklık değiştirir.
+
+== kim.lechatelier | kim | Le Chatelier | mint
+Denge, etkiyi azaltacak yöne kayar.
+Derişim artarsa onu harcayan yöne
+Hacim küçülürse gaz mol sayısı az olan yöne
+Sıcaklık artarsa ısı alan yöne
+
+== kim.periyodik | kim | Periyodik Özellikler | mint
+Soldan sağa: atom yarıçapı azalır, iyonlaşma enerjisi genelde artar.
+Yukarıdan aşağı: atom yarıçapı artar, iyonlaşma enerjisi azalır.
+
+== kim.dizilim | kim | Elektron Dizilimi | mint
+$1s\ 2s\ 2p\ 3s\ 3p\ 4s\ 3d\ 4p\ 5s$
+$s$: 2, $p$: 6, $d$: 10, $f$: 14 elektron
+$_{24}Cr$: $[Ar]\,4s^1\,3d^5$
+$_{29}Cu$: $[Ar]\,4s^1\,3d^{10}$
+
+== kim.atom | kim | Atomun Yapısı | mint
+Kütle numarası = proton + nötron
+İyon yükü = proton − elektron
+İzotop: proton aynı, nötron farklı
+İzoton: nötron aynı
+İzobar: kütle numarası aynı
+
+== kim.pil | kim | Elektrokimya | mint
+Anot: yükseltgenme (elektron verir)
+Katot: indirgenme (elektron alır)
+$E°_{\text{pil}}=E°_{\text{katot}}-E°_{\text{anot}}$
+(indirgenme potansiyelleriyle)
+Elektron anottan katoda gider.
+
+== kim.organik | kim | Hidrokarbonlar | mint
+Alkan: $C_nH_{2n+2}$
+Alken ve sikloalkan: $C_nH_{2n}$
+Alkin: $C_nH_{2n-2}$
+met, et, prop, büt, pent, hekz
+
+== biy.mitoz-mayoz | biy | Mitoz ve Mayoz | pink
+Mitoz: $2n\to$ iki tane $2n$, aynı genetik yapı
+Mayoz: $2n\to$ dört tane $n$, farklı genetik yapı
+Parça değişimi profaz I'de olur.
+
+== biy.dna | biy | DNA ve RNA | pink
+DNA'da $A=T$ ve $G=C$
+$A+G=T+C$
+RNA'da $T$ yerine $U$ bulunur.
+$A$ ile $T$ arasında 2, $G$ ile $C$ arasında 3 hidrojen bağı vardır.
+
+== biy.fotosentez | biy | Fotosentez ve Solunum | pink
+Fotosentez: $6CO_2+6H_2O\to C_6H_{12}O_6+6O_2$
+Solunum: $C_6H_{12}O_6+6O_2\to 6CO_2+6H_2O+\text{ATP}$
+Oksijen sudan gelir.
+
+== biy.kalitim | biy | Kalıtım | pink
+$Aa\times Aa$: genotip $1:2:1$, fenotip $3:1$
+$AaBb\times AaBb$: $9:3:3:1$
+Gamet çeşidi: $2^n$
+($n$: heterozigot gen çifti, bağımsız)
+
+== biy.hardy | biy | Hardy–Weinberg | pink
+$p+q=1$
+$p^2+2pq+q^2=1$
+$p^2$: $AA$, $2pq$: $Aa$, $q^2$: $aa$
+
+== biy.siniflandirma | biy | Sınıflandırma | pink
+Âlem, Şube, Sınıf, Takım, Aile, Cins, Tür
+Âlemden türe gidildikçe ortak özellik artar, birey sayısı azalır.
+Tür adı iki kelimedir: cins + tanımlayıcı ad.
+
+== biy.enzim | biy | Enzimler | pink
+Aktivasyon enerjisini düşürür, tepkimeden değişmeden çıkar.
+Belirli sıcaklık ve pH'ta en hızlı çalışır.
+Düşük sıcaklıkta yalnızca yavaşlar, yüksek sıcaklıkta yapısı bozulur.
+Hücre dışında da çalışır.
+
+== biy.hucre-gecis | biy | Zardan Geçiş | pink
+Difüzyon ve osmoz: çoktan aza, ATP harcanmaz.
+Aktif taşıma: azdan çoğa, ATP harcanır.
+Endositoz ve ekzositoz: büyük moleküller, ATP harcanır.
+
+== tur.de | tur | "de" ve "-de" | yellow
+Bağlaç olan de ayrı yazılır: Ben de geldim.
+Cümleden çıkarınca anlam bozulmaz.
+Ek olan -de bitişik yazılır: Evde kaldım.
+Bağlaç olan "de" hiçbir zaman "te" olmaz.
+
+== tur.ki | tur | "ki" ve "-ki" | yellow
+Bağlaç olan ki ayrı: Duydum ki unutmuşsun.
+Ek olan -ki bitişik: evdeki, seninki, dünkü
+Kalıplaşanlar bitişik: sanki, illaki, mademki, belki, oysaki, hâlbuki, çünkü, meğerki
+
+== tur.mi | tur | Soru Eki "mı" | yellow
+Her zaman ayrı yazılır: Geldi mi?
+Kendinden sonraki ekler bitişir: Geliyor musun?
+Soru anlamı taşımasa da ayrıdır: Yağmur yağdı mı çıkmam.
+
+== tur.bitisik-ayri | tur | Bitişik mi, Ayrı mı? | yellow
+Bitişik: herhangi, birkaç, hiçbir, birçok, biraz, birtakım, hâlbuki
+Ayrı: her şey, hiç kimse, pek çok, ya da, hiç değilse, şu an, art arda
+
+== tur.fiilimsi | tur | Fiilimsiler | yellow
+İsim-fiil: -ma, -ış, -mak
+Sıfat-fiil: -an, -ası, -mez, -ar, -dik, -ecek, -miş
+Zarf-fiil: -ken, -alı, -madan, -ince, -ip, -arak, -dıkça, -dığında, -r … -mez, -casına, -meksizin
+
+== tur.ses | tur | Ses Olayları | yellow
+Benzeşme: f, s, t, k, ç, ş, h, p'den sonra c, d, g sertleşir: kitapçı
+Yumuşama: p, ç, t, k → b, c, d, ğ: kitabı
+Ünlü düşmesi: ağız → ağzı
+Ünlü daralması: bekle-yor → bekliyor
+Ünsüz türemesi: his → hissi
+
+== tur.oge | tur | Cümlenin Ögeleri | yellow
+Önce yüklemi, sonra özneyi bul.
+Özne: yapan kim, olan ne?
+Nesne: neyi, kimi, ne?
+Yer tamlayıcısı: nereye, nerede, nereden, kime?
+Zarf tamlayıcısı: nasıl, ne zaman, niçin, ne kadar?
+
+== tur.noktalama | tur | Noktalama | yellow
+Virgül: sıralı ögeler ve sıralı cümleler
+Noktalı virgül: virgüllü grupları ayırır.
+İki nokta: açıklama ya da örnek gelecekse
+"ve", "veya", "ya da"nın önüne ve arkasına virgül konmaz.
+
+== tur.cati | tur | Fiilde Çatı | yellow
+Nesne alabiliyorsa (onu) geçişli, alamıyorsa geçişsiz
+Edilgen: yapan belli değil, -l, -n
+Dönüşlü: yapan da etkilenen de aynı
+İşteş: birlikte ya da karşılıklı, -ş
+
+== tur.anlatim-bozuklugu | tur | Anlatım Bozukluğu | yellow
+Gereksiz sözcük, yanlış yerde sözcük, çelişen sözcük
+Özne ve yüklem uyumsuzluğu
+Eksik öge: nesne, tümleç, yüklem
+Tamlama yanlışı ve ek eksikliği

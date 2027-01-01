@@ -58,6 +58,8 @@ struct InkCard: View {
                 .accessibilityIdentifier("editor.ink.copy")
             Button { session.canvas?.duplicateInkSelection() } label: { Label("Duplicate", systemImage: "plus.square.on.square") }
                 .accessibilityIdentifier("editor.ink.duplicate")
+            Button { session.makeSticker?() } label: { Label("Add to My Stickers", systemImage: "seal") }
+                .accessibilityIdentifier("editor.ink.keepSticker")
             Button(role: .destructive) { session.canvas?.deleteInkSelection() } label: { Label("Delete", systemImage: "trash") }
                 .accessibilityIdentifier("editor.ink.delete")
         }

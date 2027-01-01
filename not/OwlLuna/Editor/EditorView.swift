@@ -254,6 +254,9 @@ fileprivate struct EditorContent: View {
     @State private var knownPages: Set<UUID> = []
     @State private var photoBecomesPage = true
     @State private var showingStickers = false
+    @State private var stickerDraft: StickerDraft?
+    /// The sticker made last, while the note that says so is up.
+    @State private var madeSticker: CustomSticker?
     @State private var pickingLink = false
     @State private var renamingLink = false
     @State private var linkLabel = ""
@@ -686,16 +689,24 @@ fileprivate struct EditorContent: View {
     private func stickerSheets<Content: View>(_ content: Content) -> some View {
         content
         .sheet(isPresented: $showingStickers) {
-            StickerDrawer { sticker in
-                session.addItem(.sticker(sticker.rawValue), size: sticker.defaultSize)
-                announce(String(localized: "\(sticker.displayName) added to the page"))
-            } onPickOwn: { sticker in
-                document.perform { await addSticker(sticker) }
+            ElementsDrawer { place($0) }
+                .presentationCornerRadius(Radius.sheet)
+                .appModels()
+                .presentationDetents([.medium, .large])
+                .presentationBackground(Color.surface)
+        }
+        .sheet(item: $stickerDraft) { draft in
+            StickerSheet(draft: draft) { sticker in madeSticker = sticker }
+                .presentationCornerRadius(Radius.sheet)
+                .appModels()
+                .presentationDetents([.medium, .large])
+                .presentationBackground(Color.surface)
+        }
+        .overlay(alignment: trayLane == .top ? .bottom : .top) {
+            if let madeSticker {
+                StickerMadeNote(sticker: madeSticker) { showingStickers = true } dismiss: { self.madeSticker = nil }
+                    .id(madeSticker.id)
             }
-            .presentationCornerRadius(Radius.sheet)
-            .appModels()
-            .presentationDetents([.medium, .large])
-            .presentationBackground(Color.surface)
         }
     }
 
@@ -745,38 +756,59 @@ fileprivate struct EditorContent: View {
     }
 
     private func observers<Content: View>(_ content: Content) -> some View {
+        undoObservers(AnyView(modeObservers(AnyView(sheetObservers(content).onAppear(perform: appeared)))))
+            .onDisappear(perform: disappeared)
+            .onReceive(NotificationCenter.default.publisher(for: .owlLunaShowPage), perform: showPage)
+    }
+
+    private func sheetObservers<Content: View>(_ content: Content) -> some View {
         content
-        .onChange(of: isPresentingModal, initial: true) { _, presenting in session.canvas?.setModalShowing(presenting) }
-        .onChange(of: hasSheet) { if hasSheet { window?.sheets.insert(document.id) } else { window?.sheets.remove(document.id) } }
-        .onChange(of: isCovered, initial: true) { session.isCovered = isCovered }
-        .onChange(of: session.recorder.isRecording) { _, recording in
-            announce(recording ? String(localized: "Recording started") : String(localized: "Recording saved"))
-        }
-        .onChange(of: document.pages.count) { old, new in announcePages(from: old, to: new) }
-        .onAppear {
-            knownPages = Set(document.pages.map(\.id))
-            document.noteCurrentPage(session.currentPage)
-            connectSession()
-            // A notebook coming back from behind the tab bar still has its undo history.
-            session.refreshUndoState()
-            refreshNotebookTitles()
-            Task { await session.readContents() }
-        }
-        .onChange(of: window?.active) { if pane != .single, window?.active == document.id { session.canvas?.paneBecameActive() } }
-        .onChange(of: session.mode, initial: true) { if pane != .secondary { window?.hidesChrome = session.mode != .writing } }
-        .onChange(of: store.indexVersion) { refreshNotebookTitles() }
-        .onReceive(Publishers.Merge3(NotificationCenter.default.publisher(for: .NSUndoManagerDidCloseUndoGroup),
-                                     NotificationCenter.default.publisher(for: .NSUndoManagerDidUndoChange),
-                                     NotificationCenter.default.publisher(for: .NSUndoManagerDidRedoChange))) { _ in session.refreshUndoState() }
-        .onDisappear {
-            window?.sheets.remove(document.id)
-            session.recorder.shutdown()
-            disconnectSession()
-        }
-        .onReceive(NotificationCenter.default.publisher(for: .owlLunaShowPage)) { note in
-            guard (note.object as? UUID) == document.id, let page = note.userInfo?["page"] as? UUID, let index = document.index(of: page) else { return }
-            session.go(to: index)
-        }
+            .onChange(of: isPresentingModal, initial: true) { _, presenting in session.canvas?.setModalShowing(presenting) }
+            .onChange(of: hasSheet, noteSheet)
+            .onChange(of: isCovered, initial: true) { session.isCovered = isCovered }
+            .onChange(of: session.recorder.isRecording) { _, recording in
+                announce(recording ? String(localized: "Recording started") : String(localized: "Recording saved"))
+            }
+            .onChange(of: document.pages.count) { old, new in announcePages(from: old, to: new) }
+    }
+
+    private func modeObservers<Content: View>(_ content: Content) -> some View {
+        content
+            .onChange(of: window?.active) { if pane != .single, window?.active == document.id { session.canvas?.paneBecameActive() } }
+            .onChange(of: session.mode, initial: true) { if pane != .secondary { window?.hidesChrome = session.mode != .writing } }
+            .onChange(of: store.indexVersion) { refreshNotebookTitles() }
+    }
+
+    private func undoObservers<Content: View>(_ content: Content) -> some View {
+        let center = NotificationCenter.default
+        let undone = Publishers.Merge3(center.publisher(for: .NSUndoManagerDidCloseUndoGroup), center.publisher(for: .NSUndoManagerDidUndoChange),
+                                       center.publisher(for: .NSUndoManagerDidRedoChange))
+        return content.onReceive(undone) { _ in session.refreshUndoState() }
+    }
+
+    private func noteSheet() {
+        if hasSheet { window?.sheets.insert(document.id) } else { window?.sheets.remove(document.id) }
+    }
+
+    private func appeared() {
+        knownPages = Set(document.pages.map(\.id))
+        document.noteCurrentPage(session.currentPage)
+        connectSession()
+        // A notebook coming back from behind the tab bar still has its undo history.
+        session.refreshUndoState()
+        refreshNotebookTitles()
+        Task { await session.readContents() }
+    }
+
+    private func disappeared() {
+        window?.sheets.remove(document.id)
+        session.recorder.shutdown()
+        disconnectSession()
+    }
+
+    private func showPage(_ note: Notification) {
+        guard (note.object as? UUID) == document.id, let page = note.userInfo?["page"] as? UUID, let index = document.index(of: page) else { return }
+        session.go(to: index)
     }
 
     /// Flashcards and the study guide.
@@ -815,6 +847,20 @@ fileprivate struct EditorContent: View {
         }
     }
 
+    private func makeStickerFromInk() {
+        document.perform {
+            guard let draft = await session.inkSticker() else { return }
+            stickerDraft = draft
+        }
+    }
+
+    private func makeSticker(from picture: PageItem) {
+        document.perform {
+            guard let draft = await session.pictureSticker(picture) else { return errorMessage = ImportError.unreadable.localizedDescription }
+            stickerDraft = draft
+        }
+    }
+
     private func makeCard(from tape: PageItem) {
         guard let page = document.pages.first(where: { $0.id == session.selection?.pageID }) else { return }
         document.perform {
@@ -834,7 +880,7 @@ fileprivate struct EditorContent: View {
 
     private var hasSheet: Bool {
         showingPages || showingBoardGuide || showingRecordings || showingRecordingsSheet || pickingBeside || export != nil || importingPDF || showingPhotoPicker || renaming || goToPage || paperMode != nil
-            || editingCover != nil || namingBookmark != nil || showingStickers || pickingLink || renamingLink || noteBusy || editingNotes != nil || readingInk != nil
+            || editingCover != nil || namingBookmark != nil || showingStickers || stickerDraft != nil || pickingLink || renamingLink || noteBusy || editingNotes != nil || readingInk != nil
             || scanning || takingPhotos || showingDeck || cardDraft != nil || studyGuide != nil || (pane != .secondary && window?.pickingTab == true) || tagging != nil
             || confirmingDelete || hasError || pdfImport?.isAsking == true
     }
@@ -1309,9 +1355,13 @@ fileprivate struct EditorContent: View {
                 .accessibilityIdentifier("editor.arrange.open")
                 arrangeButton("Rename Link", "pencil") { linkLabel = link.label; renamingLink = true }
             }
-            if item?.assetFile != nil {
+            if let item, item.assetFile != nil {
                 arrangeButton("Crop", "crop") { session.canvas?.beginCrop() }
                     .accessibilityIdentifier("editor.arrange.crop")
+                if item.source == nil {
+                    arrangeButton("Make Sticker", "seal") { makeSticker(from: item) }
+                        .accessibilityIdentifier("editor.arrange.sticker")
+                }
             }
             if let item, let note = item.voice {
                 AnyView(VoiceNoteControls(session: session, item: item, note: note, isBusy: $noteBusy))
@@ -1424,6 +1474,8 @@ fileprivate struct EditorContent: View {
                     .accessibilityIdentifier("editor.ink.keep")
             }
             if count > 0 {
+                arrangeButton("Make Sticker", "seal", action: makeStickerFromInk)
+                    .accessibilityIdentifier("editor.ink.sticker")
                 arrangeButton("Turn into Text", "text.viewfinder") {
                     if let ink = session.canvas?.selectedInk(), !ink.isEmpty { readingInk = InkToRead(ink: ink) }
                 }
@@ -2088,6 +2140,10 @@ extension EditorContent {
         session.isActivePane = { [weak window] in window?.isActive(id) ?? true }
         session.isBehindSheet = { [weak window] in window?.isBehindSheet(id) ?? false }
         session.tabsAreAway = { [weak window] in window?.hidesChrome ?? false }
+        let draft = $stickerDraft, document = document
+        session.makeSticker = { [weak session] in
+            document.perform { if let made = await session?.inkSticker() { draft.wrappedValue = made } }
+        }
         session.recorder.onTranscriptChange = { [weak store] in
             Task {
                 let text = await Task.detached(priority: .utility) { LibraryIndex.searchText(in: directory) }.value
@@ -2102,15 +2158,29 @@ extension EditorContent {
         session.isActivePane = { true }
         session.isBehindSheet = { false }
         session.tabsAreAway = { false }
+        session.makeSticker = nil
         session.recorder.onTranscriptChange = nil
     }
 
-    fileprivate func addSticker(_ sticker: CustomSticker) async {
-        do {
-            try await session.addSticker(sticker)
-            announce(String(localized: "Sticker added to the page"))
-        } catch {
-            errorMessage = error.localizedDescription
+    /// Puts what was picked in the drawer on the page.
+    fileprivate func place(_ pick: StickerPick) {
+        switch pick {
+        case .art(let art):
+            session.addItem(.sticker(art.name), size: art.defaultSize)
+            announce(String(localized: "\(art.displayName) added to the page"))
+        case .own(let sticker, let width, let clearInk):
+            document.perform {
+                do {
+                    try await session.addSticker(sticker, width: width, clearInk: clearInk)
+                    announce(String(localized: "Sticker added to the page"))
+                } catch {
+                    errorMessage = error.localizedDescription
+                }
+            }
+        case .ink(let sticker):
+            document.perform {
+                if await session.placeInk(of: sticker) { announce(String(localized: "Sticker added to the page")) } else { UINotificationFeedbackGenerator().notificationOccurred(.error) }
+            }
         }
     }
 

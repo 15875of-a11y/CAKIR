@@ -40,19 +40,14 @@ struct StickerBook: Equatable, Sendable {
         var madeAt: Date?
         /// How wide it was on the page it was taken from, in page points, so it is placed at the size it was written.
         var width: Double?
-        /// Light ink with nothing behind it, which needs a dark tile to be seen.
+        /// How it was made to look, by `StickerMaking.Look`'s name.
+        var look = ""
+        /// Light, with nothing behind it, so it needs a dark tile to be seen.
         var isLight = false
         /// What its handwriting was read as, for searching.
         var words = ""
 
-        init(name: String = "", category: UUID? = nil, madeAt: Date? = nil, width: Double? = nil, isLight: Bool = false, words: String = "") {
-            self.name = name
-            self.category = category
-            self.madeAt = madeAt
-            self.width = width
-            self.isLight = isLight
-            self.words = words
-        }
+        init() {}
 
         /// A field an older build didn't write, or wrote as something else, is left at its default.
         init(from decoder: Decoder) throws {
@@ -61,6 +56,7 @@ struct StickerBook: Equatable, Sendable {
             category = (try? values.decodeIfPresent(UUID.self, forKey: .category)) ?? nil
             madeAt = (try? values.decodeIfPresent(Date.self, forKey: .madeAt)) ?? nil
             width = (try? values.decodeIfPresent(Double.self, forKey: .width)) ?? nil
+            look = (try? values.decodeIfPresent(String.self, forKey: .look)) ?? ""
             isLight = (try? values.decodeIfPresent(Bool.self, forKey: .isLight)) ?? false
             words = (try? values.decodeIfPresent(String.self, forKey: .words)) ?? ""
         }

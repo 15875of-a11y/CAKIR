@@ -398,7 +398,7 @@ enum LibraryBackup {
             summary.smartShelves = filters.count
         }
 
-        summary.stickers = try addFiles(from: backup.stickers, to: root.stickers)
+        summary.stickers = try StickerShelf.restore(from: backup, to: root)
         summary.papers = try addFiles(from: backup.papers, to: root.papers) { PaperShelf.paper(at: $0) != nil }
 
         if keepsHistory {

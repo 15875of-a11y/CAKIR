@@ -16,9 +16,9 @@ enum PageItemRenderer {
             let rect = CGRect(x: -item.size.width * scale / 2, y: -item.size.height * scale / 2, width: item.size.width * scale, height: item.size.height * scale)
             switch item.content {
             case .sticker:
-                item.sticker?.draw(in: ctx, rect: rect)
+                item.art?.draw(in: ctx, rect: rect, onDark: onDark)
             case .image(let file):
-                if let image = image(file, assets: assets, crop: item.crop) {
+                if let image = image(item.shownFile(onDark: onDark) ?? file, assets: assets, crop: item.crop) {
                     ctx.translateBy(x: 0, y: rect.maxY + rect.minY)
                     ctx.scaleBy(x: 1, y: -1)
                     ctx.interpolationQuality = .high

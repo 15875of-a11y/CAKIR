@@ -19,6 +19,7 @@ final class StickerBookTests: XCTestCase {
             $0.category = geometry
             $0.madeAt = Date(timeIntervalSince1970: 1_800_000_000)
             $0.width = 182.5
+            $0.look = "clear"
             $0.isLight = true
             $0.words = "a = b"
         }

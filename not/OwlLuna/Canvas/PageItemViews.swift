@@ -104,8 +104,9 @@ final class PageItemView: UIView {
         }
         switch item.content {
         case .sticker:
-            accessibilityLabel = item.sticker.map { String(localized: "Sticker, \($0.displayName)") } ?? String(localized: "Sticker")
-        case .image(let file):
+            accessibilityLabel = item.art.map { String(localized: "Sticker, \($0.displayName)") } ?? String(localized: "Sticker")
+        case .image(let plain):
+            let file = item.shownFile(onDark: onDark) ?? plain
             accessibilityLabel = item.source == nil ? String(localized: "Picture") : String(localized: "Sticker")
             guard file != loadedFile else { return }
             loadedFile = file
@@ -183,7 +184,7 @@ final class PageItemView: UIView {
     private func drawArt(in ctx: CGContext, rect: CGRect) {
         switch item.content {
         case .sticker:
-            item.sticker?.draw(in: ctx, rect: rect)
+            item.art?.draw(in: ctx, rect: rect, onDark: onDark)
         case .text(let box):
             let scale = rect.width / max(item.size.width, 1)
             ctx.scaleBy(x: scale, y: scale)
