@@ -643,16 +643,6 @@
         }
       }
     },
-    "%@ sky icon" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ göğü simgesi"
-          }
-        }
-      }
-    },
     "%@ squared" : {
       "comment" : "VoiceOver reading a formula in a text box.",
       "localizations" : {
@@ -2387,13 +2377,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld page was made by a newer version of OwlLuna and is hidden here. It's kept unchanged."
+                  "value" : "%lld page was made by a newer version of ÇAKIR Not and is hidden here. It's kept unchanged."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld pages were made by a newer version of OwlLuna and are hidden here. They're kept unchanged."
+                  "value" : "%lld pages were made by a newer version of ÇAKIR Not and are hidden here. They're kept unchanged."
                 }
               }
             }
@@ -3735,6 +3725,12 @@
     },
     "Allow OwlLuna to use the camera in System Settings › Privacy & Security › Camera to take photos for your pages." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow ÇAKIR Not to use the camera in System Settings › Privacy & Security › Camera to take photos for your pages."
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3941,6 +3937,12 @@
     },
     "As OwlLuna Notebooks" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As ÇAKIR Not Notebooks"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4255,16 +4257,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kahverengi"
-          }
-        }
-      }
-    },
-    "Built by %@" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yapan: %@"
           }
         }
       }
@@ -5119,6 +5111,12 @@
     },
     "Couldn't save your latest changes. OwlLuna will keep trying; nothing has been lost." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't save your latest changes. ÇAKIR Not will keep trying; nothing has been lost."
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6154,6 +6152,12 @@
     },
     "Each notebook is copied whole to your private iCloud storage and from there to your other devices, with your folders, smart shelves, stickers and pens. A notebook open here is sent a few seconds after you stop writing, and one open on another device then shows the newer version, unless it has changes of its own. If one was changed on two devices before they could sync, the newer version is kept and the older is saved beside it as a conflicted copy. Writing history is not synced. Turning sync off leaves the copy in iCloud. To remove it, turn sync off on every device, then delete OwlLuna's data in Settings › your name › iCloud." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each notebook is copied whole to your private iCloud storage and from there to your other devices, with your folders, smart shelves, stickers and pens. A notebook open here is sent a few seconds after you stop writing, and one open on another device then shows the newer version, unless it has changes of its own. If one was changed on two devices before they could sync, the newer version is kept and the older is saved beside it as a conflicted copy. Writing history is not synced. Turning sync off leaves the copy in iCloud. To remove it, turn sync off on every device, then delete ÇAKIR Not's data in Settings › your name › iCloud."
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6164,6 +6168,12 @@
     },
     "Each notebook is copied whole to your private iCloud storage and from there to your other devices, with your folders, smart shelves, stickers and pens. A notebook open here is sent a few seconds after you stop writing, and one open on another device then shows the newer version, unless it has changes of its own. If one was changed on two devices before they could sync, the newer version is kept and the older is saved beside it as a conflicted copy. Writing history is not synced. Turning sync off leaves the copy in iCloud. To remove it, turn sync off on every device, then delete OwlLuna's data in System Settings › your name › iCloud." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each notebook is copied whole to your private iCloud storage and from there to your other devices, with your folders, smart shelves, stickers and pens. A notebook open here is sent a few seconds after you stop writing, and one open on another device then shows the newer version, unless it has changes of its own. If one was changed on two devices before they could sync, the newer version is kept and the older is saved beside it as a conflicted copy. Writing history is not synced. Turning sync off leaves the copy in iCloud. To remove it, turn sync off on every device, then delete ÇAKIR Not's data in System Settings › your name › iCloud."
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6550,6 +6560,12 @@
     },
     "Export as OwlLuna Notebook" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export as ÇAKIR Not Notebook"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7600,6 +7616,12 @@
     },
     "iCloud Drive didn't let OwlLuna reach its files: %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud Drive didn't let ÇAKIR Not reach its files: %@"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7620,6 +7642,12 @@
     },
     "iCloud isn't available. Sign in to iCloud and turn on iCloud Drive in Settings; this copy of OwlLuna also has to be built with the iCloud capability." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud isn't available. Sign in to iCloud and turn on iCloud Drive in Settings; this copy of ÇAKIR Not also has to be built with the iCloud capability."
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7630,6 +7658,12 @@
     },
     "iCloud isn't available. Sign in to iCloud and turn on iCloud Drive in System Settings; this copy of OwlLuna also has to be built with the iCloud capability." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud isn't available. Sign in to iCloud and turn on iCloud Drive in System Settings; this copy of ÇAKIR Not also has to be built with the iCloud capability."
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8071,31 +8105,31 @@
               "applevision" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "It was saved by a newer version of OwlLuna. Update OwlLuna on this iPad to sync it."
+                  "value" : "It was saved by a newer version of ÇAKIR Not. Update ÇAKIR Not on this iPad to sync it."
                 }
               },
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "It was saved by a newer version of OwlLuna. Update OwlLuna on this iPad to sync it."
+                  "value" : "It was saved by a newer version of ÇAKIR Not. Update ÇAKIR Not on this iPad to sync it."
                 }
               },
               "iphone" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "It was saved by a newer version of OwlLuna. Update OwlLuna on this iPhone to sync it."
+                  "value" : "It was saved by a newer version of ÇAKIR Not. Update ÇAKIR Not on this iPhone to sync it."
                 }
               },
               "mac" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "It was saved by a newer version of OwlLuna. Update OwlLuna on this Mac to sync it."
+                  "value" : "It was saved by a newer version of ÇAKIR Not. Update ÇAKIR Not on this Mac to sync it."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "It was saved by a newer version of OwlLuna. Update OwlLuna on this iPad to sync it."
+                  "value" : "It was saved by a newer version of ÇAKIR Not. Update ÇAKIR Not on this iPad to sync it."
                 }
               }
             }
@@ -8111,6 +8145,12 @@
     },
     "It was saved by a newer version of OwlLuna. Update OwlLuna on this Mac to sync it." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It was saved by a newer version of ÇAKIR Not. Update ÇAKIR Not on this Mac to sync it."
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8994,6 +9034,12 @@
     },
     "Made with a newer version of OwlLuna, so it can only be read here." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Made with a newer version of ÇAKIR Not, so it can only be read here."
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9134,16 +9180,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kayıp sayfa"
-          }
-        }
-      }
-    },
-    "MIT License" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MIT Lisansı"
           }
         }
       }
@@ -9820,6 +9856,12 @@
     },
     "Needs a newer OwlLuna" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Needs a newer ÇAKIR Not"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10374,16 +10416,6 @@
         }
       }
     },
-    "NOTEBOOK" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "DEFTER"
-          }
-        }
-      }
-    },
     "Notebook as a PDF…" : {
       "localizations" : {
         "tr" : {
@@ -10396,6 +10428,12 @@
     },
     "Notebook as an OwlLuna File…" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notebook as an ÇAKIR Not File…"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10524,16 +10562,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Notlar"
-          }
-        }
-      }
-    },
-    "NOTES" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NOTLAR"
           }
         }
       }
@@ -11270,6 +11298,12 @@
     },
     "OwlLuna" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ÇAKIR Not"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11280,6 +11314,12 @@
     },
     "OwlLuna can copy every notebook, folder and sticker to your private iCloud storage, so your other devices have them. Nothing is copied until you choose to, and Settings › iCloud in OwlLuna can change it later." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ÇAKIR Not can copy every notebook, folder and sticker to your private iCloud storage, so your other devices have them. Nothing is copied until you choose to, and Settings › iCloud in ÇAKIR Not can change it later."
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11296,31 +11336,31 @@
               "applevision" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "OwlLuna can write down what was said, so you can read it, search for it and jump to any moment. The recording is transcribed on this iPad."
+                  "value" : "ÇAKIR Not can write down what was said, so you can read it, search for it and jump to any moment. The recording is transcribed on this iPad."
                 }
               },
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "OwlLuna can write down what was said, so you can read it, search for it and jump to any moment. The recording is transcribed on this iPad."
+                  "value" : "ÇAKIR Not can write down what was said, so you can read it, search for it and jump to any moment. The recording is transcribed on this iPad."
                 }
               },
               "iphone" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "OwlLuna can write down what was said, so you can read it, search for it and jump to any moment. The recording is transcribed on this iPhone."
+                  "value" : "ÇAKIR Not can write down what was said, so you can read it, search for it and jump to any moment. The recording is transcribed on this iPhone."
                 }
               },
               "mac" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "OwlLuna can write down what was said, so you can read it, search for it and jump to any moment. The recording is transcribed on this Mac."
+                  "value" : "ÇAKIR Not can write down what was said, so you can read it, search for it and jump to any moment. The recording is transcribed on this Mac."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "OwlLuna can write down what was said, so you can read it, search for it and jump to any moment. The recording is transcribed on this iPad."
+                  "value" : "ÇAKIR Not can write down what was said, so you can read it, search for it and jump to any moment. The recording is transcribed on this iPad."
                 }
               }
             }
@@ -11336,6 +11376,12 @@
     },
     "OwlLuna can write down what was said, so you can read it, search for it and jump to any moment. The recording is transcribed on this Mac." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ÇAKIR Not can write down what was said, so you can read it, search for it and jump to any moment. The recording is transcribed on this Mac."
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11346,6 +11392,12 @@
     },
     "OwlLuna can't use the camera" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ÇAKIR Not can't use the camera"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11356,6 +11408,12 @@
     },
     "OwlLuna couldn't find a clear subject in this photo." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ÇAKIR Not couldn't find a clear subject in this photo."
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11366,6 +11424,12 @@
     },
     "OwlLuna couldn't find a clear subject to lift out of this photo. You can use the whole photo as a sticker instead." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ÇAKIR Not couldn't find a clear subject to lift out of this photo. You can use the whole photo as a sticker instead."
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11376,6 +11440,12 @@
     },
     "OwlLuna couldn't write to this device: %@. If you close now, it keeps trying in the background, but changes that haven't been saved are lost if the app quits first." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ÇAKIR Not couldn't write to this device: %@. If you close now, it keeps trying in the background, but changes that haven't been saved are lost if the app quits first."
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11384,64 +11454,14 @@
         }
       }
     },
-    "OwlLuna is free and open source. No ads, no subscriptions, no tracking. Your notes stay on your iPad, and in your own iCloud if you turn sync on." : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "device" : {
-              "applevision" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "OwlLuna is free and open source. No ads, no subscriptions, no tracking. Your notes stay on your iPad, and in your own iCloud if you turn sync on."
-                }
-              },
-              "ipad" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "OwlLuna is free and open source. No ads, no subscriptions, no tracking. Your notes stay on your iPad, and in your own iCloud if you turn sync on."
-                }
-              },
-              "iphone" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "OwlLuna is free and open source. No ads, no subscriptions, no tracking. Your notes stay on your iPhone, and in your own iCloud if you turn sync on."
-                }
-              },
-              "mac" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "OwlLuna is free and open source. No ads, no subscriptions, no tracking. Your notes stay on your Mac, and in your own iCloud if you turn sync on."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "OwlLuna is free and open source. No ads, no subscriptions, no tracking. Your notes stay on your iPad, and in your own iCloud if you turn sync on."
-                }
-              }
-            }
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ÇAKIR Not ücretsiz. Reklam, abonelik ve takip yok. Notların iPad'inde, eşzamanlamayı açarsan kendi iCloud'unda da durur."
-          }
-        }
-      }
-    },
-    "OwlLuna is free and open source. No ads, no subscriptions, no tracking. Your notes stay on your Mac, and in your own iCloud if you turn sync on." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ÇAKIR Not ücretsiz. Reklam, abonelik ve takip yok. Notların Mac'inde, eşzamanlamayı açarsan kendi iCloud'unda da durur."
-          }
-        }
-      }
-    },
     "OwlLuna isn't allowed to read your calendar. Allow it in Settings › Privacy & Security › Calendars." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ÇAKIR Not isn't allowed to read your calendar. Allow it in Settings › Privacy & Security › Calendars."
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11452,6 +11472,12 @@
     },
     "OwlLuna isn't allowed to read your calendar. Allow it in System Settings › Privacy & Security › Calendars." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ÇAKIR Not isn't allowed to read your calendar. Allow it in System Settings › Privacy & Security › Calendars."
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11462,6 +11488,12 @@
     },
     "OwlLuna keeps a list of the days you wrote and which pages, and the days you studied flashcards and how many. It is not synced, but it is part of every backup you make." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ÇAKIR Not keeps a list of the days you wrote and which pages, and the days you studied flashcards and how many. It is not synced, but it is part of every backup you make."
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11472,6 +11504,12 @@
     },
     "OwlLuna Notebook…" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ÇAKIR Not Notebook…"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11486,16 +11524,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bordo"
-          }
-        }
-      }
-    },
-    "P. 12" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "S. 12"
           }
         }
       }
@@ -12065,6 +12093,12 @@
     },
     "Pick a photo and OwlLuna lifts its subject out as a sticker you can use in any notebook." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick a photo and ÇAKIR Not lifts its subject out as a sticker you can use in any notebook."
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12436,16 +12470,6 @@
         }
       }
     },
-    "Print icon" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Baskılı simge"
-          }
-        }
-      }
-    },
     "Print Today's Events" : {
       "localizations" : {
         "tr" : {
@@ -12462,16 +12486,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Başka iki kalemle yeni bir desen basar"
-          }
-        }
-      }
-    },
-    "Privacy Policy" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gizlilik Politikası"
           }
         }
       }
@@ -12647,16 +12661,6 @@
         }
       }
     },
-    "Rate on the App Store" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "App Store'da Puan Ver"
-          }
-        }
-      }
-    },
     "read-only" : {
       "localizations" : {
         "tr" : {
@@ -12820,6 +12824,12 @@
     },
     "Recording stopped at %@ when OwlLuna quit. What came before is kept." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recording stopped at %@ when ÇAKIR Not quit. What came before is kept."
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13382,16 +13392,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oynatılıyor. Yazı, yazıldığı gibi belirir; o ana atlamak için yazıya dokun."
-          }
-        }
-      }
-    },
-    "Report a Problem or Request a Feature" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sorun Bildir ya da Özellik İste"
           }
         }
       }
@@ -14573,16 +14573,6 @@
         }
       }
     },
-    "SIL Open Font License 1.1" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "SIL Open Font License 1.1"
-          }
-        }
-      }
-    },
     "Six months ago" : {
       "localizations" : {
         "tr" : {
@@ -14599,16 +14589,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Boyut"
-          }
-        }
-      }
-    },
-    "SKETCH" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ÇİZİM"
           }
         }
       }
@@ -14835,6 +14815,12 @@
     },
     "Speech recognition is off for OwlLuna. Turn it on in Settings › Privacy & Security › Speech Recognition." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speech recognition is off for ÇAKIR Not. Turn it on in Settings › Privacy & Security › Speech Recognition."
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14845,6 +14831,12 @@
     },
     "Speech recognition is off for OwlLuna. Turn it on in System Settings › Privacy & Security › Speech Recognition." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speech recognition is off for ÇAKIR Not. Turn it on in System Settings › Privacy & Security › Speech Recognition."
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15214,16 +15206,6 @@
         }
       }
     },
-    "STUDY" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ÇALIŞ"
-          }
-        }
-      }
-    },
     "Study Anyway" : {
       "localizations" : {
         "tr" : {
@@ -15262,31 +15244,31 @@
               "applevision" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Study guides are written by Apple Intelligence on the iPad itself, and this iPad doesn't have it. OwlLuna has no other way to write one."
+                  "value" : "Study guides are written by Apple Intelligence on the iPad itself, and this iPad doesn't have it. ÇAKIR Not has no other way to write one."
                 }
               },
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Study guides are written by Apple Intelligence on the iPad itself, and this iPad doesn't have it. OwlLuna has no other way to write one."
+                  "value" : "Study guides are written by Apple Intelligence on the iPad itself, and this iPad doesn't have it. ÇAKIR Not has no other way to write one."
                 }
               },
               "iphone" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Study guides are written by Apple Intelligence on the iPhone itself, and this iPhone doesn't have it. OwlLuna has no other way to write one."
+                  "value" : "Study guides are written by Apple Intelligence on the iPhone itself, and this iPhone doesn't have it. ÇAKIR Not has no other way to write one."
                 }
               },
               "mac" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Study guides are written by Apple Intelligence on the Mac itself, and this Mac doesn't have it. OwlLuna has no other way to write one."
+                  "value" : "Study guides are written by Apple Intelligence on the Mac itself, and this Mac doesn't have it. ÇAKIR Not has no other way to write one."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Study guides are written by Apple Intelligence on the iPad itself, and this iPad doesn't have it. OwlLuna has no other way to write one."
+                  "value" : "Study guides are written by Apple Intelligence on the iPad itself, and this iPad doesn't have it. ÇAKIR Not has no other way to write one."
                 }
               }
             }
@@ -15308,31 +15290,31 @@
               "applevision" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Study guides are written by Apple Intelligence on the iPad itself, which needs iPadOS 26 or later. OwlLuna has no other way to write one."
+                  "value" : "Study guides are written by Apple Intelligence on the iPad itself, which needs iPadOS 26 or later. ÇAKIR Not has no other way to write one."
                 }
               },
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Study guides are written by Apple Intelligence on the iPad itself, which needs iPadOS 26 or later. OwlLuna has no other way to write one."
+                  "value" : "Study guides are written by Apple Intelligence on the iPad itself, which needs iPadOS 26 or later. ÇAKIR Not has no other way to write one."
                 }
               },
               "iphone" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Study guides are written by Apple Intelligence on the iPhone itself, which needs iOS 26 or later. OwlLuna has no other way to write one."
+                  "value" : "Study guides are written by Apple Intelligence on the iPhone itself, which needs iOS 26 or later. ÇAKIR Not has no other way to write one."
                 }
               },
               "mac" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Study guides are written by Apple Intelligence on the Mac itself, which needs macOS 26 or later. OwlLuna has no other way to write one."
+                  "value" : "Study guides are written by Apple Intelligence on the Mac itself, which needs macOS 26 or later. ÇAKIR Not has no other way to write one."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Study guides are written by Apple Intelligence on the iPad itself, which needs iPadOS 26 or later. OwlLuna has no other way to write one."
+                  "value" : "Study guides are written by Apple Intelligence on the iPad itself, which needs iPadOS 26 or later. ÇAKIR Not has no other way to write one."
                 }
               }
             }
@@ -15394,6 +15376,12 @@
     },
     "Study guides are written by Apple Intelligence on the Mac itself, and this Mac doesn't have it. OwlLuna has no other way to write one." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Study guides are written by Apple Intelligence on the Mac itself, and this Mac doesn't have it. ÇAKIR Not has no other way to write one."
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15404,6 +15392,12 @@
     },
     "Study guides are written by Apple Intelligence on the Mac itself, which needs macOS 26 or later. OwlLuna has no other way to write one." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Study guides are written by Apple Intelligence on the Mac itself, which needs macOS 26 or later. ÇAKIR Not has no other way to write one."
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15499,16 +15493,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Güneş"
-          }
-        }
-      }
-    },
-    "Support" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Destek"
           }
         }
       }
@@ -16115,6 +16099,12 @@
     },
     "The file holds every page, recording and flashcard. Open it on a device with OwlLuna, or choose Import Notebooks… in the library's New menu." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file holds every page, recording and flashcard. Open it on a device with ÇAKIR Not, or choose Import Notebooks… in the library's New menu."
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16873,6 +16863,12 @@
     },
     "This backup was made by a newer version of OwlLuna. Update the app, then restore it." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This backup was made by a newer version of ÇAKIR Not. Update the app, then restore it."
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16893,6 +16889,12 @@
     },
     "This copy of OwlLuna was built without the iCloud capability, so it can't sync." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This copy of ÇAKIR Not was built without the iCloud capability, so it can't sync."
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16923,6 +16925,12 @@
     },
     "This file isn't an OwlLuna backup." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file isn't an ÇAKIR Not backup."
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16933,6 +16941,12 @@
     },
     "This file isn't an OwlLuna notebook file." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file isn't an ÇAKIR Not notebook file."
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16943,6 +16957,12 @@
     },
     "This file was made by a newer version of OwlLuna. Update the app, then import it." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file was made by a newer version of ÇAKIR Not. Update the app, then import it."
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17005,31 +17025,31 @@
               "applevision" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "This iPad can't transcribe %@ on the device. OwlLuna never sends a recording away to be transcribed, so it was left as it is."
+                  "value" : "This iPad can't transcribe %@ on the device. ÇAKIR Not never sends a recording away to be transcribed, so it was left as it is."
                 }
               },
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "This iPad can't transcribe %@ on the device. OwlLuna never sends a recording away to be transcribed, so it was left as it is."
+                  "value" : "This iPad can't transcribe %@ on the device. ÇAKIR Not never sends a recording away to be transcribed, so it was left as it is."
                 }
               },
               "iphone" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "This iPhone can't transcribe %@ on the device. OwlLuna never sends a recording away to be transcribed, so it was left as it is."
+                  "value" : "This iPhone can't transcribe %@ on the device. ÇAKIR Not never sends a recording away to be transcribed, so it was left as it is."
                 }
               },
               "mac" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "This Mac can't transcribe %@ on the device. OwlLuna never sends a recording away to be transcribed, so it was left as it is."
+                  "value" : "This Mac can't transcribe %@ on the device. ÇAKIR Not never sends a recording away to be transcribed, so it was left as it is."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "This iPad can't transcribe %@ on the device. OwlLuna never sends a recording away to be transcribed, so it was left as it is."
+                  "value" : "This iPad can't transcribe %@ on the device. ÇAKIR Not never sends a recording away to be transcribed, so it was left as it is."
                 }
               }
             }
@@ -17177,6 +17197,12 @@
     },
     "This Mac can't transcribe %@ on the device. OwlLuna never sends a recording away to be transcribed, so it was left as it is." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This Mac can't transcribe %@ on the device. ÇAKIR Not never sends a recording away to be transcribed, so it was left as it is."
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17257,6 +17283,12 @@
     },
     "This notebook was saved by a newer version of OwlLuna and can't be changed here." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This notebook was saved by a newer version of ÇAKIR Not and can't be changed here."
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17267,6 +17299,12 @@
     },
     "This notebook was saved by a newer version of OwlLuna, so it opens read-only." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This notebook was saved by a newer version of ÇAKIR Not, so it opens read-only."
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18234,6 +18272,12 @@
     },
     "Turn on Camera for OwlLuna in Settings to take photos for your pages." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on Camera for ÇAKIR Not in Settings to take photos for your pages."
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18695,16 +18739,6 @@
         }
       }
     },
-    "VOL." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "CİLT"
-          }
-        }
-      }
-    },
     "Watercolour" : {
       "localizations" : {
         "tr" : {
@@ -18961,16 +18995,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yazından okunan kelimeler yazının altına konur, böylece her PDF okuyucu onları bulup seçebilir."
-          }
-        }
-      }
-    },
-    "WRITE" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "YAZ"
           }
         }
       }
@@ -21056,6 +21080,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arka Plansız"
+          }
+        }
+      }
+    },
+    "Open ÇAKIR" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ÇAKIR'ı Aç"
+          }
+        }
+      }
+    },
+    "Your notes and stickers are kept on this device. There are no ads, no accounts and no tracking." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notların ve etiketlerin bu cihazda durur. Reklam, hesap açma ve takip yok."
+          }
+        }
+      }
+    },
+    "ÇAKIR Not is built on OwlLuna, the open source notebook app by Owais Khan." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ÇAKIR Not, Owais Khan'ın açık kaynaklı defter uygulaması OwlLuna'nın üzerine kuruldu."
+          }
+        }
+      }
+    },
+    "Night" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gece"
+          }
+        }
+      }
+    },
+    "Violet" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mor"
+          }
+        }
+      }
+    },
+    "Daylight" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gündüz"
+          }
+        }
+      }
+    },
+    "Graphite" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grafit"
+          }
+        }
+      }
+    },
+    "%@ icon" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ simgesi"
           }
         }
       }

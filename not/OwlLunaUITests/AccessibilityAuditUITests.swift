@@ -238,11 +238,11 @@ final class AccessibilityAuditUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 10))
         sleep(1)
         try checkSheet("settings", scrolling: app.scrollViews.firstMatch,
-                       formText: ["Cobalt", "Tomato", "Moss", "Oxblood", "Mustard", "Print",
+                       formText: ["Night", "Blue", "Teal", "Violet", "Daylight", "Graphite",
                                   "Stop Using Daily Journal", "About", "Sync with iCloud", "iCloud isn't available", "Sync Now",
                                   "Back Up Library", "Restore from a Backup", "Straighten Shapes", "Print Today's Events",
                                   "Find Notebooks in Spotlight", "Notebooks can be found", "Touch and hold a notebook", "A backup is one file",
-                                  "Report a Problem or Request a Feature", "OwlLuna is free and open source"],
+                                  "Your notes and stickers are kept"],
                        scroll: { app.scrollSettings() })
         app.buttons["Done"].firstMatch.tap()
 
@@ -283,9 +283,11 @@ final class AccessibilityAuditUITests: XCTestCase {
         let stickers = app.buttons["Sticker…"].firstMatch
         XCTAssertTrue(stickers.waitForExistence(timeout: 5))
         stickers.tap()
-        XCTAssertTrue(app.navigationBars["Stickers"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.navigationBars["My Stickers"].waitForExistence(timeout: 10))
         sleep(1)
         try check("sticker drawer", modal: true, cutBy: app.scrollViews["sticker.drawer"])
+        app.buttons["sticker.section.notes"].tap()
+        XCTAssertTrue(app.navigationBars["Sticky Notes"].waitForExistence(timeout: 5))
         app.buttons["sticker.noteYellow"].tap()
         XCTAssertTrue(app.buttons["editor.arrange.done"].waitForExistence(timeout: 5))
         sleep(1)

@@ -1,32 +1,30 @@
 import SwiftUI
 
-/// The Home Screen icons, drawn by Scripts/AppIcon. Cobalt is the primary icon; the rest are alternates.
+/// The Home Screen icons: the eye and its pencil on six grounds. Night is the primary icon; the rest are alternates.
 enum AppIconChoice: String, CaseIterable, Identifiable {
-    case cobalt, tomato, moss, oxblood, mustard, print
+    case night, blue, teal, violet, day, graphite
 
     var id: String { rawValue }
 
-    var iconName: String? { self == .cobalt ? nil : "AppIcon-\(rawValue.capitalized)" }
+    var iconName: String? { self == .night ? nil : "AppIcon-\(rawValue.capitalized)" }
 
     var previewName: String { "IconPreview-\(rawValue.capitalized)" }
 
     var displayName: String {
         switch self {
-        case .cobalt: String(localized: "Cobalt")
-        case .tomato: String(localized: "Tomato")
-        case .moss: String(localized: "Moss")
-        case .oxblood: String(localized: "Oxblood")
-        case .mustard: String(localized: "Mustard")
-        case .print: String(localized: "Print")
+        case .night: String(localized: "Night")
+        case .blue: String(localized: "Blue")
+        case .teal: String(localized: "Teal")
+        case .violet: String(localized: "Violet")
+        case .day: String(localized: "Daylight")
+        case .graphite: String(localized: "Graphite")
         }
     }
 
-    var accessibilityName: String {
-        self == .print ? String(localized: "Print icon") : String(localized: "\(displayName) sky icon")
-    }
+    var accessibilityName: String { String(localized: "\(displayName) icon") }
 
     init(iconName: String?) {
-        self = Self.allCases.first { $0.iconName == iconName } ?? .cobalt
+        self = Self.allCases.first { $0.iconName == iconName } ?? .night
     }
 }
 

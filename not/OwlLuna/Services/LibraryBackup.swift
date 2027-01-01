@@ -96,13 +96,12 @@ enum LibraryBackup {
         }
     }
 
-
     static func fileName(now: Date = .now) -> String {
         let formatter = DateFormatter()
         formatter.calendar = Calendar(identifier: .gregorian)
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.dateFormat = "yyyy-MM-dd HHmm"
-        return "OwlLuna Backup \(formatter.string(from: now)).\(fileExtension)"
+        return "ÇAKIR Not \(formatter.string(from: now)).\(fileExtension)"
     }
 
     /// Writes a backup to a temporary file, reads it back, and returns it. Open notebooks should be saved first.

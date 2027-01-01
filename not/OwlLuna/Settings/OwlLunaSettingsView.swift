@@ -56,9 +56,7 @@ struct OwlLunaSettingsView: View {
         let url: URL
     }
 
-    private let repository = URL(string: "https://github.com/owaisazmal/OwlLuna")!
-    private let author = URL(string: "https://github.com/owaisazmal")!
-    private let website = URL(string: "https://owaisazmal.github.io/OwlLuna")!
+    private let website = URL(string: "https://15875of-a11y.github.io/CAKIR/cakir/")!
 
     var body: some View {
         NavigationStack {
@@ -390,19 +388,9 @@ struct OwlLunaSettingsView: View {
 
     private var aboutSection: some View {
         SettingsSection("About") {
-            Colophon(author: author)
-            SettingsLinkRow(title: "Privacy Policy", systemImage: "hand.raised",
-                            destination: website.appending(path: "privacy", directoryHint: .isDirectory))
-                .accessibilityIdentifier("settings.about.privacy")
-            SettingsLinkRow(title: "Support", systemImage: "lifepreserver",
-                            destination: website.appending(path: "support", directoryHint: .isDirectory))
-                .accessibilityIdentifier("settings.about.support")
-            SettingsLinkRow(title: "Rate on the App Store", systemImage: "star", destination: RatingAsk.writeReviewURL)
-                .accessibilityIdentifier("settings.about.rate")
-            SettingsLinkRow(title: "Source Code on GitHub", systemImage: "chevron.left.forwardslash.chevron.right", destination: repository)
-            SettingsLinkRow(title: "Report a Problem or Request a Feature", systemImage: "exclamationmark.bubble",
-                            destination: repository.appendingPathComponent("issues"))
-            SettingsLinkRow(title: "MIT License", systemImage: "doc.text", destination: repository.appendingPathComponent("blob/main/LICENSE"))
+            Colophon()
+            SettingsLinkRow(title: "Open ÇAKIR", systemImage: "eye", destination: website)
+                .accessibilityIdentifier("settings.about.cakir")
             NavigationLink {
                 AcknowledgementsView()
             } label: {
@@ -496,45 +484,26 @@ struct OwlLunaSettingsView: View {
     }
 }
 
-/// The book's last page: the mark, the name, what it costs and who made it.
+/// The book's last page: the mark, the name and where the notes are kept.
 private struct Colophon: View {
-    let author: URL
-
     private var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "–" }
 
     var body: some View {
         VStack(spacing: Space.x3) {
-            OwlLunaMark()
-                .frame(width: 72, height: 72)
-                .accessibilityLabel("OwlLuna")
+            AppMark()
+                .frame(width: 84, height: 84)
+                .accessibilityLabel(Text(verbatim: "ÇAKIR Not"))
                 .accessibilityAddTraits(.isImage)
             VStack(spacing: Space.x1) {
-                Text(verbatim: "OwlLuna").displayFont(28, relativeTo: .title)
+                Text(verbatim: "ÇAKIR Not").displayFont(28, relativeTo: .title)
                 Text("Version \(version)").metaStyle()
             }
             .accessibilityElement(children: .combine)
-            (Device.isMac
-                ? Text("OwlLuna is free and open source. No ads, no subscriptions, no tracking. Your notes stay on your Mac, and in your own iCloud if you turn sync on.")
-                : Text("OwlLuna is free and open source. No ads, no subscriptions, no tracking. Your notes stay on your iPad, and in your own iCloud if you turn sync on."))
+            Text("Your notes and stickers are kept on this device. There are no ads, no accounts and no tracking.")
                 .font(.subheadline)
                 .foregroundStyle(Color.textSecondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-            Link(destination: author) {
-                HStack(spacing: Space.x1) {
-                    Text("Built by \(Text(verbatim: "Owais Khan").fontWeight(.semibold).foregroundStyle(Color.accentColor))")
-                    Image(systemName: "arrow.up.right")
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(Color.accentColor)
-                        .accessibilityHidden(true)
-                }
-                .font(.subheadline)
-                .foregroundStyle(Color.ink)
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
-            }
-            .hoverEffect(.highlight)
-            .accessibilityIdentifier("settings.about.author")
         }
         .frame(maxWidth: 440)
         .frame(maxWidth: .infinity)
@@ -549,15 +518,22 @@ struct AcknowledgementsView: View {
         let id: String
         let name: String
         let use: String
+        let licenseName: String
         let license: String
+        var source: URL?
     }
 
     private var entries: [Entry] {
-        [("Fraunces", String(localized: "Library headings, cloth labels and empty states"), "OFL-Fraunces"),
-         ("Bricolage Grotesque", String(localized: "Print cover titles"), "OFL-BricolageGrotesque"),
-         ("Archivo", String(localized: "The opening screen"), "OFL-Archivo")].map { name, use, file in
-            let url = Bundle.main.url(forResource: file, withExtension: "txt")
-            return Entry(id: file, name: name, use: use, license: url.flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? "")
+        func text(_ file: String) -> String {
+            Bundle.main.url(forResource: file, withExtension: "txt").flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? ""
+        }
+        let fonts = [("Fraunces", String(localized: "Library headings, cloth labels and empty states"), "OFL-Fraunces"),
+                     ("Bricolage Grotesque", String(localized: "Print cover titles"), "OFL-BricolageGrotesque"),
+                     ("Archivo", String(localized: "The opening screen"), "OFL-Archivo")]
+        let base = Entry(id: "MIT-OwlLuna", name: "OwlLuna", use: String(localized: "ÇAKIR Not is built on OwlLuna, the open source notebook app by Owais Khan."),
+                         licenseName: "MIT License", license: text("MIT-OwlLuna"), source: URL(string: "https://github.com/owaisazmal/OwlLuna"))
+        return [base] + fonts.map { name, use, file in
+            Entry(id: file, name: name, use: use, licenseName: "SIL Open Font License 1.1", license: text(file))
         }
     }
 
@@ -566,12 +542,17 @@ struct AcknowledgementsView: View {
             ForEach(entries) { entry in
                 SettingsSection(title: Text(verbatim: entry.name)) {
                     Text(entry.use).foregroundStyle(Color.textSecondary).settingsRow()
-                    DisclosureGroup("SIL Open Font License 1.1") {
+                    if let source = entry.source {
+                        SettingsLinkRow(title: "Source Code on GitHub", systemImage: "chevron.left.forwardslash.chevron.right", destination: source)
+                    }
+                    DisclosureGroup {
                         Text(entry.license)
                             .font(.footnote.monospaced())
                             .textSelection(.enabled)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.top, Space.x2)
+                    } label: {
+                        Text(verbatim: entry.licenseName)
                     }
                     .settingsRow()
                 }

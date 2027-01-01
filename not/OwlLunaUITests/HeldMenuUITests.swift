@@ -141,11 +141,9 @@ final class HeldMenuUITests: XCTestCase {
         let photo = try app.firstPhotoInPicker()
         sleep(1)
         photo.tap()
-        let mine = app.buttons["sticker.mine.1"]
-        let whole = app.buttons["Use Whole Photo"]
-        let deadline = Date().addingTimeInterval(40)
-        while !mine.exists, !whole.exists, Date() < deadline { usleep(500_000) }
-        if whole.exists { whole.tap() }
+        let mine = app.buttons["sticker.mine.1"], keep = app.buttons["sticker.add"]
+        XCTAssertTrue(keep.waitForExistence(timeout: 40))
+        keep.tap()
         XCTAssertTrue(mine.waitForExistence(timeout: 20))
         sleep(1)
         mine.press(forDuration: 1.2)
@@ -153,6 +151,9 @@ final class HeldMenuUITests: XCTestCase {
         let delete = app.buttons["Delete Sticker"]
         XCTAssertTrue(delete.waitForExistence(timeout: 5), "it opens the sticker's menu")
         delete.tap()
+        let confirm = app.buttons["Delete"].firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5), "and asks first")
+        confirm.tap()
         XCTAssertTrue(mine.waitForNonExistence(timeout: 5))
         XCTAssertTrue(new.exists, "the drawer stays open")
     }

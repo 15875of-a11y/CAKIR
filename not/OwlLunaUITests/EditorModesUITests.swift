@@ -324,9 +324,13 @@ final class EditorModesUITests: XCTestCase {
         let canvas = app.descendants(matching: .any)["page.canvas.1"]
         XCTAssertTrue(canvas.waitForExistence(timeout: 20))
 
-        func add(_ sticker: String) {
+        func add(_ sticker: String, from section: String) {
             app.buttons["Add"].firstMatch.tap()
             app.buttons["Sticker…"].firstMatch.tap()
+            let kind = app.buttons["sticker.section.\(section)"]
+            XCTAssertTrue(kind.waitForExistence(timeout: 10))
+            if !kind.isHittable { app.buttons["sticker.section.graphs"].swipeLeft() }
+            kind.tap()
             let tile = app.buttons["sticker.\(sticker)"]
             let drawer = app.scrollViews["sticker.drawer"]
             // The drawer opens half way up, where a swipe doesn't move it: a long drag raises it, the next scrolls down to the marks and tags.
@@ -338,7 +342,7 @@ final class EditorModesUITests: XCTestCase {
             if sticker == "noteYellow" { attach(app, "sticker-drawer") }
             tile.tap()
         }
-        add("noteYellow")
+        add("noteYellow", from: "notes")
         let note = app.images["Sticker, Yellow Sticky Note"]
         XCTAssertTrue(note.waitForExistence(timeout: 5))
         let done = app.buttons["editor.arrange.done"]
@@ -353,8 +357,8 @@ final class EditorModesUITests: XCTestCase {
 
         drag(on: canvas, y: 0.22)
         XCTAssertEqual(strokeCount(canvas), 1, "ink goes over the sticker once it's put down")
-        add("rainbow")
-        add("stampImportant")
+        add("rainbow", from: "extras")
+        add("stampImportant", from: "extras")
         app.buttons["Done"].firstMatch.tap()
         attach(app, "stickers-on-page")
 
@@ -1028,13 +1032,11 @@ final class EditorModesUITests: XCTestCase {
         new.tap()
         let photo = try app.firstPhotoInPicker()
         photo.tap()
-        let mine = app.buttons["sticker.mine.1"]
-        let whole = app.buttons["Use Whole Photo"]
-        if !mine.waitForExistence(timeout: 20), !whole.exists, photo.exists { photo.tap() }
-        if !mine.waitForExistence(timeout: 20) {
-            XCTAssertTrue(whole.waitForExistence(timeout: 20), "with no subject to lift, the whole photo is offered")
-            whole.tap()
-        }
+        let mine = app.buttons["sticker.mine.1"], keep = app.buttons["sticker.add"]
+        if !keep.waitForExistence(timeout: 20), photo.exists { photo.tap() }
+        XCTAssertTrue(keep.waitForExistence(timeout: 20), "a sheet asks how the sticker should look")
+        attach(app, "sticker-sheet-photo")
+        keep.tap()
         XCTAssertTrue(mine.waitForExistence(timeout: 20), "the new sticker is kept in the drawer")
         sleep(1)
         attach(app, "sticker-drawer-own")

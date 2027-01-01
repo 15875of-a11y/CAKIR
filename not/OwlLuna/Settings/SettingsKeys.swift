@@ -159,11 +159,6 @@ enum SettingsKey {
     static let leftHanded = "leftHanded"
     static let trashLength = "trashLength"
     static let playbackSpeed = "playbackSpeed"
-    /// What `RatingAsk` keeps: days a notebook was closed on, and the last time the App Store rating was asked for.
-    static let ratingDaysUsed = "ratingDaysUsed"
-    static let ratingLastDayUsed = "ratingLastDayUsed"
-    static let ratingAskedVersion = "ratingAskedVersion"
-    static let ratingAskedAt = "ratingAskedAt"
 }
 
 extension UserDefaults {

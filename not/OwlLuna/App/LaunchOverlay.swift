@@ -39,12 +39,12 @@ final class LaunchCurtain {
     }
 }
 
-/// The splash over the paper while the app starts; once it has played and the app is ready, its tiles peel off the library.
+/// The splash over the paper while the app starts; once it has played and the app is ready, the window goes in through it to the library.
 struct LaunchOverlay: View {
     let isReady: Bool
-    /// Something is waiting to be shown: the splash leaves as soon as the app is ready, and its tiles never come in if none has been seen yet.
+    /// Something is waiting to be shown: the splash leaves as soon as the app is ready, and never comes in if nothing of it has been seen yet.
     var isHurried = false
-    /// The tiles are about to leave, so the library has to be there under them; `onFinished` follows once the last has gone.
+    /// The splash is about to open, so the library has to be there under it; `onFinished` follows once it has gone.
     let onHandOver: () -> Void
     /// The splash has gone; a hurried one that nobody saw ends here without having handed over.
     let onFinished: () -> Void
@@ -59,27 +59,27 @@ struct LaunchOverlay: View {
 
     /// A late frame moves the splash on by no more than this many milliseconds, so a busy main thread at start-up holds it up rather than skipping it ahead.
     static let longestStep = 50.0
-    /// For this many milliseconds the first tile is still off the window, and a hurried splash can go without having been seen.
+    /// For this many milliseconds the splash is bare paper, and a hurried one can go without having been seen.
     static let unseen = 60.0
     /// With Reduce Motion the splash is a still: the seconds it stays, and the seconds it takes to fade out as the library fades in.
     static let stillDuration = 1.45
     static let stillFade = 0.35
-    /// The library starts a little large under the leaving tiles and settles.
+    /// The library starts a little large under the leaving splash and settles.
     static let libraryStart: CGFloat = 1.05
     static let settle = Animation.timingCurve(0.45, 0, 0.15, 1, duration: 0.5)
 
     var body: some View {
         Group {
             if let frozen = Self.frozen {
-                BentoSplash(clock: frozen)
+                EyeSplash(clock: frozen)
                     .task { if frozen.leaving != nil { onHandOver() } }
             } else if stillShown || (reduceMotion && clock.leaving == nil) {
-                BentoSplash(clock: SplashClock(time: BentoSplash.still))
+                EyeSplash(clock: SplashClock(time: EyeSplash.still))
                     .opacity(stillOpacity)
                     .task { await showStill() }
             } else {
                 TimelineView(.animation(paused: finished)) { timeline in
-                    BentoSplash(clock: clock)
+                    EyeSplash(clock: clock)
                         .onChange(of: timeline.date, initial: true) { _, now in advance(to: now) }
                 }
             }
@@ -93,7 +93,7 @@ struct LaunchOverlay: View {
         }
         .allowsHitTesting(false)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("OwlLuna")
+        .accessibilityLabel(Text(verbatim: "ÇAKIR Not"))
         .accessibilityAddTraits(.isImage)
     }
 
@@ -107,12 +107,11 @@ struct LaunchOverlay: View {
         clock.time += step
         if let leaving = clock.leaving {
             clock.leaving = leaving + step
-        } else if ready, hurried || clock.time >= BentoSplash.handOver {
+        } else if ready, hurried || clock.time >= EyeSplash.handOver {
             clock.leaving = 0
             return .handOver
         }
-        if hurried, clock.leaving != nil, BentoTile.allCases.allSatisfy({ $0.hasLeft(at: clock) }) { return .finished }
-        return clock.exit >= BentoSplash.leaveDuration ? .finished : nil
+        return clock.exit >= EyeSplash.leaveDuration ? .finished : nil
     }
 
     private func advance(to now: Date) {
@@ -158,7 +157,7 @@ struct LaunchOverlay: View {
     #if DEBUG
     /// `-splashFreeze <ms>` holds the splash at one moment of its run, for screenshots.
     private static let frozen = LaunchOptions.value("-splashFreeze").flatMap(Double.init).map { time in
-        SplashClock(time: time, leaving: time >= BentoSplash.handOver ? time - BentoSplash.handOver : nil)
+        SplashClock(time: time, leaving: time > EyeSplash.handOver ? time - EyeSplash.handOver : nil)
     }
     #else
     private static let frozen: SplashClock? = nil

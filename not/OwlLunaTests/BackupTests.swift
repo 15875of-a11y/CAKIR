@@ -651,7 +651,7 @@ final class BackupTests: XCTestCase {
         } catch {
             XCTAssertEqual(error.localizedDescription, "This backup couldn't be read. It may be damaged or not fully downloaded yet.")
         }
-        XCTAssertEqual(LibraryBackup.Failure.notABackup.localizedDescription, "This file isn't an OwlLuna backup.")
+        XCTAssertEqual(LibraryBackup.Failure.notABackup.localizedDescription, "This file isn't an ÇAKIR Not backup.")
     }
 
     func testTheBackupMessagesReadInEveryLanguage() throws {

@@ -91,7 +91,7 @@ enum NotebookExporter {
     private static func writePDF(_ input: Input, to url: URL, options: Options, cancelled: OSAllocatedUnfairLock<Bool>,
                                  progress: @escaping @Sendable (Double) async -> Void) throws {
         let format = UIGraphicsPDFRendererFormat()
-        format.documentInfo = [kCGPDFContextTitle as String: input.title, kCGPDFContextCreator as String: "OwlLuna"]
+        format.documentInfo = [kCGPDFContextTitle as String: input.title, kCGPDFContextCreator as String: "ÇAKIR Not"]
         let renderer = UIGraphicsPDFRenderer(bounds: CGRect(origin: .zero, size: input.pages.first?.shownSize ?? PageSize.letter.points), format: format)
         let assets = input.package.assetsDirectory
         let count = Double(max(input.pages.count, 1))

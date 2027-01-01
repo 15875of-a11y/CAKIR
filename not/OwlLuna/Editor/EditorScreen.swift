@@ -195,15 +195,12 @@ struct EditorScreen: View {
                 await document.collectGarbage()
                 store.indexHandwriting(package: document.package, pages: document.pages)
             }
-            leave(saved: !isCovered(document))
+            leave()
         }
     }
 
-    /// Hands the pane back, saying whether the notebook was on show and is written to the device.
-    private func leave(saved: Bool = false) {
-        if pane != .secondary { window?.closedSaved = saved }
-        onClose()
-    }
+    /// Hands the pane back.
+    private func leave() { onClose() }
 
     /// The window went away with the editor still open: no UI to ask with, so save, and keep retrying if that fails.
     private func closeWithWindow() {

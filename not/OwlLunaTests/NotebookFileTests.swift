@@ -367,7 +367,7 @@ final class NotebookFileTests: XCTestCase {
         XCTAssertEqual(notOne, .notOne)
         XCTAssertEqual(damaged, .unreadable)
         XCTAssertEqual(fresh.root.packageIDs(), [])
-        XCTAssertEqual(NotebookFile.Failure.notOne.localizedDescription, "This file isn't an OwlLuna notebook file.")
+        XCTAssertEqual(NotebookFile.Failure.notOne.localizedDescription, "This file isn't an ÇAKIR Not notebook file.")
     }
 
     func testAFileWaitsUntilItsOpenNotebooksAreSaved() async throws {

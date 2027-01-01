@@ -28,7 +28,7 @@ final class PDFExportTests: XCTestCase {
             let t = Double(i) / 59, angle = t * 8 * .pi
             let width = widths.lowerBound + (widths.upperBound - widths.lowerBound) * CGFloat(0.5 + 0.5 * sin(t * 7))
             let across: Double = t * 220 + cos(angle) * 9, down: Double = sin(angle) * 14 + sin(t * 5) * 6
-        return PKStrokePoint(location: CGPoint(x: origin.x + CGFloat(across), y: origin.y + CGFloat(down)),
+            return PKStrokePoint(location: CGPoint(x: origin.x + CGFloat(across), y: origin.y + CGFloat(down)),
                                  timeOffset: t, size: CGSize(width: width, height: width), opacity: 1, force: 1, azimuth: azimuth + CGFloat(t), altitude: 1)
         }
         return PKStroke(ink: PKInk(ink, color: color), path: PKStrokePath(controlPoints: points, creationDate: Date(timeIntervalSince1970: 1_790_000_000)))

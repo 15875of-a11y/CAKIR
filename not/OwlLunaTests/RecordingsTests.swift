@@ -623,7 +623,7 @@ final class RecordingsTests: XCTestCase {
                                                                                    : "Recording stopped at 41:12 when the iPad's cover was closed.")
         XCTAssertEqual(RecordingStop.interrupted.message(at: 2472), "Recording stopped at 41:12 when another app needed the microphone.")
         XCTAssertEqual(RecordingStop.failed.message(at: 2472), "Recording stopped at 41:12 because the audio couldn't be written. What came before is kept.")
-        XCTAssertEqual(RecordingStop.quit.message(at: 2472), "Recording stopped at 41:12 when OwlLuna quit. What came before is kept.")
+        XCTAssertEqual(RecordingStop.quit.message(at: 2472), "Recording stopped at 41:12 when ÇAKIR Not quit. What came before is kept.")
 
         let document = try await notebook(recordings: [])
         document.noteRecordingStopped(RecordingStop.locked.message(at: 60))

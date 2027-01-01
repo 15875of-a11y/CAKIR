@@ -369,7 +369,7 @@
 				DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Config/OwlLunaWidgets-Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = OwlLuna;
+				INFOPLIST_KEY_CFBundleDisplayName = "ÇAKIR Not";
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				"IPHONEOS_DEPLOYMENT_TARGET[sdk=macosx*]" = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -399,7 +399,7 @@
 				DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Config/OwlLunaWidgets-Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = OwlLuna;
+				INFOPLIST_KEY_CFBundleDisplayName = "ÇAKIR Not";
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				"IPHONEOS_DEPLOYMENT_TARGET[sdk=macosx*]" = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -541,7 +541,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 57A1DE70000000000000000F /* Signing.xcconfig */;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-Tomato AppIcon-Moss AppIcon-Oxblood AppIcon-Mustard AppIcon-Print";
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-Blue AppIcon-Teal AppIcon-Violet AppIcon-Day AppIcon-Graphite";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = "$(APP_ENTITLEMENTS)";
@@ -552,7 +552,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Config/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = OwlLuna;
+				INFOPLIST_KEY_CFBundleDisplayName = "ÇAKIR Not";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				"INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace[sdk=iphone*]" = NO;
 				"INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace[sdk=macosx*]" = YES;
@@ -586,7 +586,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 57A1DE70000000000000000F /* Signing.xcconfig */;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-Tomato AppIcon-Moss AppIcon-Oxblood AppIcon-Mustard AppIcon-Print";
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-Blue AppIcon-Teal AppIcon-Violet AppIcon-Day AppIcon-Graphite";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = "$(APP_ENTITLEMENTS)";
@@ -597,7 +597,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Config/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = OwlLuna;
+				INFOPLIST_KEY_CFBundleDisplayName = "ÇAKIR Not";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				"INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace[sdk=iphone*]" = NO;
 				"INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace[sdk=macosx*]" = YES;
