@@ -1,0 +1,9 @@
+// Uygulamanın, parçacıklarının ve testlerin imza ayarları. Ücretsiz Apple hesabı iCloud imzalayamadığı için iCloud kapalıdır.
+DEVELOPMENT_TEAM =
+BUNDLE_ID_PREFIX = com.cakir
+APP_GROUP = group.$(BUNDLE_ID_PREFIX).not
+ICLOUD_CONTAINER = iCloud.$(BUNDLE_ID_PREFIX).not
+APP_ENTITLEMENTS = Config/OwlLuna.entitlements
+MAC_APP_ENTITLEMENTS = Config/OwlLuna-Mac.entitlements
+
+#include? "Signing.local.xcconfig"
