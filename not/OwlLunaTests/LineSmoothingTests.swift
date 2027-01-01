@@ -326,10 +326,12 @@ final class LineSmoothingTests: XCTestCase {
                 XCTAssertEqual(made.ink.color, drawn.ink.color)
                 XCTAssertEqual(made.transform, drawn.transform)
                 XCTAssertNil(made.mask)
+                #if compiler(>=6.4)
                 if #available(iOS 27.0, *) {
                     XCTAssertEqual(made.id, drawn.id, "the path is replaced in place")
                     XCTAssertEqual(made.renderGroupID, drawn.renderGroupID)
                 }
+                #endif
             }
         }
     }

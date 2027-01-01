@@ -2,6 +2,7 @@ import XCTest
 import PencilKit
 @testable import OwlLuna
 
+#if compiler(>=6.4)
 /// Highlights laid in unseen ink while highlights are kept even come back as they were drawn, render group and all.
 @MainActor
 final class UnseenInkTests: XCTestCase {
@@ -61,3 +62,4 @@ final class UnseenInkTests: XCTestCase {
         XCTAssertEqual(ground.drawing.strokes.map(\.id), marks.map(\.id))
     }
 }
+#endif

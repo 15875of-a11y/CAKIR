@@ -2129,11 +2129,15 @@ private struct EditorBar: ViewModifier {
         let bar = content
             .toolbarBackground(.hidden, for: .navigationBar)
             .toolbar(shown ? .visible : .hidden, for: .navigationBar)
+        #if compiler(>=6.4)
         if #available(iOS 27.0, *) {
             bar.toolbarMinimizationBehavior(.never, for: .navigationBar)
         } else {
             bar
         }
+        #else
+        bar
+        #endif
     }
 }
 

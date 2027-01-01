@@ -115,7 +115,9 @@ final class EvenHighlightCanvasTests: XCTestCase {
         guard a.ink.inkType == b.ink.inkType, a.ink.color.cgColor.components == b.ink.color.cgColor.components,
               a.path.creationDate == b.path.creationDate, a.path.count == b.path.count, a.transform == b.transform,
               a.mask?.cgPath == b.mask?.cgPath, a.randomSeed == b.randomSeed else { return false }
+        #if compiler(>=6.4)
         if #available(iOS 27.0, *) { return a.id == b.id && a.renderGroupID == b.renderGroupID }
+        #endif
         return true
     }
 
@@ -179,6 +181,7 @@ final class EvenHighlightCanvasTests: XCTestCase {
         XCTAssertEqual(wash.marks.count, 2, "picking a tool up changes nothing that is seen")
         XCTAssertFalse(open.document.undoManager.canUndo)
 
+        #if compiler(>=6.4)
         if #available(iOS 27.0, *) {
             // PencilKit's pixel eraser goes down through the first line and the highlight on it.
             let rub = (0...10).map {
@@ -202,6 +205,7 @@ final class EvenHighlightCanvasTests: XCTestCase {
             assertSame(canvas.ink, written, "undone")
             XCTAssertEqual(ground.drawing.strokes.map(UnseenInk.isUnseen), [false, true, false, true])
         }
+        #endif
 
         // Kept to the highlighter, the eraser finds the highlights alone, still unseen.
         canvas.take(PKEraserTool(.vector), ruler: false, highlighterOnly: true)

@@ -221,7 +221,9 @@ final class InkRestyleTests: XCTestCase {
         XCTAssertTrue(lined.mask?.bounds.contains(original.mask?.bounds ?? .null) ?? false)
         XCTAssertEqual(lined.randomSeed, original.randomSeed)
         XCTAssertEqual(lined.ink.color, original.ink.color)
+        #if compiler(>=6.4)
         if #available(iOS 27.0, *) { XCTAssertEqual(lined.id, original.id, "it is the same stroke") }
+        #endif
     }
 
     func testWidthsStayWithinTheLimits() {
@@ -354,6 +356,7 @@ final class InkRestyleTests: XCTestCase {
         XCTAssertEqual(InkRestyle.look(of: [empty, line(.pen, width: 4)])?.widths, 4...4)
     }
 
+    #if compiler(>=6.4)
     /// PencilKit masks a partly rubbed-out stroke to the line it was. Broadened, the mask grows with it: the line is
     /// drawn broader, and what was rubbed out stays out, the gap closing by as much as the line grows.
     func testARubbedOutStrokeGrowsWithItsMask() throws {
@@ -376,6 +379,7 @@ final class InkRestyleTests: XCTestCase {
         }
         XCTAssertEqual(drawnBreadth(fine, times: 1, across: 60...160), 2, accuracy: 0.3)
     }
+    #endif
 
     /// Pen, highlighter and the grainy pencil, as PencilKit draws them: twice as broad, and as broad as asked.
     func testPencilKitDrawsTheWidthsAsked() {
@@ -428,7 +432,9 @@ final class InkRestyleTests: XCTestCase {
         assertSamePath(blue, placed, sizes: true, "crayon")
         XCTAssertEqual(blue.randomSeed, placed.randomSeed)
         XCTAssertEqual(blue.mask?.bounds, placed.mask?.bounds)
+        #if compiler(>=6.4)
         if #available(iOS 27.0, *) { XCTAssertNotEqual(blue.id, placed.id, "made anew, so a canvas draws it again") }
+        #endif
     }
 
     func testTheLookPutsTheMostUsedColourFirst() {

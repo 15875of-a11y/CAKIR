@@ -219,10 +219,12 @@ enum InkClipboard {
 private extension PKStrokePoint {
     /// The same touch of the nib at another place.
     func moved(to place: CGPoint) -> PKStrokePoint {
+        #if compiler(>=6.4)
         if #available(iOS 27.0, *) {
             return PKStrokePoint(location: place, timeOffset: timeOffset, size: size, opacity: opacity, force: force, azimuth: azimuth, altitude: altitude,
                                  secondaryScale: secondaryScale, threshold: threshold, lateralJitter: lateralJitter)
         }
+        #endif
         if #available(iOS 26.0, *) {
             return PKStrokePoint(location: place, timeOffset: timeOffset, size: size, opacity: opacity, force: force, azimuth: azimuth, altitude: altitude,
                                  secondaryScale: secondaryScale, threshold: threshold)

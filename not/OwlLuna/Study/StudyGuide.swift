@@ -312,6 +312,7 @@ struct AppleStudyModel: StudyModel {
             default: throw error
             }
         } catch {
+            #if compiler(>=6.4)
             if #available(iOS 27, *), let known = error as? LanguageModelError {
                 switch known {
                 case .contextSizeExceeded: throw StudyGuideError.tooLong
@@ -320,6 +321,7 @@ struct AppleStudyModel: StudyModel {
                 default: throw error
                 }
             }
+            #endif
             throw error
         }
     }

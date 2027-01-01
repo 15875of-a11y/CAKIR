@@ -51,6 +51,7 @@ final class EditorBarTests: XCTestCase {
         return ((controller as? UINavigationController).map { [$0] } ?? []) + controller.children.flatMap { navigationControllers(under: $0) }
     }
 
+    #if compiler(>=6.4)
     func testTheBarNeverShrinksAsThePagesScroll() async throws {
         guard #available(iOS 27.0, *) else { throw XCTSkip("Bars shrink as what is under them scrolls from iOS 27") }
         let window = try await showEditor()
@@ -63,6 +64,7 @@ final class EditorBarTests: XCTestCase {
         XCTAssertEqual(item.navigationBarMinimization.minimizationBehavior, .never,
                        "the pages answer a shrinking bar by scrolling back, which brings it back: on an iPhone Duo the two took turns until the app froze")
     }
+    #endif
 
     /// Where the bar's items stand, from its leading end. One without a place is behind the system's own button, which opens nothing here.
     private struct Bar: Equatable {

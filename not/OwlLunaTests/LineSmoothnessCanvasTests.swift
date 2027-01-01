@@ -93,7 +93,9 @@ final class LineSmoothnessCanvasTests: XCTestCase {
             XCTAssertEqual(canvas.drawing.strokes.count, 1)
             XCTAssertFalse(canvas.isHolding)
             XCTAssertFalse(canvas.canvasRest.isWaiting)
+            #if compiler(>=6.4)
             if #available(iOS 27.0, *) { XCTAssertEqual(canvas.drawing.strokes.last?.id, drawn.id, "the same stroke to PencilKit, with another path") }
+            #endif
             XCTAssertTrue(open.document.hasUnsavedInk(open.page))
             (canvas.window)?.isHidden = true
         }
@@ -479,7 +481,9 @@ final class LineSmoothnessCanvasTests: XCTestCase {
         XCTAssertNotNil(ground.layer.mask, "and the ground is still out of sight")
         XCTAssertEqual(ground.drawing.strokes.count, under.count)
         XCTAssertTrue(ground.drawing.strokes.allSatisfy(UnseenInk.isUnseen), "its ink was not laid again")
+        #if compiler(>=6.4)
         if #available(iOS 27.0, *) { XCTAssertEqual(ground.drawing.strokes.map(\.id), under.map(\.id)) }
+        #endif
         XCTAssertFalse(ground.hasBlankInkTile)
     }
 

@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The column iOS 27.1 keeps down one side of an iPhone Duo, folded or opened sideways, for the status bar and bar buttons.
-/// Where there is one, the library and the editor put their own controls in it as a rail.
+/// Where there is one, the library and the editor put their own controls in it as a rail. An older SDK than iOS 27 knows nothing of it.
 struct VerticalBar: Equatable {
     var edge: HorizontalEdge
     /// The column's width: the window's safe area on that side.
@@ -65,7 +65,7 @@ struct VerticalBarReader: View {
     var body: some View { WindowReader(read: Self.bar(in:), onChange: onChange) }
 
     static func bar(in window: UIWindow) -> VerticalBar? {
-        #if targetEnvironment(macCatalyst)
+        #if targetEnvironment(macCatalyst) || compiler(<6.4)
         return nil
         #else
         guard #available(iOS 27.1, *) else { return nil }
@@ -94,7 +94,7 @@ struct TopBandReader: View {
     var body: some View { WindowReader(read: Self.band(in:), onChange: onChange) }
 
     static func band(in window: UIWindow) -> TopBand? {
-        #if targetEnvironment(macCatalyst)
+        #if targetEnvironment(macCatalyst) || compiler(<6.4)
         return nil
         #else
         let traits = window.traitCollection
@@ -134,7 +134,7 @@ private struct WindowReader<Value: Equatable>: UIViewRepresentable {
         override init(frame: CGRect) {
             super.init(frame: frame)
             var traits: [UITrait] = [UITraitHorizontalSizeClass.self, UITraitVerticalSizeClass.self]
-            #if !targetEnvironment(macCatalyst)
+            #if !targetEnvironment(macCatalyst) && compiler(>=6.4)
             if #available(iOS 27.1, *) { traits += UITraitCollection.systemTraitsAffectingVerticalBarEdge }
             #endif
             // A turn can move the safe area before the vertical bar's edge changes, so read again when it does.

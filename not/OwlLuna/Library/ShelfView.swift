@@ -1430,10 +1430,14 @@ private struct HiddenBar: ViewModifier {
 
     func body(content: Content) -> some View {
         let bar = content.toolbar(hidden ? .hidden : .automatic, for: .navigationBar)
+        #if compiler(>=6.4)
         if #available(iOS 27.0, *) {
             bar.toolbarMinimizationBehavior(hidden ? .never : .automatic, for: .navigationBar)
         } else {
             bar
         }
+        #else
+        bar
+        #endif
     }
 }

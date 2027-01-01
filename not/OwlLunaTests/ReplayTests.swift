@@ -70,6 +70,7 @@ final class ReplayTests: XCTestCase {
             XCTAssertEqual(page.written, written)
             XCTAssertEqual(faintness(shown), faintness(ReplayInk.drawing(ink, pending: Set(order.dropFirst(written)))), "\(written) written")
             XCTAssertEqual(shown.strokes.map(\.path.creationDate), ink.strokes.map(\.path.creationDate), "every stroke stays in its place")
+            #if compiler(>=6.4)
             guard #available(iOS 27.0, *) else { continue }
             for (index, stroke) in shown.strokes.enumerated() {
                 if order.dropFirst(written).contains(index) {
@@ -79,6 +80,7 @@ final class ReplayTests: XCTestCase {
                     XCTAssertEqual(stroke.id, ink.strokes[index].id, "a stroke written is the page's own")
                 }
             }
+            #endif
         }
         XCTAssertEqual(page.drawing(written: 99).strokes.count, 8, "a count past the end shows everything written")
         XCTAssertEqual(faintness(page.drawing(written: -1)), faintness(ReplayInk.drawing(ink, pending: Set(order))))

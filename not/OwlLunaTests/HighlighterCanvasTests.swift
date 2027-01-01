@@ -196,6 +196,7 @@ final class HighlighterCanvasTests: XCTestCase {
         XCTAssertEqual(ground.layer.compositingFilter as? String, "multiplyBlendMode", "highlights are multiplied in as they are under a pen")
         XCTAssertNil(canvas.layer.compositingFilter)
 
+        #if compiler(>=6.4)
         if #available(iOS 27.0, *) {
             // PencilKit's pixel eraser goes down through the line and the highlight on it.
             canvas.drawing = canvas.drawing.erasingPath(rub(x: 200, from: 60, to: 140))
@@ -210,6 +211,7 @@ final class HighlighterCanvasTests: XCTestCase {
             XCTAssertEqual(stamps(ground.drawing), [2, 3])
             XCTAssertEqual(stamps(canvas.ink), [1, 2, 3])
         }
+        #endif
 
         // The object eraser takes a highlight whole.
         canvas.drawing = PKDrawing(strokes: canvas.drawing.strokes.filter { $0.path.creationDate.timeIntervalSince1970 != 3 })
@@ -256,6 +258,7 @@ final class HighlighterCanvasTests: XCTestCase {
         XCTAssertEqual(color(250, 102.5), upper)
         XCTAssertEqual(stamps(ground.drawing), [2, 3], "the canvas keeps the stroke until PencilKit says what was taken")
 
+        #if compiler(>=6.4)
         if #available(iOS 27.0, *) {
             // PencilKit says: the canvas under draws what is left, and then nothing is cut out of it.
             canvas.drawing = canvas.drawing.erasingPath(rub(x: 200, from: 170, to: 230))
@@ -276,6 +279,7 @@ final class HighlighterCanvasTests: XCTestCase {
             await waitUntil(after: 0.6, every: 0.2) { color(200, 200) == marked }
             XCTAssertEqual(color(200, 200), marked, "undone, the highlight is whole")
         }
+        #endif
 
         // The object eraser takes the highlight it passes over off the canvas that shows it, and no other.
         canvas.take(PKEraserTool(.vector), ruler: false, highlighterOnly: false)
