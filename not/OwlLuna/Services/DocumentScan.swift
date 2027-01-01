@@ -35,7 +35,7 @@ enum DocumentScan {
     static func pages(from images: [UIImage], in package: NotebookPackage) async throws -> [NotebookPage] {
         var pages: [NotebookPage] = []
         for image in images {
-            let picture = try await Task.detached(priority: .userInitiated) { try picture(image) }.value
+            let picture = try await Task.detached(priority: .userInitiated) { try Self.picture(image) }.value
             let file = try await package.writeAsset(picture.data, ext: "jpg")
             pages.append(page(file: file, pictureSize: picture.size))
         }

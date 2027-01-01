@@ -371,7 +371,9 @@ fileprivate struct EditorContent: View {
 
     var body: some View {
         // The layout is a 20 KB value and every modifier below would copy it onto the stack, more than an iPad's main thread has.
-        studySheets(sheets(AnyView(layout)))
+        // Each part is closed off from the next, so the type the compiler works out stays small too.
+        let sheeted = AnyView(stickerSheets(AnyView(sheets(AnyView(layout)))))
+        studySheets(AnyView(observers(AnyView(notices(sheeted)))))
     }
 
     private var layout: some View {
@@ -599,7 +601,7 @@ fileprivate struct EditorContent: View {
         }
     }
 
-    /// The editor's sheets, alerts and observers, kept apart from the layout so each stays quick to type-check.
+    /// The editor's sheets, kept apart from the layout and its notices and observers so each stays quick to type-check.
     private func sheets<Content: View>(_ content: Content) -> some View {
         content
         .sheet(item: $editingNotes) { target in PresenterNotesSheet(document: document, pageID: target.id).presentationCornerRadius(Radius.sheet).appModels() }
@@ -678,6 +680,11 @@ fileprivate struct EditorContent: View {
             let asPage = photoBecomesPage
             document.perform { if asPage { await insertPhoto(item, at: position) } else { await addPicture(item) } }
         }
+    }
+
+    /// The drawer of things to put on a page, and the sheet that makes a sticker.
+    private func stickerSheets<Content: View>(_ content: Content) -> some View {
+        content
         .sheet(isPresented: $showingStickers) {
             StickerDrawer { sticker in
                 session.addItem(.sticker(sticker.rawValue), size: sticker.defaultSize)
@@ -690,6 +697,10 @@ fileprivate struct EditorContent: View {
             .presentationDetents([.medium, .large])
             .presentationBackground(Color.surface)
         }
+    }
+
+    private func notices<Content: View>(_ content: Content) -> some View {
+        content
         .sheet(isPresented: $pickingLink) {
             LinkSheet(session: session) { link in
                 session.addLink(link)
@@ -731,6 +742,10 @@ fileprivate struct EditorContent: View {
             Button("Save") { document.rename(titleText) }
         }
         .notice("Something went wrong", message: $errorMessage, Bindable(session.recorder).errorMessage)
+    }
+
+    private func observers<Content: View>(_ content: Content) -> some View {
+        content
         .onChange(of: isPresentingModal, initial: true) { _, presenting in session.canvas?.setModalShowing(presenting) }
         .onChange(of: hasSheet) { if hasSheet { window?.sheets.insert(document.id) } else { window?.sheets.remove(document.id) } }
         .onChange(of: isCovered, initial: true) { session.isCovered = isCovered }

@@ -45,48 +45,7 @@ struct PageNavigator: View {
 
     var body: some View {
         NavigationStack {
-            Group {
-                switch tab {
-                case .pages:
-                    PageGrid(session: session, selection: $selection, landings: landings, open: open, delete: { pendingDelete = $0 },
-                             tag: { tagging = .page($0) })
-                        .safeAreaInset(edge: .top, spacing: 0) { if !goToFitsBar, !selecting { goToRow } }
-                case .bookmarks: NotebookBookmarks(session: session, open: open)
-                case .contents: NotebookContents(session: session, folds: $folds, open: open)
-                }
-            }
-            .safeAreaInset(edge: .top, spacing: 0) { if !tabsFitBar, !selecting { tabsRow } }
-            .background(Color.desk)
-            .background {
-                tabPicker(inBar: true)
-                    .fixedSize()
-                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { tabsWidth = $0 }
-                    .hidden()
-                if let selection { selectionMeasures(selection) }
-            }
-            .background {
-                if let selection, !document.isReadOnly {
-                    PageSelectionKeys(everything: everyPageSelected, canDelete: !selection.isEmpty, undoManager: document.undoManager,
-                                      selectAll: { animated { self.selection?.selectAll(pageIDs) } },
-                                      done: endSelection, delete: { confirmingDelete = true },
-                                      released: { session.canvas?.reclaimKeys() })
-                }
-            }
-            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { barRoom = $0 }
-            .task(id: document.pages.count) { await session.readContents() }
-            .onChange(of: session.contents, initial: true) { _, entries in
-                var fresh = OutlineFolds(entries)
-                if let here = fresh.entry(holding: currentPage, places: document.places) { fresh.open(to: here) }
-                folds = fresh
-                if entries.isEmpty, tab == .contents { tab = .pages }
-            }
-            .onChange(of: tab) { _, _ in selection = nil }
-            .onChange(of: pageIDs) { _, ids in selection?.keep(only: ids) }
-            .onChange(of: selecting, initial: true) { _, on in
-                if on, document.isReadOnly { selection = nil }
-                // What is done to the pages picked is done with the words typed so far.
-                if on { session.canvas?.finishTyping() }
-            }
+            shown
             .navigationTitle(Text(document.pageCountText))
             .navigationBarTitleDisplayMode(.inline)
             .barGround(Color.desk)
@@ -128,6 +87,52 @@ struct PageNavigator: View {
             }
         }
         .interactiveDismissDisabled(selection?.isEmpty == false)
+    }
+
+    /// The chosen tab and what it keeps up with.
+    private var shown: some View {
+        Group {
+            switch tab {
+            case .pages:
+                PageGrid(session: session, selection: $selection, landings: landings, open: open, delete: { pendingDelete = $0 },
+                         tag: { tagging = .page($0) })
+                    .safeAreaInset(edge: .top, spacing: 0) { if !goToFitsBar, !selecting { goToRow } }
+            case .bookmarks: NotebookBookmarks(session: session, open: open)
+            case .contents: NotebookContents(session: session, folds: $folds, open: open)
+            }
+        }
+        .safeAreaInset(edge: .top, spacing: 0) { if !tabsFitBar, !selecting { tabsRow } }
+        .background(Color.desk)
+        .background {
+            tabPicker(inBar: true)
+                .fixedSize()
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { tabsWidth = $0 }
+                .hidden()
+            if let selection { selectionMeasures(selection) }
+        }
+        .background {
+            if let selection, !document.isReadOnly {
+                PageSelectionKeys(everything: everyPageSelected, canDelete: !selection.isEmpty, undoManager: document.undoManager,
+                                  selectAll: { animated { self.selection?.selectAll(pageIDs) } },
+                                  done: endSelection, delete: { confirmingDelete = true },
+                                  released: { session.canvas?.reclaimKeys() })
+            }
+        }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { barRoom = $0 }
+        .task(id: document.pages.count) { await session.readContents() }
+        .onChange(of: session.contents, initial: true) { _, entries in
+            var fresh = OutlineFolds(entries)
+            if let here = fresh.entry(holding: currentPage, places: document.places) { fresh.open(to: here) }
+            folds = fresh
+            if entries.isEmpty, tab == .contents { tab = .pages }
+        }
+        .onChange(of: tab) { _, _ in selection = nil }
+        .onChange(of: pageIDs) { _, ids in selection?.keep(only: ids) }
+        .onChange(of: selecting, initial: true) { _, on in
+            if on, document.isReadOnly { selection = nil }
+            // What is done to the pages picked is done with the words typed so far.
+            if on { session.canvas?.finishTyping() }
+        }
     }
 
     @ToolbarContentBuilder
