@@ -40,6 +40,20 @@ class LifeAgg {
     }
   }
 
+  /// Başka bir toplamı ekler (günlerden ay çıkarmak için).
+  void join(LifeAgg o) {
+    minutes += o.minutes;
+    questions += o.questions;
+    correct += o.correct;
+    wrong += o.wrong;
+    logs += o.logs;
+    gq += o.gq;
+    gc += o.gc;
+    gw += o.gw;
+    qm += o.qm;
+    qq += o.qq;
+  }
+
   int get blank => math.max(0, questions - correct - wrong);
 
   /// Doğruluk (0–1); doğru/yanlış girilmemişse null.
@@ -124,6 +138,8 @@ class LifetimeReport {
 
   /// Haftanın günlerine göre toplam dakika ve o günden kaç tane geçtiği (0 Pzt … 6 Paz).
   final List<int> weekdayMinutes = List.filled(7, 0), weekdayCount = List.filled(7, 0);
+
+  /// Ruh hâli (0 çok kötü … 4 harika) ve verim (0 boşa geçti … 3 çok verimli).
   final Map<int, LifeAgg> byMood = {};
   final Map<int, int> ratingCount = {};
   int longestStreak = 0, currentStreak = 0;
@@ -229,8 +245,9 @@ LifetimeReport buildLifetime(AppState s, {DateTime? now}) {
     r.byKind.putIfAbsent(lifeKindNames.containsKey(l.kind) ? l.kind : '', LifeAgg.new).add(l);
     r.byPlace.putIfAbsent(l.place, LifeAgg.new).add(l);
     r.weekdayMinutes[d.weekday - 1] += math.max(0, l.minutes);
-    if (l.mood != null && l.mood! >= 0 && l.mood! <= 4) r.byMood.putIfAbsent(l.mood!, LifeAgg.new).add(l);
-    if (l.rating != null && l.rating! >= 0 && l.rating! <= 3) r.ratingCount[l.rating!] = (r.ratingCount[l.rating!] ?? 0) + 1;
+    // Kayıtta ruh hâli 1–5, verim 1–4 tutulur; burada sıra numarası (0'dan) kullanılır.
+    if (l.mood != null && l.mood! >= 1 && l.mood! <= 5) r.byMood.putIfAbsent(l.mood! - 1, LifeAgg.new).add(l);
+    if (l.rating != null && l.rating! >= 1 && l.rating! <= 4) r.ratingCount[l.rating! - 1] = (r.ratingCount[l.rating! - 1] ?? 0) + 1;
   }
   r.subjects.addAll(subs.values.toList()..sort((a, b) => b.a.minutes.compareTo(a.a.minutes)));
   for (final tp in tops.values) {

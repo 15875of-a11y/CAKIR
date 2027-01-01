@@ -154,7 +154,7 @@ class _LifetimeScreenState extends State<LifetimeScreen> {
       ),
       const SizedBox(height: 6),
       Text(
-        'PDF\'te tüm bölümler grafikleri ve yorumlarıyla bir arada olur.',
+        'Kapaklı bir defter: cevap haritası, yorumlar, grafikler, 7 günlük taslak ve ham tablolar.',
         textAlign: TextAlign.center,
         style: TextStyle(color: p.faint, fontSize: 12),
       ),

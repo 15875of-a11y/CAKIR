@@ -132,8 +132,8 @@ void fillDemo(AppState s, DateTime end, int days) {
         wrong: w,
         kind: kind,
         place: places[rnd.nextInt(5)],
-        mood: rnd.nextDouble() < .5 ? rnd.nextInt(5) : null,
-        rating: rnd.nextDouble() < .4 ? rnd.nextInt(4) : null,
+        mood: rnd.nextDouble() < .5 ? 1 + rnd.nextInt(5) : null,
+        rating: rnd.nextDouble() < .4 ? 1 + rnd.nextInt(4) : null,
       ));
     }
   }

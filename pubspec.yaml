@@ -34,6 +34,9 @@ flutter:
     - assets/programs.json
     - assets/yks_data.json
     - assets/topic_weights.json
+    # Analiz defterinin (PDF) el yazısı tipleri
+    - assets/fonts/PatrickHand-400.ttf
+    - assets/fonts/Caveat-700.ttf
   fonts:
     - family: Jakarta
       fonts:

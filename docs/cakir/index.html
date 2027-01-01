@@ -73,7 +73,7 @@
   <script>
     // Yeni sürüm yayındaysa önbellekteki eski sayfayı bekletmeden yenisini aç.
     (function () {
-      var build = '56e0e62189';
+      var build = '51bc3a35d3';
       // Uygulamadaki yenile düğmesi: yeni sürüm varsa onunla yeniden aç.
       window.cakirUpdate = function () {
         if (build.indexOf('BUILD') >= 0) return Promise.resolve(false);
@@ -267,6 +267,17 @@
           });
         });
       }
+      function blobOf(bytes, type) { return new Blob([bytes], { type: type || 'application/pdf' }); }
+      function save(blob, name) {
+        try {
+          var u = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = u; a.download = name; a.rel = 'noopener';
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+          return true;
+        } catch (e) { return false; }
+      }
       window.cakirFiles = {
         put: function (key, bytes, name, type) {
           var blob = new Blob([bytes], { type: type || 'application/pdf' });
@@ -277,28 +288,38 @@
           return run('readwrite', function (st) { return st.delete(key); })
             .then(function () { return true; }, function () { return false; });
         },
-        // PDF'i paylaş (iPhone'da "Dosyalara Kaydet") ya da indir.
+        // Dokunmatik cihazda paylaşım menüsü ("Dosyalara Kaydet"), bilgisayarda doğrudan indirme.
+        // Bilgisayarın paylaşım menüsü dosya adındaki Türkçe harfleri bozuyordu.
         download: function (bytes, name, type) {
-          var blob = new Blob([bytes], { type: type || 'application/pdf' });
-          function save() {
+          return this.give(bytes, name, type).then(function (r) { return r === 'tap' ? save(blobOf(bytes, type), name) : r !== 'no'; });
+        },
+        // 'ok' | 'cancel' | 'tap' (paylaşım için yeniden dokunmak gerek) | 'no'
+        give: function (bytes, name, type) {
+          var blob = blobOf(bytes, type);
+          if (this.touch()) {
             try {
-              var u = URL.createObjectURL(blob);
-              var a = document.createElement('a');
-              a.href = u; a.download = name; a.rel = 'noopener';
-              document.body.appendChild(a); a.click(); a.remove();
-              setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
-              return true;
-            } catch (e) { return false; }
+              var file = new File([blob], name, { type: blob.type });
+              if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                return navigator.share({ files: [file], title: name }).then(function () { return 'ok'; }, function (e) {
+                  if (e && e.name === 'AbortError') return 'cancel';
+                  if (e && e.name === 'NotAllowedError') return 'tap';
+                  return save(blob, name) ? 'ok' : 'no';
+                });
+              }
+            } catch (e) {}
           }
+          return Promise.resolve(save(blob, name) ? 'ok' : 'no');
+        },
+        touch: function () {
+          return /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        },
+        // Hazır PDF'i yeni sekmede gösterir (düğmeye basılınca çağrılır).
+        show: function (bytes, name, type) {
           try {
-            var file = new File([blob], name, { type: blob.type });
-            if (navigator.canShare && navigator.canShare({ files: [file] })) {
-              return navigator.share({ files: [file], title: name }).then(function () { return true; }, function (e) {
-                return e && e.name === 'AbortError' ? true : save();
-              });
-            }
-          } catch (e) {}
-          return Promise.resolve(save());
+            var u = URL.createObjectURL(new File([bytes], name, { type: type || 'application/pdf' }));
+            setTimeout(function () { URL.revokeObjectURL(u); }, 600000);
+            return !!window.open(u, '_blank');
+          } catch (e) { return false; }
         },
         open: function (key) {
           // Sekme hemen açılır (Safari açılır pencere engeline takılmasın), dosya okununca içine yüklenir.
@@ -340,6 +361,6 @@
     })();
   </script>
   <script type="module" src="soru/soru.js"></script>
-  <script src="flutter_bootstrap.js?v=56e0e62189" async></script>
+  <script src="flutter_bootstrap.js?v=51bc3a35d3" async></script>
 </body>
 </html>

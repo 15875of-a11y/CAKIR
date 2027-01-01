@@ -9,6 +9,9 @@ extension type _Files(JSObject _) implements JSObject {
   external JSPromise<JSBoolean> remove(JSString key);
   external JSPromise<JSBoolean> open(JSString key);
   external JSPromise<JSBoolean> download(JSUint8Array bytes, JSString name, JSString type);
+  external JSPromise<JSString> give(JSUint8Array bytes, JSString name, JSString type);
+  external JSBoolean show(JSUint8Array bytes, JSString name, JSString type);
+  external JSBoolean touch();
 }
 
 bool filesSupported() => _files != null;
@@ -44,6 +47,34 @@ Future<bool> fileRemove(String key) async {
 Future<bool> fileDownload(Uint8List bytes, String name) async {
   try {
     return (await _files!.download(bytes.toJS, name.toJS, _typeOf(name).toJS).toDart).toDart;
+  } catch (_) {
+    return false;
+  }
+}
+
+/// [fileDownload] gibi, ama sonucu ayırır: 'ok', 'cancel' (paylaşım menüsü kapatıldı),
+/// 'tap' (tarayıcı paylaşım için yeni bir dokunuş istiyor) ya da 'no'.
+Future<String> fileGive(Uint8List bytes, String name) async {
+  try {
+    return (await _files!.give(bytes.toJS, name.toJS, _typeOf(name).toJS).toDart).toDart;
+  } catch (_) {
+    return 'no';
+  }
+}
+
+/// Telefon ve tablet mi? (Dosya orada paylaşım menüsüyle kaydedilir.)
+bool filesTouch() {
+  try {
+    return _files!.touch().toDart;
+  } catch (_) {
+    return false;
+  }
+}
+
+/// Hazır dosyayı kaydetmeden yeni sekmede gösterir.
+bool fileShow(Uint8List bytes, String name) {
+  try {
+    return _files!.show(bytes.toJS, name.toJS, _typeOf(name).toJS).toDart;
   } catch (_) {
     return false;
   }
