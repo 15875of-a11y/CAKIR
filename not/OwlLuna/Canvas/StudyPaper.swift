@@ -1,6 +1,6 @@
 import Foundation
 
-/// Paper for studying: a topic sheet, questions beside their solutions, a mistake log and the analysis of a practice exam.
+/// Paper for studying: a topic sheet, questions beside their solutions, a mistake log, the analysis of a practice exam and the week with a coach.
 /// Each is laid out as plain data in units of an 800-wide page, for a page of any height, and drawn by the page renderer.
 enum StudyPaper {
     enum Tone: CaseIterable, Sendable {
@@ -41,9 +41,20 @@ enum StudyPaper {
         case dayOne = "Day 1", dayWeek = "Day 7", dayMonth = "Day 30"
         case scores = "Scores", correct = "Correct", wrong = "Wrong", empty = "Blank", net = "Net", target = "Target", time = "Time", total = "Total"
         case mistakes = "Topics I Got Wrong", reasons = "Why?", plan = "What Will I Do This Week?"
+        case coachingLog = "Coaching Log", week = "Week · Dates", coach = "Coach", meeting = "Meeting"
+        case counts = "Weekly Question Count", countsHint = "target · solved · difference", weekTarget = "Weekly Target", solved = "Solved"
+        case difference = "Difference", average = "Daily Average", eachDay = "Questions Solved Each Day"
+        case turkish = "Turkish", social = "Social Sciences", maths = "Basic Maths", science = "Science"
+        case monday = "Mo", tuesday = "Tu", wednesday = "We", thursday = "Th", friday = "Fr", saturday = "Sa", sunday = "Su"
+        case homework = "Homework from the Coach", homeworkHint = "what was given · the day it is due", task = "Task", due = "Due Day", finished = "Finished"
+        case topics = "Topics", topicsHint = "closed this week · still to close", closed = "Topics I Finished This Week", open = "Topics to Finish This Week"
+        case videos = "Videos and Exams", videosHint = "lessons watched · exams analysed", lessonVideos = "Topic Videos", watched = "Watched", toWatch = "Still to Watch"
+        case exams = "Exams and Analysis", examCount = "Exams Taken", totalNet = "Total Net", analysed = "Did I analyse it?", yes = "Yes", no = "No"
+        case note = "Coach's Note and Next Week", noteHint = "what we talked about", signature = "Coach's Signature"
     }
 
     static let reasons: [Word] = [.unknown, .slip, .misread, .late, .unseen]
+    static let days: [Word] = [.monday, .tuesday, .wednesday, .thursday, .friday, .saturday, .sunday]
 
     /// The sheet's marks from the back to the front. `say` gives a word in the reader's language.
     static func marks(_ template: PaperTemplate, height: CGFloat, say: @escaping (Word) -> String) -> [Mark] {
@@ -53,6 +64,7 @@ enum StudyPaper {
         case .questionSheet: sheet.questions()
         case .mistakeLog: sheet.mistakes()
         case .examSheet: sheet.exam()
+        case .coachingLog: sheet.week()
         default: break
         }
         return sheet.marks
@@ -130,7 +142,7 @@ private struct Sheet {
     }
 
     /// The sheet's name, the fields to fill in and the line under them. Gives where the sheet itself starts.
-    private mutating func head(_ name: Word, _ fields: [(word: Word, share: CGFloat)]) -> CGFloat {
+    private mutating func head(_ name: Word, _ fields: [(word: Word, share: CGFloat)], main: Int = 1) -> CGFloat {
         let boxes: CGRect
         if isWide {
             words(capitals(name), left, 41, size: 10, .title, isBold: true, spread: 2.2)
@@ -146,7 +158,7 @@ private struct Sheet {
         for (index, field) in fields.enumerated() {
             let box = CGRect(x: x, y: boxes.minY, width: room * field.share, height: boxes.height)
             label(field.word, box.minX + 3, box.minY - 7)
-            marks.append(.fill(box, corner: 5, .all, index == 1 ? .field : .wash))
+            marks.append(.fill(box, corner: 5, .all, index == main ? .field : .wash))
             marks.append(.box(box, corner: 5, .edge))
             x = box.maxX + gap
         }
@@ -332,6 +344,134 @@ private struct Sheet {
                 marks.append(.box(CGRect(x: x, y: y - side / 2, width: side, height: side), corner: 2.5, .edge))
             }
         }
+    }
+
+    mutating func week() {
+        let top = head(.coachingLog, [(.week, 0.53), (.coach, 0.27), (.meeting, 0.2)], main: 0)
+        if isWide {
+            let middle = left + width * 0.55
+            let count = heading(.counts, left, middle - 9, top: top)
+            let counted = counts(left, middle - 9, top: count, tall: 19)
+            let work = heading(.homework, left, middle - 9, top: counted + 2)
+            homework(left, middle - 9, top: work, tall: (foot - work) / 6)
+            let topics = heading(.topics, middle + 9, right, top: top), tall: CGFloat = 82
+            ticks(.closed, CGRect(x: middle + 9, y: topics, width: right - middle - 9, height: tall), rows: 3)
+            ticks(.open, CGRect(x: middle + 9, y: topics + tall + 8, width: right - middle - 9, height: tall), rows: 3)
+            let talk = heading(.note, middle + 9, right, top: topics + tall * 2 + 10)
+            note(CGRect(x: middle + 9, y: talk, width: right - middle - 9, height: foot - talk), gap: 24)
+        } else {
+            // A shorter page has lower rows. The note at the end gets what is left.
+            let fit = min(1, (foot - top) / 963), half = width / 2 - 8, tall = 150 * fit
+            let count = heading(.counts, hint: .countsHint, left, right, top: top)
+            let counted = counts(left, right, top: count, tall: 24 * fit)
+            let work = heading(.homework, hint: .homeworkHint, left, right, top: counted + 4)
+            let worked = homework(left, right, top: work, tall: 25 * fit)
+            let topics = heading(.topics, hint: .topicsHint, left, right, top: worked + 4)
+            ticks(.closed, CGRect(x: left, y: topics, width: half, height: tall), rows: 5)
+            ticks(.open, CGRect(x: right - half, y: topics, width: half, height: tall), rows: 5)
+            let watch = heading(.videos, hint: .videosHint, left, right, top: topics + tall + 4)
+            let watched = CGRect(x: left, y: watch, width: half, height: 104 * fit)
+            numbers(.lessonVideos, [.watched, .target, .toWatch], watched, foot: 10)
+            let sat = CGRect(x: right - half, y: watch, width: half, height: watched.height)
+            numbers(.exams, [.examCount, .totalNet], sat, foot: 30)
+            words(say(.analysed), sat.minX + 14, sat.maxY - 11, size: 10, .label)
+            tick(.no, sat.maxX - 62, sat.maxY - 11)
+            tick(.yes, sat.maxX - 116, sat.maxY - 11)
+            let talk = heading(.note, hint: .noteHint, left, right, top: sat.maxY + 4)
+            note(CGRect(x: left, y: talk, width: width, height: foot - talk), gap: 28)
+        }
+        footer(.coachingLog)
+    }
+
+    /// A box whose first row is a darker band, with its name unless the row has columns. Gives where the band ends.
+    private mutating func banded(_ box: CGRect, _ word: Word? = nil, band: CGFloat) -> CGFloat {
+        panel(box)
+        marks.append(.fill(CGRect(x: box.minX, y: box.minY, width: box.width, height: band), corner: 8, .top, .shade))
+        line(box.minX, box.maxX, box.minY + band, .edge)
+        if let word { label(word, box.minX + 14, box.minY + band / 2 + 3) }
+        return box.minY + band
+    }
+
+    /// The names of columns in the first row of a table, and the lines between the columns.
+    private mutating func columns(_ names: [(word: Word?, share: CGFloat)], _ box: CGRect, tall: CGFloat, leading: Int) {
+        var x = box.minX
+        for (index, column) in names.enumerated() {
+            let wide = box.width * column.share
+            if index > 0 { upright(x, box.minY, box.maxY, .line) }
+            if let word = column.word {
+                if index == leading { label(word, x + 14, box.minY + tall / 2 + 3) } else { label(word, x + wide / 2, box.minY + tall / 2 + 3, align: .middle) }
+            }
+            x += wide
+        }
+    }
+
+    /// The questions of the week lesson by lesson with their sum, and a box for each day. Gives where it ends.
+    private mutating func counts(_ x0: CGFloat, _ x1: CGFloat, top: CGFloat, tall: CGFloat) -> CGFloat {
+        let lessons: [Word] = [.turkish, .social, .maths, .science]
+        let table = CGRect(x: x0, y: top, width: x1 - x0, height: tall * CGFloat(lessons.count + 2))
+        let box = CGRect(x: x0, y: top, width: table.width, height: table.height + tall * 2.5)
+        _ = banded(box, band: tall)
+        marks.append(.fill(CGRect(x: x0, y: table.maxY - tall, width: table.width, height: tall), corner: 0, .all, .shade))
+        columns(isWide ? [(.lesson, 0.33), (.weekTarget, 0.27), (.solved, 0.2), (.difference, 0.2)]
+                    : [(.lesson, 0.27), (.weekTarget, 0.21), (.solved, 0.16), (.difference, 0.15), (.average, 0.21)], table, tall: tall, leading: 0)
+        for (index, lesson) in (lessons + [.total]).enumerated() {
+            let y = top + tall * CGFloat(index + 1)
+            label(lesson, x0 + 14, y + tall / 2 + 3)
+            line(x0, x1, y + tall, index >= lessons.count - 1 ? .edge : .line)
+        }
+        label(.eachDay, x0 + 14, table.maxY + 14)
+        let days = StudyPaper.days, gap: CGFloat = 8, wide = (box.width - 28 - gap * CGFloat(days.count - 1)) / CGFloat(days.count)
+        for (index, day) in days.enumerated() {
+            slot(day, CGRect(x: x0 + 14 + (wide + gap) * CGFloat(index), y: table.maxY + 20, width: wide, height: box.maxY - 8 - table.maxY - 20))
+        }
+        return box.maxY
+    }
+
+    /// A box for a number, which has room over the small name at its foot.
+    private mutating func slot(_ word: Word, _ box: CGRect) {
+        marks.append(.fill(box, corner: 4, .all, .wash))
+        marks.append(.box(box, corner: 4, .edge))
+        words(capitals(word), box.midX, box.maxY - 4.5, size: 6.8, .hint, align: .middle, isBold: true, spread: 1)
+    }
+
+    private mutating func numbers(_ name: Word, _ names: [Word], _ box: CGRect, foot: CGFloat) {
+        let top = banded(box, name, band: 22) + 9, gap: CGFloat = 8
+        let wide = (box.width - 28 - gap * CGFloat(names.count - 1)) / CGFloat(names.count)
+        for (index, word) in names.enumerated() {
+            slot(word, CGRect(x: box.minX + 14 + (wide + gap) * CGFloat(index), y: top, width: wide, height: box.maxY - foot - top))
+        }
+    }
+
+    /// Five numbered tasks, each with the day it is due and a square to tick. Gives where the table ends.
+    @discardableResult
+    private mutating func homework(_ x0: CGFloat, _ x1: CGFloat, top: CGFloat, tall: CGFloat) -> CGFloat {
+        let box = CGRect(x: x0, y: top, width: x1 - x0, height: tall * 6), last: CGFloat = isWide ? 0.19 : 0.15
+        _ = banded(box, band: tall)
+        columns([(nil, 0.06), (.task, 0.75 - last), (.due, 0.19), (.finished, last)], box, tall: tall, leading: 1)
+        for row in 1...5 {
+            let y = top + tall * CGFloat(row)
+            words("\(row)", x0 + box.width * 0.03, y + tall / 2 + 3.2, size: 9, .hint, align: .middle, isBold: true)
+            marks.append(.box(CGRect(x: x1 - box.width * last / 2 - 6, y: y + tall / 2 - 6, width: 12, height: 12), corner: 2.5, .label))
+            if row < 5 { line(x0, x1, y + tall) }
+        }
+        return box.maxY
+    }
+
+    private mutating func ticks(_ name: Word, _ box: CGRect, rows: Int) {
+        let top = banded(box, name, band: isWide ? 20 : 22), gap = (box.maxY - 8 - top) / CGFloat(rows)
+        for row in 1...rows {
+            let y = top + gap * CGFloat(row)
+            marks.append(.box(CGRect(x: box.minX + 14, y: y - 13, width: 11, height: 11), corner: 2.5, .label))
+            line(box.minX + 34, box.maxX - 14, y)
+        }
+    }
+
+    /// Lines to write on, over the place where the coach signs.
+    private mutating func note(_ box: CGRect, gap: CGFloat) {
+        panel(box)
+        lines(box.minX + 16, box.maxX - 16, from: box.minY + gap, to: box.maxY - 40, gap: gap)
+        line(box.maxX - 176, box.maxX - 16, box.maxY - 20, .edge)
+        words(capitals(.signature), box.maxX - 16, box.maxY - 9, size: 6.8, .hint, align: .right, isBold: true, spread: 1)
     }
 
     private mutating func checklist(_ box: CGRect, gap: CGFloat) {

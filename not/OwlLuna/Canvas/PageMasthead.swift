@@ -16,7 +16,7 @@ enum PageMasthead {
     /// Nil where the paper's own layout fills the head of the page.
     static func baselines(for template: PaperTemplate, size: CGSize) -> (weekday: CGFloat, date: CGFloat)? {
         switch template {
-        case .weekPlanner, .engineering, .topicSheet, .questionSheet, .mistakeLog, .examSheet: nil
+        case .weekPlanner, .engineering, .topicSheet, .questionSheet, .mistakeLog, .examSheet, .coachingLog: nil
         case .storyboard: size.height >= size.width ? (58, 92) : nil
         case .cornell, .music, .dayPlanner: (40, 74)
         default: (58, 92)

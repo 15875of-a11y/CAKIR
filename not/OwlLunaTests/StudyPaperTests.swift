@@ -5,7 +5,7 @@ import PencilKit
 /// The sheets for studying: their words have room in both languages, on every size of paper.
 @MainActor
 final class StudyPaperTests: XCTestCase {
-    private let sheets: [PaperTemplate] = [.topicSheet, .questionSheet, .mistakeLog, .examSheet]
+    private let sheets: [PaperTemplate] = [.topicSheet, .questionSheet, .mistakeLog, .examSheet, .coachingLog]
 
     private func say(_ code: String) throws -> (StudyPaper.Word) -> String {
         let bundle = try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj").flatMap(Bundle.init(path:)), code)
@@ -57,7 +57,7 @@ final class StudyPaperTests: XCTestCase {
     }
 
     func testASheetStaysAsItIsInANotebook() {
-        XCTAssertEqual(sheets.map(\.rawValue), ["topicSheet", "questionSheet", "mistakeLog", "examSheet"], "notebooks keep these names")
+        XCTAssertEqual(sheets.map(\.rawValue), ["topicSheet", "questionSheet", "mistakeLog", "examSheet", "coachingLog"], "notebooks keep these names")
         XCTAssertEqual(PaperFamily.allCases.first, .studying)
         XCTAssertEqual(PaperFamily.studying.templates, sheets)
     }
@@ -65,9 +65,9 @@ final class StudyPaperTests: XCTestCase {
     /// The sheets to be looked at. Only where `TUR_CIKTI` names a folder for them.
     func testContactSheet() throws {
         guard let folder = ProcessInfo.processInfo.environment["TUR_CIKTI"] else { throw XCTSkip("no folder for the pictures") }
-        for (name, size, columns) in [("pafta-kagit", PageSize.a4, 4), ("pafta-kagit-yatay", PageSize.widescreen, 2)] {
+        for (name, size, columns) in [("pafta-kagit", PageSize.a4, 5), ("pafta-kagit-yatay", PageSize.widescreen, 2)] {
             let pages = [PaperColor.white, .charcoal].flatMap { color in sheets.map { NotebookPage.template($0, color: color, size: size) } }
-            let width: CGFloat = columns == 4 ? 420 : 620, tall = width * size.points.height / size.points.width, gap: CGFloat = 14
+            let width: CGFloat = columns == 5 ? 420 : 620, tall = width * size.points.height / size.points.width, gap: CGFloat = 14
             let rows = pages.count / columns
             let whole = CGSize(width: (width + gap) * CGFloat(columns) + gap, height: (tall + gap) * CGFloat(rows) + gap)
             let image = UIGraphicsImageRenderer(size: whole, format: UIGraphicsImageRendererFormat(scale: 1.5, opaque: true)).image { context in

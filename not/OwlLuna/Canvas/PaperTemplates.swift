@@ -178,7 +178,7 @@ extension PageRenderer {
             drawWeekPlanner(rules, ink: ink, unit: unit)
         case .storyboard:
             drawStoryboard(rules, ink: ink, unit: unit)
-        case .topicSheet, .questionSheet, .mistakeLog, .examSheet:
+        case .topicSheet, .questionSheet, .mistakeLog, .examSheet, .coachingLog:
             drawStudySheet(template, rules, ink: ink, isDark: color.isDark || night, unit: unit)
         }
         ctx.restoreGState()

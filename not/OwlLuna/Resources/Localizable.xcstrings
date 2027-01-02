@@ -22313,6 +22313,426 @@
           }
         }
       }
+    },
+    "Week · Dates" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hafta · Tarih Aralığı"
+          }
+        }
+      }
+    },
+    "Coach" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koç"
+          }
+        }
+      }
+    },
+    "Meeting" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görüşme"
+          }
+        }
+      }
+    },
+    "Weekly Question Count" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haftalık Soru Sayacı"
+          }
+        }
+      }
+    },
+    "target · solved · difference" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hedef · çözülen · fark"
+          }
+        }
+      }
+    },
+    "Weekly Target" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haftalık Hedef"
+          }
+        }
+      }
+    },
+    "Solved" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çözülen"
+          }
+        }
+      }
+    },
+    "Difference" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fark"
+          }
+        }
+      }
+    },
+    "Daily Average" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gün Ortalaması"
+          }
+        }
+      }
+    },
+    "Questions Solved Each Day" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gün Gün Çözülen Soru"
+          }
+        }
+      }
+    },
+    "Social Sciences" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sosyal Bilimler"
+          }
+        }
+      }
+    },
+    "Basic Maths" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temel Matematik"
+          }
+        }
+      }
+    },
+    "Science" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fen Bilimleri"
+          }
+        }
+      }
+    },
+    "Mo" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pzt"
+          }
+        }
+      }
+    },
+    "Tu" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sal"
+          }
+        }
+      }
+    },
+    "We" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çar"
+          }
+        }
+      }
+    },
+    "Th" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per"
+          }
+        }
+      }
+    },
+    "Fr" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cum"
+          }
+        }
+      }
+    },
+    "Sa" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cmt"
+          }
+        }
+      }
+    },
+    "Su" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paz"
+          }
+        }
+      }
+    },
+    "Homework from the Coach" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koçun Ödevleri"
+          }
+        }
+      }
+    },
+    "what was given · the day it is due" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "verilen görevler · teslim günü"
+          }
+        }
+      }
+    },
+    "Task" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ödev · Görev"
+          }
+        }
+      }
+    },
+    "Due Day" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teslim"
+          }
+        }
+      }
+    },
+    "Finished" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yapıldı"
+          }
+        }
+      }
+    },
+    "Topics" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konular"
+          }
+        }
+      }
+    },
+    "closed this week · still to close" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bu hafta kapanan · kapanması gereken"
+          }
+        }
+      }
+    },
+    "Topics I Finished This Week" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu Hafta Bitirdiğim Konular"
+          }
+        }
+      }
+    },
+    "Topics to Finish This Week" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu Hafta Bitirmem Gereken Konular"
+          }
+        }
+      }
+    },
+    "Videos and Exams" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video ve Deneme"
+          }
+        }
+      }
+    },
+    "lessons watched · exams analysed" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "izlenen ders videosu · deneme analizi"
+          }
+        }
+      }
+    },
+    "Topic Videos" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konu Anlatım Videosu"
+          }
+        }
+      }
+    },
+    "Watched" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İzlenen"
+          }
+        }
+      }
+    },
+    "Still to Watch" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalan"
+          }
+        }
+      }
+    },
+    "Exams and Analysis" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deneme ve Analiz"
+          }
+        }
+      }
+    },
+    "Exams Taken" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deneme Sayısı"
+          }
+        }
+      }
+    },
+    "Did I analyse it?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analizini yaptın mı?"
+          }
+        }
+      }
+    },
+    "Yes" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evet"
+          }
+        }
+      }
+    },
+    "No" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hayır"
+          }
+        }
+      }
+    },
+    "Coach's Note and Next Week" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koç Notu ve Gelecek Hafta"
+          }
+        }
+      }
+    },
+    "what we talked about" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "görüşmede konuşulanlar"
+          }
+        }
+      }
+    },
+    "Coach's Signature" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koç İmzası"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
