@@ -12,17 +12,21 @@ on:
         description: Birim testleri de koşsun
         type: boolean
         default: true
+      ipados:
+        description: Testlerin koşacağı iPadOS
+        type: choice
+        options: ['26', '18']
+        default: '26'
 
-# Yalnız arayüz testleri koşan tur, birim testlerinin turunu durdurmaz.
+# Yalnız arayüz testleri koşan tur birim testlerinin turunu, bir iPadOS sürümünün turu da öbürününkini durdurmaz.
 concurrency:
-  group: not-test-${{ inputs.birim && 'hepsi' || 'arayuz' }}
+  group: not-test-${{ inputs.birim && 'hepsi' || 'arayuz' }}-${{ inputs.ipados }}
   cancel-in-progress: true
 
 permissions:
   contents: read
 
 env:
-  DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
   NSUnbufferedIO: 'YES'
 
 defaults:
@@ -34,6 +38,8 @@ jobs:
     name: Derleme
     runs-on: macos-26
     timeout-minutes: 45
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Derle
@@ -58,8 +64,11 @@ jobs:
   test:
     name: ${{ matrix.ad }}
     needs: derle
-    runs-on: macos-26
+    # iPadOS 18 simülatörü yalnızca bir önceki Mac kurulumunda var.
+    runs-on: ${{ inputs.ipados == '18' && 'macos-15' || 'macos-26' }}
     timeout-minutes: 120
+    env:
+      DEVELOPER_DIR: /Applications/${{ inputs.ipados == '18' && 'Xcode_26.3' || 'Xcode_26.6' }}.app/Contents/Developer
     strategy:
       fail-fast: false
       matrix:
@@ -86,7 +95,7 @@ jobs:
           tar -xf "$RUNNER_TEMP/urunler.tar" -C "$RUNNER_TEMP"
           echo "XCTESTRUN=$(ls "$RUNNER_TEMP"/Products/*.xctestrun)" >> "$GITHUB_ENV"
           mkdir -p "$RUNNER_TEMP/cikti"; echo "TEST_RUNNER_TUR_CIKTI=$RUNNER_TEMP/cikti" >> "$GITHUB_ENV"
-          python3 ci/boot-simulator.py ipad
+          python3 ci/boot-simulator.py ipad ${{ inputs.ipados }}
       - name: Simülatörü bekle
         run: python3 ci/simctl.py bootstatus "$SIMULATOR_UDID"
       - name: Birim testleri
