@@ -20,8 +20,12 @@ final class ShowcaseUITests: XCTestCase {
         app = XCUIApplication()
         app.launchArguments = ["-storageRoot", "vitrin", "-drawingInput", "anyInput", "-freshToolPresets", "-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR"] + extra
         app.launch()
-        let cover = app.buttons["notebook.\(notebook ?? "Matematik")"]
-        guard cover.waitForExistence(timeout: 40) else { throw XCTSkip("ShowcaseTests makes the notebooks first") }
+        let cover = app.buttons["notebook.\(notebook ?? "Matematik")"], back = app.buttons["editor.back"]
+        // A window opens again with the notebook it had open, and the pictures start in the library.
+        let limit = Date(timeIntervalSinceNow: 40)
+        while !cover.exists, !back.exists, Date.now < limit { usleep(300_000) }
+        if back.exists { back.tap() }
+        XCTAssertTrue(cover.waitForExistence(timeout: 20), "ShowcaseTests makes the notebooks first")
         guard notebook != nil else {
             sleep(3)
             return

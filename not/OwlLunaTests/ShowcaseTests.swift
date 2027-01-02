@@ -163,11 +163,12 @@ final class ShowcaseTests: XCTestCase {
         var pen = ToolPreset(ink: kind, color: color, width: line.w)
         if kind == .pencil { PencilGrade.b2.set(&pen) }
         pen.width = line.w
-        let tool = try XCTUnwrap(pen.tool), breadth = ShapeSnap.pointSize(for: tool), count = line.p.count / 2
+        // A pencil held upright leaves a line half as broad as its lead.
+        let tool = try XCTUnwrap(pen.tool), breadth = ShapeSnap.pointSize(for: tool) * (kind == .pencil ? 0.52 : 1), count = line.p.count / 2
         let points = (0..<count).map { (index: Int) -> PKStrokePoint in
             let along = CGFloat(index) / CGFloat(max(count - 1, 1)), rise: CGFloat = sin(.pi * along)
             let press: CGFloat = kind == .marker ? 1 : CGFloat(line.f) * (0.84 + 0.22 * rise)
-            let shade: CGFloat = kind == .pencil ? min(1, CGFloat(line.f) * (0.72 + 0.28 * rise)) : 1
+            let shade: CGFloat = kind == .pencil ? min(1, CGFloat(line.f) * (0.62 + 0.3 * rise)) : 1
             let spot = CGPoint(x: CGFloat(line.p[index * 2]) / 10, y: CGFloat(line.p[index * 2 + 1]) / 10)
             return PKStrokePoint(location: spot, timeOffset: TimeInterval(index) * 0.01, size: CGSize(width: breadth * press, height: breadth * press),
                                  opacity: shade, force: 1, azimuth: 0.6, altitude: 1)

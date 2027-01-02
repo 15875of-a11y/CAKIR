@@ -2217,7 +2217,7 @@ final class PageStackController: UIViewController, UIScrollViewDelegate, PKCanva
         if toolbox.choice == .eraser, !itemHoldIsFinger || fingersDraw { return false }
         guard textView == nil, bakedScale > 0, let word = word(at: stackPoint(gesture), reach: itemHoldIsFinger ? 12 : 7) else { return false }
         guard !itemHoldIsFinger else {
-            guard !strokeHold.pencilIsNear(within: 1), (itemHoldTouch?.majorRadius ?? 0) < LoneFingerHold.palmRadius else { return false }
+            guard strokeHold.isAlone, !strokeHold.pencilIsNear(within: 1), (itemHoldTouch?.majorRadius ?? 0) < LoneFingerHold.handRadius else { return false }
             catchWriting(word)
             return true
         }

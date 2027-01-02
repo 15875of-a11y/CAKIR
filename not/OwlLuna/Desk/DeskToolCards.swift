@@ -8,6 +8,8 @@ struct DeskToolCards: View {
     let foot: CGFloat
     /// The corner the timer stands in.
     let clockSide: HorizontalEdge
+    /// A bar is out at the top of the pages, for caught ink or for something picked up.
+    let barIsOut: Bool
     let makeSticker: (StickerDraft) -> Void
     @State private var tools = DeskTools.shared
     @GestureState private var pull = CGSize.zero
@@ -21,7 +23,7 @@ struct DeskToolCards: View {
                 if let clock = tools.clock, room.width > 0 {
                     ClockPill(tools: tools, clock: clock)
                         .frame(width: room.width, alignment: clockSide == .leading ? .leading : .trailing)
-                        .offset(x: room.minX, y: room.minY)
+                        .offset(x: room.minX, y: room.minY + Self.clockDrop(in: proxy.size.width, barIsOut: barIsOut))
                         .transition(.opacity)
                 }
                 if let card = tools.card, room.width > 0, room.height > 0 {
@@ -42,6 +44,7 @@ struct DeskToolCards: View {
         .animation(Motion.adaptive(Motion.standard, reduceMotion: reduceMotion), value: tools.card)
         .animation(Motion.adaptive(Motion.standard, reduceMotion: reduceMotion), value: tools.clock == nil)
         .animation(Motion.adaptive(Motion.standard, reduceMotion: reduceMotion), value: tools.isLarge)
+        .animation(Motion.adaptive(Motion.standard, reduceMotion: reduceMotion), value: barIsOut)
     }
 
     @ViewBuilder
@@ -74,6 +77,9 @@ struct DeskToolCards: View {
         let height: CGFloat = size.height - lane.top - foot - margin * 2
         return CGRect(x: lane.leading + margin, y: lane.top + margin, width: max(width, 0), height: max(height, 0))
     }
+
+    /// How far down the timer goes to leave a bar its place, where the pages aren't wide enough for both side by side.
+    static func clockDrop(in width: CGFloat, barIsOut: Bool) -> CGFloat { barIsOut && width < 1140 ? 56 : 0 }
 
     static func size(of tool: DeskTools.Tool, isLarge: Bool, in room: CGSize) -> CGSize {
         let wanted = tool == .calculator ? CGSize(width: 312, height: 500) : isLarge ? CGSize(width: 680, height: 560) : CGSize(width: 400, height: 380)

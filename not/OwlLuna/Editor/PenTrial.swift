@@ -155,7 +155,7 @@ enum TrialLine {
     /// A pencil pressed as in writing lets the grain of the paper through.
     static func stroke(of tool: PKInkingTool, press firm: CGFloat? = nil) -> PKStroke {
         let breadth = min(ShapeSnap.pointSize(for: tool), broadest), steps = 110
-        let firm: CGFloat = firm ?? (tool.inkType == .pencil ? 0.55 : 1)
+        let firm: CGFloat = firm ?? (tool.inkType == .pencil ? 0.4 : 1)
         let points = (0...steps).map { (index: Int) -> PKStrokePoint in
             let along = CGFloat(index) / CGFloat(steps), turn = along * .pi * 6
             let tail: CGFloat = min(1, (1 - along) * 25)
@@ -322,7 +322,7 @@ enum GradePatch {
         return image
     }
 
-    static func stroke(of grade: PencilGrade, color: UInt32, press: CGFloat = 0.5) -> PKStroke {
+    static func stroke(of grade: PencilGrade, color: UInt32, press: CGFloat = 0.3) -> PKStroke {
         var pen = ToolPreset(ink: .pencil, color: color, width: grade.width)
         grade.set(&pen)
         return PKStroke(ink: PKInk(.pencil, color: pen.uiColor), path: PKStrokePath(controlPoints: points(width: pen.width, press: press), creationDate: .distantPast))

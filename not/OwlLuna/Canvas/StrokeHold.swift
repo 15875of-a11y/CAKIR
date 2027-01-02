@@ -26,6 +26,9 @@ struct TouchRests {
     /// Every touch has lifted.
     var isEmpty: Bool { down.isEmpty }
 
+    /// One touch is down and no other.
+    var isAlone: Bool { down.count == 1 }
+
     /// The Pencil is on the pages, or left them less than `window` before `now`.
     func pencilIsNear(at now: TimeInterval, within window: TimeInterval) -> Bool {
         down.values.contains(where: \.isPencil) || now - pencilLifted < window
@@ -143,6 +146,9 @@ final class StrokeHoldRecognizer: UIGestureRecognizer {
         rests.pencilIsNear(at: ProcessInfo.processInfo.systemUptime, within: window)
     }
 
+    /// One touch is on the pages and no other.
+    var isAlone: Bool { rests.isAlone }
+
     /// The rest at the end of `stroke`, once, if the touch that drew it rested and lifted less than `window` ago.
     func takeHold(for stroke: PKStroke?, within window: TimeInterval = 2) -> TimeInterval? {
         if let rest = nextRest {
@@ -228,6 +234,9 @@ final class StrokeHoldRecognizer: UIGestureRecognizer {
 struct LoneFingerHold {
     /// A touch wider than this is the side of a hand, not a fingertip.
     static let palmRadius: CGFloat = 22
+    /// The same where handwriting is held for its card. A finger that stays down lies flatter than one that taps: its radius
+    /// is 12 to 26 points at a light touch and up to 64 when it lies flat, and the side of a hand's is well over 100.
+    static let handRadius: CGFloat = 70
     /// How long after the first touch lands the touches are judged, before the hold's own half second.
     static let judgingDelay: TimeInterval = 0.35
 

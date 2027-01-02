@@ -318,6 +318,17 @@ final class ShapeSnapTests: XCTestCase {
         XCTAssertTrue(rests.isEmpty)
     }
 
+    func testATouchIsAloneUntilAnotherLands() {
+        var rests = TouchRests()
+        XCTAssertFalse(rests.isAlone, "nothing is down")
+        rests.began("finger", isPencil: false, fingersDraw: false, at: start, time: 0)
+        XCTAssertTrue(rests.isAlone)
+        rests.began("palm", isPencil: false, fingersDraw: false, at: CGPoint(x: 300, y: 700), time: 0.2)
+        XCTAssertFalse(rests.isAlone)
+        rests.cancelled("palm", time: 0.4)
+        XCTAssertTrue(rests.isAlone)
+    }
+
     func testAThumbLiftingMidStrokeLendsTheStrokeNoRest() throws {
         for fingersDraw in [false, true] {
             var rests = TouchRests()

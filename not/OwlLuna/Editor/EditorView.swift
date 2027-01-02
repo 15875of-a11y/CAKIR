@@ -561,8 +561,14 @@ fileprivate struct EditorContent: View {
     @ViewBuilder
     private var desk: some View {
         if isActivePane, !isCovered, session.mode != .presenting, session.mode != .replaying {
-            DeskToolCards(session: session, lane: lane, foot: foot, clockSide: side.other) { stickerDraft = $0 }
+            DeskToolCards(session: session, lane: lane, foot: foot, clockSide: side.other, barIsOut: topBarIsOut) { stickerDraft = $0 }
         }
+    }
+
+    /// One of the bars that stand at the top of the pages while there is something to do with what is picked up or caught.
+    private var topBarIsOut: Bool {
+        if session.mode != .writing, session.mode != .focus { return true }
+        return session.selection != nil || session.crop != nil || session.inkSelectionCount > 0 && !session.inkBarWaits
     }
 
     /// In a narrow pane the bar for caught ink takes the ribbons' place, as it does in Select Ink. One over something selected does where it reaches them, on an iPhone on its side too.

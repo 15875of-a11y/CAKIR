@@ -151,6 +151,13 @@ final class DeskToolsTests: XCTestCase {
         XCTAssertEqual(room.size, .zero, "a pane not laid out yet")
     }
 
+    func testTheTimerLeavesABarItsPlaceOnANarrowPage() {
+        XCTAssertEqual(DeskToolCards.clockDrop(in: 834, barIsOut: false), 0)
+        XCTAssertGreaterThan(DeskToolCards.clockDrop(in: 834, barIsOut: true), 48, "an iPad held upright: the timer goes under the bar")
+        XCTAssertGreaterThan(DeskToolCards.clockDrop(in: 1032, barIsOut: true), 48)
+        XCTAssertEqual(DeskToolCards.clockDrop(in: 1210, barIsOut: true), 0, "on its side both fit")
+    }
+
     // MARK: Calculator
 
     func testASumIsPutOnThePageWithItsAnswer() {
@@ -194,7 +201,7 @@ final class DeskToolsTests: XCTestCase {
                 window.frame = CGRect(x: 0, y: 0, width: 760, height: 620)
                 let host = UIHostingController(rootView: ZStack {
                     Color.desk.ignoresSafeArea()
-                    DeskToolCards(session: page.session, lane: EdgeInsets(), foot: 0, clockSide: .leading) { _ in }
+                    DeskToolCards(session: page.session, lane: EdgeInsets(), foot: 0, clockSide: .leading, barIsOut: false) { _ in }
                 })
                 host.overrideUserInterfaceStyle = dark ? .dark : .light
                 window.rootViewController = host
