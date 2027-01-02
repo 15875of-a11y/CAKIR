@@ -16,5 +16,5 @@ ac -splashFreeze 1600; cek acilis-koyu 4
 ac -storageRoot tur; cek kitaplik-koyu 6
 xcrun simctl ui "$SIMULATOR_UDID" appearance light
 xcrun simctl terminate "$SIMULATOR_UDID" $kimlik
-dene -only-testing:OwlLunaTests/HoldInkTests -only-testing:OwlLunaTests/PenDrawingTests -only-testing:OwlLunaTests/StudyPaperTests
-dene -only-testing:OwlLunaUITests/PenTrayUITests -only-testing:OwlLunaUITests/HoldInkUITests
+dene -only-testing:OwlLunaTests/HoldInkTests -only-testing:OwlLunaTests/PenDrawingTests -only-testing:OwlLunaTests/DeskToolsTests -only-testing:OwlLunaTests/DeskTests
+dene -only-testing:OwlLunaUITests/DeskUITests -only-testing:OwlLunaUITests/PenTrayUITests -only-testing:OwlLunaUITests/HoldInkUITests

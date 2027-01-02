@@ -34,6 +34,13 @@ enum DrawingInput: String, CaseIterable, Identifiable {
         case .anyInput: .anyInput
         }
     }
+
+    /// What may write on paper that is no page, such as a pen's trial slip: the same as on a page, and on a Mac the pointer.
+    @MainActor var offPagePolicy: PKCanvasViewDrawingPolicy {
+        if Device.isMac { return .anyInput }
+        guard self == .system else { return policy }
+        return UIPencilInteraction.prefersPencilOnlyDrawing ? .pencilOnly : .anyInput
+    }
 }
 
 /// How the pages are shown while writing: stacked and scrolled through, or one at a time, turned with a swipe.

@@ -23,6 +23,8 @@ protocol EditorCanvasControlling: AnyObject {
     func setPageFlow(_ flow: PageFlow)
     func setLaserColor(_ color: LaserColor)
     func visibleCenter(ofPage index: Int) -> CGPoint?
+    /// How many points of the screen a point of a page takes.
+    var pageScale: CGFloat { get }
     func visibleRect(ofPage index: Int) -> CGRect?
     func isOnScreen(page index: Int) -> Bool
     /// Whether a finger on the pages leaves a mark, rather than scrolling them.

@@ -43,11 +43,11 @@ struct PenTrial: View {
     private func paper(titled: Bool) -> some View {
         let dark = onDark || turned, blank = slip.isBlank
         return ZStack(alignment: .topLeading) {
-            TrialPaper(ground: ground, dark: dark)
+            DottedPaper(ground: ground, dark: dark)
             if let tool = pen.tool {
                 Image(uiImage: TrialLine.image(of: tool, dark: dark))
                     .opacity(blank ? 1 : 0)
-                TrialCanvas(slip: slip, tool: tool, policy: policy, dark: dark)
+                TrialCanvas(slip: slip, tool: tool, policy: drawingInput.offPagePolicy, dark: dark)
             }
             lyingPen(dark: dark)
                 .opacity(blank ? 1 : 0)
@@ -89,15 +89,6 @@ struct PenTrial: View {
 
     private var ground: Color { onDark ? ToolSwatch.paper(onDark: true) : Color(uiColor: PageRenderer.paperColor(.white, night: turned)) }
 
-    /// What may write on the slip, as on a page: what Draw With says, and on a Mac the pointer.
-    private var policy: PKCanvasViewDrawingPolicy {
-        guard !Device.isMac else { return .anyInput }
-        switch drawingInput {
-        case .system: return UIPencilInteraction.prefersPencilOnlyDrawing ? .pencilOnly : .anyInput
-        default: return drawingInput.policy
-        }
-    }
-
     /// The pen with its tip where the line ends, running off the slip's corner as if a hand held it there.
     private func lyingPen(dark: Bool) -> some View {
         let ink = ToolSwatch.ink(pen, onDark: onDark, solid: true, turned: turned), size = CGSize(width: 64, height: 264)
@@ -115,7 +106,7 @@ struct PenTrial: View {
 }
 
 /// Paper with a faint grid of dots.
-private struct TrialPaper: View {
+struct DottedPaper: View {
     let ground: Color
     let dark: Bool
 
@@ -205,18 +196,7 @@ private struct TrialCanvas: UIViewRepresentable {
     let dark: Bool
 
     func makeUIView(context: Context) -> SlipCanvas {
-        let canvas = SlipCanvas()
-        canvas.isScrollEnabled = false
-        canvas.minimumZoomScale = 1
-        canvas.maximumZoomScale = 1
-        canvas.bounces = false
-        canvas.showsVerticalScrollIndicator = false
-        canvas.showsHorizontalScrollIndicator = false
-        canvas.contentInsetAdjustmentBehavior = .never
-        canvas.scrollsToTop = false
-        canvas.backgroundColor = .clear
-        canvas.isOpaque = false
-        canvas.maximumSupportedContentVersion = .latest
+        let canvas = SlipCanvas.onSlip()
         canvas.delegate = slip
         canvas.isAccessibilityElement = true
         canvas.accessibilityTraits = .allowsDirectInteraction
@@ -234,19 +214,37 @@ private struct TrialCanvas: UIViewRepresentable {
         if canvas.overrideUserInterfaceStyle != style { canvas.overrideUserInterfaceStyle = style }
     }
 
-    /// Keeps nothing for Undo, so ⌘Z never takes back a stroke on a page because of the slip, and writing on it holds
-    /// still whatever would scroll or move with the touch.
-    final class SlipCanvas: PKCanvasView {
-        override var undoManager: UndoManager? { nil }
+}
 
-        override func didMoveToWindow() {
-            super.didMoveToWindow()
-            guard window != nil else { return }
-            var above = superview
-            while let view = above {
-                for pan in view.gestureRecognizers ?? [] where pan is UIPanGestureRecognizer { pan.require(toFail: drawingGestureRecognizer) }
-                above = view.superview
-            }
+/// The canvas of a slip of paper that lies over the pages. It keeps nothing for Undo, so ⌘Z never takes back a stroke on a
+/// page because of the slip, and writing on it holds still whatever would scroll or move with the touch.
+final class SlipCanvas: PKCanvasView {
+    /// One that lies still, with the paper showing through it.
+    static func onSlip() -> SlipCanvas {
+        let canvas = SlipCanvas()
+        canvas.isScrollEnabled = false
+        canvas.minimumZoomScale = 1
+        canvas.maximumZoomScale = 1
+        canvas.bounces = false
+        canvas.showsVerticalScrollIndicator = false
+        canvas.showsHorizontalScrollIndicator = false
+        canvas.contentInsetAdjustmentBehavior = .never
+        canvas.scrollsToTop = false
+        canvas.backgroundColor = .clear
+        canvas.isOpaque = false
+        canvas.maximumSupportedContentVersion = .latest
+        return canvas
+    }
+
+    override var undoManager: UndoManager? { nil }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        guard window != nil else { return }
+        var above = superview
+        while let view = above {
+            for pan in view.gestureRecognizers ?? [] where pan is UIPanGestureRecognizer { pan.require(toFail: drawingGestureRecognizer) }
+            above = view.superview
         }
     }
 }

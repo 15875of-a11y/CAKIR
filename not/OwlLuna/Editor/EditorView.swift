@@ -540,6 +540,7 @@ fileprivate struct EditorContent: View {
                 }
             }
             .overlay(alignment: .bottom) { FindSteps(session: session, side: side) }
+            .overlay { AnyView(desk) }
             .overlay { AnyView(TrayDock(session: session, room: paneWidth, isShown: session.showsToolTray && !isCovered && !inStrip, use: use)) }
             .overlay {
                 if let point = session.dish, session.mode == .writing || session.mode == .focus, !isCovered {
@@ -555,6 +556,14 @@ fileprivate struct EditorContent: View {
     }
 
     private var trayLane: TrayEdge? { session.trayLane(at: Toolbox.shared.edge) }
+
+    /// The scratch paper, the timer and the calculator, in the pane being used.
+    @ViewBuilder
+    private var desk: some View {
+        if isActivePane, !isCovered, session.mode != .presenting, session.mode != .replaying {
+            DeskCards(session: session, lane: lane, foot: foot, clockSide: side.other)
+        }
+    }
 
     /// In a narrow pane the bar for caught ink takes the ribbons' place, as it does in Select Ink. One over something selected does where it reaches them, on an iPhone on its side too.
     private var ribbonsGiveWay: Bool {
@@ -1957,6 +1966,7 @@ fileprivate struct EditorContent: View {
             }
             selectRows
             OwlLunaMenu { studyRows } label: { Label("Study", systemImage: "graduationcap") }
+            OwlLunaMenu { DeskRows() } label: { Label("Desk Tools", systemImage: "pencil.and.ruler") }
             presentRows
             if DrawingInput.hasPencil {
                 OwlLunaMenu {
@@ -2316,7 +2326,7 @@ extension EditorView {
     /// The editor's view types. The first notebook opened in a launch waits while the Swift runtime makes them, so
     /// `EditorWarmUp` has them made beforehand, off the main thread.
     nonisolated static var viewTypes: [Any.Type] {
-        EditorContent.viewTypes + [Body.self, EditorScreen.Body.self, EditorPanes.Body.self, ToolTray.Body.self, TrayDock.Body.self, InkCard.Body.self, ZoomControl.Body.self]
+        EditorContent.viewTypes + [Body.self, EditorScreen.Body.self, EditorPanes.Body.self, ToolTray.Body.self, TrayDock.Body.self, InkCard.Body.self, ZoomControl.Body.self, DeskCards.Body.self]
     }
 }
 

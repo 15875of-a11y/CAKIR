@@ -802,6 +802,7 @@ final class PageStackController: UIViewController, UIScrollViewDelegate, PKCanva
     // MARK: Layout and zoom
 
     private var effectiveScale: CGFloat { bakedScale * scrollView.zoomScale }
+    var pageScale: CGFloat { effectiveScale }
 
     /// What a slot is drawn from. Ink hashes change on every save and never need a slot rebuilt.
     private struct SlotKey: Equatable {

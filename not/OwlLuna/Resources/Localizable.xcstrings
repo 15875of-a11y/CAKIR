@@ -22244,16 +22244,6 @@
         }
       }
     },
-    "Opens the pen case. The pen you touch goes in the tray." : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kalem kutusunu açar. Dokunduğun kalem tepsiye gelir."
-          }
-        }
-      }
-    },
     "Pencils" : {
       "localizations" : {
         "tr" : {
@@ -22730,6 +22720,286 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Koç İmzası"
+          }
+        }
+      }
+    },
+    "Opens the pen case. The pen you touch joins the others." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalem kutusunu açar. Dokunduğun kalem öbürlerinin yanına gelir."
+          }
+        }
+      }
+    },
+    "%lld Minutes" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Dakika"
+          }
+        }
+      }
+    },
+    "%@ opened" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ açıldı"
+          }
+        }
+      }
+    },
+    "%@, %lld Minutes" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, %lld Dakika"
+          }
+        }
+      }
+    },
+    "Add Scratch Work" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karalamayı Ekle"
+          }
+        }
+      }
+    },
+    "Calculator" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesap Makinesi"
+          }
+        }
+      }
+    },
+    "Changes between degrees and radians" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Derece ile radyan arasında geçiş yapar"
+          }
+        }
+      }
+    },
+    "Close bracket" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parantez kapat"
+          }
+        }
+      }
+    },
+    "Decimal point" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ondalık virgülü"
+          }
+        }
+      }
+    },
+    "Desk Tools" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masa Araçları"
+          }
+        }
+      }
+    },
+    "Divided by" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bölü"
+          }
+        }
+      }
+    },
+    "Equals" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eşittir"
+          }
+        }
+      }
+    },
+    "Minus" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eksi"
+          }
+        }
+      }
+    },
+    "No answer" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonuç yok"
+          }
+        }
+      }
+    },
+    "Open bracket" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parantez aç"
+          }
+        }
+      }
+    },
+    "Plus" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Artı"
+          }
+        }
+      }
+    },
+    "Scratch Paper" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karalama Kâğıdı"
+          }
+        }
+      }
+    },
+    "Set Time" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Süre Seç"
+          }
+        }
+      }
+    },
+    "Square root" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karekök"
+          }
+        }
+      }
+    },
+    "Squared" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kare"
+          }
+        }
+      }
+    },
+    "Start Over" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baştan Başlat"
+          }
+        }
+      }
+    },
+    "Stopwatch" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kronometre"
+          }
+        }
+      }
+    },
+    "Time's up" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Süre bitti"
+          }
+        }
+      }
+    },
+    "Timer" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Süre Tut"
+          }
+        }
+      }
+    },
+    "Times" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çarpı"
+          }
+        }
+      }
+    },
+    "To the power of" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Üssü"
+          }
+        }
+      }
+    },
+    "Degrees" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Derece"
+          }
+        }
+      }
+    },
+    "Radians" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Radyan"
           }
         }
       }
