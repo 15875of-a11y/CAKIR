@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ÇAKIR Not: iPad için el yazısı defteri</title>
+<meta name="description" content="Formülü bir kez yaz, etiket yap, her soruya yapıştır. iPad için Türkçe el yazısı defteri ve kurulum adımları.">
+<meta name="theme-color" content="#E9EDF6">
+<meta property="og:title" content="ÇAKIR Not">
+<meta property="og:description" content="Formülü bir kez yaz, etiket yap, her soruya yapıştır.">
+<meta property="og:image" content="https://15875of-a11y.github.io/CAKIR/not/resim/paylas.jpg">
+<meta property="og:type" content="website">
+<link rel="icon" href="resim/simge.png" type="image/png">
+<link rel="apple-touch-icon" href="resim/simge.png">
+<link rel="preload" href="bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<a class="atla" href="#kur">Kurulum adımlarına geç</a>
+
+<header class="ust">
+  <a class="marka" href="#giris"><img src="resim/simge.png" width="32" height="32" alt="">ÇAKIR Not</a>
+  <a class="ust-kur" href="#kur">iPad’ine kur</a>
+</header>
+
+<main>
+<section class="giris" id="giris">
+  <canvas class="arka" data-hiz=".3" aria-hidden="true"></canvas>
+  <div class="soz-giris">
+    <h1>Bir kez yaz, her soruya yapıştır.</h1>
+    <p>iPad için Türkçe el yazısı defteri. Formülünü kementle seç, etiket yap, soru çözerken yanında dursun.</p>
+    <a class="dugme" href="#kur">iPad’ine kur</a>
+  </div>
+  <div class="cihaz-yeri" data-hiz=".1">
+    <div class="cihaz"><img src="resim/giris.webp" width="1600" height="1103" alt="ÇAKIR Not’ta koyu konu anlatım sayfasına yazılmış trigonometri notu, altta kalem tepsisi" fetchpriority="high"></div>
+  </div>
+  <canvas class="on-kalem" data-hiz="-.34" aria-hidden="true"></canvas>
+</section>
+
+<section class="perde" aria-label="Yazı nasıl etikete dönüşüyor">
+  <div class="sahne">
+    <canvas aria-hidden="true"></canvas>
+    <div class="sozler">
+      <div class="soz acik"><h2>Kurşun kalemle yaz.</h2><p>Apple’ın Notlar uygulamasındaki kalemin aynısı. Bastırdıkça koyulaşıyor.</p></div>
+      <div class="soz"><h2>Kementle çevir.</h2><p>Bir satırı, bir şekli ya da bütün bir çözümü.</p></div>
+      <div class="soz"><h2>Etiketlerine ekle.</h2><p>Geometri, Fizik ya da kendi açtığın bir kategori.</p></div>
+      <div class="soz"><h2>Sorunun üstüne yapıştır.</h2><p>Kural yanında duruyor, sen çözümü yazıyorsun.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="kutu" aria-label="Kalem Kutusu">
+  <div class="kutu-sahne">
+    <div class="ray">
+      <div class="kutu-bas">
+        <h2>Kalem Kutusu</h2>
+        <p>Tepsideki + düğmesine dokununca otuz hazır kalem açılıyor. Dokunduğun kalem tepsine geliyor.</p>
+      </div>
+      <ul>
+        <li class="goz" data-tur="pencil" data-renk="#1F2430" data-mark="4H" data-en="2" data-koyu=".34"><canvas class="iz"></canvas><canvas class="kalem"></canvas><b>4H</b></li>
+        <li class="goz" data-tur="pencil" data-renk="#1F2430" data-mark="2H" data-en="2.6" data-koyu=".5"><canvas class="iz"></canvas><canvas class="kalem"></canvas><b>2H</b></li>
+        <li class="goz" data-tur="pencil" data-renk="#1F2430" data-mark="HB" data-en="3.4" data-koyu=".66"><canvas class="iz"></canvas><canvas class="kalem"></canvas><b>HB</b></li>
+        <li class="goz" data-tur="pencil" data-renk="#1F2430" data-mark="2B" data-en="4.6" data-koyu=".82"><canvas class="iz"></canvas><canvas class="kalem"></canvas><b>2B</b></li>
+        <li class="goz" data-tur="pencil" data-renk="#1F2430" data-mark="4B" data-en="6.4" data-koyu=".92"><canvas class="iz"></canvas><canvas class="kalem"></canvas><b>4B</b></li>
+        <li class="goz" data-tur="pencil" data-renk="#1F2430" data-mark="6B" data-en="9" data-koyu="1"><canvas class="iz"></canvas><canvas class="kalem"></canvas><b>6B</b></li>
+        <li class="goz" data-tur="pencil" data-renk="#C9452F" data-en="4.4" data-koyu=".95"><canvas class="iz"></canvas><canvas class="kalem"></canvas><b>Renkli kurşun</b></li>
+        <li class="goz" data-tur="pen" data-renk="#2747B8" data-en="3.4" data-koyu="1"><canvas class="iz"></canvas><canvas class="kalem"></canvas><b>Tükenmez</b></li>
+        <li class="goz" data-tur="fountainPen" data-renk="#7A3E9D" data-en="5" data-koyu="1"><canvas class="iz"></canvas><canvas class="kalem"></canvas><b>Dolma kalem</b></li>
+        <li class="goz" data-tur="marker" data-renk="#FFD426" data-en="17" data-koyu=".72"><canvas class="iz"></canvas><canvas class="kalem"></canvas><b>Fosforlu</b></li>
+        <li class="goz" data-tur="crayon" data-renk="#2F8F4E" data-en="11" data-koyu=".95"><canvas class="iz"></canvas><canvas class="kalem"></canvas><b>Pastel</b></li>
+      </ul>
+      <p class="kutu-son">Sert uç ince ve açık yazar, yumuşak uç kalın ve koyu. Kalınlığı ve koyuluğu değiştirip ayar kartındaki kâğıtta deneyebilirsin.</p>
+    </div>
+  </div>
+</section>
+
+<section class="ekranlar" aria-label="Uygulamadan görüntüler">
+  <ul class="deste">
+    <li><div class="kat"><div class="kat-soz"><h2>Yazıya basılı tut</h2><p>Kopyala, öğe oluştur, altını çiz, satırı seç, ekran görüntüsünü al. Menü yazının yanında açılıyor.</p></div><div class="cihaz"><img src="resim/basili.webp" width="1600" height="1103" loading="lazy" alt="El yazısına basılı tutunca açılan menü: Kopyala, Kes, Çoğalt, Sil, Öğe Oluştur"></div></div></li>
+    <li><div class="kat koyu"><div class="kat-soz"><h2>110 hazır kural kartı</h2><p>Matematik, geometri, fizik, kimya, biyoloji ve Türkçe. Karta dokun, sayfana gelsin.</p></div><div class="cihaz"><img src="resim/kurallar.webp" width="1600" height="1103" loading="lazy" alt="Derslere göre ayrılmış hazır kural kartları"></div></div></li>
+    <li><div class="kat"><div class="kat-soz"><h2>Siyah kâğıtta beyaz kalem</h2><p>ÇAKIR TYT soru ve konu sayfaları hazır geliyor. Kendi PDF şablonunu da kâğıt yapabilirsin.</p></div><div class="cihaz dik"><img src="resim/soru.webp" width="1112" height="1612" loading="lazy" alt="Siyah soru sayfasında yapıştırılmış sorular, el yazısı çözümler ve etiketler"></div></div></li>
+  </ul>
+</section>
+
+<section class="dahasi">
+  <h2>Defterde bunlar da var</h2>
+  <dl>
+    <div><dt>Sesle yazma</dt><dd>Konuş, metne dönüşsün, sayfaya koy.</dd></div>
+    <div><dt>Düzelen şekiller</dt><dd>Kareyi elinle çiz, kalemi kaldırmadan bekle, kenarları düzelsin.</dd></div>
+    <div><dt>Fonksiyon grafiği</dt><dd>Fonksiyonu yaz, eksenleriyle birlikte çizilsin.</dd></div>
+    <div><dt>Alan kesme</dt><dd>Sayfanın bir parçasını resim yap. Etiketlerine ekle ya da paylaş.</dd></div>
+    <div><dt>Kırmızı alt çizgi</dt><dd>Düz, çift, dalgalı ya da kesikli. Kelimenin altına tam oturuyor.</dd></div>
+    <div><dt>Kapatma bandı</dt><dd>Cevabın üstünü kapat, tekrar ederken dokunup aç.</dd></div>
+  </dl>
+</section>
+
+<section class="kur" id="kur">
+  <div class="kur-bas">
+    <h2>iPad’ine kur</h2>
+    <p>ÇAKIR Not App Store’da yok. Dosyayı bilgisayarından, ücretsiz Sideloadly programıyla yüklüyorsun.</p>
+  </div>
+  <div class="gerekenler">
+    <h3>Önce bunlar hazır olsun</h3>
+    <ul>
+      <li>iPadOS 18 veya üstü bir iPad. Sürüm Ayarlar &gt; Genel &gt; Hakkında’da yazar.</li>
+      <li>Windows ya da Mac bilgisayar ve iPad’in kablosu.</li>
+      <li>Apple hesabın. Ana hesabını kullanmak istemezsen bu iş için ayrı bir hesap aç.</li>
+    </ul>
+  </div>
+  <ol class="adimlar">
+    <li><h3>Dosyayı indir</h3><p>Bu sayfayı bilgisayarında aç ve kurulum dosyasını indir.</p><p class="dugmeler"><a class="dugme" href="https://github.com/15875of-a11y/CAKIR/releases/download/not/CAKIR-Not.ipa">Kurulum dosyasını indir</a><button class="dugme ikinci" type="button" data-kopya="https://15875of-a11y.github.io/CAKIR/not/">Sayfanın adresini kopyala</button></p></li>
+    <li><h3>Sideloadly’yi kur</h3><p><a href="https://sideloadly.io/">sideloadly.io</a> adresinden indir. Windows’ta önce iTunes ve iCloud’un web sürümlerini kur, bağlantıları Sideloadly’nin indirme penceresinde. Microsoft Store’dan kurduysan önce onları kaldır.</p></li>
+    <li><h3>iPad’i bağla</h3><p>Kabloyu tak. iPad “Bu Bilgisayara Güvenilsin mi?” diye sorarsa Güven’e dokun.</p></li>
+    <li><h3>Dosyayı yükle</h3><p>CAKIR-Not.ipa dosyasını Sideloadly penceresine sürükle, Apple hesabını yaz ve Start’a bas. Otomatik yenileme seçeneği açık kalsın. Altta “Done” yazınca bitti.</p></li>
+    <li><h3>Hesabına güven</h3><p>iPad internete bağlıyken Ayarlar &gt; Genel &gt; VPN ve Aygıt Yönetimi’ne gir, Apple hesabına dokun, Güven’i seç. Yeniden başlatmak isterse izin ver.</p></li>
+    <li><h3>Geliştirici Modu’nu aç</h3><p>Ayarlar &gt; Gizlilik ve Güvenlik &gt; Geliştirici Modu. iPad yeniden başlar, sonra ÇAKIR Not açılır. Bu satır ilk yüklemeden önce görünmeyebilir.</p></li>
+  </ol>
+  <div class="bilgi">
+    <div><h3>7 günde bir yenileme</h3><p>Ücretsiz Apple hesabıyla kurulan uygulama 7 gün çalışır. Sideloadly süre dolmadan kendisi yeniler. Bunun için bilgisayarın açık, iPad’in de kabloyla ya da aynı Wi-Fi’dan bağlı olması gerekir. Süre dolarsa uygulama açılmaz ama defterlerin durur. Dosyayı yeniden yükleyince kaldığın yerden devam edersin.</p></div>
+    <div><h3>Defterlerin iPad’inde</h3><p>Uygulamayı silersen defterlerin de silinir. Arada bir Ayarlar &gt; Yedek’ten bütün kitaplığı tek dosyaya al ve Dosyalar’a koy.</p></div>
+    <div><h3>Yeni sürüm</h3><p>Dosyayı bu sayfadan yeniden indir, aynı Apple hesabıyla eskisinin üstüne yükle. Defterlerin yerinde kalır.</p></div>
+  </div>
+  <div class="takil">
+    <h3>Takılırsan</h3>
+    <dl>
+      <div><dt>“Güvenilmeyen Geliştirici” yazıyor</dt><dd>Beşinci adımı yap: Apple hesabına iPad’in ayarlarından güven.</dd></div>
+      <div><dt>Sideloadly iPad’i görmüyor</dt><dd>iPad’in kilidini aç, kabloyu çıkarıp tak. Windows’ta iTunes’un Microsoft Store sürümünü kaldırıp web sürümünü kur.</dd></div>
+      <div><dt>“Maximum App ID limit” hatası</dt><dd>Apple ücretsiz hesapta haftada en fazla 10 uygulama kimliği veriyor. Birkaç gün bekle ya da başka bir Apple hesabı kullan.</dd></div>
+      <div><dt>Wi-Fi’dan yenilemiyor</dt><dd>Bilgisayar ve iPad aynı ağda olsun, iTunes’da iPad’inin Özet sayfasından Wi-Fi ile eşzamanlamayı aç. Kabloyla bağlayınca da yenilenir.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="bitis"><canvas role="img" aria-label="İyi çalışmalar."></canvas></section>
+</main>
+
+<footer>
+  <p>ÇAKIR Not, MIT lisanslı açık kaynak <a href="https://github.com/owaisazmal/OwlLuna">OwlLuna</a> üzerine kuruldu. <a href="https://github.com/15875of-a11y/CAKIR/tree/main/not">Kaynak kodu</a></p>
+  <p><a href="https://15875of-a11y.github.io/CAKIR/cakir/">ÇAKIR ajandası</a></p>
+</footer>
+<script src="yazi.js"></script>
+<script src="sayfa.js"></script>
+</body>
+</html>
