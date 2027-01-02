@@ -6,6 +6,7 @@ struct ScratchCard: View {
     let session: EditorSession
     let tools: DeskTools
     let band: AnyGesture<Void>
+    let makeSticker: (StickerDraft) -> Void
     @AppStorage(SettingsKey.drawingInput) private var drawingInput: DrawingInput = .initial
 
     var body: some View {
@@ -30,7 +31,7 @@ struct ScratchCard: View {
                 Button { tools.clearScratch() } label: { Label("Clear", systemImage: "trash") }
                     .disabled(blank)
                     .accessibilityIdentifier("desk.scratch.clear")
-                Button { session.makeSticker = StickerDraft(ink: session.scratchInk(tools.scratch)) } label: { Label("Make Sticker", systemImage: "seal") }
+                Button { stick() } label: { Label("Make Sticker", systemImage: "seal") }
                     .disabled(blank)
                     .accessibilityIdentifier("desk.scratch.sticker")
                 Spacer(minLength: Space.x1)
@@ -45,6 +46,11 @@ struct ScratchCard: View {
             .frame(minHeight: 48)
             .overlay(alignment: .top) { Rectangle().fill(Color.hairline).frame(height: 1) }
         }
+    }
+
+    private func stick() {
+        let ink = session.scratchInk(tools.scratch)
+        if !ink.strokes.isEmpty { makeSticker(StickerDraft(ink: ink)) }
     }
 }
 

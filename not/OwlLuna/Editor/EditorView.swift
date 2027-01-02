@@ -561,7 +561,7 @@ fileprivate struct EditorContent: View {
     @ViewBuilder
     private var desk: some View {
         if isActivePane, !isCovered, session.mode != .presenting, session.mode != .replaying {
-            DeskToolCards(session: session, lane: lane, foot: foot, clockSide: side.other)
+            DeskToolCards(session: session, lane: lane, foot: foot, clockSide: side.other) { stickerDraft = $0 }
         }
     }
 

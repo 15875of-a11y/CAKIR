@@ -194,7 +194,7 @@ final class DeskToolsTests: XCTestCase {
                 window.frame = CGRect(x: 0, y: 0, width: 760, height: 620)
                 let host = UIHostingController(rootView: ZStack {
                     Color.desk.ignoresSafeArea()
-                    DeskToolCards(session: page.session, lane: EdgeInsets(), foot: 0, clockSide: .leading)
+                    DeskToolCards(session: page.session, lane: EdgeInsets(), foot: 0, clockSide: .leading) { _ in }
                 })
                 host.overrideUserInterfaceStyle = dark ? .dark : .light
                 window.rootViewController = host

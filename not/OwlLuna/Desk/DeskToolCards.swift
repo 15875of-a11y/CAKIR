@@ -8,6 +8,7 @@ struct DeskToolCards: View {
     let foot: CGFloat
     /// The corner the timer stands in.
     let clockSide: HorizontalEdge
+    let makeSticker: (StickerDraft) -> Void
     @State private var tools = DeskTools.shared
     @GestureState private var pull = CGSize.zero
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -46,7 +47,7 @@ struct DeskToolCards: View {
     @ViewBuilder
     private func shown(_ card: DeskTools.Tool, band: AnyGesture<Void>) -> some View {
         switch card {
-        case .scratch: ScratchCard(session: session, tools: tools, band: band)
+        case .scratch: ScratchCard(session: session, tools: tools, band: band, makeSticker: makeSticker)
         case .calculator: CalculatorCard(session: session, tools: tools, band: band)
         case .timer: EmptyView()
         }
