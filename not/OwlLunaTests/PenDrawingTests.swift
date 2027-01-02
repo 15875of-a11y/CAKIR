@@ -108,6 +108,38 @@ final class PenDrawingTests: XCTestCase {
         XCTAssertEqual(TrayPenStyle.length(out: 12), ToolTray.height + 11, "and the one in hand out over its edge")
     }
 
+    func testTheCaseHoldsSixPensARowAndNoTwoAlike() throws {
+        var all: [ToolPreset] = []
+        for row in ReadyPens.allCases {
+            XCTAssertEqual(row.pens.count, 6, "\(row.rawValue) fills its row")
+            for pen in row.pens {
+                let name = "\(row.rawValue): \(pen.name())"
+                XCTAssertFalse(all.contains { $0.isSameTool(as: pen) }, "\(name) lies there once")
+                XCTAssertTrue(ToolPreset.widths(of: try XCTUnwrap(pen.inkType)).contains(pen.width), "\(name) is as broad as its kind can be")
+                XCTAssertGreaterThan(try alphas(try XCTUnwrap(CaseSample.image(of: pen, dark: false).cgImage)).count { $0 > 25 }, 150, "\(name) writes on its pocket")
+                all.append(pen)
+            }
+        }
+        XCTAssertEqual(ReadyPens.pencils.pens.compactMap(PencilGrade.init), PencilGrade.allCases)
+    }
+
+    func testAReadyPenGoesOnTheShelfOnce() throws {
+        let toolbox = Toolbox(defaults: nil), ready = ReadyPens.pencils.pens[4]
+        let id = try XCTUnwrap(toolbox.addPen(like: ready))
+        XCTAssertEqual(toolbox.choice, .pen(id), "it is taken up")
+        XCTAssertEqual(toolbox.shelf.usable.count, 5)
+        XCTAssertNotEqual(id, ready.id, "and is a pen of its own")
+        toolbox.take(.eraser)
+        XCTAssertEqual(toolbox.addPen(like: ready), id, "asked for again, it is only taken up")
+        XCTAssertEqual(toolbox.choice, .pen(id))
+        XCTAssertEqual(toolbox.shelf.usable.count, 5)
+        for pen in ReadyPens.highlighters.pens where !toolbox.shelf.isFull { toolbox.addPen(like: pen) }
+        XCTAssertTrue(toolbox.shelf.isFull)
+        let full = toolbox.choice
+        XCTAssertNil(toolbox.addPen(like: ReadyPens.paints.pens[0]), "a full shelf takes no more")
+        XCTAssertEqual(toolbox.choice, full)
+    }
+
     /// The tray at the foot and the options of every kind, by day and by night, to be looked at.
     func testASheetOfPensToLookAt() throws {
         guard ProcessInfo.processInfo.environment["TUR_CIKTI"] != nil else { throw XCTSkip("no folder for the pictures") }
@@ -128,6 +160,14 @@ final class PenDrawingTests: XCTestCase {
             addTeardownBlock { @MainActor in window.isHidden = true }
             RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.6))
             keepPicture(of: window, named: night ? "pafta-kalem-koyu" : "pafta-kalem")
+            let cases = HStack(alignment: .top, spacing: 12) {
+                PenCase(toolbox: toolbox, onDark: false, turned: false) {}.background(Color.surface)
+                PenCase(toolbox: toolbox, onDark: false, turned: night) {}.background(Color.surface)
+                PenCase(toolbox: toolbox, onDark: true, turned: false) {}.background(Color.surface)
+            }
+            window.rootViewController = UIHostingController(rootView: cases.frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.desk))
+            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.6))
+            keepPicture(of: window, named: night ? "pafta-kutu-koyu" : "pafta-kutu")
         }
     }
 }

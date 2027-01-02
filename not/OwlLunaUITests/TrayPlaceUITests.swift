@@ -144,6 +144,9 @@ final class TrayPlaceUITests: XCTestCase {
             }
             let add = app.buttons["editor.tools.add"], remove = app.buttons["editor.tools.pen.remove"]
             add.press(forDuration: 0.8)
+            let another = app.buttons["editor.tools.case.same"]
+            XCTAssertTrue(another.waitForExistence(timeout: 5), "the pen case")
+            another.tap()
             XCTAssertTrue(remove.waitForExistence(timeout: 5), "the new pen's options")
             closeCard(with: remove)
             let customise = app.buttons["editor.tools.customise"], choice = app.buttons["editor.tools.place.\(place.rawValue)"]

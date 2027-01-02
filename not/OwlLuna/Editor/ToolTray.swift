@@ -19,6 +19,8 @@ struct ToolTray: View {
     @State private var editing: UUID?
     @State private var editingEraser = false
     @State private var customising = false
+    /// The pen case is open.
+    @State private var choosing = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var textSize
     @Environment(\.layoutDirection) private var direction
@@ -119,7 +121,7 @@ struct ToolTray: View {
                     columnTools
                 }
             }
-            .onChange(of: scrolls) { (editing, editingEraser) = (nil, false) }
+            .onChange(of: scrolls) { (editing, editingEraser, choosing) = (nil, false, false) }
         }
         .frame(width: Self.button)
         .frame(maxHeight: need + rest)
@@ -202,7 +204,7 @@ struct ToolTray: View {
         .environment(\.panelsOpenBeside, opensBeside)
         .animation(Motion.adaptive(Motion.standard, reduceMotion: reduceMotion), value: toolbox.drag?.extra)
         // The buttons are other views once everything scrolls, and a card can't pass from one to the other.
-        .onChange(of: plan.scrolls) { (editing, editingEraser, customising) = (nil, false, false) }
+        .onChange(of: plan.scrolls) { (editing, editingEraser, customising, choosing) = (nil, false, false, false) }
     }
 
     /// What follows the pens.
@@ -284,9 +286,12 @@ struct ToolTray: View {
                         penButton(pen, at: index, of: pens.count).id(pen.id)
                     }
                     if !toolbox.shelf.isFull {
-                        upright(Button(action: addPen) { Label("New Pen", systemImage: "plus") }
+                        upright(Button { choosing = true } label: { Label("New Pen", systemImage: "plus") }
                             .buttonStyle(NewPenButtonStyle(turned: turned))
-                            .accessibilityHint(Text("Adds a pen like the one in hand, in another colour"))
+                            .card("Pen Case", isPresented: $choosing, beside: opensBeside) {
+                                PenCase(toolbox: toolbox, onDark: session.inkIsLight, turned: session.paperIsNight, another: addPen)
+                            }
+                            .accessibilityHint(Text("Opens the pen case"))
                             .accessibilityIdentifier("editor.tools.add"))
                     }
                     after
@@ -374,7 +379,7 @@ struct ToolTray: View {
         editing = pen.id
     }
 
-    /// The new pen opens, so its colour can be chosen straight away.
+    /// A new pen like the one in hand opens, so its colour can be chosen straight away.
     private func addPen() {
         guard let id = toolbox.addPen() else { return }
         UISelectionFeedbackGenerator().selectionChanged()

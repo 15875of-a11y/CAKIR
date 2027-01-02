@@ -22223,6 +22223,96 @@
           }
         }
       }
+    },
+    "Pen Case" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalem Kutusu"
+          }
+        }
+      }
+    },
+    "Opens the pen case" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalem kutusunu açar"
+          }
+        }
+      }
+    },
+    "Opens the pen case. The pen you touch goes in the tray." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalem kutusunu açar. Dokunduğun kalem tepsiye gelir."
+          }
+        }
+      }
+    },
+    "Pencils" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurşun Kalemler"
+          }
+        }
+      }
+    },
+    "Coloured Pencils" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renkli Kurşun Kalemler"
+          }
+        }
+      }
+    },
+    "Ballpoint and Fountain Pens" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tükenmez ve Dolma Kalemler"
+          }
+        }
+      }
+    },
+    "Highlighters" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fosforlu Kalemler"
+          }
+        }
+      }
+    },
+    "Crayons and Watercolours" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pastel ve Sulu Boyalar"
+          }
+        }
+      }
+    },
+    "Another Like the One in Hand" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elindekinin Bir Eşi"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

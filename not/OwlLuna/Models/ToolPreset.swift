@@ -575,6 +575,20 @@ final class Toolbox {
         return new.id
     }
 
+    /// Puts a ready pen on the shelf and takes it up. One the shelf has already is only taken up.
+    @discardableResult
+    func addPen(like ready: ToolPreset) -> UUID? {
+        if let same = shelf.usable.first(where: { $0.isSameTool(as: ready) }) {
+            take(.pen(same.id))
+            return same.id
+        }
+        var new = ready
+        new.id = UUID()
+        guard shelf.add(new) else { return nil }
+        take(.pen(new.id))
+        return new.id
+    }
+
     /// Takes a pen off the shelf, unless it is the last one. If it was in hand, the pen beside it is taken up.
     func removePen(_ id: UUID) {
         let pens = shelf.usable

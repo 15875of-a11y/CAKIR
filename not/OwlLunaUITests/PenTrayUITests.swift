@@ -77,11 +77,49 @@ final class PenTrayUITests: XCTestCase {
         shoot("kalem-8-silgi")
     }
 
+    func testAPenOutOfTheCaseIsTakenUp() throws {
+        launch()
+        let add = app.buttons["editor.tools.add"], soft = app.buttons["editor.tools.case.pencils.5"], green = app.buttons["editor.tools.case.highlighters.2"]
+        add.tap()
+        XCTAssertTrue(soft.waitForExistence(timeout: 5), "the plus opens the pen case")
+        XCTAssertEqual(soft.label, "Pencil, 4B")
+        XCTAssertFalse(soft.isSelected)
+        XCTAssertTrue(app.buttons["editor.tools.case.pencils.4"].isSelected, "the tray has the 2B already")
+        shoot("kalem-10-kutu")
+        soft.tap()
+        let fifth = app.buttons["editor.tools.5"]
+        XCTAssertTrue(fifth.waitForExistence(timeout: 5), "the pen goes in the tray")
+        wait(for: fifth, until: NSPredicate(format: "isSelected == true"), timeout: 5, "and is taken up")
+        XCTAssertFalse(app.buttons["editor.tools.pen.remove"].exists, "ready to write with")
+
+        let canvas = app.element("page.canvas.1"), before = canvas.value as? String
+        drag(canvas, from: CGVector(dx: 0.2, dy: 0.7), to: CGVector(dx: 0.8, dy: 0.72))
+        wait(for: canvas, until: NSPredicate(format: "value != %@", before ?? ""), timeout: 5, "and writes")
+
+        add.tap()
+        XCTAssertTrue(green.waitForExistence(timeout: 5))
+        XCTAssertTrue(soft.isSelected)
+        green.tap()
+        wait(for: app.buttons["editor.tools.6"], until: NSPredicate(format: "isSelected == true"), timeout: 5, "the next one too")
+        add.tap()
+        XCTAssertTrue(soft.waitForExistence(timeout: 5))
+        soft.tap()
+        wait(for: fifth, until: NSPredicate(format: "isSelected == true"), timeout: 5, "one the tray has is only taken up")
+        XCTAssertFalse(app.buttons["editor.tools.7"].exists)
+        shoot("kalem-11-alti-kalem")
+    }
+
     func testTheTrayInTurkish() throws {
         launch(["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR"])
         app.buttons["editor.tools.1"].tap()
         XCTAssertTrue(app.element("editor.tools.pen.trial").waitForExistence(timeout: 5))
         XCTAssertEqual(app.element("editor.tools.pen.trial").label, "Deneme Kâğıdı")
         shoot("kalem-9-turkce")
+        app.element("page.canvas.1").coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.1)).tap()
+        XCTAssertTrue(app.element("editor.tools.pen.trial").waitForNonExistence(timeout: 5))
+        app.buttons["editor.tools.add"].tap()
+        XCTAssertTrue(app.buttons["editor.tools.case.same"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.buttons["editor.tools.case.pencils.3"].label, "Kurşun Kalem, HB")
+        shoot("kalem-12-kutu-turkce")
     }
 }

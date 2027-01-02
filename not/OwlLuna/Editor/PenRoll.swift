@@ -110,27 +110,9 @@ struct PenRoll: View {
         .accessibilityLabel(Text("Kind"))
     }
 
-    /// The front of the pockets: cloth that swells a little between its seams, piped in mustard along its top edge.
+    /// The front of the pockets, with a check over the pen's own kind.
     private func pocket(_ kinds: [PKInkingTool.InkType]) -> some View {
-        Rectangle()
-            .fill(Color.primaryCloth)
-            .clothWeave(in: Rectangle())
-            .overlay { LinearGradient(colors: [.white.opacity(0.08), .black.opacity(0.12)], startPoint: .top, endPoint: .bottom) }
-            .overlay {
-                HStack(spacing: 0) {
-                    ForEach(Array(kinds.enumerated()), id: \.element) { index, _ in
-                        LinearGradient(stops: Self.swell, startPoint: .leading, endPoint: .trailing)
-                            .overlay(alignment: .leading) { if index > 0 { Rectangle().fill(.black.opacity(0.22)).frame(width: 1) } }
-                    }
-                }
-            }
-            .overlay(alignment: .top) {
-                Rectangle()
-                    .fill(Color.mustard)
-                    .overlay(alignment: .top) { Rectangle().fill(.white.opacity(0.35)).frame(height: 1) }
-                    .frame(height: Self.piping)
-                    .shadow(color: .black.opacity(0.35), radius: 0.5, y: 1)
-            }
+        PocketCloth(count: kinds.count)
             .overlay {
                 HStack(spacing: 0) {
                     ForEach(kinds, id: \.self) { each in
@@ -143,7 +125,7 @@ struct PenRoll: View {
                             .frame(maxWidth: .infinity)
                     }
                 }
-                .padding(.top, Self.piping)
+                .padding(.top, PocketCloth.piping)
                 .animation(Motion.quick, value: kind)
             }
             .frame(height: Self.pocket)
@@ -151,12 +133,6 @@ struct PenRoll: View {
             .allowsHitTesting(false)
             .accessibilityHidden(true)
     }
-
-    private static let piping: CGFloat = 3
-    /// Shade at a pocket's seams and a little light on its middle.
-    private static let swell: [Gradient.Stop] = [.init(color: .black.opacity(0.2), location: 0), .init(color: .black.opacity(0), location: 0.22),
-                                                 .init(color: .white.opacity(0.09), location: 0.5), .init(color: .black.opacity(0), location: 0.78),
-                                                 .init(color: .black.opacity(0.2), location: 1)]
 
     /// A tool sits low in its pocket, comes up a little under a finger, and stands out of it when it is the pen's kind.
     private struct PocketButtonStyle: ButtonStyle {
@@ -171,5 +147,38 @@ struct PenRoll: View {
                 .contentShape(Rectangle())
                 .animation(Motion.adaptive(Motion.ribbon, reduceMotion: reduceMotion), value: drop)
         }
+    }
+}
+
+/// The front of a row of pockets: cloth that swells a little between its seams, piped in mustard along its top edge.
+struct PocketCloth: View {
+    let count: Int
+
+    static let piping: CGFloat = 3
+    /// Shade at a pocket's seams and a little light on its middle.
+    private static let swell: [Gradient.Stop] = [.init(color: .black.opacity(0.2), location: 0), .init(color: .black.opacity(0), location: 0.22),
+                                                 .init(color: .white.opacity(0.09), location: 0.5), .init(color: .black.opacity(0), location: 0.78),
+                                                 .init(color: .black.opacity(0.2), location: 1)]
+
+    var body: some View {
+        Rectangle()
+            .fill(Color.primaryCloth)
+            .clothWeave(in: Rectangle())
+            .overlay { LinearGradient(colors: [.white.opacity(0.08), .black.opacity(0.12)], startPoint: .top, endPoint: .bottom) }
+            .overlay {
+                HStack(spacing: 0) {
+                    ForEach(0..<count, id: \.self) { index in
+                        LinearGradient(stops: Self.swell, startPoint: .leading, endPoint: .trailing)
+                            .overlay(alignment: .leading) { if index > 0 { Rectangle().fill(.black.opacity(0.22)).frame(width: 1) } }
+                    }
+                }
+            }
+            .overlay(alignment: .top) {
+                Rectangle()
+                    .fill(Color.mustard)
+                    .overlay(alignment: .top) { Rectangle().fill(.white.opacity(0.35)).frame(height: 1) }
+                    .frame(height: Self.piping)
+                    .shadow(color: .black.opacity(0.35), radius: 0.5, y: 1)
+            }
     }
 }

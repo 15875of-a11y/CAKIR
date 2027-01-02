@@ -445,8 +445,14 @@ final class ToolTrayUITests: XCTestCase {
         XCTAssertTrue(green.waitForNonExistence(timeout: 5))
         XCTAssertEqual(strokeCount(canvas), 0, "the tap that closed the options left no mark")
 
-        // A new pen is like the one in hand, in a colour of its own, and opens so that can be changed. It can be taken off again.
+        // Out of the pen case comes another pen like the one in hand, in a colour of its own, and opens so that can be changed.
+        // It can be taken off again.
         add.tap()
+        let another = app.buttons["editor.tools.case.same"]
+        XCTAssertTrue(another.waitForExistence(timeout: 5))
+        attach(app, "pen-case")
+        try audit(app, screen: "pen case", popover: true)
+        another.tap()
         let fifth = app.buttons["editor.tools.5"]
         XCTAssertTrue(fifth.waitForExistence(timeout: 5))
         XCTAssertEqual(fifth.label, "Pen, Black")
