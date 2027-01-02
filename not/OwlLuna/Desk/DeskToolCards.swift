@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The desk tools that are out, over the pages: one card that is carried by its band, and the timer in the corner the ribbons leave free.
-struct DeskCards: View {
+struct DeskToolCards: View {
     let session: EditorSession
     /// What the tray and the zoom window keep of the pages' edges.
     let lane: EdgeInsets

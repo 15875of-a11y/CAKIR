@@ -57,8 +57,8 @@ private struct ScratchCanvas: UIViewRepresentable {
 
     func makeCoordinator() -> Hand { Hand() }
 
-    func makeUIView(context: Context) -> SlipCanvas {
-        let canvas = SlipCanvas.onSlip()
+    func makeUIView(context: Context) -> PaperSlipCanvas {
+        let canvas = PaperSlipCanvas.onSlip()
         canvas.delegate = context.coordinator
         canvas.isAccessibilityElement = true
         canvas.accessibilityTraits = .allowsDirectInteraction
@@ -68,7 +68,7 @@ private struct ScratchCanvas: UIViewRepresentable {
         return canvas
     }
 
-    func updateUIView(_ canvas: SlipCanvas, context: Context) {
+    func updateUIView(_ canvas: PaperSlipCanvas, context: Context) {
         let hand = context.coordinator
         hand.changed = changed
         if canvas.drawingPolicy != policy { canvas.drawingPolicy = policy }

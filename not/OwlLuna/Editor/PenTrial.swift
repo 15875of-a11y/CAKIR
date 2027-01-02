@@ -196,8 +196,8 @@ private struct TrialCanvas: UIViewRepresentable {
     let policy: PKCanvasViewDrawingPolicy
     let dark: Bool
 
-    func makeUIView(context: Context) -> SlipCanvas {
-        let canvas = SlipCanvas.onSlip()
+    func makeUIView(context: Context) -> PaperSlipCanvas {
+        let canvas = PaperSlipCanvas.onSlip()
         canvas.delegate = slip
         canvas.isAccessibilityElement = true
         canvas.accessibilityTraits = .allowsDirectInteraction
@@ -208,7 +208,7 @@ private struct TrialCanvas: UIViewRepresentable {
         return canvas
     }
 
-    func updateUIView(_ canvas: SlipCanvas, context: Context) {
+    func updateUIView(_ canvas: PaperSlipCanvas, context: Context) {
         if (canvas.tool as? PKInkingTool) != tool { canvas.tool = tool }
         if canvas.drawingPolicy != policy { canvas.drawingPolicy = policy }
         let style: UIUserInterfaceStyle = dark ? .dark : .light
@@ -219,10 +219,10 @@ private struct TrialCanvas: UIViewRepresentable {
 
 /// The canvas of a slip of paper that lies over the pages. It keeps nothing for Undo, so ⌘Z never takes back a stroke on a
 /// page because of the slip, and writing on it holds still whatever would scroll or move with the touch.
-final class SlipCanvas: PKCanvasView {
+final class PaperSlipCanvas: PKCanvasView {
     /// One that lies still, with the paper showing through it.
-    static func onSlip() -> SlipCanvas {
-        let canvas = SlipCanvas()
+    static func onSlip() -> PaperSlipCanvas {
+        let canvas = PaperSlipCanvas()
         canvas.isScrollEnabled = false
         canvas.minimumZoomScale = 1
         canvas.maximumZoomScale = 1

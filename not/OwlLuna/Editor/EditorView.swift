@@ -561,7 +561,7 @@ fileprivate struct EditorContent: View {
     @ViewBuilder
     private var desk: some View {
         if isActivePane, !isCovered, session.mode != .presenting, session.mode != .replaying {
-            DeskCards(session: session, lane: lane, foot: foot, clockSide: side.other)
+            DeskToolCards(session: session, lane: lane, foot: foot, clockSide: side.other)
         }
     }
 
@@ -2326,7 +2326,7 @@ extension EditorView {
     /// The editor's view types. The first notebook opened in a launch waits while the Swift runtime makes them, so
     /// `EditorWarmUp` has them made beforehand, off the main thread.
     nonisolated static var viewTypes: [Any.Type] {
-        EditorContent.viewTypes + [Body.self, EditorScreen.Body.self, EditorPanes.Body.self, ToolTray.Body.self, TrayDock.Body.self, InkCard.Body.self, ZoomControl.Body.self, DeskCards.Body.self]
+        EditorContent.viewTypes + [Body.self, EditorScreen.Body.self, EditorPanes.Body.self, ToolTray.Body.self, TrayDock.Body.self, InkCard.Body.self, ZoomControl.Body.self, DeskToolCards.Body.self]
     }
 }
 

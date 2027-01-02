@@ -135,19 +135,19 @@ final class DeskToolsTests: XCTestCase {
     func testACardStaysInItsRoomHoweverFarItIsCarried() {
         let lane = EdgeInsets(top: 0, leading: 56, bottom: 0, trailing: 0)
         for screen in [CGSize(width: 1210, height: 748), CGSize(width: 834, height: 1124), CGSize(width: 393, height: 700), CGSize(width: 320, height: 420)] {
-            let room = DeskCards.room(in: screen, lane: lane, foot: 64)
+            let room = DeskToolCards.room(in: screen, lane: lane, foot: 64)
             XCTAssertTrue(CGRect(origin: .zero, size: screen).contains(room))
             for tool in [DeskTools.Tool.scratch, .calculator] {
                 for isLarge in [false, true] {
-                    let size = DeskCards.size(of: tool, isLarge: isLarge, in: room.size)
+                    let size = DeskToolCards.size(of: tool, isLarge: isLarge, in: room.size)
                     for drift in [CGSize.zero, CGSize(width: -5000, height: -5000), CGSize(width: 5000, height: 5000), CGSize(width: -60, height: -10)] {
-                        let frame = CGRect(origin: DeskCards.place(size, drift: drift, in: room), size: size)
+                        let frame = CGRect(origin: DeskToolCards.place(size, drift: drift, in: room), size: size)
                         XCTAssertTrue(room.insetBy(dx: -0.01, dy: -0.01).contains(frame), "\(tool) at \(frame) in \(room)")
                     }
                 }
             }
         }
-        let room = DeskCards.room(in: .zero, lane: lane, foot: 64)
+        let room = DeskToolCards.room(in: .zero, lane: lane, foot: 64)
         XCTAssertEqual(room.size, .zero, "a pane not laid out yet")
     }
 
@@ -194,7 +194,7 @@ final class DeskToolsTests: XCTestCase {
                 window.frame = CGRect(x: 0, y: 0, width: 760, height: 620)
                 let host = UIHostingController(rootView: ZStack {
                     Color.desk.ignoresSafeArea()
-                    DeskCards(session: page.session, lane: EdgeInsets(), foot: 0, clockSide: .leading)
+                    DeskToolCards(session: page.session, lane: EdgeInsets(), foot: 0, clockSide: .leading)
                 })
                 host.overrideUserInterfaceStyle = dark ? .dark : .light
                 window.rootViewController = host
