@@ -212,11 +212,13 @@ enum CaseSample {
         let breadth = min(ShapeSnap.pointSize(for: tool), 10), steps = 48
         // A highlighter and a brush go straight, where a wave would run together.
         let swing: CGFloat = breadth > 6 ? 0 : 3.6
+        // Pressed as in writing, each lead has its own grey.
+        let press: CGFloat = tool.inkType == .pencil ? 0.36 : 1
         let points = (0...steps).map { (index: Int) -> PKStrokePoint in
             let along = CGFloat(index) / CGFloat(steps), turn = along * .pi * 5
             let ends: CGFloat = min(1, 0.5 + min(along, 1 - along) * 6)
             return PKStrokePoint(location: CGPoint(x: 6 + 30 * along, y: 9 - swing * sin(turn)), timeOffset: TimeInterval(along),
-                                 size: CGSize(width: breadth, height: breadth), opacity: ends, force: 1, azimuth: 0, altitude: .pi / 2)
+                                 size: CGSize(width: breadth, height: breadth), opacity: ends * press, force: 1, azimuth: 0, altitude: .pi / 2)
         }
         return PKStroke(ink: PKInk(tool.inkType, color: tool.color), path: PKStrokePath(controlPoints: points, creationDate: .distantPast))
     }

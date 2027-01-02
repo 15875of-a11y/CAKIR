@@ -7,7 +7,7 @@ extension PaperColor {
     /// Light paper as it is shown in Dark Mode: a dark sheet with a little of its own colour left in it.
     var nightRGB: (CGFloat, CGFloat, CGFloat) {
         switch self {
-        case .white: (0.133, 0.129, 0.125)
+        case .white: (0.098, 0.114, 0.153)
         case .ivory: (0.141, 0.129, 0.106)
         case .yellow: (0.145, 0.133, 0.086)
         case .gray: (0.137, 0.145, 0.157)
