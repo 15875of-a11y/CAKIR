@@ -61,8 +61,8 @@ struct TrayPenStyle: ButtonStyle {
     var lean = TrayLean()
     var width = ToolTray.slot
 
-    /// How much lower the others stand.
-    static let step: CGFloat = 12
+    /// How much lower the others stand: less where the one in hand has little room to stand out, or the tray would cut off their marks.
+    private var step: CGFloat { out > 0 && out < 12 ? 9 : 12 }
     /// A button is this far inside the tray's edge, whose border is a point broad.
     private static let margin = (ToolTray.height - ToolTray.button) / 2
 
@@ -70,7 +70,7 @@ struct TrayPenStyle: ButtonStyle {
     static func length(out: CGFloat) -> CGFloat { ToolTray.button + margin * 2 - 1 + out }
 
     func makeBody(configuration: Configuration) -> some View {
-        Standing(label: configuration.label, drop: isInHand ? 0 : configuration.isPressed ? Self.step - 5 : Self.step, out: out, lean: lean, width: width)
+        Standing(label: configuration.label, drop: isInHand ? 0 : configuration.isPressed ? step - 5 : step, out: out, lean: lean, width: width)
     }
 
     private struct Standing<Label: View>: View {

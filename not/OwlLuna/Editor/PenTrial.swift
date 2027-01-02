@@ -160,8 +160,10 @@ enum TrialLine {
         return image
     }
 
-    static func stroke(of tool: PKInkingTool) -> PKStroke {
+    /// A pencil pressed as in writing lets the grain of the paper through.
+    static func stroke(of tool: PKInkingTool, press firm: CGFloat? = nil) -> PKStroke {
         let breadth = min(ShapeSnap.pointSize(for: tool), broadest), steps = 110
+        let firm: CGFloat = firm ?? (tool.inkType == .pencil ? 0.55 : 1)
         let points = (0...steps).map { (index: Int) -> PKStrokePoint in
             let along = CGFloat(index) / CGFloat(steps), turn = along * .pi * 6
             let tail: CGFloat = min(1, (1 - along) * 25)
@@ -169,7 +171,7 @@ enum TrialLine {
             // A hand sets the pen down and lifts it off, and presses a little harder on the way down.
             let ends: CGFloat = min(1, 0.45 + min(along, 1 - along) * 8), press: CGFloat = 1 - 0.14 * max(0, cos(turn))
             return PKStrokePoint(location: CGPoint(x: 16 + (end.x - 16) * along, y: end.y - height * sin(turn)), timeOffset: TimeInterval(along),
-                                 size: CGSize(width: breadth, height: breadth), opacity: ends * press, force: 1, azimuth: 0, altitude: .pi / 2)
+                                 size: CGSize(width: breadth, height: breadth), opacity: ends * press * firm, force: 1, azimuth: 0, altitude: .pi / 2)
         }
         return PKStroke(ink: PKInk(tool.inkType, color: tool.color), path: PKStrokePath(controlPoints: points, creationDate: .distantPast))
     }
@@ -312,9 +314,7 @@ enum GradePatch {
         let key = Key(grade: grade, color: color, dark: dark)
         if let image = images[key] { return image }
         if images.count > 48 { images.removeAll() }
-        var pen = ToolPreset(ink: .pencil, color: color, width: grade.width)
-        grade.set(&pen)
-        let stroke = PKStroke(ink: PKInk(.pencil, color: pen.uiColor), path: PKStrokePath(controlPoints: points(width: pen.width), creationDate: .distantPast))
+        let stroke = Self.stroke(of: grade, color: color)
         var image = UIImage()
         UITraitCollection(userInterfaceStyle: dark ? .dark : .light).performAsCurrent {
             image = PKDrawing(strokes: [stroke]).image(from: CGRect(origin: .zero, size: size), scale: 3)
@@ -323,8 +323,14 @@ enum GradePatch {
         return image
     }
 
+    static func stroke(of grade: PencilGrade, color: UInt32, press: CGFloat = 0.5) -> PKStroke {
+        var pen = ToolPreset(ink: .pencil, color: color, width: grade.width)
+        grade.set(&pen)
+        return PKStroke(ink: PKInk(.pencil, color: pen.uiColor), path: PKStrokePath(controlPoints: points(width: pen.width, press: press), creationDate: .distantPast))
+    }
+
     /// Eight slanting strokes without lifting the pencil, closer together than the lead is broad.
-    private static func points(width: Double) -> [PKStrokePoint] {
+    private static func points(width: Double, press: CGFloat) -> [PKStrokePoint] {
         let turns = 9, steps = 9
         var points: [PKStrokePoint] = []
         for turn in 0..<turns {
@@ -333,7 +339,7 @@ enum GradePatch {
                 let along = CGFloat(step) / CGFloat(steps)
                 let place = CGPoint(x: from.x + (to.x - from.x) * along, y: from.y + (to.y - from.y) * along)
                 points.append(PKStrokePoint(location: place, timeOffset: Double(points.count) * 0.01, size: CGSize(width: width, height: width),
-                                            opacity: 1, force: 1, azimuth: 0, altitude: .pi / 2))
+                                            opacity: press, force: 1, azimuth: 0, altitude: .pi / 2))
             }
         }
         return points

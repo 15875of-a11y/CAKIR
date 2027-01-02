@@ -37,7 +37,7 @@ struct ToolTray: View {
     private static let margin = Space.x4
     private static let fade: CGFloat = 20
     /// How far the pen in hand stands out over the tray's edge, and how far with a strip or the bar close to it.
-    private static let stand: CGFloat = 12, lowStand: CGFloat = 4
+    private static let stand: CGFloat = 12, lowStand: CGFloat = 6
     /// The eraser, the lasso, the customise menu, the rules between them and the board's ends.
     private static let fixed: CGFloat = button * 3 + rule * 2 + inset * 2
 

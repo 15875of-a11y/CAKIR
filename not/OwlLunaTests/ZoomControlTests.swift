@@ -116,7 +116,12 @@ final class ZoomControlTests: XCTestCase {
                 let screen = Screen(window)
                 grounds = ZoomLevels.all.indices.map { screen.color(at: CGPoint(x: 10, y: top + row * (CGFloat($0) + 0.5))) }
                 found = zip(ZoomLevels.all, grounds).filter { isClose($1, to: tinted) }.map(\.0)
-                return grounds.allSatisfy { isClose($0, to: tinted) || isClose($0, to: rgb(board)) }
+                // The board can be there before its rows are.
+                let isWritten = ZoomLevels.all.indices.allSatisfy { level in
+                    let y: CGFloat = top + row * (CGFloat(level) + 0.5)
+                    return stride(from: 12, to: control - 12, by: 0.5).contains { (x: CGFloat) -> Bool in screen.color(at: CGPoint(x: x, y: y)).reduce(0, +) < 330 }
+                }
+                return isWritten && grounds.allSatisfy { isClose($0, to: tinted) || isClose($0, to: rgb(board)) }
             }
             if found != marked { keepPicture(of: window, named: "pafta-yakinlik-\(percent)") }
             XCTAssertEqual(found, marked, "at \(percent) per cent: \(tinted) over \(rgb(board)), and it has \(grounds)")

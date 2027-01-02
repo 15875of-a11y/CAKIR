@@ -140,6 +140,34 @@ final class PenDrawingTests: XCTestCase {
         XCTAssertEqual(toolbox.choice, full)
     }
 
+    /// The pencil pressed harder from row to row: the line of its slip, and the patch of each lead.
+    func testASheetOfPencilLinesToLookAt() throws {
+        guard let folder = ProcessInfo.processInfo.environment["TUR_CIKTI"] else { throw XCTSkip("no folder for the pictures") }
+        let presses: [CGFloat] = [0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.85, 1], row: CGFloat = 70, size = CGSize(width: 900, height: row * CGFloat(presses.count))
+        let usual = try XCTUnwrap(ToolPreset(ink: .pencil, color: black, width: PencilGrade.b2.width).tool)
+        let hard = try XCTUnwrap(ToolPreset(ink: .pencil, color: black, width: PencilGrade.hb.width).tool)
+        let sheet = UIGraphicsImageRenderer(size: size, format: UIGraphicsImageRendererFormat(scale: 2, opaque: true)).image { context in
+            UIColor.white.setFill()
+            context.fill(CGRect(origin: .zero, size: size))
+            for (index, press) in presses.enumerated() {
+                let y = row * CGFloat(index)
+                ("\(press)" as NSString).draw(at: CGPoint(x: 6, y: y + 4), withAttributes: [.font: UIFont.systemFont(ofSize: 11)])
+                var x: CGFloat = 40
+                for tool in [usual, hard] {
+                    let line = PKDrawing(strokes: [TrialLine.stroke(of: tool, press: press)])
+                    line.image(from: CGRect(x: 0, y: 50, width: 184, height: row), scale: 2).draw(at: CGPoint(x: x, y: y))
+                    x += 190
+                }
+                for grade in PencilGrade.allCases {
+                    let patch = PKDrawing(strokes: [GradePatch.stroke(of: grade, color: black, press: press)])
+                    patch.image(from: CGRect(origin: .zero, size: GradePatch.size), scale: 2).draw(at: CGPoint(x: x, y: y + 18))
+                    x += 62
+                }
+            }
+        }
+        try XCTUnwrap(sheet.jpegData(compressionQuality: 0.92)).write(to: URL(filePath: folder).appending(path: "pafta-kursun.jpg"))
+    }
+
     /// The tray at the foot and the options of every kind, by day and by night, to be looked at.
     func testASheetOfPensToLookAt() throws {
         guard ProcessInfo.processInfo.environment["TUR_CIKTI"] != nil else { throw XCTSkip("no folder for the pictures") }
