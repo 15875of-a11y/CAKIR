@@ -34,7 +34,7 @@ final class TextSizeUITests: XCTestCase {
         return strip.frame.minX + knob / 2 + (strip.frame.width - knob) * CGFloat(log(size / 8) / log(25))
     }
 
-    /// Whether the screen is mustard at a point: a mark on the strip that the knob isn't standing on.
+    /// Whether the screen is the colour of the strip's marks at a point, one that the knob isn't standing on. `Color.mustard` is teal here.
     private func isMustard(at point: CGPoint) throws -> Bool {
         let image = XCUIScreen.main.screenshot().image
         let cg = try XCTUnwrap(image.cgImage)
@@ -49,7 +49,7 @@ final class TextSizeUITests: XCTestCase {
         }
         XCTAssertTrue(drawn)
         let (r, g, b) = (Int(rgba[0]), Int(rgba[1]), Int(rgba[2]))
-        return r > 190 && g > 130 && b < 110 && r - b > 100
+        return r < 120 && g > 160 && b > 140 && g - r > 90
     }
 
     func testTheStripSetsAnySizeAndASlideIsOneUndoStep() throws {

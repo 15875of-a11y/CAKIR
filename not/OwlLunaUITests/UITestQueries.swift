@@ -20,8 +20,10 @@ extension XCUIApplication {
 
     /// The first photo in the photo picker, which can take a while to fill on a simulator that has just started.
     func firstPhotoInPicker() throws -> XCUIElement {
-        // The pens in the tool tray are images in a scroll view too: the picker's are the ones called photos.
-        let photo = scrollViews.images.matching(NSPredicate(format: "label CONTAINS[c] %@", "photo")).firstMatch
+        // The pens in the tool tray are images in a scroll view too, and so is the sign on the tile for stickers from photos,
+        // `photo.badge.plus`: the picker's are the ones called photos.
+        let photo = scrollViews.images.matching(NSPredicate(format: "label CONTAINS[c] %@ AND NOT (label CONTAINS %@) AND NOT (identifier CONTAINS %@)",
+                                                            "photo", "photo.", "photo.")).firstMatch
         let shown = try XCTUnwrap(photo.waitForExistence(timeout: 120) ? photo : nil,
                                   "the picker shows no photo; add one to an empty simulator with `xcrun simctl addmedia`")
         // While it fills it lays its photos out again, and for a moment there are none.
@@ -33,6 +35,18 @@ extension XCUIApplication {
             usleep(500_000)
         }
         return shown
+    }
+
+    /// Picks the first photo where several can be picked, and the picker waits for its Add.
+    func pickFirstPhotoOfMany() throws {
+        try firstPhotoInPicker().tap()
+        // The editor's own Add lies under the picker, out of reach.
+        let add = buttons.matching(NSPredicate(format: "label == %@", "Add")), limit = Date(timeIntervalSinceNow: 15)
+        while Date.now < limit {
+            if let button = (0..<add.count).map({ add.element(boundBy: $0) }).first(where: { $0.isEnabled && $0.isHittable }) { return button.tap() }
+            usleep(500_000)
+        }
+        XCTFail("the picker has no Add: \(debugDescription)")
     }
 
     /// Scrolls Settings on with a flick at its edge. A swipe from the middle can start on the Line Smoothness slip, where a finger that draws writes and the page stays put.

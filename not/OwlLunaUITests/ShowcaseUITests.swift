@@ -93,6 +93,7 @@ final class ShowcaseUITests: XCTestCase {
         shoot("vitrin-konu-yan")
         at(352, 189).press(forDuration: 1)
         XCTAssertTrue(app.buttons["editor.ink.copy"].waitForExistence(timeout: 8))
+        sleep(1)
         shoot("vitrin-basili")
         app.buttons["editor.ink.line"].tap()
         XCTAssertTrue(app.buttons["editor.ink.keepSticker"].waitForExistence(timeout: 8))

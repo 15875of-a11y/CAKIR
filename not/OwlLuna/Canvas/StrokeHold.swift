@@ -272,7 +272,7 @@ struct LoneFingerHold {
 /// Stands between the touches and PencilKit's touch and hold on handwriting: the hold waits for this to fail, which it
 /// does only for one fingertip alone. A palm, a second finger or the Pencil's hand makes it begin instead, so the hold is off.
 final class LoneFingerHoldGuard: UIGestureRecognizer {
-    /// The names PencilKit gives the recognisers that open the handwriting menu.
+    /// The names PencilKit gives the recognisers that open the handwriting menu. Before iPadOS 27 they have others.
     static let guardedNames: Set<String> = ["com.apple.PencilKit.longPressToSelectToken", "com.apple.PencilKit.knobBrush"]
 
     private var hold = LoneFingerHold()
@@ -296,12 +296,16 @@ final class LoneFingerHoldGuard: UIGestureRecognizer {
         return view.subviews.reduce(found) { $0 + guardHolds(in: $1) }
     }
 
-    /// Stops every hold in `view` that is waiting or under way, so its menu can't open over another.
+    /// Stops every tap and hold of PencilKit's in `view` that is waiting or under way, so its menu can't open over another, and
+    /// puts away one that is opening. The app has none of its own in a canvas, so they are told by their kind, whatever they are called.
     static func cancelHolds(in view: UIView) {
-        for recognizer in view.gestureRecognizers ?? [] where recognizer.isEnabled && recognizer.name.map(guardedNames.contains) == true {
+        for recognizer in view.gestureRecognizers ?? [] where recognizer.isEnabled {
+            guard recognizer is UILongPressGestureRecognizer || recognizer is UITapGestureRecognizer
+                || recognizer.name.map(guardedNames.contains) == true else { continue }
             recognizer.isEnabled = false
             recognizer.isEnabled = true
         }
+        for case let menu as UIEditMenuInteraction in view.interactions { menu.dismissMenu() }
         view.subviews.forEach(cancelHolds)
     }
 

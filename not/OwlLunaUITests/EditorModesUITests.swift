@@ -1030,11 +1030,9 @@ final class EditorModesUITests: XCTestCase {
         XCTAssertTrue(new.waitForExistence(timeout: 10))
         attach(app, "sticker-drawer-own-empty")
         new.tap()
-        let photo = try app.firstPhotoInPicker()
-        photo.tap()
+        try app.pickFirstPhotoOfMany()
         let mine = app.buttons["sticker.mine.1"], keep = app.buttons["sticker.add"]
-        if !keep.waitForExistence(timeout: 20), photo.exists { photo.tap() }
-        XCTAssertTrue(keep.waitForExistence(timeout: 20), "a sheet asks how the sticker should look")
+        XCTAssertTrue(keep.waitForExistence(timeout: 40), "a sheet asks how the sticker should look")
         attach(app, "sticker-sheet-photo")
         keep.tap()
         XCTAssertTrue(mine.waitForExistence(timeout: 20), "the new sticker is kept in the drawer")

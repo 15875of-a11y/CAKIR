@@ -226,6 +226,8 @@ struct HoldProbe: UIViewRepresentable {
         private var last = CGPoint.zero
         /// This view, kept until a touch it follows has lifted.
         private var following: HoldView?
+        /// A pointer came down with its secondary button.
+        private var isSecondary = false
         private lazy var press: UILongPressGestureRecognizer = {
             let press = UILongPressGestureRecognizer(target: self, action: #selector(pressed))
             press.minimumPressDuration = 0.45
@@ -301,6 +303,11 @@ struct HoldProbe: UIViewRepresentable {
             }
         }
 
+        func gestureRecognizer(_ recognizer: UIGestureRecognizer, shouldReceive event: UIEvent) -> Bool {
+            if recognizer === secondaryClick { isSecondary = event.buttonMask.contains(.secondary) }
+            return true
+        }
+
         /// A touch over this view counts only if no other is followed and it lands in the screen this view is on, not in one that covers it.
         func gestureRecognizer(_ recognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
             guard following == nil, bounds.contains(touch.location(in: self)) else { return false }
@@ -308,6 +315,8 @@ struct HoldProbe: UIViewRepresentable {
             if let screen, touch.view?.isDescendant(of: screen) != true { return false }
             self.touch = touch
             self.screen = screen
+            // Before iPadOS 27 a button takes a right-click for a tap too, so the click is taken from it once it has come down.
+            if recognizer === secondaryClick, isSecondary { DispatchQueue.main.async { [weak self] in self?.takeTouch() } }
             return true
         }
 

@@ -138,9 +138,7 @@ final class HeldMenuUITests: XCTestCase {
         let new = app.buttons["sticker.new"]
         XCTAssertTrue(new.waitForExistence(timeout: 10))
         new.tap()
-        let photo = try app.firstPhotoInPicker()
-        sleep(1)
-        photo.tap()
+        try app.pickFirstPhotoOfMany()
         let mine = app.buttons["sticker.mine.1"], keep = app.buttons["sticker.add"]
         XCTAssertTrue(keep.waitForExistence(timeout: 40))
         keep.tap()

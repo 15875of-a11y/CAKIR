@@ -14,11 +14,16 @@ final class HoldInkUITests: XCTestCase {
     private var copy: XCUIElement { app.buttons["editor.ink.copy"] }
     private var strokes: Int { Int(((canvas.value as? String) ?? "").split(separator: " ").first ?? "") ?? 0 }
 
-    private func launch(_ extra: [String] = []) {
+    /// PencilKit's own menu for a finger held on the page.
+    private var bubble: XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label IN %@", ["Insert Space", "Select All", "Boşluk Gir", "Tümünü Seç"])).firstMatch
+    }
+
+    private func launch(_ extra: [String] = [], input: String = "anyInput", notebook title: String = "Studio Notes 2") {
         app = XCUIApplication()
-        app.launchArguments = ["-storageRoot", "holdink", "-resetStorage", "-seedLibrary", "3", "-drawingInput", "anyInput", "-freshToolPresets"] + extra
+        app.launchArguments = ["-storageRoot", "holdink", "-resetStorage", "-seedLibrary", "3", "-drawingInput", input, "-freshToolPresets"] + extra
         app.launch()
-        let notebook = app.buttons["notebook.Studio Notes 2"]
+        let notebook = app.buttons["notebook.\(title)"]
         XCTAssertTrue(notebook.waitForExistence(timeout: 40))
         notebook.tap()
         XCTAssertTrue(canvas.waitForExistence(timeout: 30))
@@ -107,6 +112,35 @@ final class HoldInkUITests: XCTestCase {
             XCTFail("the piece that was cut out asks where it goes: \(app.debugDescription)")
         }
         shoot("basili-5-goruntu")
+    }
+
+    /// As on a new iPad, where only the Pencil writes: a finger held on writing opens the app's card alone, without PencilKit's own
+    /// menu over it, and so does one held on bare paper once there is ink to paste.
+    func testAFingerHeldWhereOnlyThePencilWritesOpensOneCard() throws {
+        var extra = ["-seedHandwriting"]
+        if let folder = ProcessInfo.processInfo.environment["TUR_CIKTI"] { extra += ["-holdLog", folder + "/tutma.txt"] }
+        launch(extra, input: "pencilOnly", notebook: "Study Notes")
+        let scale = canvas.frame.width / 612, top = canvas.coordinate(withNormalizedOffset: .zero)
+        // The bar of the H in HELLO.
+        let letter = top.withOffset(CGVector(dx: 166 * scale, dy: 184 * scale)), bare = top.withOffset(CGVector(dx: 300 * scale, dy: 480 * scale))
+        let start = strokes
+        letter.press(forDuration: 1)
+        XCTAssertTrue(copy.waitForExistence(timeout: 8), "held writing opens its card")
+        sleep(1)
+        shoot("basili-8-parmak")
+        XCTAssertFalse(bubble.exists, "and PencilKit's menu stays away")
+        copy.tap()
+        XCTAssertTrue(copy.waitForNonExistence(timeout: 5))
+        wait(for: pen, until: NSPredicate(format: "isSelected == true"), timeout: 5, "the pen is back in hand")
+
+        bare.press(forDuration: 1)
+        let paste = app.buttons["editor.ink.paste"]
+        XCTAssertTrue(paste.waitForExistence(timeout: 8), "bare paper offers to paste what was copied")
+        sleep(1)
+        shoot("basili-9-yapistir")
+        XCTAssertFalse(bubble.exists, "with PencilKit's menu away here too")
+        paste.tap()
+        wait(for: canvas, until: NSPredicate(format: "value BEGINSWITH %@", "\(start * 2) "), timeout: 8, "the word is there twice")
     }
 
     /// The same card in Turkish, at night.
