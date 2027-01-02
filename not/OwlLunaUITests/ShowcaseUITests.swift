@@ -18,7 +18,7 @@ final class ShowcaseUITests: XCTestCase {
     private func launch(_ notebook: String?, orientation: UIDeviceOrientation, _ extra: [String] = []) throws {
         XCUIDevice.shared.orientation = orientation
         app = XCUIApplication()
-        app.launchArguments = ["-storageRoot", "vitrin", "-drawingInput", "anyInput", "-freshToolPresets", "-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR"] + extra
+        app.launchArguments = ["-storageRoot", "vitrin", "-drawingInput", "pencilOnly", "-freshToolPresets", "-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR"] + extra
         app.launch()
         let cover = app.buttons["notebook.\(notebook ?? "Matematik")"], back = app.buttons["editor.back"]
         // A window opens again with the notebook it had open, and the pictures start in the library.
@@ -36,8 +36,18 @@ final class ShowcaseUITests: XCTestCase {
         sleep(2)
     }
 
-    /// A point of the first page, in its own points.
-    private func at(_ x: CGFloat, _ y: CGFloat) -> XCUICoordinate { canvas.coordinate(withNormalizedOffset: CGVector(dx: x / 595.28, dy: y / 841.89)) }
+    /// A point of the first page, in its own points. The canvas is only as tall as what shows of the page, from its top down.
+    private func at(_ x: CGFloat, _ y: CGFloat) -> XCUICoordinate {
+        let scale = canvas.frame.width / 595.28
+        return canvas.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x * scale, dy: y * scale))
+    }
+
+    /// Moves the pages up by `distance` on the screen. A rest at the end stops them there, and the first points only start the scrolling.
+    private func slide(by distance: CGFloat) {
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).withOffset(CGVector(dx: 0, dy: distance / 2))
+        start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -distance - 10)), withVelocity: 500, thenHoldForDuration: 0.4)
+        sleep(2)
+    }
 
     private func close(_ element: XCUIElement) {
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.5)).tap()
@@ -59,11 +69,19 @@ final class ShowcaseUITests: XCTestCase {
         shoot("vitrin-kurallar")
     }
 
+    func testMiddleOfAPageOnItsSide() throws {
+        try launch("Matematik", orientation: .landscapeLeft)
+        slide(by: 285 * canvas.frame.width / 595.28 + 10)
+        shoot("vitrin-konu-orta")
+    }
+
     func testPagesUpright() throws {
         try launch("Matematik", orientation: .portrait)
         shoot("vitrin-konu-dik")
-        canvas.swipeUp()
-        sleep(2)
+        let top = canvas.frame.minY, second = app.element("page.canvas.2")
+        slide(by: 560)
+        XCTAssertTrue(second.waitForExistence(timeout: 10))
+        slide(by: second.frame.minY - top)
         shoot("vitrin-soru-dik")
         app.terminate()
         try launch("Fizik", orientation: .portrait)
