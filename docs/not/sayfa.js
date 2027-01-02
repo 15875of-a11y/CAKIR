@@ -255,9 +255,10 @@ function ilmik(cx, cy, rx, ry, k) {
 }
 
 /* Büyük sahne: p = 0…1 */
-function sahne(ctx, W, H, p, dik) {
-  const ust = H * (dik ? .3 : .31), U = dik ? Math.min(W / 560, (H - ust) / 720) : Math.min(W / 1240, H / 780);
-  const gen = dik ? 524 : 1080, boy = (H - ust) / U + 60, aralik = gen + (dik ? 46 : 150);
+const RESIM = { dar: 790, genis: 590 }; // Hareketsiz sahnenin boyu, sahnenin kendi biriminde.
+function sahne(ctx, W, H, p, dik, durgun) {
+  const U = durgun ? H / (dik ? RESIM.dar : RESIM.genis) : dik ? Math.min(W / 560, H * .7 / 720) : Math.min(W / 1240, H / 780), ust = durgun ? 24 * U : H * (dik ? .3 : .31);
+  const gen = dik ? 524 : 1080, boy = (H - ust) / U + (durgun ? -50 : 60), aralik = gen + (dik ? 46 : 150);
   const kamera = aralik * (yum(ara(p, .52, .63)) + yum(ara(p, .69, .78)));
   const d = yogunluk();
   ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, W, H);
@@ -303,7 +304,7 @@ function sahne(ctx, W, H, p, dik) {
     for (const [s, a, b] of [['A', -14, 158], ['B', 256, 158], ['C', 70, 10], ['8', 120, 174], ['5', 22, 84], ['a', 172, 80], ['60°', 50, 138]]) ctx.fillText(s, ...P(a, b));
     ctx.textAlign = 'left'; ctx.font = `500 ${z}px Archivo, sans-serif`; const sy = P(0, dik ? 222 : 226)[1], adim = en / 5;
     ['A) 6', 'B) 7', 'C) 8', 'D) 9', 'E) 10'].forEach((s, i) => ctx.fillText(s, sol + adim * i, sy)); sik = { x: sol + adim + 24, y: sy - 8 };
-    if (!dik) { ctx.strokeStyle = '#E3E8F2'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(C - 20, 40); ctx.lineTo(C - 20, boy); ctx.stroke(); }
+    if (!dik) { ctx.strokeStyle = '#E3E8F2'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(C - 20, 40); ctx.lineTo(C - 20, boy - (durgun ? 40 : 0)); ctx.stroke(); }
   }
 
   // Kalem ve formül
@@ -349,11 +350,12 @@ const secim = (s, k = document) => [...k.querySelectorAll(s)];
 const perde = document.querySelector('.perde'), pc = perde.querySelector('canvas'), px = pc.getContext('2d'), sozler = secim('.soz', perde), esik = [.3, .5, .69, 1.01];
 const kutuBolum = document.querySelector('.kutu'), ray = kutuBolum.querySelector('.ray'), gozler = secim('.goz', ray);
 const katlar = secim('[data-hiz]'), deste = secim('.deste > li');
-let W = 0, H = 0, hedefP = 0, simdiP = -1, bekliyor = false;
+let W = 0, H = 0, hedefP = 0, simdiP = -1, bekliyor = false, dar = false;
 
 function olc() {
   W = ROOT.clientWidth; H = window.innerHeight; const d = yogunluk();
-  const k = perde.querySelector('.sahne'), w = k.clientWidth, h = k.clientHeight; pc.width = w * d; pc.height = h * d; pc.style.width = w + 'px'; pc.style.height = h + 'px';
+  const k = perde.querySelector('.sahne'), w = k.clientWidth; dar = azalt.matches ? w < 700 : w < k.clientHeight * .9;
+  const h = !azalt.matches ? k.clientHeight : Math.round(dar ? w / 560 * RESIM.dar : Math.min(w / 1240, 1.15) * RESIM.genis); pc.width = w * d; pc.height = h * d; pc.style.width = w + 'px'; pc.style.height = h + 'px';
   biten.clear(); simdiP = -1;
   gozler.forEach(g => gozCiz(g)); arkaCiz(); iste();
 }
@@ -361,12 +363,12 @@ const ilerleme = b => { const r = b.getBoundingClientRect(), yol = r.height - H;
 
 function kare() {
   bekliyor = false; const y = window.scrollY;
-  for (const k of katlar) { const ust = k.parentElement.closest('section').offsetTop; if (y < ust + H * 2.2) k.style.transform = `translate3d(0,${((y - ust) * Number(k.dataset.hiz)).toFixed(1)}px,0)`; }
+  for (const k of katlar) { const ust = k.parentElement.closest('section').offsetTop; if (azalt.matches) k.style.transform = ''; else if (y < ust + H * 2.2) k.style.transform = `translate3d(0,${((y - ust) * Number(k.dataset.hiz)).toFixed(1)}px,0)`; }
   // Büyük sahne
   const r = perde.getBoundingClientRect(), yakin = r.top < H * 1.2 && r.bottom > -H * .2; hedefP = azalt.matches ? 1 : ilerleme(perde);
   if (yakin || simdiP < 0) {
     simdiP = simdiP < 0 || azalt.matches ? hedefP : simdiP + (hedefP - simdiP) * .22; if (Math.abs(hedefP - simdiP) < .0006) simdiP = hedefP;
-    sahne(px, pc.width / yogunluk(), pc.height / yogunluk(), simdiP, pc.width < pc.height * .9);
+    sahne(px, pc.width / yogunluk(), pc.height / yogunluk(), simdiP, dar, azalt.matches);
     const kacinci = esik.findIndex(e => simdiP < e); sozler.forEach((s, i) => s.classList.toggle('acik', i === kacinci)); if (simdiP !== hedefP) iste();
   }
   // Kalem kutusu yana kayar, ortaya gelen kalem yükselir.
@@ -396,7 +398,15 @@ function arkaCiz() {
   const c = document.querySelector('.arka'), d = yogunluk(), w = c.clientWidth, h = c.clientHeight; if (!w) return; c.width = w * d; c.height = h * d; const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0);
   const s = w < 900 ? .8 : 1.25, yerler = w < 900 ? [[.05, .9], [.62, .5], [.05, .955]] : [[.05, .15], [.33, .1], [.6, .05], [.84, .07], [.04, .84], [.28, .92], null, [.55, .93], [.84, .92]];
   yerler.forEach((q, i) => q && yaz(x, 'arka' + i, 1, q[0] * w, q[1] * h, s, '#20242E', .15));
-  const o = document.querySelector('.on-kalem'), ow = o.clientWidth, oh = o.clientHeight; o.width = ow * d; o.height = oh * d; const q = o.getContext('2d'); q.scale(d, d); draw(q, 'pencil', '#1F2430', { width: ow, height: oh }, { scale: ow / 26, mark: '2B', markAt: 36 });
+  const o = document.querySelector('.on-kalem'), ow = o.clientWidth, oh = o.clientHeight; o.width = ow * d; o.height = oh * d; const q = o.getContext('2d'); q.scale(d, d); kalemSonlu(q, ow, oh);
+}
+
+// Arkası görünen bir kurşun kalem: gövdenin sonunda iki halka ve yuvarlak lake uç.
+function kalemSonlu(x, w, h) {
+  const k = w / 26, m = w / 2, e = 7 * k, son = h - 15 * k, parlak = (renkler) => { const g = x.createLinearGradient(m - e, 0, m + e, 0); renkler.forEach(([t, c]) => g.addColorStop(t, c)); return g; };
+  x.save(); x.beginPath(); x.rect(0, 0, w, son); x.clip(); draw(x, 'pencil', '#1F2430', { width: w, height: h }, { scale: k, mark: '2B', markAt: 36 }); x.restore();
+  x.fillStyle = parlak([[0, '#8E7A3C'], [.3, '#F3E2A0'], [.55, '#D9BE66'], [1, '#7C6930']]); x.fillRect(m - e, son, e * 2, 2.2 * k);
+  x.fillStyle = parlak([[0, '#16348F'], [.3, '#6E97F7'], [.55, '#2F63E6'], [1, '#122A74']]); x.beginPath(); x.roundRect(m - e, son + 2.2 * k, e * 2, 11.5 * k, [0, 0, 5.4 * k, 5.4 * k]); x.fill();
 }
 
 // Yüklenemeyen ekran görüntüsünün çerçevesi boş kalmasın.
@@ -418,5 +428,5 @@ if (kurBolum && kurBag) new IntersectionObserver(e => kurBag.classList.toggle('s
 addEventListener('scroll', iste, { passive: true }); addEventListener('resize', olc); azalt.addEventListener('change', olc);
 (document.fonts ? document.fonts.load('500 20px Archivo').catch(() => 0).then(() => document.fonts.ready) : Promise.resolve()).then(olc); olc();
 ROOT.classList.add('hazir');
-window.__sahne = p => { simdiP = hedefP = p; sahne(px, pc.width / yogunluk(), pc.height / yogunluk(), p, pc.width < pc.height * .9); };
+window.__sahne = p => { simdiP = hedefP = p; sahne(px, pc.width / yogunluk(), pc.height / yogunluk(), p, dar, azalt.matches); };
 })();
