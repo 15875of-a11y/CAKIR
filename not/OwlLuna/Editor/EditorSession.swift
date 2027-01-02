@@ -56,6 +56,14 @@ protocol EditorCanvasControlling: AnyObject {
     func settleInkTint()
     /// Opens the card on the caught ink, as a tap on it does.
     func showInkMenu()
+    /// Lets go of writing that was touched and held, and takes up the tool that was in hand before. What the lasso caught stays.
+    func releaseHeldInk()
+    /// Catches the whole of the lines the caught ink stands in.
+    func catchWholeLines()
+    /// Draws the underline under what is caught.
+    func underlineInkSelection()
+    /// Cuts the piece of the page the caught ink stands on out as a picture.
+    func cutOutInkSelection()
     /// Calls `then` once the pages have drawn what the last steps taken together changed.
     func whenStepsAreDrawn(_ then: @escaping () -> Void)
     func deleteInkSelection()
@@ -128,6 +136,11 @@ final class EditorSession {
     var selection: ItemSelection?
     /// Opens the sheet that makes a sticker of the caught ink. Set by the chrome.
     @ObservationIgnored var makeSticker: (() -> Void)?
+    /// Opens the sheet that reads the caught ink as text. Set by the chrome.
+    @ObservationIgnored var readInk: (() -> Void)?
+    /// Starts a flashcard with the caught ink as its answer, where the notebook's cards can be changed. Set by the chrome.
+    @ObservationIgnored var makeInkCard: (() -> Void)?
+    @ObservationIgnored var canMakeInkCard: () -> Bool = { false }
     var isEditingText = false
     /// What was just cut out of a page, for the sheet that asks where it goes.
     var pageCut: PageCut?

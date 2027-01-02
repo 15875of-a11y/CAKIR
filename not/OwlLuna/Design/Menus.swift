@@ -151,8 +151,10 @@ extension View {
 
 extension View {
     /// Opens a card of rows under `rect` of this view while `isPresented` is true, for a menu that no button of its own opens.
-    func cardMenu<Rows: View>(_ title: Text, isPresented: Binding<Bool>, under rect: CGRect, @ViewBuilder rows: @escaping () -> Rows) -> some View {
-        modifier(PanelPresenter(isPresented: isPresented, within: rect) {
+    /// `closed` hears when it has gone, and whether a row was chosen.
+    func cardMenu<Rows: View>(_ title: Text, isPresented: Binding<Bool>, under rect: CGRect, closed: ((_ chosen: Bool) -> Void)? = nil,
+                              @ViewBuilder rows: @escaping () -> Rows) -> some View {
+        modifier(PanelPresenter(isPresented: isPresented, within: rect, closed: closed) {
             PanelChrome(fill: .board) { title } content: { MenuRows { rows() } }
         })
     }
@@ -424,6 +426,67 @@ private struct MenuRowButtonStyle: PrimitiveButtonStyle {
                 .buttonStyle(MenuRowBody(role: configuration.role))
                 .handsOut(press)
         }
+    }
+}
+
+/// A menu's most used commands side by side in one row, each an icon over its name.
+struct MenuTiles<Content: View>: View {
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        HStack(spacing: 0) {
+            Group(subviews: content) { tiles in
+                ForEach(tiles) { tile in
+                    tile.overlay(alignment: .leading) {
+                        if tile.id != tiles.first?.id { Rectangle().fill(Color.hairline).frame(width: 1).accessibilityHidden(true) }
+                    }
+                }
+            }
+        }
+        .buttonStyle(MenuTileButtonStyle())
+        .labelStyle(MenuTileLabelStyle())
+    }
+}
+
+/// Closes the menu and then does its work, as a row does.
+private struct MenuTileButtonStyle: PrimitiveButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        Tile(configuration: configuration)
+    }
+
+    private struct Tile: View {
+        let configuration: Configuration
+        @Environment(\.panelClose) private var close
+
+        var body: some View {
+            let press = { if let close { close(then: configuration.trigger) } else { configuration.trigger() } }
+            Button(action: press) { configuration.label }
+                .buttonStyle(MenuTileBody(role: configuration.role))
+                .accessibilityAction { press() }
+        }
+    }
+}
+
+private struct MenuTileLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        VStack(spacing: 5) {
+            configuration.icon.font(.system(size: 18, weight: .medium)).frame(height: 22)
+            configuration.title.font(.caption.weight(.medium)).lineLimit(1).minimumScaleFactor(0.75)
+        }
+    }
+}
+
+private struct MenuTileBody: AppButtonStyle {
+    var role: ButtonRole?
+
+    func look(_ configuration: ButtonStyleConfiguration) -> some View {
+        configuration.label
+            .foregroundStyle(role == .destructive ? Color.tomato : Color.ink)
+            .padding(.horizontal, Space.x1)
+            .frame(minWidth: 62, maxWidth: .infinity, minHeight: 62)
+            .background { if configuration.isPressed { Color.well } }
+            .contentShape(Rectangle())
+            .hoverEffect(.highlight)
     }
 }
 

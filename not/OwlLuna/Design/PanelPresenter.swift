@@ -128,6 +128,8 @@ struct PanelPresenter<Panel: View>: ViewModifier {
     var within: CGRect?
     /// Off for a panel that comes in with a movement of its own.
     var fades = true
+    /// Told once when the card has gone: whether something on it was chosen, or it was only put away.
+    var closed: ((_ chosen: Bool) -> Void)?
     @ViewBuilder var panel: () -> Panel
     @State private var spot = PanelSpot()
     @State private var covering = false
@@ -137,6 +139,7 @@ struct PanelPresenter<Panel: View>: ViewModifier {
     @State private var gone = 0
     @State private var lowered = false
     @State private var lowering: Task<Void, Never>?
+    @State private var hasToldOfClosing = true
     @Environment(\.panelClose) private var outer
     @Environment(\.panelAnchorHeight) private var least
     @Environment(\.panelsOpenBeside) private var opensBeside
@@ -196,6 +199,7 @@ struct PanelPresenter<Panel: View>: ViewModifier {
 
     private func cover(_ shown: Bool) {
         guard shown != covering else { return }
+        if shown { hasToldOfClosing = false }
         var transaction = Transaction()
         transaction.disablesAnimations = true
         withTransaction(transaction) { covering = shown }
@@ -236,7 +240,10 @@ struct PanelPresenter<Panel: View>: ViewModifier {
         lowered = false
         // Under the card the control may never have heard the pointer leave.
         spot.pointerOn = false
+        let isFirst = !hasToldOfClosing
+        hasToldOfClosing = true
         if chained, let outer { outer(then: action) } else { action?() }
+        if isFirst { closed?(action != nil) }
         if notice { gone += 1 }
     }
 }

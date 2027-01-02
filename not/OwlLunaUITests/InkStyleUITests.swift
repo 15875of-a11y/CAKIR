@@ -95,7 +95,9 @@ final class InkStyleUITests: XCTestCase {
         (element.value as? String ?? "").split { !$0.isNumber && $0 != "." }.compactMap { Double($0) }
     }
 
-    private var cardFrame: CGRect { colourRow.frame.union(app.buttons["editor.ink.delete"].frame) }
+    private var cardFrame: CGRect {
+        ["copy", "delete", "colour", "read", "flashcard"].map { app.buttons["editor.ink.\($0)"] }.filter(\.exists).reduce(.null) { $0.union($1.frame) }
+    }
 
     private func expectHittable(_ element: XCUIElement, _ name: String) {
         XCTAssertGreaterThanOrEqual(element.frame.width, 44, "\(name) is at least 44 points wide")
@@ -116,7 +118,8 @@ final class InkStyleUITests: XCTestCase {
         let start = points(widthRow)
         XCTAssertEqual(start.count, 1, "one line has one width: \(first ?? "")")
         XCTAssertTrue(first?.hasSuffix(" pt") == true)
-        XCTAssertLessThan(colourRow.frame.maxY, app.buttons["editor.ink.cut"].frame.minY, "Colour and Width come before Cut")
+        XCTAssertLessThan(app.buttons["editor.ink.cut"].frame.maxY, colourRow.frame.minY, "Copy and Cut stand over the rows")
+        XCTAssertEqual(app.buttons["editor.ink.copy"].frame.minY, app.buttons["editor.ink.delete"].frame.minY, accuracy: 1, "side by side")
         attach("card-light")
 
         // Colour: a tap gives the ink that colour and leaves both cards open, so another can be tried.

@@ -48,6 +48,17 @@ enum InkLasso {
         }
     }
 
+    /// The strokes of a page as they lie on it, for finding words among them. What the eraser took out of one doesn't count.
+    static func marks(of drawing: PKDrawing) -> [InkWord.Mark] {
+        drawing.strokes.enumerated().compactMap { index, stroke in
+            let ranges: [ClosedRange<CGFloat>?] = stroke.mask == nil ? [nil] : stroke.maskedPathRanges.map { $0 }
+            let path = ranges.flatMap { range in
+                stroke.path.interpolatedPoints(in: range, by: .distance(4)).map { $0.location.applying(stroke.transform) }
+            }
+            return path.isEmpty ? nil : InkWord.Mark(index: index, path: path, isHighlight: stroke.ink.inkType == .marker)
+        }
+    }
+
     /// The rectangle round the selection, in stack points.
     static func bounds(of selection: InkSelection, drawings: [UUID: PKDrawing], frames: [UUID: CGRect]) -> CGRect? {
         box(of: selection, drawings: drawings, frames: frames)?.bounds

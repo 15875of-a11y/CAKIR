@@ -126,6 +126,11 @@ final class StrokeHoldRecognizer: UIGestureRecognizer {
     /// Called once the Pencil, still down, has rested long enough to hold, with the way it has come in this view's points.
     var onPencilRest: (([CGPoint]) -> Void)?
     private var pencilPath: [CGPoint] = []
+    /// The Pencil is down and hasn't left the spot it landed on: it has drawn nothing but a dot.
+    var pencilHasOnlyRested: Bool {
+        guard let first = pencilPath.first else { return false }
+        return pencilPath.allSatisfy { hypot($0.x - first.x, $0.y - first.y) < 4 }
+    }
     private var restWatch: Task<Void, Never>?
     /// Whether a finger draws as well as the Pencil, asked as each touch lands.
     var fingersDraw: () -> Bool = { false }

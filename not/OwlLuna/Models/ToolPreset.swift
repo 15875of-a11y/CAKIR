@@ -541,16 +541,17 @@ final class Toolbox {
         }
     }
 
-    func take(_ new: ToolChoice) {
+    /// One that is only lent, or that comes back from being lent, is not a change the Pencil's switches or the next launch know of.
+    func take(_ new: ToolChoice, isLent: Bool = false) {
         if case .pen(let id) = new, !shelf.usable.contains(where: { $0.id == id }) { return }
         if isPenResting { drag = nil }
         guard new != choice else { return }
         if case .pen(let id) = choice { lastPen = id }
-        memory.select(new, isEraser: new == .eraser)
+        if !isLent { memory.select(new, isEraser: new == .eraser) }
         // A shape is drawn in a pen's ink.
         if new == .eraser || new == .lasso { drag = nil }
         choice = new
-        save()
+        if !isLent { save() }
         post()
     }
 

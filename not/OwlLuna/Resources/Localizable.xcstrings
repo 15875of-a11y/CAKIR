@@ -22083,6 +22083,56 @@
           }
         }
       }
+    },
+    "Create Element" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öğe Oluştur"
+          }
+        }
+      }
+    },
+    "Take a Screenshot" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekran Görüntüsü Al"
+          }
+        }
+      }
+    },
+    "Move and Resize" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taşı ve Boyutlandır"
+          }
+        }
+      }
+    },
+    "Select the Whole Line" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satırın Tamamını Seç"
+          }
+        }
+      }
+    },
+    "Underline It" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altını Çiz"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -225,6 +225,12 @@ final class PageStackController: UIViewController, UIScrollViewDelegate, PKCanva
     private lazy var itemTap = UITapGestureRecognizer(target: self, action: #selector(tappedPage))
     private lazy var itemHold = UILongPressGestureRecognizer(target: self, action: #selector(heldPage))
     private var itemHoldIsFinger = false
+    /// The touch being held, asked again once it has been held: one as wide as a palm is a hand at rest.
+    private weak var itemHoldTouch: UITouch?
+    /// Waits for the Pencil to have rested on writing for longer than a finger has to.
+    private var pencilHold: Task<Void, Never>?
+    /// The tool that was in hand when writing was held. The lasso is only lent, and this comes back once the writing is let go.
+    private var lentFrom: (choice: ToolChoice, strip: ToolExtra?)?
     private lazy var tapeTap = UITapGestureRecognizer(target: self, action: #selector(tappedTape))
     private lazy var fingerTaps: [(tap: FingerTap, recognizer: UITapGestureRecognizer)] = FingerTap.allCases.map { tap in
         let recognizer = UITapGestureRecognizer(target: self, action: #selector(fingersTapped))
@@ -2176,8 +2182,15 @@ final class PageStackController: UIViewController, UIScrollViewDelegate, PKCanva
 
     /// Touch and hold picks one up with a finger or the Pencil, and drops the dot the hold would have drawn.
     @objc private func heldPage(_ gesture: UILongPressGestureRecognizer) {
-        guard gesture.state == .began, !isLocked, !document.isReadOnly, !isOnSelection(gesture), !isOnCaughtInk(gesture), cropView == nil else { return }
-        guard let hit = item(at: gesture.location(in: scrollView)) else { return offerPaste(gesture) }
+        if gesture.state == .ended || gesture.state == .cancelled || gesture.state == .failed {
+            pencilHold?.cancel()
+            pencilHold = nil
+        }
+        guard gesture.state == .began, !isLocked || isSelectingInk, !document.isReadOnly, !isOnSelection(gesture), !isOnCaughtInk(gesture), cropView == nil else { return }
+        let hit = item(at: gesture.location(in: scrollView))
+        if holdWriting(gesture, over: hit) { return }
+        guard !isLocked else { return }
+        guard let hit else { return offerPaste(gesture) }
         dropDot(onPage: hit.pageID)
         select(hit)
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
@@ -2190,6 +2203,138 @@ final class PageStackController: UIViewController, UIScrollViewDelegate, PKCanva
         }
     }
 
+    // MARK: Holding handwriting
+
+    /// How long the Pencil has to rest on writing, over the time a finger does: with it in hand one also stops to think.
+    private static let pencilExtraHold: Duration = .milliseconds(350)
+
+    /// Touch and hold on handwriting catches the word under it and opens its card, whatever tool is in hand. What is written
+    /// on a picture is held before the picture. False when no writing is held.
+    private func holdWriting(_ gesture: UILongPressGestureRecognizer, over hit: ItemSelection?) -> Bool {
+        if let hit, item(hit)?.isOverInk == true || !itemHoldIsFinger { return false }
+        // The eraser has already rubbed at what it is held on.
+        if toolbox.choice == .eraser, !itemHoldIsFinger || fingersDraw { return false }
+        guard textView == nil, bakedScale > 0, let word = word(at: stackPoint(gesture), reach: itemHoldIsFinger ? 12 : 7) else { return false }
+        guard !itemHoldIsFinger else {
+            guard !strokeHold.pencilIsNear(within: 1), (itemHoldTouch?.majorRadius ?? 0) < LoneFingerHold.palmRadius else { return false }
+            catchWriting(word)
+            return true
+        }
+        pencilHold?.cancel()
+        pencilHold = Task { [weak self] in
+            try? await Task.sleep(for: Self.pencilExtraHold)
+            guard !Task.isCancelled, let self, strokeHold.pencilHasOnlyRested, inkLasso?.selectionBox == nil else { return }
+            catchWriting(word)
+        }
+        return true
+    }
+
+    /// The word under a point of the stack, or within `reach` of it on the screen: its page, and its strokes' places in the page's ink.
+    private func word(at point: CGPoint, reach: CGFloat) -> (page: UUID, strokes: [Int])? {
+        guard let (id, frame) = stackFrames.first(where: { $0.value.contains(point) }), let ink = document.loadedInk(id) else { return nil }
+        let spot = CGPoint(x: point.x - frame.minX, y: point.y - frame.minY), reach = reach / max(effectiveScale, 0.01)
+        let near = CGRect(origin: spot, size: .zero).insetBy(dx: -reach, dy: -reach)
+        guard ink.strokes.contains(where: { $0.renderBounds.intersects(near) }) else { return nil }
+        let word = InkWord.word(at: spot, reach: reach, in: InkLasso.marks(of: ink))
+        return word.isEmpty ? nil : (id, word)
+    }
+
+    /// Catches writing that was held as if the lasso had been drawn round it, and opens its card. Another tool in hand gives
+    /// way to the lasso until the writing is let go.
+    private func catchWriting(_ word: (page: UUID, strokes: [Int])) {
+        dropDot(onPage: word.page)
+        for canvas in canvases[word.page]?.both ?? [] { LoneFingerHoldGuard.cancelHolds(in: canvas) }
+        restartLassoTap()
+        if session.selection != nil { select(nil) }
+        if inkLasso == nil {
+            let before = (choice: toolbox.choice, strip: toolbox.drag?.extra)
+            toolbox.take(.lasso, isLent: true)
+            guard inkLasso != nil else { return toolbox.take(before.choice, isLent: true) }
+            lentFrom = before
+        }
+        settleInkTrial()
+        setInkSelection([word.page: word.strokes])
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        AccessibilityNotification.Announcement(String(localized: "\(session.inkSelectionCount) strokes selected")).post()
+        showInkMenu()
+    }
+
+    /// Catches the word at a point of the stack as a finger held there does. False where nothing is written.
+    @discardableResult
+    func holdInk(at point: CGPoint) -> Bool {
+        guard !isLocked || isSelectingInk, !document.isReadOnly, let word = word(at: point, reach: 12) else { return false }
+        catchWriting(word)
+        return !inkSelection.isEmpty
+    }
+
+    /// A tap that is still waiting to be told from a hold is forgotten, so lifting the finger doesn't let the ink go.
+    private func restartLassoTap() {
+        guard lassoTap.isEnabled else { return }
+        lassoTap.isEnabled = false
+        lassoTap.isEnabled = true
+    }
+
+    /// Lets go of writing that was only held, and takes up the tool that was in hand before. What the lasso caught itself stays caught.
+    func releaseHeldInk() {
+        if lentFrom != nil { clearInkSelection() }
+    }
+
+    /// The tool that lent its place to the lasso comes back, unless another has been taken up since.
+    private func giveToolBack() {
+        guard let before = lentFrom else { return }
+        lentFrom = nil
+        guard toolbox.choice == .lasso else { return }
+        toolbox.take(before.choice, isLent: true)
+        if let strip = before.strip { toolbox.setStrip(strip, out: true) }
+    }
+
+    /// Catches the whole of the lines the caught ink stands in, and opens its card again.
+    func catchWholeLines() {
+        settleInkTrial()
+        var lines: InkSelection = [:]
+        for (page, indices) in inkSelection {
+            guard let ink = document.loadedInk(page) else { continue }
+            let marks = InkLasso.marks(of: ink)
+            lines[page] = Array(Set(InkWord.lines(of: indices, in: marks).flatMap { InkWord.line(of: $0.map(\.index), in: marks) }).union(indices)).sorted()
+        }
+        guard !lines.isEmpty else { return }
+        setInkSelection(lines)
+        AccessibilityNotification.Announcement(String(localized: "\(session.inkSelectionCount) strokes selected")).post()
+        showInkMenu()
+    }
+
+    /// Draws the underline under each line of what is caught, as one undo step.
+    func underlineInkSelection() {
+        settleInkTrial()
+        guard !document.isReadOnly else { return }
+        let underline = toolbox.underline
+        var changed: [UUID: PKDrawing] = [:]
+        for (page, indices) in inkSelection {
+            guard let ink = document.loadedInk(page) else { continue }
+            let strokes = InkWord.lines(of: indices, in: InkLasso.marks(of: ink)).flatMap { line in
+                let box = line.dropFirst().reduce(line[0].box) { $0.union($1.box) }, foot = box.maxY + 4
+                return box.width < 4 ? [] : underline.strokes(from: CGPoint(x: box.minX - 2, y: foot), to: CGPoint(x: box.maxX + 2, y: foot))
+            }
+            if !strokes.isEmpty { changed[page] = PKDrawing(strokes: ink.strokes + strokes) }
+        }
+        guard !changed.isEmpty else { return }
+        let held = inkSelection, turn = inkTurn
+        isMovingInk = true
+        let done = document.updateInk(changed, actionName: String(localized: "Underline"))
+        isMovingInk = false
+        guard done else { return }
+        setInkSelection(held, turn: turn)
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        AccessibilityNotification.Announcement(String(localized: "Underlined")).post()
+    }
+
+    /// Cuts the piece of the page that the caught ink stands on out as a picture, as the page looks.
+    func cutOutInkSelection() {
+        settleInkTrial()
+        guard let piece = selectedInkByPage().first, let page = pages.first(where: { $0.id == piece.pageID }), !piece.ink.bounds.isNull else { return }
+        session.cut(CardClipping.fitted(piece.ink.bounds.insetBy(dx: -12, dy: -12), to: page), ofPage: page.id)
+    }
+
     /// A finger held on bare paper opens the card that pastes the clipboard's ink or picture there. The Pencil and a pointer, which write, don't.
     private func offerPaste(_ gesture: UILongPressGestureRecognizer) {
         guard itemHoldIsFinger, textView == nil, bakedScale > 0 else { return }
@@ -2199,10 +2344,7 @@ final class PageStackController: UIViewController, UIScrollViewDelegate, PKCanva
         guard ink ? pasteTarget(at: point)?.pageID == id : InkClipboard.pasteboard.hasImages else { return }
         dropDot(onPage: id)
         for canvas in canvases[id]?.both ?? [] { LoneFingerHoldGuard.cancelHolds(in: canvas) }
-        if lassoTap.isEnabled {
-            lassoTap.isEnabled = false
-            lassoTap.isEnabled = true
-        }
+        restartLassoTap()
         session.inkMenu = InkMenu(rect: CGRect(origin: gesture.location(in: view), size: .zero), pastePoint: point, picture: !ink)
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
     }
@@ -2350,7 +2492,10 @@ final class PageStackController: UIViewController, UIScrollViewDelegate, PKCanva
             if onHandle != (gestureRecognizer === inkGrip) { return false }
         }
         if gestureRecognizer === lassoTap { lassoTapDraws = touch.type == .pencil || fingersDraw }
-        if gestureRecognizer === itemHold { itemHoldIsFinger = touch.type == .direct }
+        if gestureRecognizer === itemHold {
+            itemHoldIsFinger = touch.type == .direct
+            itemHoldTouch = touch
+        }
         // Only fingers that land while ink is held, and only once the scroll view can no longer scroll for them.
         if gestureRecognizer === heldScroll { return lassoMoveOrigin != nil && scrollView.panGestureRecognizer.state == .failed }
         return gestureRecognizer !== checkTap || typedCheckbox(at: touch.location(in: textView)) != nil
@@ -3183,6 +3328,7 @@ final class PageStackController: UIViewController, UIScrollViewDelegate, PKCanva
         if session.inkSelectionCount != count { session.inkSelectionCount = count }
         noteCaughtInk(sameLook: sameLook && session.inkLook != nil && !inkSelection.isEmpty)
         pinInk()
+        if inkSelection.isEmpty { giveToolBack() }
     }
 
     /// Ink was replaced under what is caught, by an undo or a redo. One that only gave it another colour or line
@@ -3320,7 +3466,7 @@ final class PageStackController: UIViewController, UIScrollViewDelegate, PKCanva
             guard lassoTapDraws, pasteTarget(at: point) != nil, InkClipboard.hasInk else { return }
             session.inkMenu = InkMenu(rect: spot, pastePoint: point)
         } else if isOnInkSelection(point), let box = inkMenuRect() {
-            session.inkMenu = InkMenu(rect: box.isNull ? spot : box)
+            session.inkMenu = InkMenu(rect: box.isNull ? spot : box, isHeld: lentFrom != nil)
         } else {
             clearInkSelection()
         }
@@ -3337,7 +3483,7 @@ final class PageStackController: UIViewController, UIScrollViewDelegate, PKCanva
     func showInkMenu() {
         guard !inkSelection.isEmpty, !holdsInk, let box = inkMenuRect() else { return }
         let area = readableArea
-        session.inkMenu = InkMenu(rect: box.isNull ? CGRect(x: area.midX, y: area.midY, width: 0, height: 0) : box)
+        session.inkMenu = InkMenu(rect: box.isNull ? CGRect(x: area.midX, y: area.midY, width: 0, height: 0) : box, isHeld: lentFrom != nil)
     }
 
     /// Held near the top or the foot of the pages, ink scrolls them.

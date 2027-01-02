@@ -497,7 +497,8 @@ fileprivate struct EditorContent: View {
             .overlay(alignment: .top) { banners.padding(lane) }
             .overlay(alignment: .top) {
                 Group {
-                    if session.mode == .selecting || session.inkSelectionCount > 0 {
+                    // Writing that is only held has its card, which holds all the bar does.
+                    if session.mode == .selecting || session.inkSelectionCount > 0 && session.inkMenu?.isHeld != true {
                         AnyView(inkBar)
                     } else if session.mode == .finding {
                         findBar
@@ -611,7 +612,7 @@ fileprivate struct EditorContent: View {
     private func sheets<Content: View>(_ content: Content) -> some View {
         content
         .sheet(item: $editingNotes) { target in PresenterNotesSheet(document: document, pageID: target.id).presentationCornerRadius(Radius.sheet).appModels() }
-        .sheet(item: $readingInk) { target in
+        .sheet(item: $readingInk, onDismiss: { session.canvas?.releaseHeldInk() }) { target in
             InkTextSheet(ink: target.ink) { text in
                 guard let placed = session.canvas?.replaceInkSelection(with: text) else { return }
                 session.enter(.writing)
@@ -2189,8 +2190,24 @@ extension EditorContent {
         session.tabsAreAway = { [weak window] in window?.hidesChrome ?? false }
         let draft = $stickerDraft, document = document
         session.makeSticker = { [weak session] in
-            document.perform { if let made = await session?.inkSticker() { draft.wrappedValue = made } }
+            document.perform {
+                if let made = await session?.inkSticker() { draft.wrappedValue = made }
+                session?.canvas?.releaseHeldInk()
+            }
         }
+        let reading = $readingInk, card = $cardDraft, cards = flashcards
+        session.readInk = { [weak session] in
+            if let ink = session?.canvas?.selectedInk(), !ink.isEmpty { reading.wrappedValue = InkToRead(ink: ink) }
+        }
+        session.makeInkCard = { [weak session] in
+            document.perform {
+                if let clipping = await session?.inkClipping() {
+                    card.wrappedValue = CardDraft(pageID: clipping.pageID, answer: clipping.image, answerText: clipping.text)
+                }
+                session?.canvas?.releaseHeldInk()
+            }
+        }
+        session.canMakeInkCard = { [weak cards] in cards?.canChange(id) ?? false }
         session.recorder.onTranscriptChange = { [weak store] in
             Task {
                 let text = await Task.detached(priority: .utility) { LibraryIndex.searchText(in: directory) }.value
@@ -2206,6 +2223,9 @@ extension EditorContent {
         session.isBehindSheet = { false }
         session.tabsAreAway = { false }
         session.makeSticker = nil
+        session.readInk = nil
+        session.makeInkCard = nil
+        session.canMakeInkCard = { false }
         session.recorder.onTranscriptChange = nil
     }
 
