@@ -118,7 +118,7 @@ struct PaperDrawer: View {
                 .disabled(keepsOwnColours)
                 .opacity(keepsOwnColours ? 0.45 : 1)
             if keepsOwnColours {
-                Text("Your own paper keeps its own colours.")
+                Text(ReadyPaper.has(selectedPaper) ? "This paper keeps its own colours." : "Your own paper keeps its own colours.")
                     .font(.footnote)
                     .foregroundStyle(Color.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -207,7 +207,7 @@ extension EditorSession {
     }
 }
 
-/// Every template as a miniature page, grouped by family after the user's own paper; a list of rows at accessibility sizes.
+/// Every template as a miniature page, grouped by family after the ready sheets and the user's own paper; a list of rows at accessibility sizes.
 struct PaperGallery: View {
     struct Own {
         let root: StorageRoot
@@ -224,7 +224,7 @@ struct PaperGallery: View {
     var compact = false
     /// The paper a whiteboard can have: rules with no margins to end at.
     var only: [PaperTemplate]?
-    /// The user's own paper, listed first with a way to add more. Left out where only templates will do.
+    /// The ready sheets and the user's own paper, listed first with a way to add more. Left out where only templates will do.
     var own: Own?
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -259,9 +259,17 @@ struct PaperGallery: View {
         family.templates.filter { only?.contains($0) ?? true }
     }
 
+    @ViewBuilder
+    private func ownPaper(_ layout: OwnPaperSection.Layout) -> some View {
+        if let own {
+            OwnPaperSection(own: own, layout: layout, tileWidth: tileWidth, pageSize: pageSize, isReady: true)
+            OwnPaperSection(own: own, layout: layout, tileWidth: tileWidth, pageSize: pageSize)
+        }
+    }
+
     private var grid: some View {
         VStack(alignment: .leading, spacing: Space.x6) {
-            if let own { OwnPaperSection(own: own, layout: .grid, tileWidth: tileWidth, pageSize: pageSize) }
+            ownPaper(.grid)
             ForEach(families) { family in
                 VStack(alignment: .leading, spacing: Space.x3) {
                     header(family)
@@ -277,7 +285,7 @@ struct PaperGallery: View {
         ScrollViewReader { proxy in
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: Space.x8) {
-                    if let own { OwnPaperSection(own: own, layout: .strip, tileWidth: tileWidth, pageSize: pageSize) }
+                    ownPaper(.strip)
                     ForEach(families) { family in
                         VStack(alignment: .leading, spacing: Space.x2) {
                             header(family)
@@ -304,7 +312,7 @@ struct PaperGallery: View {
 
     private var rows: some View {
         VStack(alignment: .leading, spacing: Space.x4) {
-            if let own { OwnPaperSection(own: own, layout: .rows, tileWidth: tileWidth, pageSize: pageSize) }
+            ownPaper(.rows)
             ForEach(families) { family in
                 header(family).padding(.bottom, Space.x6)
                 ForEach(templates(in: family)) { option in
@@ -372,6 +380,7 @@ struct PaperGallery: View {
 }
 
 /// The user's own paper in the gallery: Add Paper… takes a PDF's first page or a picture, and a paper can be renamed or deleted.
+/// The ready sheets are listed the same way, with nothing to add or change.
 private struct OwnPaperSection: View {
     enum Layout { case grid, strip, rows }
 
@@ -379,6 +388,7 @@ private struct OwnPaperSection: View {
     let layout: Layout
     let tileWidth: CGFloat
     let pageSize: CGSize
+    var isReady = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var papers: [CustomPaper] = []
     @State private var importing = false
@@ -391,6 +401,14 @@ private struct OwnPaperSection: View {
     @State private var unlocking = PDFPasswordRequest()
 
     var body: some View {
+        if isReady {
+            content.notice("Something went wrong", message: $failure)
+        } else {
+            addable
+        }
+    }
+
+    private var addable: some View {
         content
             .task { await reload() }
             .fileImporter(isPresented: $importing, allowedContentTypes: [.pdf, .image]) { result in
@@ -419,11 +437,8 @@ private struct OwnPaperSection: View {
         case .grid:
             VStack(alignment: .leading, spacing: Space.x3) {
                 header
-                LazyVGrid(columns: PaperGallery.columns(tileWidth: tileWidth), alignment: .leading, spacing: Space.x5) {
-                    tile { addButton } name: { addName }
-                    ForEach(papers) { paper in tile { button(paper) } name: { name(paper) }.id(paper.id) }
-                }
-                if papers.isEmpty {
+                LazyVGrid(columns: PaperGallery.columns(tileWidth: tileWidth), alignment: .leading, spacing: Space.x5) { tiles }
+                if !isReady, papers.isEmpty {
                     Text("Add a planner, a lab sheet or a letterhead to write on it in any notebook. A PDF gives its first page.")
                         .font(.footnote)
                         .foregroundStyle(Color.textSecondary)
@@ -433,20 +448,19 @@ private struct OwnPaperSection: View {
         case .strip:
             VStack(alignment: .leading, spacing: Space.x2) {
                 header
-                HStack(alignment: .top, spacing: Space.x4) {
-                    tile { addButton } name: { addName }
-                    ForEach(papers) { paper in tile { button(paper) } name: { name(paper) }.id(paper.id) }
-                }
+                HStack(alignment: .top, spacing: Space.x4) { tiles }
             }
         case .rows:
             VStack(alignment: .leading, spacing: Space.x4) {
                 header.padding(.bottom, Space.x6)
-                HStack(spacing: Space.x6) {
-                    addButton.frame(width: 60)
-                    addName
-                    Spacer(minLength: 0)
+                if !isReady {
+                    HStack(spacing: Space.x6) {
+                        addButton.frame(width: 60)
+                        addName
+                        Spacer(minLength: 0)
+                    }
                 }
-                ForEach(papers) { paper in
+                ForEach(shown) { paper in
                     HStack(spacing: Space.x6) {
                         button(paper).frame(width: 60)
                         name(paper)
@@ -458,8 +472,16 @@ private struct OwnPaperSection: View {
         }
     }
 
+    private var shown: [CustomPaper] { isReady ? ReadyPaper.all : papers }
+
+    @ViewBuilder
+    private var tiles: some View {
+        if !isReady { tile { addButton } name: { addName } }
+        ForEach(shown) { paper in tile { button(paper) } name: { name(paper) }.id(paper.id) }
+    }
+
     private var header: some View {
-        Text("My Paper").metaStyle(layout == .strip ? .caption : .footnote).accessibilityAddTraits(.isHeader)
+        Text(isReady ? "ÇAKIR TYT" : "My Paper").metaStyle(layout == .strip ? .caption : .footnote).accessibilityAddTraits(.isHeader)
     }
 
     private func tile<Miniature: View, Name: View>(@ViewBuilder _ miniature: () -> Miniature, @ViewBuilder name: () -> Name) -> some View {
@@ -517,7 +539,7 @@ private struct OwnPaperSection: View {
         .buttonStyle(.plain)
         .hoverEffect(.lift)
         .disabled(isAdding)
-        .heldMenu(Text(paper.name)) {
+        .heldMenu(Text(paper.name), when: !isReady) {
             Button { startRenaming(paper) } label: { Label("Rename…", systemImage: "pencil") }
             Button(role: .destructive) { remove(paper) } label: { Label("Delete Paper", systemImage: "trash") }
         }
@@ -525,9 +547,13 @@ private struct OwnPaperSection: View {
         .accessibilityLabel(paper.name)
         .accessibilityHint(own.hint)
         .accessibilityAddTraits(chosen ? [.isButton, .isSelected] : .isButton)
-        .accessibilityAction(named: Text("Rename")) { startRenaming(paper) }
-        .accessibilityAction(named: Text("Delete Paper")) { remove(paper) }
-        .accessibilityIdentifier("paper.mine.\(paper.name)")
+        .accessibilityActions {
+            if !isReady {
+                Button("Rename") { startRenaming(paper) }
+                Button("Delete Paper") { remove(paper) }
+            }
+        }
+        .accessibilityIdentifier(isReady ? "paper.ready.\(paper.id)" : "paper.mine.\(paper.name)")
     }
 
     private func name(_ paper: CustomPaper) -> some View {

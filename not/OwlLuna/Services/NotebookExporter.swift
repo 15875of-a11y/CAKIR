@@ -142,8 +142,8 @@ enum NotebookExporter {
 
     /// Ink is drawn as it is on its paper; without the paper, as on white.
     static func inkStyle(for page: NotebookPage, options: Options) -> InkVectors.Style {
-        let dark = options.paper && page.effectivePaperColor.isDark
-        return InkVectors.Style(appearance: options.paper ? page.effectivePaperColor.inkAppearance : .light, multipliesHighlighter: !dark,
+        let paper = page.hasPaper(options.paper), dark = paper && page.effectivePaperColor.isDark
+        return InkVectors.Style(appearance: paper ? page.effectivePaperColor.inkAppearance : .light, multipliesHighlighter: !dark,
                                 pictureScale: options.inkScale, evenHighlights: options.evenHighlights)
     }
 

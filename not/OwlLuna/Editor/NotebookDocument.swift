@@ -586,7 +586,7 @@ final class NotebookDocument {
         let size = CGSize(width: page.size.width, height: (page.size.width * paper.size.height / max(paper.size.width, 1)).rounded())
         updatePage(pageID, actionName: String(localized: "Change Paper")) {
             $0.background = paper.background
-            $0.paperColor = .white
+            $0.paperColor = paper.color
             $0.size = size
             $0.paperID = paper.id
         }
@@ -596,10 +596,10 @@ final class NotebookDocument {
     func keepCopy(of paper: CustomPaper) async throws -> NotebookPaper {
         let kept = ([manifest.defaults.paper] + manifest.pages.map(\.notebookPaper)).lazy.compactMap { $0 }.first { $0.id == paper.id }
         if let kept, let file = kept.background.assetFile, FileManager.default.fileExists(atPath: package.assetURL(file).path(percentEncoded: false)) {
-            return NotebookPaper(id: paper.id, background: kept.background, size: paper.size)
+            return NotebookPaper(id: paper.id, background: kept.background, size: paper.size, color: kept.color)
         }
         let file = try await package.importAsset(from: paper.url, ext: paper.url.pathExtension)
-        return NotebookPaper(id: paper.id, background: paper.background(file: file), size: paper.size)
+        return NotebookPaper(id: paper.id, background: paper.background(file: file), size: paper.size, color: await PaperShelf.tone(of: paper))
     }
 
     /// Changes that share a `run`, with no other step between them, are one undo step: a knob slid along, a button held.

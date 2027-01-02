@@ -1,4 +1,5 @@
 import UIKit
+import PencilKit
 import PDFKit
 import ImageIO
 
@@ -9,6 +10,8 @@ struct CustomPaper: Identifiable, Hashable, Sendable {
     let url: URL
     /// A PDF's own size; a picture has none, so it is given the width of US Letter.
     let size: CGSize
+    /// What ink is shown for on it, where that is known without looking. See `PaperShelf.tone(of:)`.
+    var color: PaperColor = .white
 
     var isPDF: Bool { url.pathExtension == "pdf" }
 
@@ -22,7 +25,7 @@ struct CustomPaper: Identifiable, Hashable, Sendable {
     func newPageSize(width: CGFloat) -> CGSize { isPDF ? size : fitted(width: width) }
 
     /// The page it makes, drawn from the shelf, for its miniature.
-    var preview: NotebookPage { NotebookPage(background: background(file: url.lastPathComponent), paperColor: .white, size: size) }
+    var preview: NotebookPage { NotebookPaper(id: id, background: background(file: url.lastPathComponent), size: size, color: color).page() }
 }
 
 /// The user's paper as one notebook keeps it: its own copy among the notebook's files, and the page that copy makes.
@@ -30,12 +33,36 @@ struct NotebookPaper: Sendable, Hashable {
     var id: String
     var background: PageBackground
     var size: CGSize
+    /// Midnight for a dark sheet, which is written on in light ink, and white for any other.
+    var color: PaperColor = .white
 
     func page(size: CGSize? = nil) -> NotebookPage {
-        var page = NotebookPage(background: background, paperColor: .white, size: size ?? self.size)
+        var page = NotebookPage(background: background, paperColor: color, size: size ?? self.size)
         page.paperID = id
         return page
     }
+}
+
+/// The finished sheets the app comes with: dark pages for questions, for a topic and for the week with a coach.
+enum ReadyPaper {
+    private struct Sheet {
+        let id: String, file: String, name: String
+    }
+
+    /// Kept in notebooks, so an ID never changes.
+    private static let sheets: [Sheet] = [
+        Sheet(id: "cakir.soru-6", file: "cakir-soru-6", name: String(localized: "Questions · 6 Boxes")),
+        Sheet(id: "cakir.soru-4", file: "cakir-soru-4", name: String(localized: "Questions · 4 Boxes")),
+        Sheet(id: "cakir.konu-anlatim", file: "cakir-konu-anlatim", name: String(localized: "Topic Notes")),
+        Sheet(id: "cakir.kocluk-takip", file: "cakir-kocluk-takip", name: String(localized: "Coaching Log"))
+    ]
+
+    static let all: [CustomPaper] = sheets.compactMap { (sheet: Sheet) -> CustomPaper? in
+        guard let url = Bundle.main.url(forResource: sheet.file, withExtension: "pdf") else { return nil }
+        return CustomPaper(id: sheet.id, name: sheet.name, url: url, size: PageSize.a4.points, color: .midnight)
+    }
+
+    static func has(_ id: String?) -> Bool { id.map { id in all.contains { $0.id == id } } ?? false }
 }
 
 enum PaperShelf {
@@ -51,8 +78,28 @@ enum PaperShelf {
         }
     }
 
+    /// One of the user's own or a ready one.
     static func paper(_ id: String, in root: StorageRoot) -> CustomPaper? {
-        list(root).first { $0.id == id }
+        ReadyPaper.all.first { $0.id == id } ?? list(root).first { $0.id == id }
+    }
+
+    /// What ink is shown for on a paper: one that is dark nearly everywhere, as a black planner is, is written on in light ink.
+    static func tone(of paper: CustomPaper) async -> PaperColor {
+        guard paper.color == .white else { return paper.color }
+        return await Task.detached(priority: .userInitiated) { isDark(paper) ? PaperColor.midnight : .white }.value
+    }
+
+    private static func isDark(_ paper: CustomPaper) -> Bool {
+        let side = 24
+        let picture = PageRenderer.image(of: paper.preview, ink: PKDrawing(), assets: paper.url.deletingLastPathComponent(), width: 96)
+        guard let image = picture.cgImage,
+              let ctx = CGContext(data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: side, space: CGColorSpaceCreateDeviceGray(),
+                                  bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return false }
+        ctx.interpolationQuality = .high
+        ctx.draw(image, in: CGRect(x: 0, y: 0, width: side, height: side))
+        guard let data = ctx.data else { return false }
+        let dark = UnsafeRawBufferPointer(start: data, count: side * side).reduce(0) { (sum: Int, cell: UInt8) -> Int in cell < 90 ? sum + 1 : sum }
+        return dark * 5 >= side * side * 4
     }
 
     /// Files are named "<name> <id>.<ext>", so the folder alone says what each paper is called and sync copies one file.

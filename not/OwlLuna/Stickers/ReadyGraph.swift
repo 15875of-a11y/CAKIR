@@ -179,11 +179,12 @@ extension FunctionPlot {
         marks(across: across, up: up, unitX: unitX, unitY: unitY, origin: origin, frame: frame, with: pen)
         pen.ctx.saveGState()
         pen.ctx.clip(to: frame)
-        for piece in curves(width: across, height: up) {
-            pen.path(piece.map { CGPoint(x: origin.x + $0.x * unitX, y: origin.y - $0.y * unitY) }, color: pen.accent, width: 2.3)
+        let lines: [[CGPoint]] = curves(width: across, height: up).map { piece in
+            piece.map { point in CGPoint(x: origin.x + point.x * unitX, y: origin.y - point.y * unitY) }
         }
+        for line in lines { pen.path(line, color: pen.accent, width: 2.3) }
         pen.ctx.restoreGState()
-        label(with: pen)
+        label(in: frame, clearOf: lines, with: pen)
     }
 
     private func marks(across: Double, up: Double, unitX: Double, unitY: Double, origin: CGPoint, frame: CGRect, with pen: FigurePen) {
@@ -213,16 +214,16 @@ extension FunctionPlot {
         }
     }
 
-    /// The formula in the corner the curve leaves emptiest.
-    private func label(with pen: FigurePen) {
-        let up = isTrigonometric ? 4 : Double(reach), across = isTrigonometric ? 2 * Double.pi : Double(reach)
-        func crosses(_ side: Double) -> Int {
-            (0...20).count { step in
-                guard let y = value(at: side * across * (0.15 + 0.8 * Double(step) / 20)) else { return false }
-                return y > up * 0.72 && y < up
-            }
-        }
-        let onLeft = crosses(-1) <= crosses(1)
-        pen.label("y=\(tex)", at: CGPoint(x: onLeft ? 18 : 242, y: 25), size: 12.5, hold: onLeft ? .left : .right, color: pen.accent)
+    /// The formula in a corner the curve keeps out of, small enough to stay on its own side of the y axis.
+    private func label(in frame: CGRect, clearOf lines: [[CGPoint]], with pen: FigurePen) {
+        let words = "y=\(tex)", usual: CGFloat = 12.5, room: CGFloat = 92
+        let math = MathFormula(words, size: usual * 1.12, display: false, textFont: .systemFont(ofSize: usual))
+        let width: CGFloat = math?.width ?? room
+        let height: CGFloat = math.map { $0.ascent + $0.descent } ?? usual
+        let fit: CGFloat = min(1, room / max(width, 1))
+        let size = CGSize(width: width * fit, height: height * fit)
+        let corner = Self.quietCorner(for: size, in: frame, curves: lines)
+        let box = corner.box(size, in: frame)
+        pen.label(words, at: CGPoint(x: corner.isLeft ? box.minX : box.maxX, y: box.midY), size: usual * fit, hold: corner.isLeft ? .left : .right, color: pen.accent)
     }
 }

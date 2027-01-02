@@ -93,7 +93,8 @@ final class LibraryStore {
             if let paper, !startsWithBoard {
                 // The notebook keeps its own copy, so it stays whole when it is backed up, synced or shared.
                 let file = try await package.importAsset(from: paper.url, ext: paper.url.pathExtension)
-                defaults.paper = NotebookPaper(id: paper.id, background: paper.background(file: file), size: paper.newPageSize(width: defaults.pageSize.points.width))
+                defaults.paper = NotebookPaper(id: paper.id, background: paper.background(file: file),
+                                               size: paper.newPageSize(width: defaults.pageSize.points.width), color: await PaperShelf.tone(of: paper))
             }
             let first = startsWithBoard ? NotebookPage.board(template: defaults.template, color: defaults.paperColor) : defaults.newPage()
             var manifest = NotebookManifest(id: id, title: title, cover: cover, defaults: defaults, pages: [first])

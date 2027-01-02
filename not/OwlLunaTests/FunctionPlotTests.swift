@@ -68,4 +68,14 @@ struct FunctionPlotTests {
         #expect(try #require(FunctionPlot(formula: "sinx")).isTrigonometric)
         #expect(try #require(FunctionPlot(formula: "x^2")).isTrigonometric == false)
     }
+
+    /// The formula stands in a corner the curve keeps out of.
+    @Test(arguments: [("x^2 - 3x + 1", FunctionPlot.Corner.footLeft), ("x^3", .topLeft), ("-x^2", .topLeft), ("1/x", .topLeft), ("-x", .topRight), ("abs(x)", .footLeft)])
+    func theFormulaStandsClearOfTheCurve(_ formula: String, _ wanted: FunctionPlot.Corner) throws {
+        let frame = CGRect(x: 14, y: 14, width: 232, height: 232)
+        let lines: [[CGPoint]] = try #require(FunctionPlot(formula: formula)).curves(width: 5, height: 5).map { piece in
+            piece.map { point in CGPoint(x: 130 + point.x * 23.2, y: 130 - point.y * 23.2) }
+        }
+        #expect(FunctionPlot.quietCorner(for: CGSize(width: 90, height: 16), in: frame, curves: lines) == wanted)
+    }
 }

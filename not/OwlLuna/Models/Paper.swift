@@ -62,7 +62,7 @@ enum PaperFamily: String, CaseIterable, Identifiable {
 }
 
 enum PaperColor: String, Codable, CaseIterable, Identifiable {
-    case white, ivory, yellow, kraft, sage, blush, gray, charcoal, chalkboard
+    case white, ivory, yellow, kraft, sage, blush, gray, charcoal, chalkboard, midnight
 
     var id: String { rawValue }
 
@@ -77,6 +77,7 @@ enum PaperColor: String, Codable, CaseIterable, Identifiable {
         case .sage: String(localized: "Sage")
         case .blush: String(localized: "Blush")
         case .chalkboard: String(localized: "Chalkboard")
+        case .midnight: String(localized: "Midnight")
         }
     }
 
@@ -91,10 +92,11 @@ enum PaperColor: String, Codable, CaseIterable, Identifiable {
         case .sage: (0.867, 0.898, 0.843)
         case .blush: (0.965, 0.894, 0.878)
         case .chalkboard: (0.169, 0.243, 0.212)
+        case .midnight: (0.106, 0.106, 0.114)
         }
     }
 
-    var isDark: Bool { self == .charcoal || self == .chalkboard }
+    var isDark: Bool { self == .charcoal || self == .chalkboard || self == .midnight }
 }
 
 enum PageSize: String, Codable, CaseIterable, Identifiable {

@@ -22153,6 +22153,76 @@
           }
         }
       }
+    },
+    "Midnight" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gece"
+          }
+        }
+      }
+    },
+    "Questions · 6 Boxes" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soru · 6 Kutu"
+          }
+        }
+      }
+    },
+    "Questions · 4 Boxes" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soru · 4 Kutu"
+          }
+        }
+      }
+    },
+    "Topic Notes" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konu Anlatım"
+          }
+        }
+      }
+    },
+    "Coaching Log" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koçluk Takip"
+          }
+        }
+      }
+    },
+    "This paper keeps its own colours." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu kâğıt kendi renklerini korur."
+          }
+        }
+      }
+    },
+    "ÇAKIR TYT" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ÇAKIR TYT"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

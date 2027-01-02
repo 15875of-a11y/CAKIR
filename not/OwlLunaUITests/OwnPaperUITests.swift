@@ -47,13 +47,14 @@ final class OwnPaperUITests: XCTestCase {
         XCTAssertTrue(chosen.waitForExistence(timeout: 10))
         XCTAssertTrue(chosen.isSelected, "the drawer marks the paper the page is on")
         XCTAssertTrue(app.staticTexts["Your own paper keeps its own colours."].exists)
-        let grid = drawer.buttons["Grid"]
-        grid.tap()
-        XCTAssertTrue(grid.isSelected, "and it can go back to a template")
+        // The first template under the papers of one's own, so both can be seen.
+        let topics = drawer.buttons["Topic Sheet"]
+        topics.tap()
+        XCTAssertTrue(topics.isSelected, "and it can go back to a template")
         XCTAssertFalse(chosen.isSelected)
 
         chosen.press(forDuration: 1.2)
-        XCTAssertTrue(grid.isSelected, "holding a paper opens its menu without picking it")
+        XCTAssertTrue(topics.isSelected, "holding a paper opens its menu without picking it")
         app.buttons["Rename…"].firstMatch.tap()
         let field = app.textFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 5))

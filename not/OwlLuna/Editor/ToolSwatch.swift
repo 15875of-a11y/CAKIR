@@ -5,15 +5,15 @@ import PencilKit
 enum ToolSwatch {
     static let side: CGFloat = 32
     static let shape = RoundedRectangle.plate
-    private static let chalkboard = Color(red: PaperColor.chalkboard.rgb.0, green: PaperColor.chalkboard.rgb.1, blue: PaperColor.chalkboard.rgb.2)
+    private static let dark = Color(red: PaperColor.midnight.rgb.0, green: PaperColor.midnight.rgb.1, blue: PaperColor.midnight.rgb.2)
 
-    /// What a pen's ink is shown on: paper by day, a well as dark as the tray at night, Chalkboard's green on a Chalkboard page.
-    static func paper(onDark: Bool, night: Bool = false) -> Color { onDark ? chalkboard : night ? Color.well : Color.labelCream }
+    /// What a pen's ink is shown on: paper by day, a well as dark as the tray at night, Midnight's black on a page that writes light.
+    static func paper(onDark: Bool, night: Bool = false) -> Color { onDark ? dark : night ? Color.well : Color.labelCream }
 
     /// The light rim that tells ink from the dark it is shown on at night.
     static func rim(_ contrast: ColorSchemeContrast) -> Color { Color.ink.opacity(contrast == .increased ? 0.9 : 0.55) }
 
-    /// The edge of a pen's ink on its label: the light rim at night, a faint one on paper and on Chalkboard.
+    /// The edge of a pen's ink on its label: the light rim at night, a faint one on paper and on a dark page.
     static func labelRim(night: Bool, onDark: Bool, contrast: ColorSchemeContrast) -> Color {
         night ? rim(contrast) : (onDark ? Color.white : Color.labelInk).opacity(contrast == .increased ? 0.6 : 0.22)
     }

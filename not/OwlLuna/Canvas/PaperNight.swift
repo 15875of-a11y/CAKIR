@@ -1,8 +1,8 @@
 import SwiftUI
 
 extension PaperColor {
-    /// How PencilKit shows ink on this paper. Only Chalkboard writes light; Charcoal keeps the ink its pages already have.
-    var inkAppearance: UIUserInterfaceStyle { self == .chalkboard ? .dark : .light }
+    /// How PencilKit shows ink on this paper. Chalkboard and Midnight write light; Charcoal keeps the ink its pages already have.
+    var inkAppearance: UIUserInterfaceStyle { self == .chalkboard || self == .midnight ? .dark : .light }
 
     /// Light paper as it is shown in Dark Mode: a dark sheet with a little of its own colour left in it.
     var nightRGB: (CGFloat, CGFloat, CGFloat) {
@@ -14,7 +14,7 @@ extension PaperColor {
         case .kraft: (0.165, 0.129, 0.094)
         case .sage: (0.11, 0.141, 0.118)
         case .blush: (0.161, 0.118, 0.114)
-        case .charcoal, .chalkboard: rgb
+        case .charcoal, .chalkboard, .midnight: rgb
         }
     }
 }
@@ -27,6 +27,9 @@ extension NotebookPage {
     func isDark(night: Bool) -> Bool { effectivePaperColor.isDark || turnsDark(night) }
 
     func inkAppearance(night: Bool) -> UIUserInterfaceStyle { turnsDark(night) ? .dark : effectivePaperColor.inkAppearance }
+
+    /// Whether the page has its paper under it when it is drawn `paper` or without: a PDF or a photo is there either way.
+    func hasPaper(_ paper: Bool) -> Bool { paper || template == nil }
 
     /// The colour of the page's paper as it is shown.
     func paperShown(night: Bool) -> UIColor { PageRenderer.paperColor(effectivePaperColor, night: turnsDark(night)) }

@@ -254,7 +254,7 @@ extension RuleFigure {
         pen.path(stride(from: -36 as CGFloat, through: 36, by: 3).map { CGPoint(x: top.x + $0, y: top.y - $0 * $0 / 22) }, color: pen.accent, width: 2.2)
         pen.line(CGPoint(x: top.x, y: 4), CGPoint(x: top.x, y: 76), color: pen.second, width: 1.2, dash: [4, 3])
         pen.dot(top, 3, color: pen.second)
-        pen.label("T(r,k)", at: CGPoint(x: top.x + 7, y: top.y - 2), size: 11, hold: .left, color: pen.second)
+        pen.label("T(r,k)", at: CGPoint(x: top.x + 17, y: top.y), size: 11, hold: .left, color: pen.second)
         pen.label("x=r", at: CGPoint(x: top.x + 4, y: 8), size: 10.5, hold: .left, color: pen.second)
     }
 }

@@ -32,6 +32,9 @@ struct TemplateInk {
         case .chalkboard:
             TemplateInk(line: UIColor(white: 1, alpha: 0.2), accent: UIColor(red: 0.91, green: 0.69, blue: 0.14, alpha: 0.45),
                         strong: UIColor(white: 1, alpha: 0.5), grid: 0.12, dots: 0.35, word: .white)
+        case .midnight:
+            TemplateInk(line: UIColor(white: 1, alpha: 0.2), accent: UIColor(red: 1, green: 0.45, blue: 0.45, alpha: 0.4),
+                        strong: UIColor(white: 1, alpha: 0.5), grid: 0.13, dots: 0.38, word: .white)
         }
     }
 }

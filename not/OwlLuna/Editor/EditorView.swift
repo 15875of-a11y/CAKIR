@@ -1893,6 +1893,7 @@ fileprivate struct EditorContent: View {
             Button { session.addPage(after: session.currentPage) } label: { Label("Page After Current", systemImage: "doc.badge.plus") }
             Button { session.addPageAtEnd() } label: { Label("Page at End", systemImage: "arrow.down.doc") }
             Button { paperMode = .add(after: session.currentPage) } label: { Label("Choose Paper…", systemImage: "square.grid.3x3") }
+                .accessibilityIdentifier("editor.add.paper")
             Button { session.addBoard(after: session.currentPage) } label: { Label("Whiteboard", systemImage: "scribble.variable") }
                 .accessibilityIdentifier("editor.add.board")
             MenuBreak()

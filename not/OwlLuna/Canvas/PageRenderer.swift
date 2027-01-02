@@ -38,7 +38,7 @@ enum PageRenderer {
             drawPaper(page, assets: assets, in: ctx, size: size, night: false)
         }
         if items, page.hasItems {
-            PageItemRenderer.draw(page.items, pageSize: page.size, assets: assets, in: ctx, size: size, onDark: paper && page.isDark(night: night), links: links)
+            PageItemRenderer.draw(page.items, pageSize: page.size, assets: assets, in: ctx, size: size, onDark: page.hasPaper(paper) && page.isDark(night: night), links: links)
         }
     }
 
@@ -170,7 +170,7 @@ enum PageRenderer {
         let size = CGSize(width: width, height: (page.size.height * factor).rounded())
         let format = UIGraphicsImageRendererFormat(scale: scale, opaque: paper || !includeBackground)
         format.preferredRange = .extended
-        let onPaper = includeBackground && paper
+        let onPaper = includeBackground && page.hasPaper(paper)
         let appearance = UITraitCollection(userInterfaceStyle: onPaper ? page.inkAppearance(night: night) : .light)
         let onDark = onPaper && page.isDark(night: night)
         let image = UIGraphicsImageRenderer(size: size, format: format).image { context in

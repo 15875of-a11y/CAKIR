@@ -26,7 +26,7 @@ enum PageSVG {
         out.add("<title>\(SVGText.escaped(title))</title>\n")
         paper(page, assets: assets, paper: options.paper, into: &out)
         let items = page.hasItems ? page.items.filter { $0.content != .unknown } : []
-        let onDark = options.paper && page.isDark(night: false)
+        let onDark = page.hasPaper(options.paper) && page.isDark(night: false)
         var number = 0
         group("items", items.filter { !$0.isOverInk }, number: &number, assets: assets, onDark: onDark, links: links, into: &out)
         out.add(InkSVG.group(ink, from: page.inkRect, size: page.size, style: NotebookExporter.inkStyle(for: page, options: options)) + "\n")

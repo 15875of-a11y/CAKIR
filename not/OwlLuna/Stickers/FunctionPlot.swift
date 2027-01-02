@@ -64,6 +64,44 @@ struct FunctionPlot: Hashable, Sendable {
     }
 }
 
+extension FunctionPlot {
+    /// A corner of the picture, in the order they are tried for the formula.
+    enum Corner: CaseIterable {
+        case topLeft, topRight, footLeft, footRight
+
+        var isLeft: Bool { self == .topLeft || self == .footLeft }
+        var isTop: Bool { self == .topLeft || self == .topRight }
+
+        /// Where a box of this size lies in the corner.
+        func box(_ size: CGSize, in frame: CGRect, inset: CGFloat = 4) -> CGRect {
+            let x: CGFloat = isLeft ? frame.minX + inset : frame.maxX - inset - size.width
+            let y: CGFloat = isTop ? frame.minY + inset : frame.maxY - inset - size.height
+            return CGRect(x: x, y: y, width: size.width, height: size.height)
+        }
+    }
+
+    /// The first corner where a box of this size keeps clear of the curve, or the one that meets the least of it.
+    static func quietCorner(for size: CGSize, in frame: CGRect, curves: [[CGPoint]]) -> Corner {
+        var best = Corner.topLeft, fewest = Int.max
+        for corner in Corner.allCases {
+            let box = corner.box(size, in: frame).insetBy(dx: -3, dy: -3)
+            var met = 0
+            for curve in curves {
+                // A steep curve goes past the whole box between two of its points, so the way between them counts.
+                for (one, next) in zip(curve, curve.dropFirst()) {
+                    let isPast = max(one.x, next.x) < box.minX || min(one.x, next.x) > box.maxX || max(one.y, next.y) < box.minY || min(one.y, next.y) > box.maxY
+                    if !isPast { met += 1 }
+                }
+            }
+            if met < fewest {
+                best = corner
+                fewest = met
+            }
+        }
+        return best
+    }
+}
+
 /// A formula in x, read into a tree.
 indirect enum MathExpression: Hashable, Sendable {
     case number(Double)

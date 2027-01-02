@@ -50,7 +50,8 @@ struct NotebookPage: Sendable, Hashable, Identifiable {
 
     var template: PaperTemplate? { background.template }
 
-    var effectivePaperColor: PaperColor { template == nil ? .white : paperColor }
+    /// A page of the user's own or of a ready sheet has the colour its ink is shown for; an imported PDF or a photo is white.
+    var effectivePaperColor: PaperColor { template == nil && paperID == nil ? .white : paperColor }
 
     var inkFile: String { "ink/\(id.uuidString).pkdrawing" }
 
@@ -114,7 +115,7 @@ extension NotebookPage {
 
     var notebookPaper: NotebookPaper? {
         guard let paperID, background.assetFile != nil else { return nil }
-        return NotebookPaper(id: paperID, background: background, size: size)
+        return NotebookPaper(id: paperID, background: background, size: size, color: paperColor)
     }
 }
 
@@ -154,12 +155,15 @@ extension PageDefaults {
             guard let object = extra["paper"]?.objectValue, let id = object["id"]?.stringValue,
                   case let background = ManifestCodec.decodeBackground(object["background"]), background.assetFile != nil,
                   let width = object["width"]?.doubleValue, let height = object["height"]?.doubleValue, width >= 1, height >= 1 else { return nil }
-            return NotebookPaper(id: id, background: background, size: CGSize(width: width, height: height))
+            return NotebookPaper(id: id, background: background, size: CGSize(width: width, height: height),
+                                 color: object["color"]?.stringValue.flatMap(PaperColor.init) ?? .white)
         }
         set {
             extra["paper"] = newValue.map { paper in
-                .object(["id": .string(paper.id), "background": ManifestCodec.encodeBackground(paper.background),
-                         "width": .number(paper.size.width), "height": .number(paper.size.height)])
+                var object: [String: JSONValue] = ["id": .string(paper.id), "background": ManifestCodec.encodeBackground(paper.background),
+                                                   "width": .number(paper.size.width), "height": .number(paper.size.height)]
+                if paper.color != .white { object["color"] = .string(paper.color.rawValue) }
+                return .object(object)
             }
         }
     }

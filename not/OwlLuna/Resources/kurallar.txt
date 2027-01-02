@@ -231,7 +231,8 @@ $\alpha+\beta+\theta=360°$
 
 == geo.ucgen-aci | geo | Üçgende Açılar | yellow | exteriorAngle
 İç açılar toplamı $180°$, dış açılar toplamı $360°$
-Dış açı, kendisine komşu olmayan iki iç açının toplamıdır: $x=\alpha+\beta$
+Dış açı, kendisine komşu olmayan iki iç açının toplamıdır:
+$x=\alpha+\beta$
 
 == geo.pisagor | geo | Pisagor | yellow | pythagoras
 $a^2+b^2=c^2$
@@ -281,7 +282,7 @@ $a^2=b^2+c^2-2bc\cos A$
 İç açılar toplamı: $(n-2)\cdot 180°$
 Dış açılar toplamı: $360°$
 Köşegen sayısı: $\frac{n(n-3)}{2}$
-Düzgün çokgende bir dış açı: $\frac{360°}{n}$
+Düzgün çokgende dış açı: $\frac{360°}{n}$
 
 == geo.dortgen-alan | geo | Dörtgen Alanları | yellow
 Kare: $a^2$
@@ -330,7 +331,8 @@ $x$ eksenine göre: $(x,-y)$
 $y$ eksenine göre: $(-x,y)$
 Orijine göre: $(-x,-y)$
 $y=x$ doğrusuna göre: $(y,x)$
-$y=-x$ doğrusuna göre: $(-y,-x)$
+$y=-x$ doğrusuna göre:
+$(-y,-x)$
 
 == geo.cember-denklem | geo | Çemberin Denklemi | yellow
 $(x-a)^2+(y-b)^2=r^2$
@@ -363,7 +365,8 @@ $a-t$ altındaki alan: hız değişimi
 $v=g\cdot t$
 $h=\frac{1}{2}g\,t^2$
 $v^2=2gh$
-Eşit sürelerde alınan yollar: $1:3:5:7$
+Eşit sürelerde alınan yollar:
+$1:3:5:7$
 
 == fiz.dusey-atis | fiz | Düşey Atış | blue
 Aşağı atış: $v=v_0+g\cdot t$
@@ -373,7 +376,8 @@ $t_{\text{çıkış}}=\frac{v_0}{g}\qquad h_{\max}=\frac{v_0^2}{2g}$
 
 == fiz.yatay-atis | fiz | Yatay Atış | blue
 Yatayda sabit hız: $x=v_0\cdot t$
-Düşeyde serbest düşme: $h=\frac{1}{2}gt^2$
+Düşeyde serbest düşme:
+$h=\frac{1}{2}gt^2$
 $v_y=g\cdot t$
 $v=\sqrt{v_0^2+v_y^2}$
 
@@ -446,7 +450,8 @@ $\varepsilon=-\frac{\Delta\Phi}{\Delta t}$
 Katı: $P=\frac{F}{A}$
 Sıvı: $P=h\cdot d\cdot g$
 Kaldırma: $F_k=V_{\text{batan}}\cdot d_{\text{sıvı}}\cdot g$
-Yüzen ve askıda kalan için $F_k=G$
+Yüzen ve askıda kalan için
+$F_k=G$
 
 == fiz.isi | fiz | Isı ve Sıcaklık | blue
 $Q=m\cdot c\cdot\Delta T$
