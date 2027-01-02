@@ -60,7 +60,8 @@ final class PageDragUITests: XCTestCase {
         shoot("arac-2-kes")
         drag(page, CGVector(dx: 0.12, dy: 0.12), CGVector(dx: 0.85, dy: 0.4))
         let sticker = app.buttons["cut.sticker"], onPage = app.buttons["cut.page"]
-        XCTAssertTrue(sticker.waitForExistence(timeout: 10), "it asks where the piece goes")
+        if !sticker.waitForExistence(timeout: 10) { shoot("arac-3-yok") }
+        XCTAssertTrue(sticker.exists, "it asks where the piece goes: \(app.debugDescription)")
         shoot("arac-3-kesildi")
         sticker.tap()
         XCTAssertTrue(app.buttons["sticker.add"].waitForExistence(timeout: 10), "a cut becomes a sticker")

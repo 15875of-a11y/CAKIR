@@ -222,17 +222,28 @@ extension StickerBook: Codable {
 
     static let fileName = "etiketler.json"
 
+    /// Dates are written to a thousandth of a second, so that stickers made one right after the other keep their order.
+    /// A book written before that has whole seconds.
+    private static let moment = Date.ISO8601FormatStyle(includingFractionalSeconds: true)
+
     /// Nil for data that isn't a book.
     init?(_ data: Data) {
         let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .iso8601
+        decoder.dateDecodingStrategy = .custom { decoder in
+            let place = try decoder.singleValueContainer(), text = try place.decode(String.self)
+            if let date = (try? Self.moment.parse(text)) ?? (try? Date.ISO8601FormatStyle().parse(text)) { return date }
+            throw DecodingError.dataCorruptedError(in: place, debugDescription: "Not a date: \(text)")
+        }
         guard let book = try? decoder.decode(StickerBook.self, from: data) else { return nil }
         self = book
     }
 
     func encoded() throws -> Data {
         let encoder = JSONEncoder()
-        encoder.dateEncodingStrategy = .iso8601
+        encoder.dateEncodingStrategy = .custom { date, encoder in
+            var place = encoder.singleValueContainer()
+            try place.encode(date.formatted(Self.moment))
+        }
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         return try encoder.encode(self)
     }

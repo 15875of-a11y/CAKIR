@@ -442,7 +442,7 @@ final class NotebookFileTests: XCTestCase {
         XCTAssertEqual(NotebookFile.fileName(titles: ["Cell: Biology/1"]), "Cell- Biology-1.cakirdefter")
         XCTAssertEqual(NotebookFile.fileName(titles: [""]), "Untitled.cakirdefter")
         XCTAssertEqual(NotebookFile.fileName(titles: ["A", "B", "C"]), "3 Notebooks.cakirdefter")
-        XCTAssertTrue(NotebookFile.isOne(URL(filePath: "/tmp/Notes.OwlLunaNotebook")))
+        XCTAssertTrue(NotebookFile.isOne(URL(filePath: "/tmp/Notes.CakirDefter")))
         XCTAssertFalse(NotebookFile.isOne(URL(filePath: "/tmp/Notes.pdf")))
         XCTAssertFalse(NotebookFile.isOne(try XCTUnwrap(URL(string: "cakirnot://open"))))
         XCTAssertTrue(NotebookFile.isBackup(URL(filePath: "/tmp/OwlLuna Backup.cakiryedek")))

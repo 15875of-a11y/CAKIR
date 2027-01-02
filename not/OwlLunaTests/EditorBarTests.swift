@@ -117,7 +117,7 @@ final class EditorBarTests: XCTestCase {
             window.frame.size = CGSize(width: width, height: 400)
             window.layoutIfNeeded()
             let bar = await settledBar(in: window)
-            XCTAssertEqual(bar.faults(in: width), [], "\(name), \(Int(width)) points wide")
+            XCTAssertEqual(bar.faults(in: width), [], "\(name), \(Int(width)) points wide: \(bar)")
             sets.append(bar.buttons)
         }
         let outward = Array(sets.prefix(out.count))
@@ -149,7 +149,7 @@ final class EditorBarTests: XCTestCase {
             widths.map { width in
                 Task {
                     let bar = await settledBar(in: try await showEditor(pages: 1, whiteboard: true, textSize: size, width: width))
-                    XCTAssertEqual(bar.faults(in: width), [], "\(Int(width)) points wide, \(size.rawValue): a title too wide at first was left out for good")
+                    XCTAssertEqual(bar.faults(in: width), [], "\(Int(width)) points wide, \(size.rawValue): a title too wide at first was left out for good, \(bar)")
                 }
             }
         }

@@ -189,7 +189,7 @@ final class ShapeStripTests: XCTestCase {
         let known: Set = ["picture", "text", "sticker", "link", "tape", "ruler", "zoomWindow", "typing"]
         let data = try XCTUnwrap(defaults.data(forKey: SettingsKey.toolbox))
         let older = try JSONDecoder().decode(Older.self, from: data)
-        XCTAssertEqual(older.extras, ["sticker", "picture", "text", "ruler", "shapes", "underline", "cut"])
+        XCTAssertEqual(older.extras, ["sticker", "picture", "text", "speak", "ruler", "shapes", "underline", "cut"])
         XCTAssertEqual(older.extras?.filter(known.contains), ["sticker", "picture", "text", "ruler"])
         XCTAssertEqual(older.choice, .eraser)
         XCTAssertEqual(older.eraser, Eraser(kind: .part, width: 30))

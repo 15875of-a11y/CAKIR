@@ -56,10 +56,10 @@ final class PluralTests: XCTestCase {
     func testNoCountIsWrittenOutForOne() throws {
         let pattern = try NSRegularExpression(pattern: #"(^|[^%$\d])1 [a-z]|\(s\)"#)
         for bundle in [Bundle.main, try widgets] {
-            let spanish = try language("es", in: bundle)
+            let turkish = try language("tr", in: bundle)
             var keys: [String] = []
             for kind in ["strings", "stringsdict"] {
-                let url = try XCTUnwrap(spanish.url(forResource: "Localizable", withExtension: kind))
+                let url = try XCTUnwrap(turkish.url(forResource: "Localizable", withExtension: kind))
                 keys += (NSDictionary(contentsOf: url)?.allKeys as? [String]) ?? []
             }
             XCTAssertGreaterThan(keys.count, 10)

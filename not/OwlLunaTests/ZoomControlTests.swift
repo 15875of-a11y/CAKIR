@@ -106,14 +106,14 @@ final class ZoomControlTests: XCTestCase {
             window.rootViewController?.view.backgroundColor = .black
             window.rootViewController?.view.addSubview(blind.view)
             let board = UIColor.board.resolvedColor(with: window.traitCollection), tinted = blend(.mustard, ZoomBlind.tint, over: board, in: window)
-            var found: [Int] = []
+            var found: [Int] = [], grounds: [[Int]] = []
             await waitUntil(5) {
                 let screen = Screen(window)
-                let grounds = ZoomLevels.all.indices.map { screen.color(at: CGPoint(x: 10, y: top + row * (CGFloat($0) + 0.5))) }
+                grounds = ZoomLevels.all.indices.map { screen.color(at: CGPoint(x: 10, y: top + row * (CGFloat($0) + 0.5))) }
                 found = zip(ZoomLevels.all, grounds).filter { isClose($1, to: tinted) }.map(\.0)
                 return grounds.allSatisfy { isClose($0, to: tinted) || isClose($0, to: rgb(board)) }
             }
-            XCTAssertEqual(found, marked, "at \(percent) per cent")
+            XCTAssertEqual(found, marked, "at \(percent) per cent: \(tinted) over \(rgb(board)), and it has \(grounds)")
         }
     }
 

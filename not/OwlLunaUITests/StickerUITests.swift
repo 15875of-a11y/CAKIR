@@ -89,7 +89,7 @@ final class StickerUITests: XCTestCase {
             XCTAssertTrue(done.waitForNonExistence(timeout: 5))
         }
         openDrawer(app, section: "rules")
-        let search = app.textFields["sticker.rules.search"]
+        let search = app.searchFields["sticker.rules.search"]
         XCTAssertTrue(search.waitForExistence(timeout: 5))
         shoot("hazir-1-kurallar")
         let card = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "sticker.rule.")).firstMatch

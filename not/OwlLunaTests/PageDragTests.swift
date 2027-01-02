@@ -99,6 +99,7 @@ final class PageDragTests: XCTestCase {
         let document = try makeDocument(), session = EditorSession(document: document), page = document.pages[0]
         let tool = PKInkingTool(.monoline, color: .red, width: 6)
         let drawing = PKDrawing(strokes: [ShapeSnap.stroke(through: SnappedShape.line(CGPoint(x: 60, y: 100), CGPoint(x: 260, y: 100)).controlPoints(startingNear: .zero), tool: tool)])
+        _ = await document.ink(page.id)
         XCTAssertTrue(document.updateInk([page.id: drawing], actionName: "Write"))
         Toolbox.shared.setStrip(.cut, out: true)
         addTeardownBlock { @MainActor in Toolbox.shared.setStrip(.cut, out: false) }

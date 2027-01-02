@@ -1444,6 +1444,8 @@ final class PageStackController: UIViewController, UIScrollViewDelegate, PKCanva
         }
         guard let canvas = (canvasView as? PageCanvasView)?.owner, canvas.inkDidChange(), !isApplyingDrawing, canvas.isLoaded,
               let id = canvas.pageID else { return }
+        // iOS 26 leaves a stroke with no points out by itself and still tells of a change: there is nothing to keep or undo.
+        if let before = document.loadedInk(id), InkLasso.isUnchanged(before, canvas.ink) { return }
         // PencilKit draws the tiles again for ink it changes itself.
         (canvasView as? PageCanvasView)?.mayShowGoneInk = false
         canvas.strokeCount = nil

@@ -147,7 +147,7 @@ final class TrayPlaceTests: XCTestCase {
         let toolbox = Toolbox(defaults: try freshDefaults())
         func tie(_ extras: [ToolExtra]) {
             for extra in ToolExtra.allCases { toolbox.setExtra(extra, shown: extras.contains(extra)) }
-            toolbox.setShapesOut(false)
+            for strip in ToolExtra.allCases where strip.hasStrip { toolbox.setStrip(strip, out: false) }
         }
         tie([.picture, .text, .shapes])
         XCTAssertEqual(ToolTray.shortcuts(of: toolbox, upTo: 2), [.picture, .text])
@@ -548,10 +548,11 @@ final class TrayPlaceTests: XCTestCase {
             XCTAssertTrue(places(in: window).plan(at: edge).scrolls)
             /// What everything scrolls in. The pens' own is never so long.
             func all() -> UIScrollView? { scroller(in: window).flatMap { $0.contentSize.height > CGFloat(ToolShelf.limit) * ToolTray.slot ? $0 : nil } }
-            // Customise Tools is the last of it, and Shapes stands before that.
+            // Customise Tools is the last of it, and Shapes stands before that and the shortcuts that follow it.
             func isInSight() -> Bool {
                 guard let run = all() else { return false }
-                let end = run.contentSize.height - ToolTray.button
+                let after = ToolTray.shortcuts(of: toolbox).reversed().prefix { $0 != .shapes }.count
+                let end = run.contentSize.height - ToolTray.button * CGFloat(1 + after)
                 return run.contentOffset.y < end - ToolTray.button + 1 && run.contentOffset.y + run.bounds.height > end - 1
             }
             await waitUntil(10) { isInSight() }

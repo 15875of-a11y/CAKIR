@@ -171,6 +171,13 @@ enum InkLasso {
                 && before.last?.location == after.last?.location
         }
     }
+
+    /// Whether two drawings are the same to look at: the same strokes in the same places and colours, none of them rubbed at.
+    static func isUnchanged(_ one: PKDrawing, _ other: PKDrawing) -> Bool {
+        sameStrokes(one, other) && zip(one.strokes, other.strokes).allSatisfy { was, now in
+            was.mask == nil && now.mask == nil && was.ink.color == now.ink.color && was.path.first?.size == now.path.first?.size
+        }
+    }
 }
 
 /// Ink on the clipboard, as PencilKit's own drawing type, so it pastes into Notes and comes back from it, beside a
