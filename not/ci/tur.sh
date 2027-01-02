@@ -19,5 +19,27 @@ xcrun simctl ui "$SIMULATOR_UDID" appearance light
 xcrun simctl terminate "$SIMULATOR_UDID" $kimlik
 dene -only-testing:OwlLunaTests/ShowcaseTests
 dene -only-testing:OwlLunaUITests/ShowcaseUITests
-dene -only-testing:OwlLunaTests/ReadyItemTests -only-testing:OwlLunaTests/ReadyPaperTests -only-testing:OwlLunaTests/AppearanceTests -only-testing:OwlLunaTests/ShapeSnapTests
-dene -only-testing:OwlLunaUITests/LocalizationUITests
+dene -only-testing:OwlLunaTests/ReadyItemTests -only-testing:OwlLunaTests/ReadyPaperTests -only-testing:OwlLunaTests/AppearanceTests -only-testing:OwlLunaTests/ShapeSnapTests -only-testing:OwlLunaTests/PenDrawingTests
+dene -only-testing:OwlLunaUITests/PenTrayUITests
+# 13 inçlik iPad'de de çekilir. Bellek iki simülatöre yetmediği için önce ilki kapanır.
+buyuk=$(xcrun simctl list devices available --json | python3 -c '
+import json, sys
+devices = json.load(sys.stdin)["devices"]
+for runtime in sorted((r for r in devices if "iOS-" in r), key=lambda r: [int(x) for x in r.rsplit("iOS-", 1)[1].split("-")], reverse=True):
+    for device in devices[runtime]:
+        if device["name"].startswith("iPad Pro 13"):
+            print(device["udid"]); sys.exit()
+')
+if [ -n "$buyuk" ]; then
+  xcrun simctl shutdown "$SIMULATOR_UDID"
+  xcrun simctl bootstatus "$buyuk" -b > /dev/null
+  xcrun simctl status_bar "$buyuk" override --time 09:41 --batteryState charged --batteryLevel 100 > /dev/null 2>&1
+  mkdir -p "$CIKTI/13"
+  ( SIMULATOR_UDID="$buyuk"; CIKTI="$CIKTI/13"
+    dene -only-testing:OwlLunaTests/ShowcaseTests
+    dene -only-testing:OwlLunaUITests/ShowcaseUITests -only-testing:OwlLunaUITests/LocalizationUITests )
+  xcrun simctl shutdown "$buyuk"
+  xcrun simctl boot "$SIMULATOR_UDID"
+else
+  echo "13 inçlik iPad yok"
+fi

@@ -53,12 +53,14 @@ struct PenCase: View {
     /// The page writes light, or Dark Mode turns its paper dark, and the pens wear their ink as it is there.
     let onDark: Bool
     let turned: Bool
+    /// On a smaller iPad on its side the rows stand closer, so that all of them show at once.
+    var isShort = false
     /// A pen like the one in hand, in another colour.
     let another: () -> Void
     @Environment(\.panelClose) private var close
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.x3) {
+        VStack(alignment: .leading, spacing: isShort ? Space.x2 : Space.x3) {
             ForEach(ReadyPens.allCases) { row in
                 VStack(alignment: .leading, spacing: 6) {
                     Text(row.title)
@@ -74,7 +76,8 @@ struct PenCase: View {
             .buttonStyle(.owlLuna(.secondary, compact: true))
             .accessibilityIdentifier("editor.tools.case.same")
         }
-        .padding(Space.x4)
+        .padding(.horizontal, Space.x4)
+        .padding(.vertical, isShort ? Space.x3 : Space.x4)
         .frame(width: 304 + Space.x4 * 2)
     }
 

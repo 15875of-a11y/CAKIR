@@ -19,9 +19,9 @@ $a^{-n}=\frac{1}{a^n}\qquad a^0=1$
 $a\neq 0$ olmalı.
 
 == mat.koklu | mat | Köklü Sayılar | yellow
-$\sqrt[n]{a^m}=a^{\frac{m}{n}}$
-$\sqrt{a}\cdot\sqrt{b}=\sqrt{a\cdot b}$
-$\sqrt{a^2}=|a|\qquad(a,b\geq 0)$
+$\sqrt[n]{a^m}=a^{\frac{m}{n}}\quad(a>0)$
+$\sqrt{a}\cdot\sqrt{b}=\sqrt{a\cdot b}\quad(a,b\geq 0)$
+$\sqrt{a^2}=|a|$
 $\frac{1}{\sqrt{a}-\sqrt{b}}=\frac{\sqrt{a}+\sqrt{b}}{a-b}$
 
 == mat.mutlak | mat | Mutlak Değer | yellow
@@ -82,7 +82,7 @@ $(x+y)^n$ açılımında $n+1$ terim var.
 Baştan $(r+1)$. terim:
 $\binom{n}{r}\,x^{n-r}\,y^r$
 Katsayılar toplamı: $x=y=1$ yaz.
-Sabit terim: $x=y=0$ yaz.
+Polinomda sabit terim: $x=y=0$ yaz.
 
 == mat.olasilik | mat | Olasılık | yellow
 $P(A)=\frac{s(A)}{s(E)}$
@@ -173,7 +173,7 @@ $\sin^2 x+\cos^2 x=1$
 $\tan x=\frac{\sin x}{\cos x}\qquad\cot x=\frac{\cos x}{\sin x}$
 $\tan x\cdot\cot x=1$
 $1+\tan^2 x=\sec^2 x$
-$1+\cot^2 x=\csc^2 x$
+$1+\cot^2 x=\operatorname{cosec}^2 x$
 
 == mat.trig-toplam | mat | Toplam ve Fark Formülleri | yellow
 $\sin(a\pm b)=\sin a\cos b\pm\cos a\sin b$
@@ -573,7 +573,7 @@ $A$ ile $T$ arasında 2, $G$ ile $C$ arasında 3 hidrojen bağı vardır.
 == biy.fotosentez | biy | Fotosentez ve Solunum | pink
 Fotosentez: $6CO_2+6H_2O\to C_6H_{12}O_6+6O_2$
 Solunum: $C_6H_{12}O_6+6O_2\to 6CO_2+6H_2O+\text{ATP}$
-Oksijen sudan gelir.
+Fotosentezde çıkan oksijenin kaynağı sudur.
 
 == biy.kalitim | biy | Kalıtım | pink
 $Aa\times Aa$: genotip $1:2:1$, fenotip $3:1$

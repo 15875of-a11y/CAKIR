@@ -9,6 +9,8 @@ struct PenOptions: View {
     let turned: Bool
     /// The pens stand one over another, so they move up and down.
     var upright = false
+    /// On a smaller iPad on its side the parts stand closer, so that the last of them shows as well.
+    var isShort = false
     let remove: () -> Void
     @State private var mixing = false
     @AppStorage(SettingsKey.evenHighlights) private var evenHighlights = false
@@ -33,7 +35,7 @@ struct PenOptions: View {
         // A pencil's grade says how faint it is as well.
         let colourName = pen.colorName(light: light), more = PencilGrade(pen)?.rawValue ?? (pen.opacity < 1 ? pen.opacityName : nil)
         let detail = more.map { String(localized: "\(colourName), \($0)") } ?? colourName
-        return VStack(alignment: .leading, spacing: Space.x3) {
+        return VStack(alignment: .leading, spacing: isShort ? Space.x2 : Space.x3) {
             PenTrial(pen: pen, kind: ink, onDark: onDark, turned: turned, title: pen.kindName, detail: detail)
             PenRoll(kind: Binding(get: { ink }, set: { kind in
                 toolbox.changePen(id) { $0.ink = kind.rawValue; $0.width = Double(kind.defaultWidth) }
@@ -53,15 +55,17 @@ struct PenOptions: View {
             .accessibilityLabel(Text("Colour"))
             WidthBar(travel: Binding(get: { pen.widthTravel }, set: { travel in
                 toolbox.changePen(id) { $0.width = ToolPreset.width(at: travel, of: ink) }
-            }), ink: solid, paper: paper, night: night, value: width, identifier: "editor.tools.pen.width")
+            }), ink: solid, paper: paper, night: night, value: width, isShort: isShort, identifier: "editor.tools.pen.width")
             // Opacity moves in steps of a twentieth, so the figure beside it is a round one.
             WidthBar(measure: .opacity, travel: Binding(get: { (pen.opacity - faintest) / (1 - faintest) }, set: { travel in
                 toolbox.changePen(id) { $0.opacity = ((faintest + (1 - faintest) * travel) * 20).rounded() / 20 }
-            }), ink: solid, paper: paper, night: night, turned: turned, value: pen.opacityName, identifier: "editor.tools.pen.opacity")
+            }), ink: solid, paper: paper, night: night, turned: turned, value: pen.opacityName, isShort: isShort,
+               identifier: "editor.tools.pen.opacity")
             if ink == .marker { evenColour }
             place(pen)
         }
-        .padding(Space.x4)
+        .padding(.horizontal, Space.x4)
+        .padding(.vertical, isShort ? Space.x3 : Space.x4)
     }
 
     /// One setting for every highlighter: where highlights cross they keep their strength.
@@ -284,6 +288,7 @@ private struct WidthBar: View {
     /// The page is dark as well, so a faint ink is faint over the dark.
     var turned = false
     let value: String
+    var isShort = false
     let identifier: String
     @State private var isDragging = false
     @Environment(\.colorSchemeContrast) private var contrast
@@ -295,7 +300,7 @@ private struct WidthBar: View {
     var body: some View {
         let name = title.font(.subheadline.weight(.semibold)).foregroundStyle(Color.ink)
         let figure = Text(value).font(.subheadline.monospacedDigit()).foregroundStyle(Color.textSecondary)
-        return VStack(spacing: Space.x2) {
+        return VStack(spacing: isShort ? Space.x1 : Space.x2) {
             // At the largest text sizes "Opacity" and its figure don't fit side by side; the figure goes under it.
             ViewThatFits(in: .horizontal) {
                 HStack {

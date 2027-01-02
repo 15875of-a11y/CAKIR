@@ -84,6 +84,8 @@ struct ToolTray: View {
     }
 
     private var isUpright: Bool { places != nil && toolbox.edge.isSide }
+    /// The pages are too low for a whole card of a pen's options, as on an 11-inch iPad on its side.
+    private var isShort: Bool { (places?.area.height ?? .infinity) < 760 }
     /// Whether the pens run down the tray.
     private var turned: Bool { vertical || isUpright }
     /// At the largest text sizes a hold shows a tool's name large instead. With the dish or the undo wheel out, it may be theirs.
@@ -289,7 +291,7 @@ struct ToolTray: View {
                         upright(Button { choosing = true } label: { Label("New Pen", systemImage: "plus") }
                             .buttonStyle(NewPenButtonStyle(turned: turned))
                             .card("Pen Case", isPresented: $choosing, beside: opensBeside) {
-                                PenCase(toolbox: toolbox, onDark: session.inkIsLight, turned: session.paperIsNight, another: addPen)
+                                PenCase(toolbox: toolbox, onDark: session.inkIsLight, turned: session.paperIsNight, isShort: isShort, another: addPen)
                             }
                             .accessibilityHint(Text("Opens the pen case"))
                             .accessibilityIdentifier("editor.tools.add"))
@@ -346,7 +348,7 @@ struct ToolTray: View {
         }
         .buttonStyle(TrayPenStyle(isInHand: inHand, out: out, lean: lean, isFramed: places == nil))
         .card("Pen Options", isPresented: Binding(get: { editing == pen.id }, set: { if !$0, editing == pen.id { editing = nil } }), beside: opensBeside) {
-            PenOptions(id: pen.id, toolbox: toolbox, onDark: session.inkIsLight, turned: session.paperIsNight, upright: turned) { remove(pen) }
+            PenOptions(id: pen.id, toolbox: toolbox, onDark: session.inkIsLight, turned: session.paperIsNight, upright: turned, isShort: isShort) { remove(pen) }
         }
         // In a tray that can be moved the hold is `follow`'s, which opens the pen once it is let go of.
         .simultaneousGesture(LongPressGesture(minimumDuration: 0.4).onEnded { _ in change(pen) }, isEnabled: !isMovable)

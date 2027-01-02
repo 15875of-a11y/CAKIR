@@ -486,7 +486,11 @@ struct OwlLunaSettingsView: View {
 
 /// The book's last page: the mark, the name and where the notes are kept.
 private struct Colophon: View {
-    private var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "–" }
+    /// The version and, in brackets, the build: every new file has a build number of its own.
+    private var version: String {
+        let info = Bundle.main.infoDictionary, number = info?["CFBundleShortVersionString"] as? String ?? "–"
+        return (info?["CFBundleVersion"] as? String).map { "\(number) (\($0))" } ?? number
+    }
 
     var body: some View {
         VStack(spacing: Space.x3) {
