@@ -50,8 +50,9 @@ struct NotebookPage: Sendable, Hashable, Identifiable {
 
     var template: PaperTemplate? { background.template }
 
-    /// A page of the user's own or of a ready sheet has the colour its ink is shown for; an imported PDF or a photo is white.
-    var effectivePaperColor: PaperColor { template == nil && paperID == nil ? .white : paperColor }
+    /// A page of the user's own or of a ready sheet has the colour its ink is shown for; an imported PDF or a photo is white,
+    /// unless it was found to be black as it came in.
+    var effectivePaperColor: PaperColor { template == nil && paperID == nil && paperColor != .midnight ? .white : paperColor }
 
     var inkFile: String { "ink/\(id.uuidString).pkdrawing" }
 

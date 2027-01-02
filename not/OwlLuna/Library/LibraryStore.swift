@@ -1079,13 +1079,27 @@ enum PDFImport {
     static func pages(at url: URL, file: String, progress: Progress? = nil) throws -> [NotebookPage] {
         guard let document = CGPDFDocument(url as CFURL) else { throw ImportError.invalidPDF }
         if isLocked(document) { throw ImportError.locked }
+        let dark = darkPages(of: document)
         var pages = try (0..<document.numberOfPages).map { index -> NotebookPage in
             guard let page = document.page(at: index + 1) else { throw ImportError.invalidPDF }
-            return NotebookPage(background: .pdf(file: file, index: index), paperColor: .white, size: PageRenderer.displaySize(of: page))
+            return NotebookPage(background: .pdf(file: file, index: index), paperColor: dark.contains(index) ? .midnight : .white,
+                                size: PageRenderer.displaySize(of: page))
         }
         guard !pages.isEmpty else { throw ImportError.empty }
         addLinks(to: &pages, from: url, file: file, progress: progress)
         return pages
+    }
+
+    /// The pages that are black, as a planner made for the night is, which ink has to be light on. Up to seven through the PDF
+    /// are looked at, and the rest only when most of those are black, so that a long scan doesn't wait for its dark cover.
+    private static func darkPages(of document: CGPDFDocument) -> Set<Int> {
+        let count = document.numberOfPages
+        guard count > 0 else { return [] }
+        func isDark(_ index: Int) -> Bool { document.page(at: index + 1).map { PaperShelf.isDark($0) } ?? false }
+        let tried = Set((0..<7).map { (step: Int) -> Int in step * (count - 1) / 6 })
+        let dark = tried.filter(isDark)
+        guard dark.count * 2 > tried.count, count > tried.count else { return dark }
+        return dark.union((0..<count).filter { !tried.contains($0) && isDark($0) })
     }
 
     /// The pages of the PDF kept as `file`. A locked one is asked for its password until it opens, then kept without

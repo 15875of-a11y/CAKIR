@@ -89,16 +89,31 @@ enum PaperShelf {
     }
 
     private static func isDark(_ paper: CustomPaper) -> Bool {
-        let side = 24
         let picture = PageRenderer.image(of: paper.preview, ink: PKDrawing(), assets: paper.url.deletingLastPathComponent(), width: 96)
-        guard let image = picture.cgImage,
-              let ctx = CGContext(data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: side, space: CGColorSpaceCreateDeviceGray(),
+        guard let image = picture.cgImage else { return false }
+        return isDark(size: CGSize(width: 24, height: 24)) { ctx, size in ctx.draw(image, in: CGRect(origin: .zero, size: size)) }
+    }
+
+    /// The same for a page of a PDF that is brought in.
+    static func isDark(_ page: CGPDFPage) -> Bool {
+        let size = PageRenderer.displaySize(of: page)
+        guard size.width >= 1, size.height >= 1 else { return false }
+        let height: CGFloat = min(max((96 * size.height / size.width).rounded(), 24), 384)
+        return isDark(size: CGSize(width: 96, height: height)) { ctx, size in PageRenderer.drawPDFPage(page, in: ctx, size: size) }
+    }
+
+    /// Whether four fifths of what is drawn, or more, is dark.
+    private static func isDark(size: CGSize, draw: (CGContext, CGSize) -> Void) -> Bool {
+        let width = Int(size.width), height = Int(size.height)
+        guard let ctx = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width, space: CGColorSpaceCreateDeviceGray(),
                                   bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return false }
+        ctx.setFillColor(gray: 1, alpha: 1)
+        ctx.fill(CGRect(origin: .zero, size: size))
         ctx.interpolationQuality = .high
-        ctx.draw(image, in: CGRect(x: 0, y: 0, width: side, height: side))
+        draw(ctx, size)
         guard let data = ctx.data else { return false }
-        let dark = UnsafeRawBufferPointer(start: data, count: side * side).reduce(0) { (sum: Int, cell: UInt8) -> Int in cell < 90 ? sum + 1 : sum }
-        return dark * 5 >= side * side * 4
+        let dark = UnsafeRawBufferPointer(start: data, count: width * height).reduce(0) { (sum: Int, cell: UInt8) -> Int in cell < 90 ? sum + 1 : sum }
+        return dark * 5 >= width * height * 4
     }
 
     /// Files are named "<name> <id>.<ext>", so the folder alone says what each paper is called and sync copies one file.

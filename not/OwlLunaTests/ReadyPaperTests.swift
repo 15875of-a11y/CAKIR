@@ -88,8 +88,40 @@ final class ReadyPaperTests: XCTestCase {
         defaults.paper = NotebookPaper(id: "light", background: .pdf(file: "a.pdf", index: 0), size: PageSize.a4.points)
         XCTAssertEqual(defaults.newPage().effectivePaperColor, .white)
         XCTAssertNil(defaults.extra["paper"]?["color"], "white is left out, as in the notebooks there are")
-        let scan = NotebookPage(background: .pdf(file: "a.pdf", index: 0), paperColor: .midnight, size: PageSize.a4.points)
+        let scan = NotebookPage(background: .pdf(file: "a.pdf", index: 0), paperColor: .charcoal, size: PageSize.a4.points)
         XCTAssertEqual(scan.effectivePaperColor, .white, "an imported PDF has no paper colour")
+    }
+
+    /// A planner made for the night comes in as a PDF like any other, and the black pen in hand has to show on it.
+    func testABlackPDFThatIsBroughtInIsWrittenOnInLightInk() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        addTeardownBlock { try? FileManager.default.removeItem(at: folder) }
+        func brought(_ name: String, count: Int, isBlack: (Int) -> Bool) throws -> [NotebookPage] {
+            let url = folder.appending(path: name), size = PageSize.a4.points
+            try UIGraphicsPDFRenderer(bounds: CGRect(origin: .zero, size: size)).writePDF(to: url) { context in
+                for index in 0..<count {
+                    context.beginPage()
+                    UIColor(white: isBlack(index) ? 0.05 : 1, alpha: 1).setFill()
+                    context.fill(CGRect(origin: .zero, size: size))
+                    UIColor(white: 0.5, alpha: 1).setFill()
+                    for line in 1..<20 { context.fill(CGRect(x: 40, y: CGFloat(line) * 40, width: size.width - 80, height: 1)) }
+                }
+            }
+            return try PDFImport.pages(at: url, file: name)
+        }
+        let planner = try brought("planner.pdf", count: 20) { $0 != 11 }
+        XCTAssertEqual(planner.indices.filter { planner[$0].effectivePaperColor != .midnight }, [11], "every page of a dark planner is looked at")
+        let book = try brought("book.pdf", count: 30) { $0 == 0 }
+        XCTAssertEqual(book.indices.filter { book[$0].effectivePaperColor == .midnight }, [0], "a black cover says nothing of the book")
+        XCTAssertEqual(try brought("one.pdf", count: 1) { _ in true }.map(\.effectivePaperColor), [.midnight])
+
+        let ink = PKDrawing(strokes: [stroke(from: CGPoint(x: 120, y: 420), to: CGPoint(x: 400, y: 420), width: 10)]), line = CGPoint(x: 260, y: 420)
+        for (page, isBlack) in [(planner[3], true), (planner[11], false)] {
+            XCTAssertEqual([false, true].map { page.inkAppearance(night: $0) }, isBlack ? [.dark, .dark] : [.light, .light])
+            let shown = try light(PageRenderer.image(of: page, ink: ink, assets: folder, width: page.size.width, scale: 2), at: line, of: page)
+            XCTAssertEqual(shown > 0.7, isBlack, "a black pen shows on it")
+        }
     }
 
     func testDarkPaperOfOnesOwnIsWrittenOnInLightInk() async throws {

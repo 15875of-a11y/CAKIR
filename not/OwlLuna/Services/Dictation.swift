@@ -283,7 +283,7 @@ final class MicrophoneListener: SpeechListening, @unchecked Sendable {
         // A call, or headphones put in: the microphone is gone, and what was said is kept.
         watchers = [AVAudioSession.interruptionNotification, .AVAudioEngineConfigurationChange].map { name in
             NotificationCenter.default.addObserver(forName: name, object: nil, queue: nil) { [weak self] _ in
-                DispatchQueue.global().async { self?.stopIfSilenced() }
+                DispatchQueue.global().async { [weak self] in self?.stopIfSilenced() }
             }
         }
         return stream
