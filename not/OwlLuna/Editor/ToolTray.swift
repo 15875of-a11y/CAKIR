@@ -344,7 +344,7 @@ struct ToolTray: View {
         return Button { if inHand { editing = pen.id } else { take(.pen(pen.id), named: name) } } label: {
             TrayPen(preset: pen, onDark: session.inkIsLight, turned: session.paperIsNight)
         }
-        .buttonStyle(TrayPenStyle(isInHand: inHand, out: out, lean: lean))
+        .buttonStyle(TrayPenStyle(isInHand: inHand, out: out, lean: lean, isFramed: places == nil))
         .card("Pen Options", isPresented: Binding(get: { editing == pen.id }, set: { if !$0, editing == pen.id { editing = nil } }), beside: opensBeside) {
             PenOptions(id: pen.id, toolbox: toolbox, onDark: session.inkIsLight, turned: session.paperIsNight, upright: turned) { remove(pen) }
         }
@@ -400,7 +400,7 @@ struct ToolTray: View {
     private var eraserButton: some View {
         let inHand = toolbox.choice == .eraser
         return Button { if inHand { editingEraser = true } else { take(.eraser, named: String(localized: "Eraser")) } } label: { TrayEraser() }
-        .buttonStyle(TrayPenStyle(isInHand: inHand, out: out, lean: lean, width: Self.button))
+        .buttonStyle(TrayPenStyle(isInHand: inHand, out: out, lean: lean, width: Self.button, isFramed: places == nil))
         .accessibilityLabel(Text("Eraser"))
         .accessibilityShowsLargeContentViewer { Label("Eraser", systemImage: "eraser") }
         .card("Eraser", isPresented: $editingEraser, beside: opensBeside) { EraserOptions(toolbox: toolbox) }

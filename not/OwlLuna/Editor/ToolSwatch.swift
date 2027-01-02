@@ -60,6 +60,8 @@ struct TrayPenStyle: ButtonStyle {
     var out: CGFloat = 0
     var lean = TrayLean()
     var width = ToolTray.slot
+    /// In a strip, which has no edge to stand out over, the one in hand lies on a plate with the lasso's frame.
+    var isFramed = false
 
     /// How much lower the others stand: less where the one in hand has little room to stand out, or the tray would cut off their marks.
     private var step: CGFloat { out > 0 && out < 12 ? 9 : 12 }
@@ -70,7 +72,8 @@ struct TrayPenStyle: ButtonStyle {
     static func length(out: CGFloat) -> CGFloat { ToolTray.button + margin * 2 - 1 + out }
 
     func makeBody(configuration: Configuration) -> some View {
-        Standing(label: configuration.label, drop: isInHand ? 0 : configuration.isPressed ? step - 5 : step, out: out, lean: lean, width: width)
+        Standing(label: configuration.label, drop: isInHand ? 0 : configuration.isPressed ? step - 5 : step, out: out, lean: lean, width: width,
+                 isFramed: isFramed && isInHand)
     }
 
     private struct Standing<Label: View>: View {
@@ -79,6 +82,7 @@ struct TrayPenStyle: ButtonStyle {
         let out: CGFloat
         let lean: TrayLean
         let width: CGFloat
+        let isFramed: Bool
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.accessibilityShowBorders) private var showBorders
 
@@ -106,7 +110,15 @@ struct TrayPenStyle: ButtonStyle {
                 // From one side to the other the tools turn by themselves; from the foot to a side the tray turns them.
                 .animation(Motion.trayMove(reduceMotion: reduceMotion)) { $0.rotationEffect(.degrees(lean.isToTheLeft ? -180 : 0)) }
                 .frame(width: lean.isLying ? side : width, height: lean.isLying ? width : side)
-                .background { if showBorders { ToolSwatch.shape.fill(Color.well).padding(Space.x1) } }
+                .background {
+                    if isFramed {
+                        ToolSwatch.shape.fill(Color.well)
+                            .overlay { ToolSwatch.shape.strokeBorder(Color.accentColor, lineWidth: 2) }
+                            .padding(lean.isLying ? .vertical : .horizontal, 3)
+                    } else if showBorders {
+                        ToolSwatch.shape.fill(Color.well).padding(Space.x1)
+                    }
+                }
                 .contentShape(Rectangle())
                 .contentShape(.hoverEffect, RoundedRectangle.plate.inset(by: 1))
                 .hoverEffect(.highlight)

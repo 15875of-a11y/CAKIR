@@ -281,7 +281,7 @@ struct WhiteboardGuide: View {
 
     private static var newPen: Entry {
         Entry(symbol: "plus", title: String(localized: "New Pen"),
-              detail: String(localized: "Opens the pen case. The pen you touch goes in the tray."))
+              detail: String(localized: "Opens the pen case. The pen you touch joins the others."))
     }
 
     private static var eraser: Entry {

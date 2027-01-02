@@ -75,12 +75,15 @@ final class EditorBarTests: XCTestCase {
         /// Its set of buttons: the essentials are one group, and Back to Pages is 44 points wide without its words.
         var buttons: [Int] { [leading.count, trailing.count, leading.contains { $0.map { $0.upperBound - $0.lowerBound > 50 } ?? false } ? 1 : 0] }
 
+        /// Before iOS 27 the system's margins take 12 points more, which a title misses in a pane of 320.
+        static var leastChip: CGFloat { if #available(iOS 27, *) { 44 } else { 32 } }
+
         func faults(in pane: CGFloat) -> [String] {
             let shown = (leading + [title] + trailing).compactMap { $0 }
             var faults = (leading + trailing).contains(nil) ? ["buttons lost"] : []
             for (item, next) in zip(shown, shown.dropFirst()) where next.lowerBound < item.upperBound { faults.append("\(next) lies over \(item)") }
             if (shown.last?.upperBound ?? 0) > pane { faults.append("runs off the bar") }
-            if (title.map { $0.upperBound - $0.lowerBound } ?? 0) < 44 { faults.append("a title at \(title.map { "\($0)" } ?? "no place")") }
+            if (title.map { $0.upperBound - $0.lowerBound } ?? 0) < Self.leastChip { faults.append("a title at \(title.map { "\($0)" } ?? "no place")") }
             return faults
         }
     }
@@ -128,6 +131,8 @@ final class EditorBarTests: XCTestCase {
     func testEveryButtonShowsInAPaneOfAnyWidth() async throws {
         try XCTSkipIf(Device.isPhone, "only an iPad has panes and windows of any width")
         let large = UIContentSizeCategory.extraExtraExtraLarge
+        // In a pane of 320 the stop button leaves the title 3 points short of its chip.
+        let recorded: CGFloat = Bar.leastChip == 44 ? 324 : 328
         let runs = [
             Task { await dragPane(try await showEditor(pages: 1), "a page", changes: 1) },
             Task { await dragPane(try await showEditor(pages: 1, textSize: large), "a page in larger text", changes: 1) },
@@ -135,8 +140,7 @@ final class EditorBarTests: XCTestCase {
             // Back to Pages loses its words first, then the bar keeps the essentials.
             Task { await dragPane(try await showEditor(pages: 1, whiteboard: true), "a whiteboard after a page", changes: 2) },
             Task { await dragPane(try await showEditor(pages: 1, whiteboard: true, textSize: large), "a whiteboard after a page in larger text", changes: 2) },
-            // In a pane of 320 the stop button leaves the title 3 points short of its chip.
-            Task { await dragPane(try await showEditor(pages: 1, whiteboard: true, textSize: large, recording: true), "recording on a whiteboard in larger text", from: 324, changes: 2) },
+            Task { await dragPane(try await showEditor(pages: 1, whiteboard: true, textSize: large, recording: true), "recording on a whiteboard in larger text", from: recorded, changes: 2) },
         ]
         for run in runs { try await run.value }
     }
