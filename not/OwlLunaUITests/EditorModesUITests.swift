@@ -867,7 +867,8 @@ final class EditorModesUITests: XCTestCase {
         let before = size(tab)
         XCTAssertEqual(before.count, 2)
         attach(app, "ink-handles")
-        try audit(app, [.contrast, .elementDetection, .hitRegion, .sufficientElementDescription], screen: "ink handles")
+        try audit(app, [.contrast, .elementDetection, .hitRegion, .sufficientElementDescription], screen: "ink handles",
+                  bar: app.otherElements["editor.ink.bar"])
 
         drag(tab, by: CGVector(dx: 80, dy: 40))
         let larger = size(tab)

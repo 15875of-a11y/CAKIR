@@ -47,6 +47,8 @@ struct OwnStickerShelf: View {
     @State private var sharing: SharedStickerFile?
     @State private var failure: String?
     @FocusState private var searching: Bool
+    /// How wide a sticker's tile is at least: wider for larger text, which names it.
+    @ScaledMetric(relativeTo: .caption) private var tileWidth: CGFloat = 128
 
     private static let loose = "loose"
 
@@ -151,7 +153,7 @@ struct OwnStickerShelf: View {
             ScrollView {
                 VStack(spacing: Space.x4) {
                     if list.isEmpty { nothing }
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 128), spacing: Space.x3, alignment: .top)], spacing: Space.x3) {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: min(tileWidth, 260)), spacing: Space.x3, alignment: .top)], spacing: Space.x3) {
                         if query.isEmpty { photoTile }
                         ForEach(Array(list.enumerated()), id: \.element.id) { index, sticker in
                             tile(sticker).accessibilityIdentifier("sticker.mine.\(index + 1)")
@@ -190,10 +192,12 @@ struct OwnStickerShelf: View {
             VStack(spacing: Space.x1) {
                 if isAdding { ProgressView() } else { Image(systemName: "photo.badge.plus").font(.title3.weight(.medium)) }
                 Text(isAdding ? "Adding…" : "From Photos…").font(.caption.weight(.medium))
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .foregroundStyle(Color.ink)
-            .frame(maxWidth: .infinity)
-            .frame(height: 110)
+            .padding(Space.x2)
+            .frame(maxWidth: .infinity, minHeight: 110)
             .background(Color.paper, in: RoundedRectangle.bar)
             .overlay { RoundedRectangle.bar.strokeBorder(Color.ink.opacity(0.35), style: StrokeStyle(lineWidth: 1, dash: [5, 4])) }
             .contentShape(Rectangle())

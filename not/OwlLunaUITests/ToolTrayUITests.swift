@@ -61,10 +61,13 @@ final class ToolTrayUITests: XCTestCase {
                 window.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y / window.frame.height))
                     .press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: x, dy: 0.04)))
             }
-            // At the largest size the tags run on past the foot of the card, under the places the tray can stand.
+            // At the largest size the tags run on past the foot of the card, under the places the tray can stand. They are dragged
+            // by the lowest one that shows; one scrolled out over the top can still say it can be hit.
             func reachLastTag(_ last: XCUIElement) -> Bool {
-                for _ in 0..<3 where !last.isHittable {
-                    guard let tag = ["sticker", "picture"].map({ app.buttons["editor.tools.shortcut.\($0)"] }).first(where: \.isHittable) else { break }
+                for _ in 0..<6 where !last.isHittable {
+                    let tags = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'editor.tools.shortcut.'")).allElementsBoundByIndex
+                    let shown = tags.filter { $0.frame.midY > 60 && $0.frame.minY < tray.frame.minY - 28 && $0.isHittable }
+                    guard let tag = shown.max(by: { $0.frame.minY < $1.frame.minY }) else { break }
                     scrollUp(from: tag)
                     sleep(1)
                 }

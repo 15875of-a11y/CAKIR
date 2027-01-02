@@ -62,6 +62,8 @@ struct ElementsDrawer: View {
     @Environment(StickerLibrary.self) private var stickers
     @Environment(\.dismiss) private var dismiss
     @AppStorage("elements.section") private var section: Section = .mine
+    /// Symbols of different heights stand in line over their names.
+    @ScaledMetric(relativeTo: .body) private var symbolHeight: CGFloat = 22
 
     var body: some View {
         NavigationStack {
@@ -113,7 +115,7 @@ struct ElementsDrawer: View {
                 ForEach(Section.allCases) { item in
                     Button { section = item } label: {
                         VStack(spacing: 3) {
-                            Image(systemName: item.symbol).font(.body.weight(.medium)).frame(height: 22)
+                            Image(systemName: item.symbol).font(.body.weight(.medium)).frame(height: symbolHeight)
                             Text(item.shortTitle).font(.caption2.weight(item == section ? .semibold : .regular)).lineLimit(1)
                         }
                         .foregroundStyle(item == section ? Color.accentColor : Color.textSecondary)
@@ -133,7 +135,6 @@ struct ElementsDrawer: View {
             .padding(.vertical, Space.x2)
         }
         .scrollIndicators(.hidden)
-        .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .frame(maxWidth: .infinity)
         .background(Color.surface)
         .overlay(alignment: .top) { Color.hairline.frame(height: 1) }

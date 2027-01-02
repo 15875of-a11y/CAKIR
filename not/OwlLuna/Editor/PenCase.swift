@@ -71,7 +71,10 @@ struct PenCase: View {
                 }
             }
             Button { leave(another) } label: {
-                Label("Another Like the One in Hand", systemImage: "plus.square.on.square").frame(maxWidth: .infinity)
+                Label("Another Like the One in Hand", systemImage: "plus.square.on.square")
+                    .lineLimit(3)
+                    .padding(.vertical, 6)
+                    .frame(maxWidth: .infinity)
             }
             .buttonStyle(.owlLuna(.secondary, compact: true))
             .accessibilityIdentifier("editor.tools.case.same")

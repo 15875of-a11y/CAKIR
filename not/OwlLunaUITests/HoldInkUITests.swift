@@ -117,9 +117,7 @@ final class HoldInkUITests: XCTestCase {
     /// As on a new iPad, where only the Pencil writes: a finger held on writing opens the app's card alone, without PencilKit's own
     /// menu over it, and so does one held on bare paper once there is ink to paste.
     func testAFingerHeldWhereOnlyThePencilWritesOpensOneCard() throws {
-        var extra = ["-seedHandwriting"]
-        if let folder = ProcessInfo.processInfo.environment["TUR_CIKTI"] { extra += ["-holdLog", folder + "/tutma.txt"] }
-        launch(extra, input: "pencilOnly", notebook: "Study Notes")
+        launch(["-seedHandwriting"], input: "pencilOnly", notebook: "Study Notes")
         let scale = canvas.frame.width / 612, top = canvas.coordinate(withNormalizedOffset: .zero)
         // The bar of the H in HELLO.
         let letter = top.withOffset(CGVector(dx: 166 * scale, dy: 184 * scale)), bare = top.withOffset(CGVector(dx: 300 * scale, dy: 480 * scale))

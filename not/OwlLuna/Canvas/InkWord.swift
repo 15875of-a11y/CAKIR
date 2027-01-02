@@ -23,12 +23,12 @@ enum InkWord {
 
     /// How tall letters are taken to be where there is nothing to measure, and the least and the most they can be.
     private static let letter: CGFloat = 14
-    private static let letters: ClosedRange<CGFloat> = 7...34
+    private static let letters: ClosedRange<CGFloat> = 7...46
     /// How far along the line, in letters, a stroke may be from the next one of its word.
     private static let gap: CGFloat = 0.62
     /// The same for a sign that stands alone, as those of a formula do: 2x + 3 = 7.
     private static let wideGap: CGFloat = 1.35
-    /// A stroke larger than this both ways is a part of a drawing.
+    /// A stroke larger than this both ways is a part of a drawing, unless the letters round it are as large.
     private static let drawing: CGFloat = 40
     /// How far above or below, in letters, a dot, an accent or the other half of a fraction may be.
     private static let rise: CGFloat = 0.42
@@ -38,15 +38,15 @@ enum InkWord {
         guard let start = nearest(to: point, reach: reach, in: marks) else { return [] }
         guard !start.isHighlight else { return [start.index] }
         let written = marks.filter { !$0.isHighlight }
-        let height = letterHeight(near: start, in: written)
-        var word = grown(from: [start], in: written, across: height * gap, down: height * rise)
+        let height = letterHeight(near: start, in: written), tallest = max(drawing, height * 1.5)
+        var word = grown(from: [start], in: written, across: height * gap, down: height * rise, tallest: tallest)
         // A sign by itself belongs to what it stands beside.
         if word.count <= 2, width(of: word) < height * 1.6 {
-            word = grown(from: word, in: written, across: height * wideGap, down: height * rise)
+            word = grown(from: word, in: written, across: height * wideGap, down: height * rise, tallest: tallest)
         }
         // A drawing has its letters standing a little way off.
-        if word.contains(where: { $0.box.width > drawing && $0.box.height > drawing }) {
-            word = grown(from: word, in: written, across: height * 0.9, down: height * 0.75)
+        if word.contains(where: { $0.box.width > tallest && $0.box.height > tallest }) {
+            word = grown(from: word, in: written, across: height * 0.9, down: height * 0.75, tallest: tallest)
         }
         return withDots(word, in: written, height: height).map(\.index).sorted()
     }
@@ -109,12 +109,13 @@ enum InkWord {
     }
 
     /// `seed` and everything that follows from it, each stroke no further than `across` and `down` from one already there.
-    private static func grown(from seed: [Mark], in marks: [Mark], across: CGFloat, down: CGFloat) -> [Mark] {
+    /// What is under `tallest` is taken for a letter, which stands by its neighbours with its whole box.
+    private static func grown(from seed: [Mark], in marks: [Mark], across: CGFloat, down: CGFloat, tallest: CGFloat) -> [Mark] {
         var found = seed, waiting = seed, left = marks.filter { mark in !seed.contains { $0.index == mark.index } }
         while let next = waiting.popLast() {
             var still: [Mark] = []
             for mark in left {
-                if isNear(mark, next, across: across, down: down) {
+                if isNear(mark, next, across: across, down: down, tallest: tallest) {
                     found.append(mark)
                     waiting.append(mark)
                 } else {
@@ -145,11 +146,11 @@ enum InkWord {
     }
 
     /// Whether two strokes pass within `across` of one another along the line and `down` of one another over and under it.
-    private static func isNear(_ one: Mark, _ other: Mark, across: CGFloat, down: CGFloat) -> Bool {
+    private static func isNear(_ one: Mark, _ other: Mark, across: CGFloat, down: CGFloat, tallest: CGFloat) -> Bool {
         guard one.box.insetBy(dx: -across, dy: -down).intersects(other.box.insetBy(dx: -0.01, dy: -0.01)) else { return false }
         // Letters of a word stand side by side: it is enough that their boxes do, when they share most of their height.
         let shared = min(one.box.maxY, other.box.maxY) - max(one.box.minY, other.box.minY)
-        let small = one.box.height < 40 && other.box.height < 40 && one.box.width < 90 && other.box.width < 90
+        let small = one.box.height < tallest && other.box.height < tallest && one.box.width < 90 && other.box.width < 90
         if small, shared > min(one.box.height, other.box.height) * 0.5 { return true }
         for a in one.path {
             for b in other.path {

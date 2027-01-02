@@ -1,4 +1,5 @@
 import XCTest
+import PencilKit
 @testable import OwlLuna
 
 /// What a finger held on handwriting takes hold of.
@@ -43,6 +44,18 @@ final class InkWordTests: XCTestCase {
         XCTAssertEqual(InkWord.word(at: CGPoint(x: 90, y: 120), reach: 12, in: marks), under.letters, "the line under it is another")
         XCTAssertEqual(InkWord.word(at: CGPoint(x: 400, y: 300), reach: 12, in: marks), [], "bare paper")
         XCTAssertEqual(InkWord.word(at: CGPoint(x: 64, y: 70), reach: 12, in: marks), [], "near is not on it")
+    }
+
+    /// A heading in capitals half a thumb tall is one word too, its last letter with the rest: an O that size is no drawing.
+    func testALargeHeadingIsOneWord() {
+        for height in [20.0, 36, 48, 60] as [CGFloat] {
+            let marks = BlockLetters.strokes("HELLO", origin: CGPoint(x: 90, y: 100), height: height).enumerated().map { index, stroke in
+                InkWord.Mark(index: index, path: stroke.path.map(\.location))
+            }
+            for mark in marks {
+                XCTAssertEqual(InkWord.word(at: mark.path[mark.path.count / 2], reach: 12, in: marks), Array(marks.indices), "letters \(height) tall, held at \(mark.index)")
+            }
+        }
     }
 
     func testDotsAndAccentsGoWithTheirWord() {

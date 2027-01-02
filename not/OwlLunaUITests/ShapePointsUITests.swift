@@ -73,7 +73,8 @@ final class ShapePointsUITests: XCTestCase {
         XCTAssertEqual(level.count, 2, "\(String(describing: end.value))")
         XCTAssertEqual(level[1], 0, "it lies level")
         attach(app, "line-held")
-        try audit(app, [.contrast, .elementDetection, .hitRegion, .sufficientElementDescription], screen: "shape tabs")
+        try audit(app, [.contrast, .elementDetection, .hitRegion, .sufficientElementDescription], screen: "shape tabs",
+                  bar: app.otherElements["editor.ink.bar"])
 
         let startFrame = start.frame
         drag(end, by: CGVector(dx: 80, dy: 50))

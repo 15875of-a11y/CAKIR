@@ -2496,9 +2496,6 @@ final class PageStackController: UIViewController, UIScrollViewDelegate, PKCanva
         if gestureRecognizer === itemHold {
             itemHoldIsFinger = touch.type == .direct
             itemHoldTouch = touch
-            #if DEBUG
-            HoldLog.shared.watch(view)
-            #endif
         }
         // Only fingers that land while ink is held, and only once the scroll view can no longer scroll for them.
         if gestureRecognizer === heldScroll { return lassoMoveOrigin != nil && scrollView.panGestureRecognizer.state == .failed }

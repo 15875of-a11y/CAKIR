@@ -40,13 +40,19 @@ extension XCUIApplication {
     /// Picks the first photo where several can be picked, and the picker waits for its Add.
     func pickFirstPhotoOfMany() throws {
         try firstPhotoInPicker().tap()
-        // The editor's own Add lies under the picker, out of reach.
-        let add = buttons.matching(NSPredicate(format: "label == %@", "Add")), limit = Date(timeIntervalSinceNow: 15)
+        // It says Add, or is a tick in the picker's top corner. The editor's own Add lies under the picker, out of reach.
+        let names = ["Add", "Done", "Confirm", "Choose", "Select"], corner = windows.firstMatch.frame.midX
+        let add = buttons.matching(NSPredicate(format: "label IN %@ OR identifier IN %@", names, names)), limit = Date(timeIntervalSinceNow: 15)
         while Date.now < limit {
-            if let button = (0..<add.count).map({ add.element(boundBy: $0) }).first(where: { $0.isEnabled && $0.isHittable }) { return button.tap() }
+            let found = (0..<add.count).map { add.element(boundBy: $0) }.filter { $0.isEnabled && $0.isHittable }
+            if let button = found.first(where: { $0.label == "Add" }) ?? found.first(where: { $0.frame.midX > corner }) { return button.tap() }
             usleep(500_000)
         }
-        XCTFail("the picker has no Add: \(debugDescription)")
+        if let folder = ProcessInfo.processInfo.environment["TUR_CIKTI"] {
+            try? debugDescription.write(toFile: folder + "/secici.txt", atomically: true, encoding: .utf8)
+            try? screenshot().pngRepresentation.write(to: URL(filePath: folder + "/secici.png"))
+        }
+        XCTFail("the picker has no Add")
     }
 
     /// Scrolls Settings on with a flick at its edge. A swipe from the middle can start on the Line Smoothness slip, where a finger that draws writes and the page stays put.
