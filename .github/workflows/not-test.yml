@@ -13,8 +13,9 @@ on:
         type: boolean
         default: true
 
+# Yalnız arayüz testleri koşan tur, birim testlerinin turunu durdurmaz.
 concurrency:
-  group: not-test
+  group: not-test-${{ inputs.birim && 'hepsi' || 'arayuz' }}
   cancel-in-progress: true
 
 permissions:
