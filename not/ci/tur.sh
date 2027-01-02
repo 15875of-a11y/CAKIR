@@ -3,7 +3,7 @@
 set -uo pipefail
 kimlik=com.cakir.not
 cek() { sleep "${2:-2}"; xcrun simctl io "$SIMULATOR_UDID" screenshot --type=jpeg "$CIKTI/$1.jpg" > /dev/null 2>&1; }
-dene() { TEST_RUNNER_TUR_CIKTI="$CIKTI" xcodebuild test-without-building -xctestrun "$XCTESTRUN" -destination "id=$SIMULATOR_UDID" "$@" 2>&1 \
+dene() { TEST_RUNNER_TUR_CIKTI="$CIKTI" xcodebuild test-without-building -xctestrun "$XCTESTRUN" -destination "id=$SIMULATOR_UDID" -parallel-testing-enabled NO "$@" 2>&1 \
   | grep -E "^Test Case .*(passed|failed)|error:|Executed|TEST |✘|✔ (Suite|Test run)" | tail -120; }
 ac() { xcrun simctl launch --terminate-running-process "$SIMULATOR_UDID" $kimlik -AppleLanguages "(tr)" -AppleLocale tr_TR "$@" > /dev/null; }
 xcrun simctl install "$SIMULATOR_UDID" "$APP"

@@ -1,6 +1,7 @@
 name: ÇAKIR Not vitrin
 
 # Elle başlatılır: kurulum sayfasındaki iPad görüntülerini çeker. Örnek defterleri bir birim testi yazar, arayüz testi açar.
+# İkisi aynı simülatörde çalışmalı: Xcode kopyalarda çalıştırırsa defterler öbür kopyada kalır.
 on:
   workflow_dispatch:
 
@@ -44,10 +45,11 @@ jobs:
           python3 ci/simctl.py bootstatus "$SIMULATOR_UDID"
           xcrun simctl status_bar "$SIMULATOR_UDID" override --time 09:41 --batteryState charged --batteryLevel 100 --wifiBars 3
           for secim in OwlLunaTests/ShowcaseTests OwlLunaUITests/ShowcaseUITests; do
-            xcodebuild test-without-building -xctestrun "$XCTESTRUN" -destination "id=$SIMULATOR_UDID" -only-testing:$secim \
+            xcodebuild test-without-building -xctestrun "$XCTESTRUN" -destination "id=$SIMULATOR_UDID" -parallel-testing-enabled NO -only-testing:$secim \
               > "$RUNNER_TEMP/$(basename $secim).log" 2>&1 || sonuc=1
             grep -E "^Test Case .*(passed|failed|skipped)|[A-Za-z]+Tests\.swift:[0-9]+: error:|Executed" "$RUNNER_TEMP/$(basename $secim).log" || true
           done
+          ls "$RUNNER_TEMP"/cikti/*.jpg
           exit ${sonuc:-0}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
