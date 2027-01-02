@@ -2,6 +2,7 @@ name: ÇAKIR Not yayın denemesi
 
 # Elle başlatılır: uygulamayı yayınlanan sürümün ayarlarıyla derler, boş bir simülatörde açar ve ilk gün yapılanları dener.
 # Öbür testler geliştirme sürümünü kendi örnek defterleriyle çalıştırır; burada herkesin kuracağı hali çalışır.
+# Bir kez derlenir; aynı derleme hem yeni iPadOS'ta hem de uygulamanın açıldığı en eski iPadOS'ta denenir.
 on:
   workflow_dispatch:
 
@@ -13,7 +14,6 @@ permissions:
   contents: read
 
 env:
-  DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
   NSUnbufferedIO: 'YES'
 
 defaults:
@@ -21,15 +21,14 @@ defaults:
     working-directory: not
 
 jobs:
-  dene:
-    name: Yayın sürümü
+  derle:
+    name: Yayın sürümünü derle
     runs-on: macos-26
     timeout-minutes: 60
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Simülatörü başlat
-        run: python3 ci/boot-simulator.py ipad
 
       - name: Yayın ayarlarıyla derle
         run: |
@@ -52,10 +51,56 @@ jobs:
             ARCHS="$(uname -m)" COMPILER_INDEX_STORE_ENABLE=NO MARKETING_VERSION=1.1 APP_ENTITLEMENTS= \
             2>&1 | tee "$RUNNER_TEMP/derleme.log" | xcbeautify --renderer github-actions
 
+      # Yüklenen dosyalar çalıştırma iznini yitirir, o yüzden arşivlenir.
+      - name: Paketle
+        run: tar -cf "$RUNNER_TEMP/yayin.tar" -C "$RUNNER_TEMP/DD/Build" Products
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: yayin-urunler
+          path: ${{ runner.temp }}/yayin.tar
+          retention-days: 2
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: yayin-derleme
+          retention-days: 5
+          path: ${{ runner.temp }}/*.log
+
+  dene:
+    name: İlk gün (iPadOS ${{ matrix.ipados }})
+    needs: derle
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - ipados: '26'
+            mac: macos-26
+            xcode: Xcode_26.6
+          - ipados: '18'
+            mac: macos-15
+            xcode: Xcode_26.3
+    env:
+      DEVELOPER_DIR: /Applications/${{ matrix.xcode }}.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: yayin-urunler
+          path: ${{ runner.temp }}
+
+      - name: Simülatörü başlat
+        run: |
+          tar -xf "$RUNNER_TEMP/yayin.tar" -C "$RUNNER_TEMP"
+          python3 ci/boot-simulator.py ipad ${{ matrix.ipados }}
+
       - name: İlk gün
         run: |
-          export XCTESTRUN=$(ls "$RUNNER_TEMP"/DD/Build/Products/*.xctestrun | head -1)
-          ls "$RUNNER_TEMP"/DD/Build/Products
+          export XCTESTRUN=$(ls "$RUNNER_TEMP"/Products/*.xctestrun | head -1)
+          ls "$RUNNER_TEMP"/Products
           mkdir -p "$RUNNER_TEMP/cikti"; export TEST_RUNNER_TUR_CIKTI="$RUNNER_TEMP/cikti"
           python3 ci/simctl.py bootstatus "$SIMULATOR_UDID"
           xcrun simctl status_bar "$SIMULATOR_UDID" override --time 09:41 --batteryState charged --batteryLevel 100 --wifiBars 3
@@ -69,7 +114,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: yayin-denemesi
+          name: yayin-denemesi-${{ matrix.ipados }}
           retention-days: 5
           path: |
             ${{ runner.temp }}/*.log
