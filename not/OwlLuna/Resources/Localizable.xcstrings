@@ -22133,6 +22133,26 @@
           }
         }
       }
+    },
+    "Lead" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uç"
+          }
+        }
+      }
+    },
+    "Hard to soft" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sertten yumuşağa"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

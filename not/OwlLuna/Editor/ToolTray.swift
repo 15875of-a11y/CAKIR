@@ -34,6 +34,8 @@ struct ToolTray: View {
     private static let rule: CGFloat = 17
     private static let margin = Space.x4
     private static let fade: CGFloat = 20
+    /// How far the pen in hand stands out over the tray's edge, and how far with a strip or the bar close to it.
+    private static let stand: CGFloat = 12, lowStand: CGFloat = 4
     /// The eraser, the lasso, the customise menu, the rules between them and the board's ends.
     private static let fixed: CGFloat = button * 3 + rule * 2 + inset * 2
 
@@ -84,6 +86,12 @@ struct ToolTray: View {
     private var turned: Bool { vertical || isUpright }
     /// At the largest text sizes a hold shows a tool's name large instead. With the dish or the undo wheel out, it may be theirs.
     private var isMovable: Bool { lift != nil && !textSize.isAccessibilitySize && session.dish == nil && session.undoTurn == nil }
+    /// How far the pen in hand stands out. In a bar there is no edge for it to stand over.
+    private var out: CGFloat { places == nil ? 0 : toolbox.drag != nil || toolbox.edge == .top ? Self.lowStand : Self.stand }
+    /// The pens and the eraser point to the page.
+    private var lean: TrayLean {
+        TrayLean(isLying: turned, isToTheLeft: isUpright && (toolbox.edge == .trailing) != (direction == .rightToLeft))
+    }
     /// A pane too narrow for a card beside an upright tray has it under its button, as in a row.
     private var opensBeside: Bool {
         guard let places, isUpright else { return false }
@@ -172,7 +180,8 @@ struct ToolTray: View {
         .padding(across ? .horizontal : .vertical, Self.inset)
         .frame(width: across ? nil : Self.height, height: across ? Self.height : places.frame(at: edge).height)
         .background { if isMovable { HoldProbe(draggable: true, followed: { follow($0, over: places, lift) }) { _ in } } }
-        .board(in: RoundedRectangle.bar)
+        // The board lies under the tools, its border too, and the pen in hand stands in front of it.
+        .background { Color.clear.board(in: RoundedRectangle.bar) }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text("Tools"))
         .accessibilityIdentifier("editor.tools.tray")
@@ -200,7 +209,7 @@ struct ToolTray: View {
     @ViewBuilder
     private func tools(_ extras: [ToolExtra]) -> some View {
         rule
-        upright(eraserButton)
+        eraserButton
         upright(lassoButton)
         rule
         ForEach(extras) { upright(extraButton($0)) }
@@ -244,6 +253,8 @@ struct ToolTray: View {
     private func edgeFade(_ scrolls: Bool, axis: Axis = .horizontal) -> some View {
         let across = axis == .horizontal
         let start = scrolls && hidden.contains(across ? .leading : .top), end = scrolls && hidden.contains(across ? .trailing : .bottom)
+        // It hides nothing of the pens that stand out of the tray, nor of their feet.
+        let clear = -(Self.stand + Space.x2)
         return (across ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))) {
             LinearGradient(colors: [.black.opacity(start ? 0 : 1), .black], startPoint: across ? .leading : .top, endPoint: across ? .trailing : .bottom)
                 .frame(width: across ? Self.fade : nil, height: across ? nil : Self.fade)
@@ -251,6 +262,7 @@ struct ToolTray: View {
             LinearGradient(colors: [.black, .black.opacity(end ? 0 : 1)], startPoint: across ? .leading : .top, endPoint: across ? .trailing : .bottom)
                 .frame(width: across ? Self.fade : nil, height: across ? nil : Self.fade)
         }
+        .padding(across ? .vertical : .horizontal, clear)
     }
 
     private var rule: some View {
@@ -269,7 +281,7 @@ struct ToolTray: View {
             ScrollView(axis == .horizontal ? .horizontal : .vertical) {
                 layout {
                     ForEach(Array(pens.enumerated()), id: \.element.id) { index, pen in
-                        upright(penButton(pen, at: index, of: pens.count)).id(pen.id)
+                        penButton(pen, at: index, of: pens.count).id(pen.id)
                     }
                     if !toolbox.shelf.isFull {
                         upright(Button(action: addPen) { Label("New Pen", systemImage: "plus") }
@@ -283,6 +295,7 @@ struct ToolTray: View {
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { lift?.run = $0 }
             .scrollBounceBehavior(.basedOnSize, axes: axis == .horizontal ? .horizontal : .vertical)
             .scrollIndicators(.hidden)
+            .scrollClipDisabled()
             .clearUnderBars()
             .onScrollGeometryChange(for: Edge.Set.self) { geometry in
                 // A tray with no width yet has no edges to report. The column and the band's row always have their room.
@@ -324,9 +337,9 @@ struct ToolTray: View {
         let inHand = toolbox.choice == .pen(pen.id) && !toolbox.isPenResting, name = pen.name(light: InkStyle.inkIsLight(session))
         // The pen in hand opens; any other, or one that rests while the underline is out, is taken up.
         return Button { if inHand { editing = pen.id } else { take(.pen(pen.id), named: name) } } label: {
-            ToolSwatch(preset: pen, inUse: inHand, onDark: session.inkIsLight, turned: session.paperIsNight)
+            TrayPen(preset: pen, onDark: session.inkIsLight, turned: session.paperIsNight)
         }
-        .buttonStyle(ToolSwatchButtonStyle(turned: turned))
+        .buttonStyle(TrayPenStyle(isInHand: inHand, out: out, lean: lean))
         .card("Pen Options", isPresented: Binding(get: { editing == pen.id }, set: { if !$0, editing == pen.id { editing = nil } }), beside: opensBeside) {
             PenOptions(id: pen.id, toolbox: toolbox, onDark: session.inkIsLight, turned: session.paperIsNight, upright: turned) { remove(pen) }
         }
@@ -381,10 +394,10 @@ struct ToolTray: View {
 
     private var eraserButton: some View {
         let inHand = toolbox.choice == .eraser
-        return Button { if inHand { editingEraser = true } else { take(.eraser, named: String(localized: "Eraser")) } } label: {
-            Label("Eraser", systemImage: "eraser")
-        }
-        .buttonStyle(TrayIconStyle(isOn: inHand))
+        return Button { if inHand { editingEraser = true } else { take(.eraser, named: String(localized: "Eraser")) } } label: { TrayEraser() }
+        .buttonStyle(TrayPenStyle(isInHand: inHand, out: out, lean: lean, width: Self.button))
+        .accessibilityLabel(Text("Eraser"))
+        .accessibilityShowsLargeContentViewer { Label("Eraser", systemImage: "eraser") }
         .card("Eraser", isPresented: $editingEraser, beside: opensBeside) { EraserOptions(toolbox: toolbox) }
         .accessibilityValue(toolbox.eraser.highlighterOnly ? Text("\(toolbox.eraser.kind.displayName), Highlighter Only") : Text(toolbox.eraser.kind.displayName))
         .accessibilityAddTraits(inHand ? .isSelected : [])

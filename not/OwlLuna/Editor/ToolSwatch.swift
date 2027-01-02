@@ -1,18 +1,8 @@
 import SwiftUI
 import PencilKit
 
-/// One pen: its ink as a blot on a paper label, as large as the pen is wide, under the mark of its kind.
-/// Like a cover's label, the paper stays cream at night, so the ink is seen as it is on a page.
-struct ToolSwatch: View {
-    let preset: ToolPreset
-    var inUse = false
-    /// On Chalkboard the label is the board's green, and the ink as light as it is written there.
-    var onDark = false
-    /// On paper that Dark Mode shows dark the ink is as light as it is there, on the well.
-    var turned = false
-    @Environment(\.colorSchemeContrast) private var contrast
-    @Environment(\.colorScheme) private var scheme
-
+/// How pens' inks are shown in the tools, and the size of a tool's plate.
+enum ToolSwatch {
     static let side: CGFloat = 32
     static let shape = RoundedRectangle.plate
     private static let chalkboard = Color(red: PaperColor.chalkboard.rgb.0, green: PaperColor.chalkboard.rgb.1, blue: PaperColor.chalkboard.rgb.2)
@@ -54,44 +44,121 @@ struct ToolSwatch: View {
         let rest = 1 - opacity
         return Color(red: red * opacity + rest, green: green * opacity + rest, blue: blue * opacity + rest)
     }
+}
+
+/// Which way the tools of a tray point: up in one along the top or the foot, and in one at a side to the page.
+struct TrayLean: Equatable {
+    var isLying = false
+    /// The page is on their left.
+    var isToTheLeft = false
+}
+
+/// A pen standing in the tray with its foot cut off by the tray's edge, or lying so in an upright one. The one in hand stands out.
+struct TrayPenStyle: ButtonStyle {
+    let isInHand: Bool
+    /// How far the one in hand stands out over the tray's edge.
+    var out: CGFloat = 0
+    var lean = TrayLean()
+    var width = ToolTray.slot
+
+    /// How much lower the others stand.
+    static let step: CGFloat = 12
+    /// A button is this far inside the tray's edge, whose border is a point broad.
+    private static let margin = (ToolTray.height - ToolTray.button) / 2
+
+    /// A tool is drawn from its tip, when it is in hand, to the tray's far border.
+    static func length(out: CGFloat) -> CGFloat { ToolTray.button + margin * 2 - 1 + out }
+
+    func makeBody(configuration: Configuration) -> some View {
+        Standing(label: configuration.label, drop: isInHand ? 0 : configuration.isPressed ? Self.step - 5 : Self.step, out: out, lean: lean, width: width)
+    }
+
+    private struct Standing<Label: View>: View {
+        let label: Label
+        let drop: CGFloat
+        let out: CGFloat
+        let lean: TrayLean
+        let width: CGFloat
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @Environment(\.accessibilityShowBorders) private var showBorders
+
+        var body: some View {
+            let side = ToolTray.button, margin = TrayPenStyle.margin
+            Color.clear
+                .frame(width: side, height: side)
+                .overlay {
+                    label
+                        .frame(width: width, height: TrayPenStyle.length(out: out))
+                        .offset(y: drop - (1 + out) / 2)
+                        .animation(Motion.adaptive(Motion.ribbon, reduceMotion: reduceMotion), value: drop)
+                        .animation(Motion.adaptive(Motion.standard, reduceMotion: reduceMotion), value: out)
+                }
+                .overlay(alignment: .bottom) {
+                    // Shade on the tool alone, where it goes down into the tray.
+                    LinearGradient(colors: [.black.opacity(0), .black.opacity(0.3)], startPoint: .top, endPoint: .bottom)
+                        .frame(height: 11)
+                        .offset(y: margin - 1)
+                        .blendMode(.sourceAtop)
+                }
+                .compositingGroup()
+                .clipShape(Stand(out: out + margin + 3, foot: margin - 1))
+                .rotationEffect(.degrees(lean.isLying ? 90 : 0))
+                // From one side to the other the tools turn by themselves; from the foot to a side the tray turns them.
+                .animation(Motion.trayMove(reduceMotion: reduceMotion)) { $0.rotationEffect(.degrees(lean.isToTheLeft ? -180 : 0)) }
+                .frame(width: lean.isLying ? side : width, height: lean.isLying ? width : side)
+                .background { if showBorders { ToolSwatch.shape.fill(Color.well).padding(Space.x1) } }
+                .contentShape(Rectangle())
+                .contentShape(.hoverEffect, RoundedRectangle.plate.inset(by: 1))
+                .hoverEffect(.highlight)
+        }
+    }
+
+    /// Shows a tool over the tray's edge, and cuts it off at the tray's far border.
+    private struct Stand: Shape {
+        let out: CGFloat
+        let foot: CGFloat
+
+        func path(in rect: CGRect) -> Path {
+            Path(CGRect(x: rect.minX, y: rect.minY - out, width: rect.width, height: rect.height + out + foot))
+        }
+    }
+}
+
+/// A pen of the tray as it is drawn, in its ink as the page shows it, with its grade or a dot as broad as its line.
+struct TrayPen: View {
+    let preset: ToolPreset
+    /// On Chalkboard the ink is as light as it is written there.
+    var onDark = false
+    /// On paper that Dark Mode shows dark it is as light as it is there.
+    var turned = false
+    @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.colorScheme) private var scheme
+
+    static let scale: CGFloat = 1.32
 
     var body: some View {
-        let shape = Self.shape
-        let blot = 9 + 11 * preset.widthFraction
-        // At night the label is a well in the tray, as dark as the rest of it, and the ink is told from it by its rim.
-        let night = scheme == .dark && !onDark
-        let rim = Self.labelRim(night: night, onDark: onDark, contrast: contrast)
-        ZStack {
-            shape.fill(Self.paper(onDark: onDark, night: night))
-            Circle()
-                .fill(Self.ink(preset, onDark: onDark, night: night, turned: turned))
-                .overlay { Circle().strokeBorder(rim, lineWidth: 1) }
-                .frame(width: blot, height: blot)
-                .offset(x: 3, y: 3)
-            Image(systemName: preset.symbol)
-                .font(.system(size: 10, weight: .bold))
-                .foregroundStyle(night ? Color.textSecondary : onDark ? Color.white.opacity(0.8) : Color.labelInkSecondary)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                .padding(3)
+        let night = scheme == .dark, ink = ToolSwatch.ink(preset, onDark: onDark, solid: true, turned: turned)
+        let edge = PenDrawing.edge(night: night, contrast: contrast), mark = PenMark(preset), kind = preset.inkType ?? .pen
+        Canvas { context, size in
+            PenDrawing(kind: kind, ink: ink, edge: edge, night: night, scale: Self.scale, mark: mark).draw(in: &context, size: size)
         }
-        .frame(width: Self.side, height: Self.side)
-        .overlay { shape.strokeBorder(inUse ? Color.accentColor : Color.hairline, lineWidth: inUse ? 2 : 1) }
-        .overlay(alignment: .bottomTrailing) { if inUse { Self.inUseBadge(offset: 3) } }
+        .shadow(color: .black.opacity(night ? 0.5 : 0.26), radius: 1.1, x: 0.8, y: 0.6)
         .accessibilityHidden(true)
     }
 }
 
-struct ToolSwatchButtonStyle: ButtonStyle {
-    /// In a column, a slot is as wide as a button and as tall as a slot is wide.
-    var turned = false
+/// The eraser, drawn like the pens it stands beside.
+struct TrayEraser: View {
+    @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.colorScheme) private var scheme
 
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed ? 0.92 : 1)
-            .frame(width: turned ? ToolTray.button : ToolTray.slot, height: turned ? ToolTray.slot : ToolTray.button)
-            .contentShape(Rectangle())
-            .contentShape(.hoverEffect, RoundedRectangle.plate.inset(by: 1))
-            .hoverEffect(.highlight)
+    var body: some View {
+        let night = scheme == .dark, edge = PenDrawing.edge(night: night, contrast: contrast)
+        Canvas { context, size in
+            PenDrawing.drawEraser(in: &context, size: size, scale: TrayPen.scale, edge: edge)
+        }
+        .shadow(color: .black.opacity(night ? 0.5 : 0.26), radius: 1.1, x: 0.8, y: 0.6)
+        .accessibilityHidden(true)
     }
 }
 

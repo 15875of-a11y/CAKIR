@@ -50,34 +50,20 @@ struct CutSheet: View {
     let cut: PageCut
     let use: (Use) -> Void
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var textSize
     @State private var isSharing = false
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(spacing: Space.x5) {
-                    Image(uiImage: cut.picture)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(maxWidth: 520, maxHeight: 300)
-                        .clipShape(RoundedRectangle.bar)
-                        .overlay { RoundedRectangle.bar.strokeBorder(Color.hairline, lineWidth: 1) }
-                        .accessibilityLabel(Text("The piece you cut out"))
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 148), spacing: Space.x3)], spacing: Space.x3) {
-                        tile("Add to My Stickers", symbol: "seal", id: "cut.sticker") { use(.sticker) }
-                        tile("Place on Page", symbol: "plus.square.on.square", id: "cut.page") { use(.page) }
-                        tile("Copy", symbol: "doc.on.doc", id: "cut.copy") {
-                            UIPasteboard.general.image = cut.picture
-                            UINotificationFeedbackGenerator().notificationOccurred(.success)
-                            AccessibilityNotification.Announcement(String(localized: "Copied")).post()
-                            dismiss()
-                        }
-                        tile("Share…", symbol: "square.and.arrow.up", id: "cut.share") { isSharing = true }
-                    }
+            Group {
+                if textSize.isAccessibilitySize {
+                    ScrollView { VStack(spacing: Space.x5) { picture.frame(maxHeight: 300); uses }.padding(Space.x5) }
+                } else {
+                    // The picture has what room the buttons leave, so they are in sight however low the sheet stands.
+                    VStack(spacing: Space.x5) { picture; uses }.padding(Space.x5)
                 }
-                .frame(maxWidth: .infinity)
-                .padding(Space.x5)
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color.surface)
             .navigationTitle("Cut Out")
             .navigationBarTitleDisplayMode(.inline)
@@ -86,6 +72,30 @@ struct CutSheet: View {
         }
         .accessibilityIdentifier("cut.sheet")
         .sheet(isPresented: $isSharing) { ShareSheet(items: [cut.picture]).presentationCornerRadius(Radius.sheet).appModels() }
+    }
+
+    private var picture: some View {
+        Image(uiImage: cut.picture)
+            .resizable()
+            .scaledToFit()
+            .clipShape(RoundedRectangle.bar)
+            .overlay { RoundedRectangle.bar.strokeBorder(Color.hairline, lineWidth: 1) }
+            .frame(maxWidth: 520, maxHeight: .infinity)
+            .accessibilityLabel(Text("The piece you cut out"))
+    }
+
+    private var uses: some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: textSize.isAccessibilitySize ? 200 : 116), spacing: Space.x3)], spacing: Space.x3) {
+            tile("Add to My Stickers", symbol: "seal", id: "cut.sticker") { use(.sticker) }
+            tile("Place on Page", symbol: "plus.square.on.square", id: "cut.page") { use(.page) }
+            tile("Copy", symbol: "doc.on.doc", id: "cut.copy") {
+                UIPasteboard.general.image = cut.picture
+                UINotificationFeedbackGenerator().notificationOccurred(.success)
+                AccessibilityNotification.Announcement(String(localized: "Copied")).post()
+                dismiss()
+            }
+            tile("Share…", symbol: "square.and.arrow.up", id: "cut.share") { isSharing = true }
+        }
     }
 
     private func tile(_ title: LocalizedStringKey, symbol: String, id: String, action: @escaping () -> Void) -> some View {

@@ -59,7 +59,8 @@ final class PluralTests: XCTestCase {
             let turkish = try language("tr", in: bundle)
             var keys: [String] = []
             for kind in ["strings", "stringsdict"] {
-                let url = try XCTUnwrap(turkish.url(forResource: "Localizable", withExtension: kind))
+                // Turkish has one form after any number, so there may be no file of forms.
+                guard let url = turkish.url(forResource: "Localizable", withExtension: kind) else { continue }
                 keys += (NSDictionary(contentsOf: url)?.allKeys as? [String]) ?? []
             }
             XCTAssertGreaterThan(keys.count, 10)

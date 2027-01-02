@@ -12,7 +12,6 @@ struct PenOptions: View {
     let remove: () -> Void
     @State private var mixing = false
     @AppStorage(SettingsKey.evenHighlights) private var evenHighlights = false
-    @Environment(\.dynamicTypeSize) private var textSize
     @Environment(\.colorScheme) private var scheme
 
     private static let cell: CGFloat = 44
@@ -28,30 +27,21 @@ struct PenOptions: View {
     private func content(_ pen: ToolPreset, _ ink: PKInkingTool.InkType) -> some View {
         let width = pen.width.formatted(.number.precision(.fractionLength(0...(pen.width < 1 ? 2 : 1))))
         let night = scheme == .dark && !onDark
-        // The label shows the ink as faint as it is set; the tools of the roll and the bars are drawn at full strength.
-        let colour = ToolSwatch.ink(pen, onDark: onDark, night: night, turned: turned)
+        // The slip shows the ink as faint as it is set; the tools of the roll and the bars are drawn at full strength.
         let solid = ToolSwatch.ink(pen, onDark: onDark, solid: true, turned: turned)
         let paper = ToolSwatch.paper(onDark: onDark, night: night), faintest = ToolPreset.leastOpacity
-        let colourName = pen.colorName(light: light)
-        // At the largest text sizes the name goes under the label, where it has the whole width.
-        let stacked = textSize.isAccessibilitySize
-        let header = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.x2)) : AnyLayout(HStackLayout(spacing: Space.x3))
+        // A pencil's grade says how faint it is as well.
+        let colourName = pen.colorName(light: light), more = PencilGrade(pen)?.rawValue ?? (pen.opacity < 1 ? pen.opacityName : nil)
+        let detail = more.map { String(localized: "\(colourName), \($0)") } ?? colourName
         return VStack(alignment: .leading, spacing: Space.x3) {
-            header {
-                InkLabel(kind: ink, breadth: pen.widthTravel, ink: colour, paper: paper, night: night)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(pen.kindName).font(.headline).foregroundStyle(Color.ink)
-                    Text(pen.opacity < 1 ? String(localized: "\(colourName), \(pen.opacityName)") : colourName).font(.footnote).foregroundStyle(Color.textSecondary)
-                }
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(.isHeader)
+            PenTrial(pen: pen, kind: ink, onDark: onDark, turned: turned, title: pen.kindName, detail: detail)
             PenRoll(kind: Binding(get: { ink }, set: { kind in
                 toolbox.changePen(id) { $0.ink = kind.rawValue; $0.width = Double(kind.defaultWidth) }
             }), ink: solid, paper: paper, night: night)
                 .accessibilityIdentifier("editor.tools.pen.kind")
+            if ink == .pencil {
+                PencilGrades(pen: pen, onDark: onDark, turned: turned) { grade in toolbox.changePen(id) { grade.set(&$0) } }
+            }
             // Where ink is written light the blots are as it is written, on what it is written on.
             LazyVGrid(columns: Self.columns, spacing: 0) {
                 ForEach(ToolPreset.palette(for: ink), id: \.self) { color in colourButton(color, chosen: pen.tint == color) }

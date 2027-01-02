@@ -32,6 +32,8 @@ final class ZoomControlTests: XCTestCase {
     /// The buttons as they measure on an iPad with a camera, whose button is among them.
     func testWhichPanesHaveTheZoomInTheirBar() {
         let wide: CGFloat = 435, narrow: CGFloat = 184, clock: CGFloat = 51, boardMenu: CGFloat = 68, backToPages: CGFloat = 170
+        // As measured on iOS 27. Before it the buttons stand further apart, and the title has that much less.
+        let near = BarRoom.spread(leading: 0), far = BarRoom.spread(leading: backToPages)
         let panes: [(name: String, room: CGFloat?, title: CGFloat?)] = [
             ("a 13-inch iPad upright", BarRoom.title(pane: 1032, trailing: wide), 386),
             ("an 11-inch iPad upright", BarRoom.title(pane: 834, trailing: wide), 188),
@@ -48,7 +50,10 @@ final class ZoomControlTests: XCTestCase {
             ("a small Mac window", BarRoom.title(pane: 834, trailing: wide, lights: 79), nil),
             ("a larger Mac window", BarRoom.title(pane: 1000, trailing: wide, lights: 79), 267),
         ]
-        for pane in panes { XCTAssertEqual(title(pane.room), pane.title, pane.name) }
+        for pane in panes {
+            let left = pane.title.map { $0 - (pane.name.contains("whiteboard") ? far : near) }
+            XCTAssertEqual(title(pane.room), left.flatMap { $0 < 120 ? nil : $0 }, pane.name)
+        }
         XCTAssertEqual(title(232, zoom: control), 123, "the head of a folded iPhone Duo, whose plate has no gap before the zoom")
     }
 
@@ -113,6 +118,7 @@ final class ZoomControlTests: XCTestCase {
                 found = zip(ZoomLevels.all, grounds).filter { isClose($1, to: tinted) }.map(\.0)
                 return grounds.allSatisfy { isClose($0, to: tinted) || isClose($0, to: rgb(board)) }
             }
+            if found != marked { keepPicture(of: window, named: "pafta-yakinlik-\(percent)") }
             XCTAssertEqual(found, marked, "at \(percent) per cent: \(tinted) over \(rgb(board)), and it has \(grounds)")
         }
     }

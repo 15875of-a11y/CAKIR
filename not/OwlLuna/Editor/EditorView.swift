@@ -150,7 +150,12 @@ enum BarRoom {
 
     /// The pane less the trailing buttons, the back button and its gaps, any other leading button and the traffic lights' gap.
     static func left(pane: CGFloat, trailing: CGFloat, leading: CGFloat = 0, lights: CGFloat = 0) -> CGFloat {
-        pane - trailing - 90 - leading - (lights > 0 ? lights + Space.x2 : 0)
+        pane - trailing - 90 - spread(leading: leading) - leading - (lights > 0 ? lights + Space.x2 : 0)
+    }
+
+    /// Before iOS 27 the system stands a bar's buttons further apart, and with a second one at the leading edge further still.
+    static func spread(leading: CGFloat) -> CGFloat {
+        if #available(iOS 27, *) { 0 } else { leading > 0 ? 36 : 18 }
     }
 
     /// What a title there may take. Under the lights, nil when not even the chip fits.

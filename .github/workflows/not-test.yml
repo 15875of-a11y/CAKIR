@@ -65,11 +65,15 @@ jobs:
         include:
           - ad: birim-1
             parca: 1/3
+            sira: 1
           - ad: birim-2
             parca: 2/3
+            sira: 2
           - ad: birim-3
             parca: 3/3
+            sira: 3
           - ad: arayuz
+            sira: 4
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -91,12 +95,20 @@ jobs:
           python3 ci/run-tests.py Birim --shard ${{ matrix.parca }} --select "-only-testing:OwlLunaTests" -- \
             -test-timeouts-enabled YES -default-test-execution-time-allowance 600
       - name: Arayüz testleri
-        if: ${{ !matrix.parca }}
+        if: ${{ !matrix.parca || !inputs.birim }}
         timeout-minutes: 60
         env:
           SINIFLAR: ${{ inputs.arayuz }}
+          BIRIM: ${{ inputs.birim }}
+          SIRA: ${{ matrix.sira }}
         run: |
-          secim=""; for sinif in $SINIFLAR; do secim="$secim -only-testing:OwlLunaUITests/$sinif"; done
+          secim=""; n=0
+          for sinif in $SINIFLAR; do
+            # Birim testleri koşmuyorsa sınıflar dört Mac'e bölünür.
+            [ "$BIRIM" = true ] || [ $(( n % 4 + 1 )) = "$SIRA" ] && secim="$secim -only-testing:OwlLunaUITests/$sinif"
+            n=$((n + 1))
+          done
+          [ -n "$secim" ] || exit 0
           python3 ci/run-tests.py Arayuz --select "$secim" -- -test-timeouts-enabled YES -default-test-execution-time-allowance 900
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
