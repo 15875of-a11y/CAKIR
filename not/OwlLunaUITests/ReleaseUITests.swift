@@ -22,6 +22,8 @@ final class ReleaseUITests: XCTestCase {
 
     private func tap(_ button: XCUIElement, _ timeout: TimeInterval = 15, line: UInt = #line) {
         XCTAssertTrue(button.waitForExistence(timeout: timeout), button.description, line: line)
+        // A notice can lie over it for a moment.
+        wait(for: button, until: NSPredicate(format: "isHittable == true"), timeout: 12, button.description)
         button.tap()
         usleep(600_000)
     }
@@ -95,7 +97,8 @@ final class ReleaseUITests: XCTestCase {
         shoot("yayin-7-kitaplik")
         app.terminate()
         launch(input: "pencilOnly")
-        let notebook = app.buttons["notebook.Parabol"]
+        // By any name: the keyboard may have put its own spelling in place of the one typed.
+        let notebook = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "notebook.")).firstMatch
         XCTAssertTrue(notebook.waitForExistence(timeout: 60), "the notebook is in the library")
         notebook.tap()
         XCTAssertTrue(app.buttons["editor.ribbon"].waitForExistence(timeout: 30))
