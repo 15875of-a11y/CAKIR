@@ -129,7 +129,8 @@ enum NotebookExporter {
                             PageWords.draw(PageWords.read(page, ink: ink, package: input.package, unsaved: unsaved != nil), in: context.cgContext)
                         }
                         if !ink.strokes.isEmpty {
-                            InkVectors.draw(ink, from: page.inkRect, in: context.cgContext, size: page.size, style: inkStyle(for: page, options: options))
+                            let shown = PageLights(underInkOf: page, paper: options.paper, assets: assets).shown(ink)
+                            InkVectors.draw(shown, from: page.inkRect, in: context.cgContext, size: page.size, style: inkStyle(for: page, options: options))
                         }
                         PageRenderer.drawOverInk(page, assets: assets, in: context.cgContext, size: page.size)
                     }

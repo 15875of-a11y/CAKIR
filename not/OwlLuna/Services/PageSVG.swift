@@ -26,11 +26,14 @@ enum PageSVG {
         out.add("<title>\(SVGText.escaped(title))</title>\n")
         paper(page, assets: assets, paper: options.paper, into: &out)
         let items = page.hasItems ? page.items.filter { $0.content != .unknown } : []
-        let onDark = page.hasPaper(options.paper) && page.isDark(night: false)
+        let isDark = page.hasPaper(options.paper) && page.isDark(night: false)
+        let lights = isDark ? PageLights(items, assets: assets) : PageLights()
+        let onDark = { (item: PageItem) -> Bool in isDark && !lights.isUnder(item) }
         var number = 0
         group("items", items.filter { !$0.isOverInk }, number: &number, assets: assets, onDark: onDark, links: links, into: &out)
-        out.add(InkSVG.group(ink, from: page.inkRect, size: page.size, style: NotebookExporter.inkStyle(for: page, options: options)) + "\n")
-        group("tape", items.filter(\.isOverInk), number: &number, assets: assets, onDark: onDark, links: links, into: &out)
+        let shown = PageLights(underInkOf: page, paper: options.paper, assets: assets).shown(ink)
+        out.add(InkSVG.group(shown, from: page.inkRect, size: page.size, style: NotebookExporter.inkStyle(for: page, options: options)) + "\n")
+        group("tape", items.filter(\.isOverInk), number: &number, assets: assets, onDark: { _ in isDark }, links: links, into: &out)
         out.add("</svg>\n")
         return out.data
     }
@@ -66,11 +69,12 @@ enum PageSVG {
     }
 
     /// Each item as an `<image>` of it alone, placed with its centre, size and turn; left out when nothing in it would show.
-    private static func group(_ id: String, _ items: [PageItem], number: inout Int, assets: URL, onDark: Bool, links: LinkTitles?, into out: inout Writer) {
+    private static func group(_ id: String, _ items: [PageItem], number: inout Int, assets: URL, onDark: (PageItem) -> Bool, links: LinkTitles?,
+                              into out: inout Writer) {
         var opened = false
         for item in items {
             autoreleasepool {
-                guard let picture = picture(of: item, assets: assets, onDark: onDark, links: links) else { return }
+                guard let picture = picture(of: item, assets: assets, onDark: onDark(item), links: links) else { return }
                 if !opened {
                     out.add("<g id=\"\(id)\">\n")
                     opened = true

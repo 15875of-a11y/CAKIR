@@ -81,6 +81,15 @@ final class PageCanvasView: PKCanvasView {
     private var atRest: CanvasRest?
     /// How many rests the held strokes have waited for PencilKit to draw the ink as it landed.
     private var heldWaits = 0
+    /// What lies light under this ink while the page shows its ink light. Ink over that is on the canvas in turned ink.
+    private(set) var lights = PageLights()
+    /// Whether the canvas may hold turned ink.
+    private var holdsTurned = false
+    /// The tool as it was taken. Over something light the canvas's own pen is in turned ink.
+    private(set) var plainTool: PKTool?
+    private var isPenTurned = false
+    /// Some ink on the canvas is in the wrong one of the two for what lies under it, until the page is at rest.
+    private(set) var awaitsLight = false
 
     /// Where a page's ink lies: the highlighter's under and the rest over, or all of it on one of the two canvases.
     /// Doubled, all of it is over, the highlighter's unseen there, and the highlighter's is under as well, in sight.
@@ -180,7 +189,10 @@ final class PageCanvasView: PKCanvasView {
     }
 
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
-        drawsUnder ? nil : super.hitTest(point, with: event)
+        guard !drawsUnder else { return nil }
+        let hit = super.hitTest(point, with: event)
+        if hit != nil { turnPen(at: point, with: event) }
+        return hit
     }
 
     /// Both canvases are the same window onto the page: `frame`, with the page `content` large and scrolled to `offset`.
@@ -247,6 +259,8 @@ final class PageCanvasView: PKCanvasView {
         let lay: InkLay = lassoesItself && tool is PKLassoTool ? .over : erases && !highlighterOnly ? (evens ? .under : .doubled) : .apart
         drawsUnder = ground != nil && lay != .over && lay != .doubled && (erases || (tool as? PKInkingTool)?.inkType == .marker)
         for canvas in both { canvas.tool = tool }
+        plainTool = tool
+        isPenTurned = false
         isRulerActive = ruler && !drawsUnder
         ground?.isRulerActive = ruler && drawsUnder
         guard lay != self.lay, ground != nil else { return }
@@ -264,7 +278,7 @@ final class PageCanvasView: PKCanvasView {
     /// All the page's ink, from both canvases, in the order the page keeps it.
     var ink: PKDrawing {
         get {
-            guard let ground else { return withHeld(drawing) }
+            guard let ground else { return withHeld(holdsTurned ? TurnedInk.plain(drawing) : drawing) }
             if let whole { return whole }
             var merged = lay == .under ? UnseenInk.shown(ground.drawing) : lay == .doubled ? UnseenInk.shown(drawing) : drawing
             let under = lay == .apart ? UnseenInk.shown(ground.drawing).strokes : []
@@ -283,6 +297,7 @@ final class PageCanvasView: PKCanvasView {
                 }
                 merged = over.isEmpty ? UnseenInk.shown(ground.drawing) : PKDrawing(strokes: strokes + over[o...] + under[u...])
             }
+            if holdsTurned { merged = TurnedInk.plain(merged) }
             marks = merged.strokes.map { $0.ink.inkType == .marker }
             merged = withHeld(merged)
             whole = merged
@@ -348,7 +363,7 @@ final class PageCanvasView: PKCanvasView {
             var drawing = canvas.drawing
             let strokes = drawing.strokes
             guard strokes.contains(where: { reshaped(for: $0) != nil }) else { continue }
-            drawing.strokes = strokes.map { reshaped(for: $0).map(Self.redrawn) ?? $0 }
+            drawing.strokes = strokes.map { stroke in reshaped(for: stroke).map { lit($0, inPlaceOf: stroke) } ?? stroke }
             canvas.drawing = drawing
             shown.append(canvas)
         }
@@ -386,7 +401,8 @@ final class PageCanvasView: PKCanvasView {
         // PencilKit can draw such a canvas's tiles from the drawing it had, and show a stroke that was taken away until the next one lands (iOS 27.0 to 27.2).
         for canvas in both where canvas.drawsLandedInkLive { canvas.mayShowGoneInk = true }
         if !both.contains(where: \.awaitsRedraw) { atRest?.cancel() }
-        guard let ground else { return drawing = ink }
+        awaitsLight = false
+        guard let ground else { return drawing = lit([ink], keeping: false)[0] }
         let strokes = ink.strokes
         marks = strokes.map { $0.ink.inkType == .marker }
         var under = PKDrawing(), over = PKDrawing()
@@ -403,6 +419,9 @@ final class PageCanvasView: PKCanvasView {
             over = PKDrawing(strokes: strokes.map(UnseenInk.hidden))
         }
         if hides, marks.contains(true) { under = PKDrawing(strokes: under.strokes.map(UnseenInk.hidden)) }
+        // Ink handed over stays on the canvas it leaves until the other has drawn it.
+        let shown = lit([under, over], keeping: handingOver)
+        (under, over) = (shown[0], shown[1])
         // PencilKit keeps the picture of a stroke it knows, so a ground that still draws a highlight itself is emptied first.
         let afresh = hides && ground.drawing.strokes.contains(where: draws)
         covered = hides ? (count: under.strokes.count, patches: []) : nil
@@ -488,10 +507,86 @@ final class PageCanvasView: PKCanvasView {
         guard !isLaying else { return false }
         if awaited != nil { settle() }
         whole = nil
+        inkLanded()
         if hides { land() }
         if lay == .doubled { echo() }
         blend()
         return true
+    }
+
+    // MARK: Ink over something light
+
+    /// The page has something else lying light under its ink. Ink that is now in the wrong ink for it waits for the page to be at rest.
+    func light(_ new: PageLights) {
+        guard !lights.showsInkAlike(new) else { return }
+        lights = new
+        if isLoaded, both.contains(where: { $0.drawing.strokes.contains(where: isMislit) }) { awaitsLight = true }
+    }
+
+    /// Gives the canvases the ink again, each stroke as what lies under it asks.
+    func layLight() {
+        put(ink, handingOver: false)
+    }
+
+    private func isMislit(_ stroke: PKStroke) -> Bool { stroke.ink.inkType != .marker && lights.takes(stroke) != TurnedInk.isTurned(stroke) }
+
+    /// The pen takes the ink for what it comes down on. Beside a Pencil that is down already, which has a view by then, a touch is a resting hand.
+    private func turnPen(at point: CGPoint, with event: UIEvent?) {
+        guard isPenTurned || !lights.isEmpty, let pen = plainTool as? PKInkingTool, pen.inkType != .marker, zoomScale > 0, !isInUse else { return }
+        let pencil = event?.allTouches?.first { $0.type == .pencil && $0.view != nil && ![.ended, .cancelled].contains($0.phase) }
+        let spot = pencil?.location(in: self) ?? point
+        let isLit = lights.isLight(at: CGPoint(x: spot.x / zoomScale, y: spot.y / zoomScale))
+        guard isLit != isPenTurned else { return }
+        isPenTurned = isLit
+        tool = isLit ? TurnedInk.turned(pen) : pen
+    }
+
+    /// PencilKit changed the ink. What the pen wrote is as it was where the pen came down, and most of it may lie elsewhere; an eraser may have left the smaller part.
+    private func inkLanded() {
+        guard holdsTurned || isPenTurned || !lights.isEmpty else { return }
+        let pen = tool as? PKInkingTool
+        if isPenTurned, let pen, let stroke = drawing.strokes.last {
+            holdsTurned = true
+            TurnedInk.learn(stroke, drawnBy: pen)
+        }
+        // A pen only adds to the end.
+        let isOff = pen == nil ? both.contains { $0.drawing.strokes.contains(where: isMislit) } : drawing.strokes.last.map(isMislit) == true
+        if isOff { awaitsLight = true }
+    }
+
+    /// The drawings as the canvases are given them: ink over something light is turned. PencilKit keeps the picture of a
+    /// stroke it knows, so one that a canvas holds in the other ink is given as a new stroke. `keeping` says that a canvas
+    /// may go on holding what it has.
+    private func lit(_ drawings: [PKDrawing], keeping: Bool) -> [PKDrawing] {
+        guard holdsTurned || !lights.isEmpty else { return drawings }
+        var known: [Date: Set<Bool>] = [:]
+        for stroke in both.flatMap(\.drawing.strokes) where stroke.ink.inkType != .marker && !stroke.path.isEmpty {
+            known[stroke.path.creationDate, default: []].insert(TurnedInk.isTurned(stroke))
+        }
+        var turns = keeping && holdsTurned
+        let shown = drawings.map { drawing -> PKDrawing in
+            var changes = false
+            let strokes = drawing.strokes.map { stroke -> PKStroke in
+                guard stroke.ink.inkType != .marker, !stroke.path.isEmpty else { return stroke }
+                let isLit = lights.takes(stroke), isMet = known[stroke.path.creationDate]?.contains(!isLit) == true
+                guard isLit || isMet else { return stroke }
+                changes = true
+                turns = turns || isLit
+                let laid = isLit ? TurnedInk.turned(stroke) : stroke
+                return isMet ? Self.anew(laid) : laid
+            }
+            return changes ? PKDrawing(strokes: strokes) : drawing
+        }
+        holdsTurned = turns
+        return shown
+    }
+
+    /// A reshaped stroke as the canvas is given it, in place of the one `drawn` there.
+    private func lit(_ reshaped: PKStroke, inPlaceOf drawn: PKStroke) -> PKStroke {
+        guard holdsTurned || !lights.isEmpty else { return Self.redrawn(reshaped) }
+        let isLit = lights.takes(reshaped), laid = isLit ? TurnedInk.turned(reshaped) : reshaped
+        if isLit { holdsTurned = true }
+        return isLit == TurnedInk.isTurned(drawn) ? Self.redrawn(laid) : Self.anew(laid)
     }
 
     // MARK: Even highlights
@@ -1078,6 +1173,11 @@ final class PageSlotView: UIView {
     weak var canvas: PageCanvasView?
     var findView: FindHighlightView?
     private(set) var itemViews: [UUID: PageItemView] = [:]
+    /// What lies light on the page while it is shown dark.
+    var lights = PageLights()
+
+    /// Whether an item is drawn for dark paper: on a page shown dark, unless it lies on something light there.
+    func drawsOnDark(_ item: PageItem) -> Bool { page.isDark(night: night) && !lights.isUnder(item) }
 
     /// Pictures, stickers, text and links sit above the paper and below the canvas, back to front. Study tape sits
     /// above the canvas, so it covers the ink.
@@ -1090,7 +1190,7 @@ final class PageSlotView: UIView {
         }
         for item in items {
             let view = itemViews[item.id] ?? PageItemView(item: item, assets: assets)
-            view.update(item, onDark: page.isDark(night: night), links: links, lifted: lifted.contains(item.id))
+            view.update(item, onDark: drawsOnDark(item), links: links, lifted: lifted.contains(item.id))
             view.onActivate = onActivate
             view.layout(scale: scale)
             itemViews[item.id] = view

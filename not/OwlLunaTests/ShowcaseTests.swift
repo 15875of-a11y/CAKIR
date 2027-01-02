@@ -141,6 +141,14 @@ final class ShowcaseTests: XCTestCase {
             (words as NSString).draw(with: CGRect(x: 10, y: 9, width: size.width - 20, height: 62), options: .usesLineFragmentOrigin, attributes: look, context: nil)
             let widths = choices.map { ($0 as NSString).size(withAttributes: look).width }
             let gap = (size.width - 20 - widths.reduce(0, +)) / CGFloat(max(choices.count - 1, 1))
+            // Long ones go in two rows, or they would run into one another.
+            guard gap >= 8 else {
+                let column = (size.width - 20) / 3
+                for (index, choice) in choices.enumerated() {
+                    (choice as NSString).draw(at: CGPoint(x: 10 + column * CGFloat(index % 3), y: index < 3 ? 62 : 79), withAttributes: look)
+                }
+                return
+            }
             var x: CGFloat = 10
             for (choice, width) in zip(choices, widths) {
                 (choice as NSString).draw(at: CGPoint(x: x, y: 78), withAttributes: look)

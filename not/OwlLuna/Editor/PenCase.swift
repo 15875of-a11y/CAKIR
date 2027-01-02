@@ -71,7 +71,7 @@ struct PenCase: View {
                 }
             }
             Button { leave(another) } label: {
-                Label("Another Like the One in Hand", systemImage: "plus.square.on.square")
+                Label("Copy the Pen in Hand", systemImage: "plus.square.on.square")
                     .lineLimit(3)
                     .padding(.vertical, 6)
                     .frame(maxWidth: .infinity)

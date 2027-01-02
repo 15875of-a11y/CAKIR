@@ -1353,6 +1353,7 @@ final class PageStackController: UIViewController, UIScrollViewDelegate, PKCanva
         canvas.pageID = page.id
         canvas.paperIsDark = page.isDark(night: night)
         canvas.overrideUserInterfaceStyle = page.inkAppearance(night: night)
+        canvas.light(lightUnderInk(of: page))
         nameCanvas(canvas, for: page, at: index(of: page.id) ?? 0)
         place(canvas, in: slot)
         slot.addSubview(canvas)
@@ -1409,6 +1410,7 @@ final class PageStackController: UIViewController, UIScrollViewDelegate, PKCanva
         canvas.pageID = nil
         replayPages[id] = nil
         canvas.isLoaded = false
+        canvas.light(PageLights())
         canvas.overrideUserInterfaceStyle = .light
         slots[id]?.canvas = nil
         canvas.pageActions = nil
@@ -1495,16 +1497,23 @@ final class PageStackController: UIViewController, UIScrollViewDelegate, PKCanva
         canvas.hold(reshaped, for: drawn)
     }
 
-    /// Once the page's canvases can be given a drawing, a moment after a landing or when the touches on them have lifted, they are given the strokes held reshaped, and one that lost a tile is drawn again.
+    /// Once the page's canvases can be given a drawing, a moment after a landing or when the touches on them have lifted, they are given the strokes held reshaped and those in the wrong ink for what they lie on, and one that lost a tile is drawn again.
     private func tidyAtRest(_ canvas: PageCanvasView) {
-        guard canvas.isHolding || canvas.both.contains(where: \.awaitsRedraw) else { return }
+        guard canvas.isHolding || canvas.awaitsLight || canvas.both.contains(where: \.awaitsRedraw) else { return }
         canvas.canvasRest.whenAtRest { [weak self, weak canvas] in
             guard let self, let canvas else { return }
             guard !canvas.isInUse else { return tidyAtRest(canvas) }
-            if canvas.isHolding {
+            if canvas.isHolding || canvas.awaitsLight {
                 // Not before PencilKit has drawn the stroke as it landed; then each canvas given a drawing has its next render looked over for a lost tile.
                 guard canvas.isReadyToShowHeld() else { return tidyAtRest(canvas) }
-                applyingDrawing { for shown in canvas.showHeld() { shown.tileChecks = max(shown.tileChecks, 1) } }
+                applyingDrawing {
+                    var shown = canvas.showHeld()
+                    if canvas.awaitsLight {
+                        canvas.layLight()
+                        shown = canvas.both
+                    }
+                    for layer in shown { layer.tileChecks = max(layer.tileChecks, 1) }
+                }
             }
             for layer in canvas.both where layer.awaitsRedraw {
                 layer.awaitsRedraw = false
@@ -1872,6 +1881,42 @@ final class PageStackController: UIViewController, UIScrollViewDelegate, PKCanva
     }
 
     private func syncItems(in slot: PageSlotView) {
+        relight(slot)
+        layItems(in: slot)
+    }
+
+    /// A page shown dark shows its ink, its type and its lines light, but not where they lie on a note, a card or a photo that is light itself.
+    private func relight(_ slot: PageSlotView) {
+        let page = slot.page, assets = document.package.assetsDirectory
+        guard page.hasItems, page.isDark(night: night) else { return light(slot, with: PageLights()) }
+        let items = page.items
+        light(slot, with: PageLights(known: items, assets: assets))
+        guard items.contains(where: { ItemTone.known($0, assets: assets) == nil }) else { return }
+        // A picture that hasn't been looked at yet is read off the main thread.
+        Task { [weak self, weak slot] in
+            let lights = await Task.detached(priority: .userInitiated) { PageLights(items, assets: assets) }.value
+            guard let self, let slot, slots[page.id] === slot, slot.lights != lights, slot.page.items == items else { return }
+            light(slot, with: lights)
+            layItems(in: slot)
+        }
+    }
+
+    private func light(_ slot: PageSlotView, with lights: PageLights) {
+        slot.lights = lights
+        let id = slot.page.id, zoomed = zoomWindow?.pageID == id ? zoomCanvas : nil
+        for canvas in [slot.canvas, zoomed].compactMap({ $0 }) where canvas.pageID == id {
+            canvas.light(lightUnderInk(of: slot.page))
+            tidyAtRest(canvas)
+        }
+    }
+
+    /// What lies light under a page's ink, where the page shows its ink light.
+    private func lightUnderInk(of page: NotebookPage) -> PageLights {
+        guard page.hasItems, page.inkAppearance(night: night) == .dark else { return PageLights() }
+        return slots[page.id]?.lights ?? PageLights(known: page.items, assets: document.package.assetsDirectory)
+    }
+
+    private func layItems(in slot: PageSlotView) {
         slot.syncItems(assets: document.package.assetsDirectory, scale: bakedScale, links: linkTitles, lifted: session.liftedTapes) { [weak self, weak slot] itemID in
             guard let self, let slot else { return }
             self.activate(ItemSelection(pageID: slot.page.id, itemID: itemID))
@@ -2028,7 +2073,7 @@ final class PageStackController: UIViewController, UIScrollViewDelegate, PKCanva
 
     private func selectedItemChanged(_ item: PageItem, final: Bool) {
         guard let selection = session.selection, let slot = slots[selection.pageID] else { return }
-        slot.itemViews[item.id]?.update(item, onDark: slot.page.isDark(night: night), links: linkTitles, lifted: session.liftedTapes.contains(item.id))
+        slot.itemViews[item.id]?.update(item, onDark: slot.drawsOnDark(item), links: linkTitles, lifted: session.liftedTapes.contains(item.id))
         slot.itemViews[item.id]?.layout(scale: bakedScale)
         selectionView?.show(item)
         guard final else { return }
@@ -2399,7 +2444,7 @@ final class PageStackController: UIViewController, UIScrollViewDelegate, PKCanva
 
     private func layoutTextEditor() {
         guard let textView, let (slot, item) = liveTextItem(), let box = item.text else { return }
-        let onDark = slot.page.isDark(night: night)
+        let onDark = slot.drawsOnDark(item)
         styleTextEditor(textView, box: box, onDark: onDark)
         textView.placeTurned(bounds: CGRect(x: 0, y: 0, width: item.size.width * bakedScale, height: item.size.height * bakedScale),
                              center: CGPoint(x: item.center.x * bakedScale, y: item.center.y * bakedScale),
@@ -3246,9 +3291,10 @@ final class PageStackController: UIViewController, UIScrollViewDelegate, PKCanva
         return (drag.start, end, frame, drag.pageID)
     }
 
-    /// The pen's ink as the page shows it: lighter where the page is dark.
+    /// The pen's ink as the page shows it where the drag began: lighter where the page is dark.
     private func shapeColor(_ tool: PKInkingTool) -> UIColor {
-        guard let id = shapeDrag?.pageID, let page = pages.first(where: { $0.id == id }), page.inkAppearance(night: night) == .dark else { return tool.color }
+        guard let drag = shapeDrag, let page = pages.first(where: { $0.id == drag.pageID }), page.inkAppearance(night: night) == .dark,
+              !lightUnderInk(of: page).isLight(at: drag.start) else { return tool.color }
         return PKInkingTool.convertColor(tool.color, from: .light, to: .dark)
     }
 
@@ -3597,9 +3643,9 @@ final class PageStackController: UIViewController, UIScrollViewDelegate, PKCanva
         guard !holdsInk, let held = heldShape, let strokes = document.loadedInk(held.page)?.strokes, strokes.indices.contains(held.index),
               let page = pages.first(where: { $0.id == held.page }) else { return }
         if session.selection != nil { select(nil) }
-        let stroke = strokes[held.index]
+        let stroke = strokes[held.index], isDark = page.inkAppearance(night: night) == .dark && !lightUnderInk(of: page).takes(stroke)
         reshaping = ShapeReshaping(handle: handle, shape: held.shape, page: held.page, index: held.index, stroke: stroke, start: start,
-                                   color: ShapeReshaping.color(of: stroke, dark: page.inkAppearance(night: night) == .dark),
+                                   color: ShapeReshaping.color(of: stroke, dark: isDark),
                                    bounds: CGRect(origin: .zero, size: page.size))
         if inkGripIsFinger { snapFeedback.prepare() } else { pencilFeedback.prepare() }
         liftInk(pictured: false)
@@ -3728,9 +3774,9 @@ final class PageStackController: UIViewController, UIScrollViewDelegate, PKCanva
                 continue
             }
             var image: UIImage?
-            let appearance = page.inkAppearance(night: night)
+            let appearance = page.inkAppearance(night: night), shown = lightUnderInk(of: page).shown(picked)
             UITraitCollection(userInterfaceStyle: appearance).performAsCurrent {
-                image = Self.picture(of: picked, in: bounds, scale: min(screen * bakedScale, 6), appearance: appearance)
+                image = Self.picture(of: shown, in: bounds, scale: min(screen * bakedScale, 6), appearance: appearance)
             }
             if let image { images.append((image, bounds.offsetBy(dx: frame.minX, dy: frame.minY))) }
             if let canvas = canvases[id] {
@@ -4517,8 +4563,9 @@ final class PageStackController: UIViewController, UIScrollViewDelegate, PKCanva
         canvas.place(frame: area, content: size, offset: CGPoint(x: window.rect.minX * scale, y: window.rect.minY * scale), scale: scale)
         canvas.paperIsDark = page.isDark(night: night)
         canvas.overrideUserInterfaceStyle = page.inkAppearance(night: night)
+        canvas.light(lightUnderInk(of: page))
         canvas.accessibilityLabel = String(localized: "Zoom window, page \(index + 1)")
-        if canvas.pageID != page.id { loadZoomInk(page.id, into: canvas) }
+        if canvas.pageID != page.id { loadZoomInk(page.id, into: canvas) } else { tidyAtRest(canvas) }
         panel.setTitle(String(localized: "Zoom Window · Page \(index + 1)"), shorter: [String(localized: "Page \(index + 1)"), (index + 1).formatted()])
         panel.setEnabled(zoomLevel > 0, for: .closer)
         panel.setEnabled(zoomLevel < ZoomWindow.widths.count - 1, for: .further)
@@ -5160,7 +5207,9 @@ final class PageStackController: UIViewController, UIScrollViewDelegate, PKCanva
               [.began, .changed].contains(canvas.drawingGestureRecognizer.state),
               let index = mirroredPage, pages[index].id == page else { return }
         traced = (id, isPencil, page)
-        let color = pages[index].inkAppearance(night: false) == .dark ? PKInkingTool.convertColor(tool.color, from: .light, to: .dark) : tool.color
+        // Over something light the canvas's pen is in turned ink, which comes out right where the second screen shows ink light too.
+        let plain = canvas.owner.plainTool as? PKInkingTool ?? tool
+        let color = pages[index].inkAppearance(night: false) == .dark ? PKInkingTool.convertColor(tool.color, from: .light, to: .dark) : plain.color
         ExternalDisplay.shared.trace(.began(color: tool.inkType == .marker ? color.withAlphaComponent(0.4) : color, width: ShapeSnap.drawnWidth(for: tool)),
                                      on: page, by: self)
         drawTrace(touch, on: page)

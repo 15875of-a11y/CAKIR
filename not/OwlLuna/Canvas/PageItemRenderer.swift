@@ -9,7 +9,10 @@ enum PageItemRenderer {
                      overInk: Bool = false, lifted: Set<UUID> = []) {
         guard !items.isEmpty, pageSize.width > 0 else { return }
         let scale = size.width / pageSize.width
+        // On dark paper type and lines go light, but not on a note, a card or a photo that is light itself.
+        let lights = onDark && !overInk ? PageLights(items, assets: assets) : PageLights()
         for item in items where item.isOverInk == overInk && !lifted.contains(item.id) {
+            let onDark = onDark && !lights.isUnder(item)
             ctx.saveGState()
             ctx.translateBy(x: item.center.x * scale, y: item.center.y * scale)
             ctx.rotate(by: item.rotation)

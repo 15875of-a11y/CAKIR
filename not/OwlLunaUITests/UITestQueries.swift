@@ -39,13 +39,18 @@ extension XCUIApplication {
 
     /// Picks the first photo where several can be picked, and the picker waits for its Add.
     func pickFirstPhotoOfMany() throws {
-        try firstPhotoInPicker().tap()
-        // It says Add, or is a tick in the picker's top corner. The editor's own Add lies under the picker, out of reach.
-        let names = ["Add", "Done", "Confirm", "Choose", "Select"], corner = windows.firstMatch.frame.midX
-        let add = buttons.matching(NSPredicate(format: "label IN %@ OR identifier IN %@", names, names)), limit = Date(timeIntervalSinceNow: 15)
+        let photo = try firstPhotoInPicker(), top = photo.frame.minY
+        photo.tap()
+        // It says Add, or is a tick in the picker's top corner, above the photos. The editor's own Add and the drawer's Done lie under the picker, where a tap does nothing.
+        let names = ["Add", "Done", "Confirm", "Choose", "Select"], window = coordinate(withNormalizedOffset: .zero)
+        let add = buttons.matching(NSPredicate(format: "label IN %@ OR identifier IN %@", names, names)), limit = Date(timeIntervalSinceNow: 40)
         while Date.now < limit {
-            let found = (0..<add.count).map { add.element(boundBy: $0) }.filter { $0.isEnabled && $0.isHittable }
-            if let button = found.first(where: { $0.label == "Add" }) ?? found.first(where: { $0.frame.midX > corner }) { return button.tap() }
+            // Each is looked at once, and then touched by its place: one that has gone meanwhile would fail the test.
+            let found = add.allElementsBoundByIndex.compactMap { try? $0.snapshot() }.filter { $0.isEnabled && $0.frame.midY < top + 8 }
+            for button in found.sorted(by: { $0.frame.midY > $1.frame.midY }) {
+                window.withOffset(CGVector(dx: button.frame.midX, dy: button.frame.midY)).tap()
+                if photo.waitForNonExistence(timeout: 4) || buttons["sticker.add"].exists { return }
+            }
             usleep(500_000)
         }
         if let folder = ProcessInfo.processInfo.environment["TUR_CIKTI"] {

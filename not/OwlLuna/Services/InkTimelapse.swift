@@ -106,7 +106,7 @@ enum InkTimelapse {
 
     private static func film(_ page: NotebookPage, ink: PKDrawing, plan: Plan, assets: URL, links: LinkTitles, even: Bool, to url: URL,
                              progress: @escaping @Sendable (Double) async -> Void) async throws {
-        let page = Whiteboard.whole(page, ink: ink)
+        let page = Whiteboard.whole(page, ink: ink), ink = PageLights(underInkOf: page, assets: assets).shown(ink)
         let (width, height) = frameSize(for: page.size)
         let size = CGSize(width: width, height: height), scale = size.width / page.size.width
         let pageRect = page.inkRect, whole = CGRect(origin: .zero, size: size)

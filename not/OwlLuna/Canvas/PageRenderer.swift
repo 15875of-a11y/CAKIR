@@ -173,6 +173,7 @@ enum PageRenderer {
         let onPaper = includeBackground && page.hasPaper(paper)
         let appearance = UITraitCollection(userInterfaceStyle: onPaper ? page.inkAppearance(night: night) : .light)
         let onDark = onPaper && page.isDark(night: night)
+        let shown = onPaper ? PageLights(underInkOf: page, night: night, paper: paper, assets: assets).shown(ink) : ink
         let image = UIGraphicsImageRenderer(size: size, format: format).image { context in
             if includeBackground {
                 drawBackground(page, assets: assets, in: context.cgContext, size: size, links: links, night: night, paper: paper)
@@ -180,7 +181,7 @@ enum PageRenderer {
                 UIColor.white.setFill()
                 context.fill(CGRect(origin: .zero, size: size))
             }
-            drawInk(ink, within: page.inkRect, in: context.cgContext, size: size, scale: scale, appearance: appearance, onDark: onDark,
+            drawInk(shown, within: page.inkRect, in: context.cgContext, size: size, scale: scale, appearance: appearance, onDark: onDark,
                     even: evenHighlights && includeBackground, seeThrough: includeBackground && !paper)
             if includeBackground { drawOverInk(page, assets: assets, in: context.cgContext, size: size, lifted: lifted) }
         }
