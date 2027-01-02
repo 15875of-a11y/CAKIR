@@ -890,7 +890,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@, akıllı raf"
+            "value" : "%@, akıllı klasör"
           }
         }
       }
@@ -2568,7 +2568,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld akıllı raf eklendi."
+            "value" : "%lld akıllı klasör eklendi."
           }
         }
       }
@@ -2850,7 +2850,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yedek, bütün kitaplığını içeren tek bir dosyadır: kilitli ya da yeni silinmiş olanlar dahil bütün defterler, klasörlerin, akıllı rafların, etiketlerin ve yazma geçmişin. Şifrelenmez, güvendiğin bir yerde sakla. Geri yükleme yalnızca eksikleri ekler, hiçbir defterin üstüne yazmaz; yedektekinden farklı olan defter seninkinin yanına kopya olarak gelir."
+            "value" : "Yedek, bütün kitaplığını içeren tek bir dosyadır: kilitli ya da yeni silinmiş olanlar dahil bütün defterler, klasörlerin, akıllı klasörlerin, etiketlerin ve yazma geçmişin. Şifrelenmez, güvendiğin bir yerde sakla. Geri yükleme yalnızca eksikleri ekler, hiçbir defterin üstüne yazmaz; yedektekinden farklı olan defter seninkinin yanına kopya olarak gelir."
           }
         }
       }
@@ -6095,7 +6095,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ rafına koymak için bırak"
+            "value" : "%@ klasörüne koymak için bırak"
           }
         }
       }
@@ -6161,7 +6161,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Her defter bütünüyle sana özel iCloud alanına, oradan da diğer cihazlarına kopyalanır; klasörlerin, akıllı rafların, etiketlerin ve kalemlerin de gelir. Burada açık olan defter, yazmayı bıraktıktan birkaç saniye sonra gönderilir. Başka cihazda açık olan defter, kendi değişikliği yoksa yeni hâlini gösterir. Bir defter eşzamanlanmadan önce iki cihazda birden değiştiyse yeni olan kalır, eskisi yanına çakışan kopya olarak kaydedilir. Yazma geçmişi eşzamanlanmaz. Eşzamanlamayı kapatmak iCloud'daki kopyayı silmez. Silmek için bütün cihazlarda kapat, sonra Ayarlar › adın › iCloud'dan ÇAKIR Not verilerini sil."
+            "value" : "Her defter bütünüyle sana özel iCloud alanına, oradan da diğer cihazlarına kopyalanır; klasörlerin, akıllı klasörlerin, etiketlerin ve kalemlerin de gelir. Burada açık olan defter, yazmayı bıraktıktan birkaç saniye sonra gönderilir. Başka cihazda açık olan defter, kendi değişikliği yoksa yeni hâlini gösterir. Bir defter eşzamanlanmadan önce iki cihazda birden değiştiyse yeni olan kalır, eskisi yanına çakışan kopya olarak kaydedilir. Yazma geçmişi eşzamanlanmaz. Eşzamanlamayı kapatmak iCloud'daki kopyayı silmez. Silmek için bütün cihazlarda kapat, sonra Ayarlar › adın › iCloud'dan ÇAKIR Not verilerini sil."
           }
         }
       }
@@ -6177,7 +6177,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Her defter bütünüyle sana özel iCloud alanına, oradan da diğer cihazlarına kopyalanır; klasörlerin, akıllı rafların, etiketlerin ve kalemlerin de gelir. Burada açık olan defter, yazmayı bıraktıktan birkaç saniye sonra gönderilir. Başka cihazda açık olan defter, kendi değişikliği yoksa yeni hâlini gösterir. Bir defter eşzamanlanmadan önce iki cihazda birden değiştiyse yeni olan kalır, eskisi yanına çakışan kopya olarak kaydedilir. Yazma geçmişi eşzamanlanmaz. Eşzamanlamayı kapatmak iCloud'daki kopyayı silmez. Silmek için bütün cihazlarda kapat, sonra Sistem Ayarları › adın › iCloud'dan ÇAKIR Not verilerini sil."
+            "value" : "Her defter bütünüyle sana özel iCloud alanına, oradan da diğer cihazlarına kopyalanır; klasörlerin, akıllı klasörlerin, etiketlerin ve kalemlerin de gelir. Burada açık olan defter, yazmayı bıraktıktan birkaç saniye sonra gönderilir. Başka cihazda açık olan defter, kendi değişikliği yoksa yeni hâlini gösterir. Bir defter eşzamanlanmadan önce iki cihazda birden değiştiyse yeni olan kalır, eskisi yanına çakışan kopya olarak kaydedilir. Yazma geçmişi eşzamanlanmaz. Eşzamanlamayı kapatmak iCloud'daki kopyayı silmez. Silmek için bütün cihazlarda kapat, sonra Sistem Ayarları › adın › iCloud'dan ÇAKIR Not verilerini sil."
           }
         }
       }
@@ -6247,7 +6247,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Akıllı Rafı Düzenle"
+            "value" : "Akıllı Klasörü Düzenle"
           }
         }
       }
@@ -6377,7 +6377,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bütün defterler zaten %@ rafında."
+            "value" : "Bütün defterler zaten %@ klasöründe."
           }
         }
       }
@@ -9455,7 +9455,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rafa Taşı"
+            "value" : "Klasöre Taşı"
           }
         }
       }
@@ -9481,7 +9481,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“%1$@” %2$@ rafına taşındı"
+            "value" : "“%1$@” %2$@ klasörüne taşındı"
           }
         }
       }
@@ -9539,7 +9539,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld defter %2$@ rafına taşındı"
+            "value" : "%1$lld defter %2$@ klasörüne taşındı"
           }
         }
       }
@@ -9965,7 +9965,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yeni Akıllı Raf"
+            "value" : "Yeni Akıllı Klasör"
           }
         }
       }
@@ -10295,7 +10295,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rafta değil"
+            "value" : "Klasörde değil"
           }
         }
       }
@@ -10305,7 +10305,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rafta Değil"
+            "value" : "Klasörde Değil"
           }
         }
       }
@@ -10485,7 +10485,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Konuları bu rafınkilerle eşleşen defterler ve sayfalar burada durur."
+            "value" : "Konuları bu klasörünkilerle eşleşen defterler ve sayfalar burada durur."
           }
         }
       }
@@ -10671,7 +10671,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu raf henüz boş."
+            "value" : "Bu klasör henüz boş."
           }
         }
       }
@@ -10771,7 +10771,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diğer Raflarda"
+            "value" : "Diğer Klasörlerde"
           }
         }
       }
@@ -11669,7 +11669,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sonraya Sayfa"
+            "value" : "Sonrasına Sayfa"
           }
         }
       }
@@ -11699,7 +11699,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Önceye Sayfa"
+            "value" : "Öncesine Sayfa"
           }
         }
       }
@@ -11885,7 +11885,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sonraya Sayfa Olarak Yapıştır"
+            "value" : "Sonraki Sayfa Olarak Yapıştır"
           }
         }
       }
@@ -11895,7 +11895,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Önceye Sayfa Olarak Yapıştır"
+            "value" : "Önceki Sayfa Olarak Yapıştır"
           }
         }
       }
@@ -13854,7 +13854,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Defteri kaydeder ve raflarına döner."
+            "value" : "Defteri kaydeder ve kitaplığa döner."
           }
         }
       }
@@ -14348,7 +14348,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Raf"
+            "value" : "Klasör"
           }
         }
       }
@@ -14358,7 +14358,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Raflar"
+            "value" : "Klasörler"
           }
         }
       }
@@ -14518,7 +14518,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Raf eklemek, adını değiştirmek ya da taşımak için bütün rafları gösterir"
+            "value" : "Klasör eklemek, adını değiştirmek ya da taşımak için bütün klasörleri gösterir"
           }
         }
       }
@@ -14688,7 +14688,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Akıllı Raf"
+            "value" : "Akıllı Klasör"
           }
         }
       }
@@ -14698,7 +14698,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Akıllı raflar"
+            "value" : "Akıllı klasörler"
           }
         }
       }
@@ -14708,7 +14708,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Akıllı raflar kaydedilemedi: %@"
+            "value" : "Akıllı klasörler kaydedilemedi: %@"
           }
         }
       }
@@ -14778,7 +14778,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rafları A'dan Z'ye Sırala"
+            "value" : "Klasörleri A'dan Z'ye Sırala"
           }
         }
       }
@@ -15732,7 +15732,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rafından alındı"
+            "value" : "Klasörden çıkarıldı"
           }
         }
       }
@@ -17730,7 +17730,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“%@” rafından alındı"
+            "value" : "“%@” klasörden çıkarıldı"
           }
         }
       }
@@ -17758,7 +17758,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld defter raflarından alındı"
+            "value" : "%lld defter klasörlerden çıkarıldı"
           }
         }
       }
@@ -19460,7 +19460,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rafın hazır."
+            "value" : "Kitaplığın hazır."
           }
         }
       }
@@ -23000,6 +23000,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Radyan"
+          }
+        }
+      }
+    },
+    "Spotlight" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotlight"
+          }
+        }
+      }
+    },
+    "Notebooks in Recently Deleted are deleted for good once they have been there this long." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son Silinenler'deki defterler bu süre dolunca kalıcı olarak silinir."
           }
         }
       }

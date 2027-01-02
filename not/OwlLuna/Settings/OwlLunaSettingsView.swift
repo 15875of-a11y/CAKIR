@@ -171,7 +171,9 @@ struct OwlLunaSettingsView: View {
     }
 
     private var trashSection: some View {
-        SettingsSection("Recently Deleted", note: "Notebooks in Recently Deleted are deleted for good once they have been there this long. Each device keeps to its own setting: with iCloud sync on, a notebook whose time runs out here stays on another device set to keep it longer, until its time there runs out too.") {
+        SettingsSection("Recently Deleted", note: Self.hasCloud
+            ? "Notebooks in Recently Deleted are deleted for good once they have been there this long. Each device keeps to its own setting: with iCloud sync on, a notebook whose time runs out here stays on another device set to keep it longer, until its time there runs out too."
+            : "Notebooks in Recently Deleted are deleted for good once they have been there this long.") {
             VStack(alignment: .leading, spacing: Space.x2) {
                 Text("Keep Deleted Notebooks For")
                 OwlLunaSegmentedPicker("Keep Deleted Notebooks For", selection: $trashLength, options: TrashLength.allCases,
@@ -293,7 +295,7 @@ struct OwlLunaSettingsView: View {
     }
 
     private var searchSection: some View {
-        SettingsSection("Search", note: Device.isMac
+        SettingsSection("Spotlight", note: Device.isMac
             ? "Notebooks can be found with Spotlight by their title or by the words in them. That index is kept by macOS on this Mac. Locked notebooks are never in it."
             : "Notebooks can be found from the Home Screen by their title or by the words in them. That index is kept by iPadOS on this iPad. Locked notebooks are never in it.") {
             Toggle("Find Notebooks in Spotlight", isOn: $showsInSpotlight)
@@ -305,9 +307,19 @@ struct OwlLunaSettingsView: View {
         }
     }
 
+    /// Syncing needs an iCloud container, and that a paid developer account to sign the app with. The app is given out without one,
+    /// so there the section is left out. The tests sync through a folder and keep it.
+    private static var hasCloud: Bool {
+        #if DEBUG
+        true
+        #else
+        false
+        #endif
+    }
+
     @ViewBuilder
     private var syncSection: some View {
-        if let sync = app?.sync {
+        if Self.hasCloud, let sync = app?.sync {
             SettingsSection("iCloud", note: Device.isMac
                 ? "Each notebook is copied whole to your private iCloud storage and from there to your other devices, with your folders, smart shelves, stickers and pens. A notebook open here is sent a few seconds after you stop writing, and one open on another device then shows the newer version, unless it has changes of its own. If one was changed on two devices before they could sync, the newer version is kept and the older is saved beside it as a conflicted copy. Writing history is not synced. Turning sync off leaves the copy in iCloud. To remove it, turn sync off on every device, then delete OwlLuna's data in System Settings › your name › iCloud."
                 : "Each notebook is copied whole to your private iCloud storage and from there to your other devices, with your folders, smart shelves, stickers and pens. A notebook open here is sent a few seconds after you stop writing, and one open on another device then shows the newer version, unless it has changes of its own. If one was changed on two devices before they could sync, the newer version is kept and the older is saved beside it as a conflicted copy. Writing history is not synced. Turning sync off leaves the copy in iCloud. To remove it, turn sync off on every device, then delete OwlLuna's data in Settings › your name › iCloud.") {
