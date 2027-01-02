@@ -176,24 +176,26 @@ final class PenDrawingTests: XCTestCase {
             let toolbox = Toolbox(defaults: nil), ids = toolbox.shelf.usable.map(\.id)
             let window = UIWindow(windowScene: scene)
             window.frame = CGRect(x: 0, y: 0, width: 1360, height: 860)
-            window.overrideUserInterfaceStyle = night ? .dark : .light
-            let sheet = HStack(alignment: .top, spacing: 12) {
+            // The app dresses its windows in its own appearance, so the night is put on what stands in this one.
+            func show(_ sheet: some View) {
+                let host = UIHostingController(rootView: sheet.frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.desk))
+                host.overrideUserInterfaceStyle = night ? .dark : .light
+                window.rootViewController = host
+            }
+            show(HStack(alignment: .top, spacing: 12) {
                 ForEach(ids, id: \.self) { id in
                     PenOptions(id: id, toolbox: toolbox, onDark: false, turned: night) {}.background(Color.surface)
                 }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.desk)
-            window.rootViewController = UIHostingController(rootView: sheet)
+            })
             window.isHidden = false
             addTeardownBlock { @MainActor in window.isHidden = true }
             RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.6))
             keepPicture(of: window, named: night ? "pafta-kalem-koyu" : "pafta-kalem")
-            let cases = HStack(alignment: .top, spacing: 12) {
+            show(HStack(alignment: .top, spacing: 12) {
                 PenCase(toolbox: toolbox, onDark: false, turned: false) {}.background(Color.surface)
                 PenCase(toolbox: toolbox, onDark: false, turned: night) {}.background(Color.surface)
                 PenCase(toolbox: toolbox, onDark: true, turned: false) {}.background(Color.surface)
-            }
-            window.rootViewController = UIHostingController(rootView: cases.frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.desk))
+            })
             RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.6))
             keepPicture(of: window, named: night ? "pafta-kutu-koyu" : "pafta-kutu")
         }

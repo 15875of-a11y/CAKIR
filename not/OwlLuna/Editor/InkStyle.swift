@@ -180,7 +180,7 @@ struct InkColourDrawer: View {
         .buttonStyle(BlotStyle())
         .accessibilityLabel(Text(ToolPreset.colorName(tint, light: light)))
         .accessibilityAddTraits(chosen ? .isSelected : [])
-        .accessibilityIdentifier("editor.ink.colour." + String(tint >> 8, radix: 16, uppercase: true))
+        .accessibilityIdentifier("editor.ink.colour." + String(format: "%06X", tint >> 8))
     }
 
     /// The last blot is a colour of your own: it opens the strips it is mixed on, and the ink follows them.

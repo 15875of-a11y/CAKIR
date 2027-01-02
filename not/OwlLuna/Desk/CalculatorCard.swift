@@ -60,7 +60,9 @@ struct CalculatorCard: View {
 
     /// The sum over its answer. The answer stands there, paler, before it is asked for.
     private var display: some View {
-        let sum = tools.sum, early = sum.solved == nil && sum.isSum ? sum.answer.map { sum.text($0) } : nil
+        let sum = tools.sum
+        let early: String? = sum.solved == nil && sum.isSum ? sum.answer.map { sum.text($0) } : nil
+        let spoken = sum.solved.map { "\($0) = \(sum.entry)" } ?? sum.entry
         return VStack(alignment: .trailing, spacing: 2) {
             Group {
                 if hasNoAnswer {
@@ -92,7 +94,7 @@ struct CalculatorCard: View {
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Calculator"))
-        .accessibilityValue(Text(verbatim: [sum.solved.map { "\($0) =" } ?? "", sum.entry].filter { !$0.isEmpty }.joined(separator: " ")))
+        .accessibilityValue(Text(verbatim: spoken))
         .accessibilityIdentifier("desk.calculator.display")
     }
 

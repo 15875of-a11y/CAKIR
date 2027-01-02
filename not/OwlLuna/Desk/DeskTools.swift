@@ -191,8 +191,9 @@ final class DeskTools {
 
 extension EditorSession {
     /// What is on the scratch paper, as large on the page as it is seen on the paper, and no larger than the page.
-    func scratchInk(_ ink: PKDrawing) -> PKDrawing {
-        let bounds = ink.bounds
+    func scratchInk(_ written: PKDrawing) -> PKDrawing {
+        // PencilKit now and then leaves a stroke with no points, which nothing on a page expects.
+        let ink = PKDrawing(strokes: written.strokes.filter { !$0.path.isEmpty }), bounds = ink.bounds
         guard !bounds.isNull, bounds.width > 0 || bounds.height > 0 else { return ink }
         let page = shownPage?.size ?? CGSize(width: 595, height: 842)
         let seen: CGFloat = 1 / max(canvas?.pageScale ?? 1, 0.05)
@@ -204,7 +205,8 @@ extension EditorSession {
     /// Puts it in the middle of what shows of the page, caught by the lasso.
     @discardableResult
     func placeScratch(_ ink: PKDrawing) -> Bool {
-        guard !ink.strokes.isEmpty, let canvas else { return false }
-        return canvas.placeInk(scratchInk(ink), at: nil, actionName: String(localized: "Add Scratch Work"))
+        let placed = scratchInk(ink)
+        guard !placed.strokes.isEmpty, let canvas else { return false }
+        return canvas.placeInk(placed, at: nil, actionName: String(localized: "Add Scratch Work"))
     }
 }

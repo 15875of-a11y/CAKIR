@@ -192,11 +192,12 @@ final class DeskToolsTests: XCTestCase {
                 if !tools.isOut(tool) { tools.toggle(tool) }
                 let window = UIWindow(windowScene: scene)
                 window.frame = CGRect(x: 0, y: 0, width: 760, height: 620)
-                window.overrideUserInterfaceStyle = dark ? .dark : .light
-                window.rootViewController = UIHostingController(rootView: ZStack {
+                let host = UIHostingController(rootView: ZStack {
                     Color.desk.ignoresSafeArea()
                     DeskCards(session: page.session, lane: EdgeInsets(), foot: 0, clockSide: .leading)
                 })
+                host.overrideUserInterfaceStyle = dark ? .dark : .light
+                window.rootViewController = host
                 window.makeKeyAndVisible()
                 addTeardownBlock { @MainActor in window.isHidden = true }
                 try await Task.sleep(for: .seconds(0.8))

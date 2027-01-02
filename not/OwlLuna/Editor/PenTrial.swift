@@ -47,6 +47,7 @@ struct PenTrial: View {
             if let tool = pen.tool {
                 Image(uiImage: TrialLine.image(of: tool, dark: dark))
                     .opacity(blank ? 1 : 0)
+                    .accessibilityHidden(true)
                 TrialCanvas(slip: slip, tool: tool, policy: drawingInput.offPagePolicy, dark: dark)
             }
             lyingPen(dark: dark)

@@ -40,7 +40,9 @@ export XCTESTRUN=$(ls "$RUNNER_TEMP"/DD/Build/Products/*.xctestrun | head -1)
 export APP="$RUNNER_TEMP/DD/Build/Products/Debug-iphonesimulator/OwlLuna.app" CIKTI="$cikti"
 python3 ci/simctl.py bootstatus "$SIMULATOR_UDID" > /dev/null
 basla=$(date +%s)
-bash ci/tur.sh > "$cikti/deneme.txt" 2>&1
+# Takılan bir deneme atölyeyi kilitlemesin: 30 dakikada biter.
+perl -e 'alarm shift @ARGV; exec @ARGV' 1800 bash ci/tur.sh > "$cikti/deneme.txt" 2>&1
 echo "deneme: $?, $(( $(date +%s) - basla )) sn" | tee -a "$cikti/tur.txt"
+pkill -f "xcodebuild test-without-building" && sleep 2
 tail -40 "$cikti/deneme.txt"
 exit 0

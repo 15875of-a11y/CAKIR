@@ -83,7 +83,10 @@ private struct ScratchCanvas: UIViewRepresentable {
     final class Hand: NSObject, PKCanvasViewDelegate {
         var changed: (PKDrawing, Bool) -> Void = { _, _ in }
         private weak var canvas: PKCanvasView?
+        /// The ink last given to the canvas or told of, and the same as the canvas has it, which needn't compare as equal.
+        private var given = PKDrawing()
         private var known = PKDrawing()
+        private var isPutting = false
         /// The eraser is going over the paper and has taken something off.
         private var rubs = false
 
@@ -96,16 +99,20 @@ private struct ScratchCanvas: UIViewRepresentable {
         @objc private func takeTool() { canvas?.tool = Toolbox.shared.tool }
 
         func put(_ ink: PKDrawing, on canvas: PKCanvasView) {
-            guard ink != known else { return }
-            known = ink
+            guard ink != given else { return }
+            given = ink
+            isPutting = true
             canvas.drawing = ink
+            isPutting = false
+            known = canvas.drawing
         }
 
         func canvasViewDidBeginUsingTool(_ canvasView: PKCanvasView) { rubs = false }
 
         func canvasViewDrawingDidChange(_ canvasView: PKCanvasView) {
             let now = canvasView.drawing
-            guard now != known else { return }
+            guard !isPutting, now != known else { return }
+            given = now
             known = now
             changed(now, rubs)
             rubs = canvasView.tool is PKEraserTool
