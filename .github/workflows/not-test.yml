@@ -103,14 +103,26 @@ jobs:
           BIRIM: ${{ inputs.birim }}
           SIRA: ${{ matrix.sira }}
         run: |
-          secim=""; n=0
+          secim=""; koyu=""; n=0
           for sinif in $SINIFLAR; do
             # Birim testleri koşmuyorsa sınıflar dört Mac'e bölünür.
-            [ "$BIRIM" = true ] || [ $(( n % 4 + 1 )) = "$SIRA" ] && secim="$secim -only-testing:OwlLunaUITests/$sinif"
+            if [ "$BIRIM" = true ] || [ $(( n % 4 + 1 )) = "$SIRA" ]; then
+              # Koyu ekranları gezen turlar, simülatör baştan koyuyken koşar.
+              case "$sinif" in
+                *Dark*) koyu="$koyu -only-testing:OwlLunaUITests/$sinif" ;;
+                *) secim="$secim -only-testing:OwlLunaUITests/$sinif" ;;
+              esac
+            fi
             n=$((n + 1))
           done
-          [ -n "$secim" ] || exit 0
-          python3 ci/run-tests.py Arayuz --select "$secim" -- -test-timeouts-enabled YES -default-test-execution-time-allowance 2700
+          sonuc=0; sure="-test-timeouts-enabled YES -default-test-execution-time-allowance 2700"
+          if [ -n "$koyu" ]; then
+            python3 ci/simctl.py ui "$SIMULATOR_UDID" appearance dark
+            APPEARANCE=dark python3 ci/run-tests.py Koyu --select "$koyu" -- $sure || sonuc=1
+            python3 ci/simctl.py ui "$SIMULATOR_UDID" appearance light
+          fi
+          if [ -n "$secim" ]; then python3 ci/run-tests.py Arayuz --select "$secim" -- $sure || sonuc=1; fi
+          exit $sonuc
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
