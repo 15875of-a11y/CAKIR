@@ -43,7 +43,7 @@ struct NotebookPaper: Sendable, Hashable {
     }
 }
 
-/// The finished sheets the app comes with: dark pages for questions, for a topic and for the week with a coach.
+/// The finished sheets the app comes with: dark pages for questions and for a topic.
 enum ReadyPaper {
     private struct Sheet {
         let id: String, file: String, name: String
@@ -53,8 +53,7 @@ enum ReadyPaper {
     private static let sheets: [Sheet] = [
         Sheet(id: "cakir.soru-6", file: "cakir-soru-6", name: String(localized: "Questions · 6 Boxes")),
         Sheet(id: "cakir.soru-4", file: "cakir-soru-4", name: String(localized: "Questions · 4 Boxes")),
-        Sheet(id: "cakir.konu-anlatim", file: "cakir-konu-anlatim", name: String(localized: "Topic Notes")),
-        Sheet(id: "cakir.kocluk-takip", file: "cakir-kocluk-takip", name: String(localized: "Coaching Log"))
+        Sheet(id: "cakir.konu-anlatim", file: "cakir-konu-anlatim", name: String(localized: "Topic Notes"))
     ]
 
     static let all: [CustomPaper] = sheets.compactMap { (sheet: Sheet) -> CustomPaper? in

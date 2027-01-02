@@ -7,6 +7,9 @@ on:
       - 'not/**'
       - '!not/**.md'
       - '!not/ci/atolye*.txt'
+      - '!not/ci/tur.sh'
+      - '!not/OwlLunaTests/**'
+      - '!not/OwlLunaUITests/**'
       - '.github/workflows/not.yml'
   workflow_dispatch:
 

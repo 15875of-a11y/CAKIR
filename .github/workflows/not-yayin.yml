@@ -1,0 +1,52 @@
+name: ÇAKIR Not yayın
+
+# Elle başlatılır: başarılı bir derlemenin kurulum dosyasını herkesin indirebileceği sürüme koyar.
+on:
+  workflow_dispatch:
+    inputs:
+      derleme:
+        description: Derlemenin numarası (boş bırakılırsa son başarılı derleme)
+        required: false
+        default: ''
+
+concurrency:
+  group: not-yayin
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  yayin:
+    name: Sürümü yayınla
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      DERLEME: ${{ inputs.derleme }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Kurulum dosyasını al
+        run: |
+          set -euo pipefail
+          no="$DERLEME"
+          [ -n "$no" ] || no=$(gh api "repos/$GH_REPO/actions/workflows/not.yml/runs?status=success&branch=main&per_page=1" --jq '.workflow_runs[0].id')
+          [[ "$no" =~ ^[0-9]+$ ]]
+          [ "$(gh api "repos/$GH_REPO/actions/runs/$no" --jq '.path + " " + .conclusion')" = ".github/workflows/not.yml success" ]
+          gh run download "$no" -n CAKIR-Not -D ipa
+          test -s ipa/CAKIR-Not.ipa
+          unzip -tq ipa/CAKIR-Not.ipa
+          echo "KOD=$(gh api "repos/$GH_REPO/actions/runs/$no" --jq .head_sha)" >> "$GITHUB_ENV"
+
+      - name: Sürüme koy
+        run: |
+          set -euo pipefail
+          if gh release view not > /dev/null 2>&1; then
+            gh release upload not ipa/CAKIR-Not.ipa --clobber
+            gh release edit not --title "ÇAKIR Not" --notes-file not/ci/surum.md
+          else
+            gh release create not ipa/CAKIR-Not.ipa --target "$KOD" --title "ÇAKIR Not" --notes-file not/ci/surum.md
+          fi
+          gh release view not --json tagName,assets --jq '.tagName + " " + (.assets[] | "\(.name) \(.size)")'

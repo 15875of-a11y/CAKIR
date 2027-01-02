@@ -40,7 +40,7 @@ final class ReadyPaperUITests: XCTestCase {
         let sheet = app.buttons["paper.ready.cakir.soru-6"]
         XCTAssertTrue(sheet.waitForExistence(timeout: 10), "the ready sheets lead the drawer")
         XCTAssertEqual(sheet.label, "Soru · 6 Kutu")
-        for id in ["cakir.soru-4", "cakir.konu-anlatim", "cakir.kocluk-takip"] { XCTAssertTrue(app.buttons["paper.ready.\(id)"].exists, id) }
+        for id in ["cakir.soru-4", "cakir.konu-anlatim"] { XCTAssertTrue(app.buttons["paper.ready.\(id)"].exists, id) }
         sleep(1)
         shoot("sablon-1-cekmece")
         sheet.tap()

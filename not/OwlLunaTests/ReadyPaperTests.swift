@@ -33,8 +33,8 @@ final class ReadyPaperTests: XCTestCase {
         return try PaperShelf.add(file: url, to: root)
     }
 
-    func testTheFourSheetsAreInTheApp() throws {
-        XCTAssertEqual(ReadyPaper.all.map(\.id), ["cakir.soru-6", "cakir.soru-4", "cakir.konu-anlatim", "cakir.kocluk-takip"], "notebooks keep these names")
+    func testTheReadySheetsAreInTheApp() throws {
+        XCTAssertEqual(ReadyPaper.all.map(\.id), ["cakir.soru-6", "cakir.soru-4", "cakir.konu-anlatim"], "notebooks keep these names")
         let root = temporaryRoot(self)
         for paper in ReadyPaper.all {
             let document = try XCTUnwrap(CGPDFDocument(paper.url as CFURL), paper.id)
