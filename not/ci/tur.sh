@@ -10,6 +10,7 @@ xcrun simctl install "$SIMULATOR_UDID" "$APP"
 xcrun simctl status_bar "$SIMULATOR_UDID" override --time 09:41 --batteryState charged --batteryLevel 100 > /dev/null 2>&1
 ac -storageRoot tur -resetStorage -seedLibrary 4 -seedHandwriting
 cek kitaplik 9
+ac -storageRoot bos -resetStorage; cek ilk-acilis 7
 for an in 700 1600 1850; do ac -splashFreeze $an; cek "acilis-$an" 4; done
 xcrun simctl ui "$SIMULATOR_UDID" appearance dark
 ac -splashFreeze 1600; cek acilis-koyu 4
