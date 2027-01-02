@@ -20,4 +20,4 @@ xcrun simctl terminate "$SIMULATOR_UDID" $kimlik
 dene -only-testing:OwlLunaTests/ShowcaseTests
 dene -only-testing:OwlLunaUITests/ShowcaseUITests
 dene -only-testing:OwlLunaTests/HoldInkTests -only-testing:OwlLunaTests/PenDrawingTests -only-testing:OwlLunaTests/DeskToolsTests -only-testing:OwlLunaTests/DeskTests
-dene -only-testing:OwlLunaUITests/DeskUITests -only-testing:OwlLunaUITests/PenTrayUITests -only-testing:OwlLunaUITests/HoldInkUITests
+dene -only-testing:OwlLunaUITests/DeskUITests -only-testing:OwlLunaUITests/HoldInkUITests -only-testing:OwlLunaUITests/LocalizationUITests
