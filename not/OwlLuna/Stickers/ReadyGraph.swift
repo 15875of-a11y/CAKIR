@@ -217,7 +217,7 @@ extension FunctionPlot {
     /// The formula in a corner the curve keeps out of, small enough to stay on its own side of the y axis.
     private func label(in frame: CGRect, clearOf lines: [[CGPoint]], with pen: FigurePen) {
         let words = "y=\(tex)", usual: CGFloat = 12.5, room: CGFloat = 92
-        let math = MathFormula(words, size: usual * 1.12, display: false, textFont: .systemFont(ofSize: usual))
+        let math = MathFormula(words, size: usual * 1.12, display: false, textFont: UIFont.systemFont(ofSize: usual))
         let width: CGFloat = math?.width ?? room
         let height: CGFloat = math.map { $0.ascent + $0.descent } ?? usual
         let fit: CGFloat = min(1, room / max(width, 1))
