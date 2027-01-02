@@ -186,6 +186,9 @@ final class EditorSession {
     var inkLook: InkLook?
     /// The card open on the page for ink, on what is caught or where bare paper was tapped. The canvas opens it.
     var inkMenu: InkMenu?
+    /// Writing was held with another tool in hand, and its card is open or has only just closed. The bar for caught ink waits:
+    /// most of what the card does lets the ink go again, and the bar would show for just the moment between.
+    var inkBarWaits = false
     /// Whether the round loop that started the selection can still be kept as the circle it reads as.
     var canKeepHeldLoop = false
     /// The study tape that is lifted for now. It isn't saved: every strip is back in place when the notebook is opened again.

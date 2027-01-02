@@ -38,6 +38,11 @@ struct InkCard: View {
             .accessibilityHidden(true)
             .onChange(of: session.inkMenu) { _, menu in if let menu { last = menu } }
             .onChange(of: session.inkLook, initial: true) { _, now in if let now { look = now } }
+            .task(id: session.inkMenu == nil) {
+                guard session.inkMenu == nil, session.inkBarWaits else { return }
+                try? await Task.sleep(for: .milliseconds(450))
+                if !Task.isCancelled { session.inkBarWaits = false }
+            }
     }
 
     @ViewBuilder

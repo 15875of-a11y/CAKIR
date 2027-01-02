@@ -97,7 +97,7 @@ struct OwnStickerShelf: View {
                 StickerCategoriesSheet()
                     .presentationCornerRadius(Radius.sheet)
                     .presentationBackground(Color.surface)
-                    .presentationDetents([.medium, .large])
+                    .presentationDetents([.drawer, .large])
                     .appModels()
             }
             .sheet(item: $sharing) { file in ShareSheet(items: [file.url]).presentationCornerRadius(Radius.sheet).appModels() }

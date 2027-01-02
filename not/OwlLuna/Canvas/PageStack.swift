@@ -3466,7 +3466,7 @@ final class PageStackController: UIViewController, UIScrollViewDelegate, PKCanva
             guard lassoTapDraws, pasteTarget(at: point) != nil, InkClipboard.hasInk else { return }
             session.inkMenu = InkMenu(rect: spot, pastePoint: point)
         } else if isOnInkSelection(point), let box = inkMenuRect() {
-            session.inkMenu = InkMenu(rect: box.isNull ? spot : box, isHeld: lentFrom != nil)
+            openInkMenu(beside: box.isNull ? spot : box)
         } else {
             clearInkSelection()
         }
@@ -3483,7 +3483,14 @@ final class PageStackController: UIViewController, UIScrollViewDelegate, PKCanva
     func showInkMenu() {
         guard !inkSelection.isEmpty, !holdsInk, let box = inkMenuRect() else { return }
         let area = readableArea
-        session.inkMenu = InkMenu(rect: box.isNull ? CGRect(x: area.midX, y: area.midY, width: 0, height: 0) : box, isHeld: lentFrom != nil)
+        openInkMenu(beside: box.isNull ? CGRect(x: area.midX, y: area.midY, width: 0, height: 0) : box)
+    }
+
+    /// With another tool waiting to come back, the card stands in for the bar for caught ink.
+    private func openInkMenu(beside rect: CGRect) {
+        let isHeld = lentFrom != nil
+        session.inkBarWaits = isHeld
+        session.inkMenu = InkMenu(rect: rect, isHeld: isHeld)
     }
 
     /// Held near the top or the foot of the pages, ink scrolls them.

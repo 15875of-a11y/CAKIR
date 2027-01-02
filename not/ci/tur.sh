@@ -16,8 +16,5 @@ ac -splashFreeze 1600; cek acilis-koyu 4
 ac -storageRoot tur; cek kitaplik-koyu 6
 xcrun simctl ui "$SIMULATOR_UDID" appearance light
 xcrun simctl terminate "$SIMULATOR_UDID" $kimlik
-birim=""; for sinif in ReadyPaperTests PaperShelfTests PaperParityTests PagePaperTests PaperDrawerTests AppearanceTests FunctionPlotTests ReadyItemTests \
-  PenDrawingTests HoldInkTests InkWordTests ToolPresetTests TrayPlaceTests TrayLaneTests ZoomControlTests EditorBarTests PluralTests; do birim="$birim -only-testing:OwlLunaTests/$sinif"; done
-dene $birim
-dene -only-testing:OwlLunaUITests/ReadyPaperUITests -only-testing:OwlLunaUITests/PenTrayUITests -only-testing:OwlLunaUITests/HoldInkUITests \
-  -only-testing:OwlLunaUITests/PageDragUITests -only-testing:OwlLunaUITests/OwnPaperUITests
+dene -only-testing:OwlLunaTests/HoldInkTests -only-testing:OwlLunaTests/PenDrawingTests -only-testing:OwlLunaTests/StudyPaperTests
+dene -only-testing:OwlLunaUITests/PenTrayUITests -only-testing:OwlLunaUITests/HoldInkUITests

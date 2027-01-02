@@ -503,7 +503,7 @@ fileprivate struct EditorContent: View {
             .overlay(alignment: .top) {
                 Group {
                     // Writing that is only held has its card, which holds all the bar does.
-                    if session.mode == .selecting || session.inkSelectionCount > 0 && session.inkMenu?.isHeld != true {
+                    if session.mode == .selecting || session.inkSelectionCount > 0 && !session.inkBarWaits {
                         AnyView(inkBar)
                     } else if session.mode == .finding {
                         findBar
@@ -701,7 +701,7 @@ fileprivate struct EditorContent: View {
             ElementsDrawer { place($0) }
                 .presentationCornerRadius(Radius.sheet)
                 .appModels()
-                .presentationDetents([.medium, .large])
+                .presentationDetents([.drawer, .large])
                 .presentationBackground(Color.surface)
         }
         .sheet(item: $speaking) { dictation in
@@ -711,14 +711,14 @@ fileprivate struct EditorContent: View {
             }
             .presentationCornerRadius(Radius.sheet)
             .appModels()
-            .presentationDetents([.medium, .large])
+            .presentationDetents([.drawer, .large])
             .presentationBackground(Color.surface)
         }
         .sheet(item: $stickerDraft) { draft in
             StickerSheet(draft: draft) { sticker in madeSticker = sticker }
                 .presentationCornerRadius(Radius.sheet)
                 .appModels()
-                .presentationDetents([.medium, .large])
+                .presentationDetents([.drawer, .large])
                 .presentationBackground(Color.surface)
         }
         .sheet(item: Bindable(session).pageCut, onDismiss: {
@@ -728,7 +728,7 @@ fileprivate struct EditorContent: View {
             CutSheet(cut: cut) { use(cut, as: $0) }
                 .presentationCornerRadius(Radius.sheet)
                 .appModels()
-                .presentationDetents([.medium, .large])
+                .presentationDetents([.drawer, .large])
                 .presentationBackground(Color.surface)
         }
         // At the foot, clear of the bar for caught ink, and over a tray that stands there.
